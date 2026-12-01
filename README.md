@@ -204,6 +204,7 @@ src/
   sim.rs         deterministic network and adversary simulator
   main.rs        CLI
 tests/           protocol properties and the scenario matrix
+testing/         archived validation runs with reports and handoff notes
 docs/            protocol spec, threat model, architecture, evaluation, roadmap
 policies/        example policies
 ```
@@ -217,6 +218,7 @@ policies/        example policies
 * [Architecture](docs/ARCHITECTURE.md)
 * [Evaluation plan and current results](docs/EVALUATION.md)
 * [Testing and fuzzing](docs/TESTING.md)
+* [Archived validation runs](testing/README.md) (test 1: live-network validation, 2026-12-02)
 * [CI and branch protection](docs/CI.md)
 * [Roadmap](docs/ROADMAP.md)
 * [Original proposal](docs/PROPOSAL.md)

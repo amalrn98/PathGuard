@@ -1,0 +1,329 @@
+//! Live TCP integration harness. The receiver runs as a separate process in a
+//! Linux network namespace. The test-only proxy observes and alters wire frames.
+
+use pathguard::message::Message;
+use pathguard::{Identity, Path, PathError, PathResponse, Policy, PublicIdentity, Receiver, Sender};
+use std::fs::{self, OpenOptions};
+use std::io::{self, Read, Write};
+use std::net::{TcpListener, TcpStream, ToSocketAddrs};
+use std::process::{Child, Command, Stdio};
+use std::sync::{Arc, Mutex};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant};
+
+const RECEIVER_ADDR: &str = "10.203.0.2:41000";
+const PROXY_ADDR: &str = "10.203.0.1:41001";
+const MAX_FRAME: usize = 1 << 20;
+
+fn read_frame(stream: &mut TcpStream) -> io::Result<Vec<u8>> {
+    let mut len = [0u8; 4];
+    stream.read_exact(&mut len)?;
+    let n = u32::from_be_bytes(len) as usize;
+    if n == 0 || n > MAX_FRAME {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid frame length"));
+    }
+    let mut data = vec![0; n];
+    stream.read_exact(&mut data)?;
+    Ok(data)
+}
+
+fn write_frame(stream: &mut TcpStream, data: &[u8]) -> io::Result<()> {
+    if data.is_empty() || data.len() > MAX_FRAME {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid frame length"));
+    }
+    stream.write_all(&(data.len() as u32).to_be_bytes())?;
+    stream.write_all(data)?;
+    stream.flush()
+}
+
+fn record_delivery(payload: &[u8]) {
+    let Ok(path) = std::env::var("PG_LIVE_DELIVERED_FILE") else {
+        return;
+    };
+    let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) else {
+        return;
+    };
+    let _ = writeln!(file, "{}", String::from_utf8_lossy(payload));
+}
+
+#[test]
+fn receiver_process() {
+    if std::env::var("PG_LIVE_RECEIVER_CHILD").as_deref() != Ok("1") {
+        return;
+    }
+
+    let identity = Identity::generate();
+    let mut receiver = Receiver::new(identity);
+    receiver.allow_any_authenticated_sender();
+    let listener = TcpListener::bind(RECEIVER_ADDR).expect("bind receiver namespace address");
+    let public_hex = receiver.public().to_hex();
+    if let Ok(path) = std::env::var("PG_LIVE_READY_FILE") {
+        fs::write(path, public_hex).expect("write receiver readiness file");
+    }
+    let _ = io::stdout().flush();
+
+    for accepted in listener.incoming() {
+        let Ok(mut stream) = accepted else {
+            continue;
+        };
+        let _ = stream.set_read_timeout(Some(Duration::from_secs(8)));
+        let Ok(request) = read_frame(&mut stream) else {
+            continue;
+        };
+        if request == b"PG_TEST_SHUTDOWN" {
+            break;
+        }
+        let response = receiver.handle(&request);
+
+        for payload in receiver.take_delivered() {
+            record_delivery(&payload);
+        }
+        let _ = write_frame(&mut stream, &response);
+    }
+}
+
+struct TcpPath {
+    id: String,
+    target: String,
+    hops: Vec<String>,
+}
+
+impl TcpPath {
+    fn new(id: &str, target: &str) -> Self {
+        Self { id: id.into(), target: target.into(), hops: vec!["linux-veth".into(), "receiver".into()] }
+    }
+}
+
+impl Path for TcpPath {
+    fn id(&self) -> &str {
+        &self.id
+    }
+
+    fn hops(&self) -> &[String] {
+        &self.hops
+    }
+
+    fn exchange(&mut self, request: &[u8]) -> Result<PathResponse, PathError> {
+        let started = Instant::now();
+        let addr = self.target.to_socket_addrs().map_err(|_| PathError::Closed)?.next().ok_or(PathError::Closed)?;
+        let mut stream = TcpStream::connect_timeout(&addr, Duration::from_secs(5)).map_err(|_| PathError::Timeout)?;
+        stream.set_read_timeout(Some(Duration::from_secs(8))).map_err(|_| PathError::Closed)?;
+        stream.set_write_timeout(Some(Duration::from_secs(8))).map_err(|_| PathError::Closed)?;
+        write_frame(&mut stream, request).map_err(|_| PathError::Closed)?;
+        let response = read_frame(&mut stream).map_err(|_| PathError::Timeout)?;
+        Ok(PathResponse { replies: vec![response], rtt: started.elapsed() })
+    }
+}
+
+#[derive(Clone, Copy)]
+enum ProxyMode {
+    Transparent,
+    TamperPayload,
+    ReplayProbeReply,
+}
+
+struct TcpProxy {
+    stop: Arc<std::sync::atomic::AtomicBool>,
+    thread: Option<JoinHandle<()>>,
+}
+
+impl TcpProxy {
+    fn start(mode: ProxyMode) -> Self {
+        use std::sync::atomic::Ordering;
+
+        let listener = TcpListener::bind(PROXY_ADDR).expect("bind on-path test proxy");
+        listener.set_nonblocking(true).unwrap();
+        let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let stopping = stop.clone();
+
+        let thread = thread::spawn(move || {
+            let replay = Arc::new(Mutex::new(None::<Vec<u8>>));
+
+            while !stopping.load(Ordering::Relaxed) {
+                match listener.accept() {
+                    Ok((mut client, _)) => {
+                        let _ = client.set_read_timeout(Some(Duration::from_secs(8)));
+                        let Ok(mut request) = read_frame(&mut client) else {
+                            continue;
+                        };
+                        let decoded = Message::decode(&request).ok();
+
+                        if matches!(mode, ProxyMode::TamperPayload) {
+                            if let Ok(Message::Payload { session_id, seq, mut ciphertext }) = Message::decode(&request)
+                            {
+                                if !ciphertext.is_empty() {
+                                    ciphertext[0] ^= 0x01;
+                                    request = Message::Payload { session_id, seq, ciphertext }.encode();
+                                }
+                            }
+                        }
+
+                        let Ok(mut backend) = TcpStream::connect(RECEIVER_ADDR) else {
+                            continue;
+                        };
+                        let _ = backend.set_read_timeout(Some(Duration::from_secs(8)));
+                        if write_frame(&mut backend, &request).is_err() {
+                            continue;
+                        }
+                        let Ok(mut response) = read_frame(&mut backend) else {
+                            continue;
+                        };
+
+                        if matches!(mode, ProxyMode::ReplayProbeReply)
+                            && matches!(decoded, Some(Message::Probe { .. }))
+                            && matches!(Message::decode(&response), Ok(Message::ProbeReply { .. }))
+                        {
+                            let mut old = replay.lock().unwrap();
+                            if let Some(captured) = old.as_ref() {
+                                response = captured.clone();
+                            } else {
+                                *old = Some(response.clone());
+                            }
+                        }
+                        let _ = write_frame(&mut client, &response);
+                    }
+                    Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
+                        thread::sleep(Duration::from_millis(2));
+                    }
+                    Err(_) => break,
+                }
+            }
+        });
+
+        Self { stop, thread: Some(thread) }
+    }
+}
+
+impl Drop for TcpProxy {
+    fn drop(&mut self) {
+        self.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        if let Ok(mut stream) = TcpStream::connect(PROXY_ADDR) {
+            let _ = write_frame(&mut stream, &[0]);
+        }
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
+struct ReceiverProcess(Child);
+
+impl Drop for ReceiverProcess {
+    fn drop(&mut self) {
+        if let Ok(mut stream) = TcpStream::connect(RECEIVER_ADDR) {
+            let _ = write_frame(&mut stream, b"PG_TEST_SHUTDOWN");
+        }
+        for _ in 0..80 {
+            if matches!(self.0.try_wait(), Ok(Some(_))) {
+                return;
+            }
+            thread::sleep(Duration::from_millis(25));
+        }
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+fn launch_receiver() -> (ReceiverProcess, PublicIdentity, String, String) {
+    let exe = std::env::current_exe().expect("test executable path");
+    let delivered = std::env::temp_dir().join(format!("pathguard-live-{}.txt", std::process::id()));
+    let ready = std::env::temp_dir().join(format!("pathguard-live-{}.ready", std::process::id()));
+    let _ = fs::remove_file(&delivered);
+    let _ = fs::remove_file(&ready);
+    fs::write(&delivered, b"").expect("create delivery record");
+    fs::write(&ready, b"").expect("create readiness marker");
+
+    let mut child = Command::new("sudo")
+        .args(["-n", "ip", "netns", "exec", "pg-recv", "env", "PG_LIVE_RECEIVER_CHILD=1"])
+        .arg(format!("PG_LIVE_DELIVERED_FILE={}", delivered.display()))
+        .arg(format!("PG_LIVE_READY_FILE={}", ready.display()))
+        .arg(exe)
+        .args(["--exact", "receiver_process", "--nocapture"])
+        .stdout(Stdio::null())
+        .stderr(Stdio::inherit())
+        .spawn()
+        .expect("start receiver in network namespace");
+
+    let started = Instant::now();
+    let hex = loop {
+        let value = fs::read_to_string(&ready).unwrap_or_default();
+        if !value.is_empty() {
+            break value;
+        }
+        if let Some(status) = child.try_wait().expect("check receiver process") {
+            panic!("receiver exited before readiness: {status}");
+        }
+        if started.elapsed() > Duration::from_secs(10) {
+            let _ = child.kill();
+            panic!("receiver did not become ready within 10 seconds");
+        }
+        thread::sleep(Duration::from_millis(25));
+    };
+    let public = PublicIdentity::from_hex(hex.trim()).expect("receiver public key");
+
+    (ReceiverProcess(child), public, delivered.to_string_lossy().into_owned(), ready.to_string_lossy().into_owned())
+}
+
+fn send(
+    receiver: PublicIdentity,
+    target: &str,
+    policy: Policy,
+    payload: &[u8],
+) -> Result<pathguard::sender::SendReport, pathguard::sender::SendError> {
+    let sender = Sender::new(Identity::generate(), receiver, policy);
+    let mut paths: Vec<Box<dyn Path>> = vec![Box::new(TcpPath::new("tcp", target))];
+    sender.send(payload, &mut paths)
+}
+
+fn exercise_live_paths(receiver_key: PublicIdentity, delivered_file: &str) {
+    let honest = b"pathguard-live-honest-payload";
+    let report = send(receiver_key, RECEIVER_ADDR, Policy::baseline(), honest).expect("honest TCP delivery");
+    assert!(report.delivered);
+    eprintln!("DIRECT TCP REPORT:\n{}", report.render());
+    assert!(fs::read_to_string(delivered_file).unwrap_or_default().contains(std::str::from_utf8(honest).unwrap()));
+
+    let proxy = TcpProxy::start(ProxyMode::Transparent);
+    let balanced = b"pathguard-live-proxied-payload";
+    let report = send(receiver_key, PROXY_ADDR, Policy::balanced(), balanced).expect("transparent relay delivery");
+    assert!(report.delivered);
+    eprintln!("PROXIED TCP REPORT:\n{}", report.render());
+    assert!(fs::read_to_string(delivered_file).unwrap_or_default().contains(std::str::from_utf8(balanced).unwrap()));
+    drop(proxy);
+
+    let replay = TcpProxy::start(ProxyMode::ReplayProbeReply);
+    let replay_result = send(receiver_key, PROXY_ADDR, Policy::balanced(), b"must-not-release-after-replay");
+    assert!(
+        matches!(replay_result, Err(pathguard::sender::SendError::Withheld(_))),
+        "replayed probe reply must withhold payload"
+    );
+    drop(replay);
+
+    let tamper = TcpProxy::start(ProxyMode::TamperPayload);
+    let tampered = b"payload-modified-by-on-path-proxy";
+    let tamper_result = send(receiver_key, PROXY_ADDR, Policy::baseline(), tampered);
+    assert!(
+        matches!(tamper_result, Err(pathguard::sender::SendError::DeliveryUnconfirmed(_))),
+        "modified ciphertext must fail receiver AEAD"
+    );
+    assert!(!fs::read_to_string(delivered_file).unwrap_or_default().contains(std::str::from_utf8(tampered).unwrap()));
+    drop(tamper);
+
+    eprintln!(
+        "LIVE PASS: direct TCP delivery; proxied delivery; replayed probe reply withheld; altered payload rejected; no tampered plaintext delivered"
+    );
+}
+
+#[test]
+fn live_tcp_transport_and_on_path_fault_injection() {
+    if std::env::var("PG_LIVE_NETNS").as_deref() != Ok("1") {
+        eprintln!("skipped: PG_LIVE_NETNS is not enabled");
+        return;
+    }
+
+    let (receiver_child, receiver_key, delivered_file, ready_file) = launch_receiver();
+    exercise_live_paths(receiver_key, &delivered_file);
+
+    drop(receiver_child);
+    let _ = fs::remove_file(delivered_file);
+    let _ = fs::remove_file(ready_file);
+}

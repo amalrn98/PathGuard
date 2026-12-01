@@ -1,0 +1,141 @@
+name: PathGuard isolated protocol validation
+
+on:
+  push:
+    branches:
+      - validation/pathguard-protocol-audit-2026-12-02
+    paths-ignore:
+      - 'test-results/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pathguard-validation-phase2-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
+jobs:
+  validate:
+    name: Linux protocol validation and transcript
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout isolated test branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # pinned toolchain action
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Provision isolated Linux network and packet capture
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          {
+            echo "Installing iproute2 and tcpdump"
+            sudo apt-get update -qq
+            sudo apt-get install -y iproute2 tcpdump
+            echo "Creating sender-host to receiver-namespace veth link"
+            sudo ip netns add pg-recv
+            sudo ip link add pg-host type veth peer name pg-peer
+            sudo ip link set pg-peer netns pg-recv
+            sudo ip addr add 10.203.0.1/24 dev pg-host
+            sudo ip link set pg-host up
+            sudo ip netns exec pg-recv ip addr add 10.203.0.2/24 dev pg-peer
+            sudo ip netns exec pg-recv ip link set pg-peer up
+            sudo ip netns exec pg-recv ip link set lo up
+            echo "Applying bidirectional delay, jitter, and packet loss"
+            sudo tc qdisc add dev pg-host root netem delay 8ms 2ms loss 5%
+            sudo ip netns exec pg-recv tc qdisc add dev pg-peer root netem delay 8ms 2ms loss 5%
+            echo "Starting packet capture on the veth link"
+            sudo tcpdump -i pg-host -U -w test-results/live-network.pcap 'tcp port 41000' >/tmp/pathguard-tcpdump.log 2>&1 &
+            echo $! >/tmp/pathguard-tcpdump.pid
+            sleep 2
+            ip -brief addr show pg-host
+            sudo ip netns exec pg-recv ip -brief addr show pg-peer
+            echo "Network namespace and impairment setup complete"
+          } 2>&1 | tee test-results/network-setup.log
+
+      - name: Execute test plan and capture complete transcript
+        id: tests
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p test-results
+          LOG="test-results/console-transcript.txt"
+          SUMMARY="test-results/run-summary.txt"
+          : > "$LOG"
+          : > "$SUMMARY"
+          printf 'PathGuard validation transcript\nUTC start: %s\nCommit: %s\nBranch: %s\nRunner: %s\n'             "$(date -u +%FT%TZ)" "$GITHUB_SHA" "$GITHUB_REF_NAME" "$(uname -a)" | tee -a "$LOG"
+          failures=0
+          run_test() {
+            label="$1"; shift
+            {
+              printf '\n\n===== TEST: %s =====\nCOMMAND:' "$label"
+              printf ' %q' "$@"
+              printf '\nSTART_UTC: %s\n' "$(date -u +%FT%TZ)"
+            } | tee -a "$LOG"
+            set +e
+            "$@" 2>&1 | tee -a "$LOG"
+            result=${PIPESTATUS[0]}
+            set -e
+            printf 'EXIT_CODE: %s\nEND_UTC: %s\n' "$result" "$(date -u +%FT%TZ)" | tee -a "$LOG"
+            if [ "$result" -eq 0 ]; then
+              printf 'PASS | %s\n' "$label" | tee -a "$SUMMARY"
+            else
+              printf 'FAIL | %s | exit=%s\n' "$label" "$result" | tee -a "$SUMMARY"
+              failures=$((failures + 1))
+            fi
+          }
+          set -e
+          run_test "Build all targets" cargo build --all-targets --locked
+          run_test "Full Rust test suite" cargo test --locked
+          run_test "Deterministic mutation fuzz smoke" cargo test --locked --test fuzz_smoke
+          run_test "Property tests, elevated case count" env PG_PROP_CASES=5000 cargo test --release --locked --test properties
+          run_test "Scenario matrix" cargo run --release --locked -- matrix
+          run_test "Live TCP namespaces, impairment, replay and tamper proxy" env PG_LIVE_NETNS=1 cargo test --locked --test live_transport -- --nocapture
+          run_test "Rust formatting" cargo fmt --all -- --check
+          run_test "Clippy with warnings denied" cargo clippy --all-targets --locked -- -D warnings
+          run_test "Documentation build with warnings denied" cargo doc --no-deps --locked
+          run_test "Fuzz target compilation" cargo check --manifest-path fuzz/Cargo.toml --locked
+          run_test "Pinned GitHub Actions policy" ./scripts/check-pinned-actions.sh
+          {
+            printf '\nTOTAL_FAILURES=%s\n' "$failures"
+            printf 'UTC finish: %s\n' "$(date -u +%FT%TZ)"
+          } | tee -a "$SUMMARY" "$LOG"
+          cat "$SUMMARY"
+          if [ "$failures" -ne 0 ]; then exit 1; fi
+
+      - name: Save impairment counters and clean up network
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p test-results
+          sudo tc -s qdisc show dev pg-host >test-results/netem-host-stats.txt 2>&1 || true
+          sudo ip netns exec pg-recv tc -s qdisc show dev pg-peer >test-results/netem-receiver-stats.txt 2>&1 || true
+          sudo pkill -INT -x tcpdump || true
+          sleep 2
+          sudo ip netns del pg-recv 2>/dev/null || true
+          sudo ip link del pg-host 2>/dev/null || true
+          cat /tmp/pathguard-tcpdump.log 2>/dev/null || true
+
+      - name: Upload full test transcript, packet capture and summary
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pathguard-test-transcript-${{ github.run_id }}
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 90
