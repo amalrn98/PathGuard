@@ -37,7 +37,7 @@ The SHAs currently in use were resolved from the official release tags of each a
 
 ## Branch protection
 
-Status when this was written: **`main` is not protected** (`GET /branches/main/protection` answers 404), so a failing CI run does not stop a merge or a direct push.
+Status: **`main` is protected since 2026-12-03** (issue #19): pull request required (0 approvals, single maintainer), required check `ci-success` with branches up to date, rules enforced for admins, force pushes and deletions blocked. There is no emergency bypass; an admin would have to edit the rule. The settings below were the recommendation that led to this.
 
 Recommended settings for `main` (Settings, Branches, Add rule, or a ruleset):
 
