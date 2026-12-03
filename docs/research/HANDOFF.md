@@ -1,4 +1,4 @@
-# PathGuard handoff (2026-12-03, end of session 1)
+# PathGuard handoff (2026-12-03, updated during session 2)
 
 Written so a fresh session can continue without the earlier conversation. Read this first, then `05-gap-analysis.md`.
 
@@ -25,9 +25,9 @@ Written so a fresh session can continue without the earlier conversation. Read t
 |---|---|---|
 | `main` | Original research prototype | Untouched. Do not change without sign-off |
 | `operational-prototype` | TCP transport, test relay, CLI `recv/send/relay/flood`, netns bench, CI workflow `bench.yml`. Pushed up to commit 7f16148 | Draft PR #29 open against main |
-| `operational-prototype-pending` | `operational-prototype` plus 3 commits not yet on it: e799122 (per-IP hello limit in transport, flood tool), 1c08c41 (`SendError::Busy`, exit code 6), aa3a2ce (docs: mechanism A renamed "active-tampering detection", timing limit cited) | Held back only so a push would not cancel bench run 47103485067. Fast-forward `operational-prototype` to it once that run ends |
+| `operational-prototype-pending` | `operational-prototype` plus 4 commits not yet on it: e799122 (per-IP hello limit in transport, flood tool), 1c08c41 (`SendError::Busy`, exit code 6), aa3a2ce (docs: mechanism A renamed "active-tampering detection", timing limit cited), 01b5865 (session 2: THREAT_MODEL flood finding and per-IP trade-offs) | Held back only so a push would not cancel bench run 47103485067. Fast-forward `operational-prototype` to it once that run ends |
 | `research/endpoint-path-evidence` | Branched from 1c08c41. Research docs `docs/research/01..06`, scripts `testing/research/`, archived results `testing/research/results/`, workflows `rtt-study.yml` and `independence-study.yml`, `pathguard rtt` tool, relay mode `delay-us:N` | Pushed, current |
-| `bench-results-<run>-<profile>`, `rtt-study-<run>-j<jitter>`, `independence-<run>` | Raw results published by CI (artifact downloads are blocked from the sandbox, so workflows push results to branches) | Fetch with `git fetch --depth=1 origin <branch>` |
+| `bench-results-<run>-<profile>`, `rtt-study-<run>-j<jitter>[-<dist>]`, `independence-<run>`, `crosslayer-<run>-j<jitter>` | Raw results published by CI (artifact downloads are blocked from the sandbox, so workflows push results to branches) | Fetch with `git fetch --depth=1 origin <branch>` |
 
 ## Operational track: status
 
@@ -95,6 +95,30 @@ Next research steps:
 4. Strengthen the experiments: heavy-tailed cross traffic for Experiment 1; a shared single link (not whole path) for Experiment 2 case B;
    an adaptive adversary. Later, real separate hosts: needs a decision from the owner (free cloud VMs or his own machines).
 
+## Session 2 (2026-12-03) results, research track
+
+- Prior art read in full or by named sections and marked VERIFIED: ICING, EPIC, PrivNPV, Symphony, Alibi Routing, QUIC section 8.2,
+  Bu et al. 2018 survey, Chagnon et al. 2025 survey, Rai and Modiano 2019, Xue et al. NDSS 2025, Benton and Bross 2013. VALNET still
+  not located. All path-validation systems need router participation and put copying out of scope; no survey treats endpoint-only
+  evidence as a category. No systematisation of C1's question found (searches listed in `07-c1-outline.md` section 9).
+- `07-c1-outline.md`: the C1 outline (statements S1 to S7, measurements, assumption map, comparison plan, novelty position).
+- **Experiment 3** (`08-cross-layer-study.md`, run 47125694776; first run 47124448792 kept, its adaptive case void): a TCP-terminating
+  relay shows up as a gap between connect time and application RTT with no stored baseline (detected with 5 probes in 5 of 6
+  conditions); a relay that delays its own SYN-ACKs removes it completely (0 of 6). S3 is now S3a and S3b in `02-assumption-map.md`.
+- **Experiment 2 extension** (run 47124448494): a shared last link is detected (AUC 1.00); the shared-node blind spot replicated twice
+  more (0.53, 0.53); an adversary on two disjoint paths can fake dependence (Spearman AUC 1.00 against disjoint). Measured independence
+  is adversary-controllable in both directions.
+- **Experiment 1 extension** (run 47124448465): Pareto jitter and a replicate. Order of magnitude unchanged; the min statistic becomes
+  competitive under heavy tails. Calibration drift (held-out false positive rate up to 4 to 7% in some cells) is documented.
+- Candidate operational follow-up from Experiment 3 (not done, needs the owner's agreement because it touches the shipped tool): a free
+  cross-layer gap diagnostic in the sender, documented as a careless-relay diagnostic, not a security control.
+
+Next research steps after session 2:
+1. Turn S1, S3b and S6 into stated propositions with proofs (view-equivalence for S1; constructive evasion for S3b and S6).
+2. Fill the comparison table (section 6 of the outline) and draft sections 1 to 3 of the paper.
+3. Manual venue-proceedings search (ACM DL, IEEE Xplore, USENIX, NDSS) for an existing SoK before drafting the introduction.
+4. Real-host replication still needs the owner's decision.
+
 ## Practical notes for the next session
 
 - Clone with push access through the session's repo tool, then `git fetch origin` all branches above.
@@ -104,4 +128,6 @@ Next research steps:
 - Pushing to `operational-prototype` cancels a running bench (concurrency group). Research workflows trigger on pushes to the research branch for their own paths only.
 - Results reach the sandbox only through result branches; job logs through `gh api repos/amalrn98/pathguard/actions/jobs/<id>/logs` (may 404 while running).
 - Bench scripts delete `receiver.key` on exit; check no key files are copied into the repo.
-- A PAT was pasted in the first conversation; it was never used and should be treated as exposed. Suggest the owner revoke it if not already done.
+- A PAT was pasted in the first conversation and another in session 2; neither was used (the session's own GitHub access was). Both should be treated as exposed and revoked.
+- `pathguard rtt --connect` prints the TCP connect time as an extra column (session 2).
+- tc u32: use absolute offsets for TCP fields (flags at 33 for a 20-byte IP header); `nexthdr+N` silently resolves to N without a declared offset.
