@@ -15,6 +15,8 @@ use std::sync::{Arc, Mutex};
 /// Prefix of every canary token.
 pub const PREFIX: &str = "pg-canary-";
 const HEX_LEN: usize = 24;
+/// Length in bytes of every canary token (prefix plus hex tag).
+pub const TOKEN_LEN: usize = PREFIX.len() + HEX_LEN;
 
 /// Issues canary tokens for one session.
 pub struct CanaryIssuer {
