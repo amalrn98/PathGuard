@@ -95,6 +95,16 @@ Next research steps:
 4. Strengthen the experiments: heavy-tailed cross traffic for Experiment 1; a shared single link (not whole path) for Experiment 2 case B;
    an adaptive adversary. Later, real separate hosts: needs a decision from the owner (free cloud VMs or his own machines).
 
+## Session 2 (2026-12-03) results, operational track
+
+- Bench run 47103485067 finished (lossy at 14:47 UTC). Archived with the polluted run 47100584069 as `testing/test-2/` on
+  `operational-prototype` (commit 7f3e2d4), with README. All safety invariants pass in all profiles. New finding: at 5% loss the
+  probe layer gives 12 to 25% honest false alerts (balanced) and about 50% (paranoid multi-path); duplicate-reply detection on a
+  single path weakens (2 of 40 delivered with alerts).
+- THREAT_MODEL (flood finding, per-IP trade-offs), EVALUATION, ROADMAP, CHANGELOG, testing/README updated.
+- `operational-prototype` fast-forwarded to `operational-prototype-pending` (7f3e2d4). New bench run **47131782284** started
+  15:05 UTC (includes the flood stage). Review it, archive as `testing/test-3/`, then report to the owner. PR #29 not merged.
+
 ## Session 2 (2026-12-03) results, research track
 
 - Prior art read in full or by named sections and marked VERIFIED: ICING, EPIC, PrivNPV, Symphony, Alibi Routing, QUIC section 8.2,
