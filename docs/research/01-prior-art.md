@@ -20,6 +20,15 @@ made anywhere in this repository until every LISTED row is VERIFIED and compared
 | Shared bottleneck detection (many papers, e.g. arXiv 1812.05816 and passive delay-shape methods) | Search hits only, not read | Whether two flows share a congested link, inferred from delay trend, loss or rate correlation; built for MPTCP and multipath QUIC congestion control | No | Non-adversarial endpoints and traffic | Detects shared queueing, not shared ownership. A node that sits on two paths without being their bottleneck is invisible to it. No adversarial model |
 | Secure multipath with secret sharing (many papers, mostly MANET and key exchange; e.g. "Redundant multipath PQC key exchange using Shamir's Secret Sharing") | Search hits only, not read | Confidentiality when an adversary controls fewer than k of n disjoint paths | No | Paths are disjoint, adversary budget below threshold | How disjointness is established is usually assumed, not measured |
 
+## Decoy and canary prior art (for C2)
+
+| System | Status | Relation |
+|---|---|---|
+| Bowen et al., Automating the Injection of Believable Decoys to Detect Snooping, WiSec 2010 | VERIFIED (full text) | Bait flows injected into a network detect eavesdroppers who use the bait. Closest prior work to C2 |
+| Juels and Rivest, Honeywords, CCS 2013 | VERIFIED (abstract) | Indistinguishable decoy passwords; detection-probability structure C2 shares |
+| Wang et al., A Security Analysis of Honeywords, NDSS 2018 | VERIFIED (abstract) | Decoy generation that is really indistinguishable is hard |
+| DeBlasio et al., Tripwire, IMC 2017 | VERIFIED (abstract) | Honey accounts reveal site compromise when used |
+
 ## Observations so far
 
 1. The closest published idea to "detect a transparent relay from the endpoints" is ICRP. It does not
