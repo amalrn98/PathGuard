@@ -1,0 +1,29 @@
+secs_per_run=45 reps=8 bottleneck=8mbit
+2026-12-03T13:33:16Z
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+rustc=rustc 1.97.0 (2d8144b78 2026-07-07)
+pathguard 0.1.0
+case D rep 1 done: 797 and 805 samples
+case N rep 1 done: 797 and 804 samples
+case B rep 1 done: 790 and 788 samples
+case D rep 2 done: 828 and 780 samples
+case N rep 2 done: 827 and 781 samples
+case B rep 2 done: 823 and 826 samples
+case D rep 3 done: 793 and 840 samples
+case N rep 3 done: 794 and 839 samples
+case B rep 3 done: 788 and 787 samples
+case D rep 4 done: 818 and 826 samples
+case N rep 4 done: 815 and 826 samples
+case B rep 4 done: 807 and 809 samples
+case D rep 5 done: 762 and 765 samples
+case N rep 5 done: 763 and 765 samples
+case B rep 5 done: 758 and 758 samples
+case D rep 6 done: 838 and 817 samples
+case N rep 6 done: 838 and 815 samples
+case B rep 6 done: 835 and 836 samples
+case D rep 7 done: 797 and 798 samples
+case N rep 7 done: 797 and 798 samples
+case B rep 7 done: 786 and 785 samples
+case D rep 8 done: 758 and 777 samples
+case N rep 8 done: 759 and 777 samples
+case B rep 8 done: 755 and 754 samples

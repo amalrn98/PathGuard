@@ -1,0 +1,10 @@
+ 1000 /home/runner/work/PathGuard/PathGuard/study-out/j0.2-pareto/samples/direct.txt
+ 1000 /home/runner/work/PathGuard/PathGuard/study-out/j0.2-pareto/samples/relay_0us.txt
+ 1000 /home/runner/work/PathGuard/PathGuard/study-out/j0.2-pareto/samples/relay_1000us.txt
+ 1000 /home/runner/work/PathGuard/PathGuard/study-out/j0.2-pareto/samples/relay_100us.txt
+ 1000 /home/runner/work/PathGuard/PathGuard/study-out/j0.2-pareto/samples/relay_2000us.txt
+ 1000 /home/runner/work/PathGuard/PathGuard/study-out/j0.2-pareto/samples/relay_250us.txt
+ 1000 /home/runner/work/PathGuard/PathGuard/study-out/j0.2-pareto/samples/relay_5000us.txt
+ 1000 /home/runner/work/PathGuard/PathGuard/study-out/j0.2-pareto/samples/relay_500us.txt
+ 1000 /home/runner/work/PathGuard/PathGuard/study-out/j0.2-pareto/samples/relay_50us.txt
+ 9000 total

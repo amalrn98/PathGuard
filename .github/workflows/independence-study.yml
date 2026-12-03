@@ -1,0 +1,73 @@
+name: Independence study
+
+# Independence study for docs/research: can delay correlation tell an endpoint whether two paths
+# share a queue, a node, or nothing? Results are published to an independence-<run id> branch.
+on:
+  push:
+    branches: [research/endpoint-path-evidence]
+    paths:
+      - ".github/workflows/independence-study.yml"
+      - "testing/research/independence_study.sh"
+      - "testing/research/independence_analyze.py"
+      - "testing/research/xtraffic.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: independence-study-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: "1.97.0"
+
+jobs:
+  study:
+    name: independence study
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write   # only to publish results to an independence-* branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master as of 2026-11-15
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build release binary
+        run: cargo build --release --locked
+      - name: Install tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq iproute2
+      - name: Run study
+        run: |
+          set -euo pipefail
+          mkdir -p study-out
+          sudo env "PATH=$PATH" PG="$PWD/target/release/pathguard" RUSTC_VERSION="$(rustc --version)" \
+            bash testing/research/independence_study.sh study-out/independence 45 8 2>&1 | tee study-out/independence.console.log
+      - name: Analyze
+        if: always()
+        run: python3 testing/research/independence_analyze.py study-out/independence study-out/report-independence | tee study-out/analysis-independence.txt
+      - name: Show report
+        if: always()
+        run: cat study-out/report-independence.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Publish results to a branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="independence-${GITHUB_RUN_ID}"
+          rm -rf publish && mkdir publish
+          cp -r study-out/independence publish/independence
+          cp study-out/report-independence.* study-out/analysis-independence.txt study-out/independence.console.log publish/ 2>/dev/null || true
+          cd publish
+          git init -q -b "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Independence study results: run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"

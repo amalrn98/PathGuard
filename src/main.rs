@@ -316,6 +316,29 @@ fn cmd_flood(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+fn cmd_rtt(args: &[String]) -> Result<(), String> {
+    let target = flag(args, "--target").ok_or("--target ADDR is required")?;
+    let recipient = util::from_hex::<32>(&flag(args, "--recipient").ok_or("--recipient HEX is required")?)
+        .ok_or("--recipient must be 64 hex characters")?;
+    let n: u32 = flag(args, "--n").and_then(|v| v.parse().ok()).unwrap_or(200);
+    let gap_ms: u64 = flag(args, "--gap-ms").and_then(|v| v.parse().ok()).unwrap_or(5);
+    let stamp = args.iter().any(|a| a == "--stamp");
+    let connect = args.iter().any(|a| a == "--connect");
+    use std::io::Write as _;
+    let stdout = std::io::stdout();
+    relay::rtt_stream(&target, recipient, n, std::time::Duration::from_millis(gap_ms), |t, us, c| {
+        let mut o = stdout.lock();
+        let _ = match (stamp, connect) {
+            (true, true) => writeln!(o, "{t} {us} {c}"),
+            (true, false) => writeln!(o, "{t} {us}"),
+            (false, true) => writeln!(o, "{us} {c}"),
+            (false, false) => writeln!(o, "{us}"),
+        };
+        let _ = o.flush();
+    });
+    Ok(())
+}
+
 fn cmd_relay(args: &[String]) -> Result<(), String> {
     let listen = flag(args, "--listen").ok_or("--listen ADDR is required")?;
     let upstream = flag(args, "--upstream").ok_or("--upstream ADDR is required")?;
@@ -380,6 +403,7 @@ fn main() -> ExitCode {
         "recv" => cmd_recv(rest),
         "relay" => cmd_relay(rest),
         "flood" => cmd_flood(rest),
+        "rtt" => cmd_rtt(rest),
         "send" => match cmd_send(rest) {
             Ok(code) => return code,
             Err(e) => Err(e),

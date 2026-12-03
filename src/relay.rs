@@ -37,6 +37,9 @@ pub enum RelayMode {
     DuplicateReply,
     /// Delay every forwarded request by this many milliseconds.
     Delay(u64),
+    /// Delay every forwarded request by this many microseconds. Sub-millisecond delays are spun, not slept,
+    /// so the added delay is accurate enough for timing-detection experiments.
+    DelayUs(u64),
 }
 
 impl RelayMode {
@@ -56,6 +59,7 @@ impl RelayMode {
             ("duplicate-reply", None) => Some(Self::DuplicateReply),
             ("drop-probes", Some(a)) => a.parse::<u8>().ok().filter(|p| *p <= 100).map(Self::DropProbes),
             ("delay", Some(a)) => a.parse::<u64>().ok().map(Self::Delay),
+            ("delay-us", Some(a)) => a.parse::<u64>().ok().map(Self::DelayUs),
             _ => None,
         }
     }
@@ -133,6 +137,16 @@ fn relay_connection(
         }
         if let RelayMode::Delay(ms) = mode {
             thread::sleep(Duration::from_millis(ms));
+        }
+        if let RelayMode::DelayUs(us) = mode {
+            let until = std::time::Instant::now() + Duration::from_micros(us);
+            if us >= 1000 {
+                thread::sleep(Duration::from_micros(us));
+            } else {
+                while std::time::Instant::now() < until {
+                    std::hint::spin_loop();
+                }
+            }
         }
         match (&mode, decoded) {
             (RelayMode::TamperPayload, Some(Message::Payload { session_id, seq, mut ciphertext })) => {
@@ -273,5 +287,51 @@ pub fn flood(target: &str, recipient: [u8; 32], rate: u32, secs: u64) -> FloodRe
         busy: busy.load(Ordering::Relaxed),
         other_reject: other.load(Ordering::Relaxed),
         no_answer: none.load(Ordering::Relaxed),
+    }
+}
+
+/// Collect `n` round-trip times (microseconds) of a minimal request/reply exchange with `target`.
+/// The request is an unsigned hello that the receiver rejects cheaply, so the sample reflects network
+/// and transport time, not cryptographic work. The timer starts after the TCP connection is open and
+/// stops when the reply frame has been read. Test tool for the timing experiments in docs/research.
+pub fn rtt_samples(target: &str, recipient: [u8; 32], n: u32, gap: Duration) -> Vec<(u64, u64)> {
+    let mut out = Vec::with_capacity(n as usize);
+    rtt_stream(target, recipient, n, gap, |t, r, _c| out.push((t, r)));
+    out
+}
+
+/// Like [`rtt_samples`], but hands each sample to `emit` as soon as it is taken, so a caller that is
+/// stopped early still keeps what it measured. `emit` receives (time since start, application RTT,
+/// TCP connect time), all in microseconds. The connect time is a transport-layer round trip to whichever
+/// host completes the TCP handshake: the receiver, or a relay that terminates TCP. Comparing the two
+/// round trips is the cross-layer test of `docs/research/08-cross-layer-study.md`.
+pub fn rtt_stream(target: &str, recipient: [u8; 32], n: u32, gap: Duration, mut emit: impl FnMut(u64, u64, u64)) {
+    use crate::message::Message as M;
+    let epoch = std::time::Instant::now();
+    let Some(addr) = std::net::ToSocketAddrs::to_socket_addrs(target).ok().and_then(|mut a| a.next()) else {
+        return;
+    };
+    for _ in 0..n {
+        let hello = M::Hello {
+            session_id: util::random::<16>(),
+            timestamp: crate::clock::Clock::unix_secs(&crate::clock::SystemClock),
+            sender_eph: util::random::<32>(),
+            sender_id: util::random::<32>(),
+            recipient,
+            sig: [0u8; 64],
+        }
+        .encode();
+        let c0 = std::time::Instant::now();
+        if let Ok(mut s) = TcpStream::connect_timeout(&addr, Duration::from_secs(2)) {
+            let connect_us = u64::try_from(c0.elapsed().as_micros()).unwrap_or(u64::MAX);
+            let _ = s.set_nodelay(true);
+            let _ = s.set_read_timeout(Some(Duration::from_secs(2)));
+            let t = std::time::Instant::now();
+            if write_frame(&mut s, &hello).is_ok() && read_frame(&mut s).is_ok() {
+                let rtt = u64::try_from(t.elapsed().as_micros()).unwrap_or(u64::MAX);
+                emit(u64::try_from(t.duration_since(epoch).as_micros()).unwrap_or(u64::MAX), rtt, connect_us);
+            }
+        }
+        thread::sleep(gap);
     }
 }
