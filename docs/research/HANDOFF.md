@@ -7,12 +7,8 @@ everything after it is the detailed record. For research context, read `07-c1-ou
 ## Start here: state at the end of session 3 (2026-12-04)
 
 **Repository.** `main` is protected (PR required, `ci-success`, up to date, admins included, no force push or deletion).
-Session 3's work is in **PR #37** (`fix/transport-split-noise`): TransportSplit fix, two endpoint timing bugs, bench
-changes, test-5 evidence, C1 comparison table. The owner merges it or says "merge PR 37". `dev` was left untouched this
-session (the owner asked that `main`, `dev` and `operational-prototype` not be touched during branch cleanup, and a push to
-`dev` was refused by the session's safety check); `dev` is 0 commits ahead of `main`, so after #37 merges it can simply be
-reset to `main` by the owner, or a new working branch taken off `main`. Benches were started by `workflow_dispatch` on the PR
-branch instead of pushes to `dev`.
+Session 3's work was merged in **PR #37** (TransportSplit fix, two endpoint timing bugs, bench changes, test-5 evidence,
+C1 comparison table) and **PR #38** (main-only branch model). All old result branches were deleted by the owner. Since 2026-12-04 `main` is the only long-lived branch: `dev` and `operational-prototype` were fully contained in `main` and retired at the owner's request, and every workflow is started by hand on a branch off `main`.
 
 **What this session cannot do** (HTTP 403 from the session's GitHub proxy): delete branches, push or create tags, change
 settings. Do not work around this. Branch deletion: the agent checks, the owner runs one `git push origin --delete ...`.
@@ -41,7 +37,7 @@ WAN tests via Pinggy, labelled "via relay"; keep `docs/DEPLOYMENT_CHECKPOINT.md`
 6. C1 outline section 6 (comparison table) filled from `01-prior-art.md`.
 
 **Next, in order.**
-1. Owner reviews PR #37. Then #24 post-quantum (report to the owner was required before starting it): version field and
+1. #24 post-quantum (report to the owner was required before starting it): version field and
    negotiation, hybrid KEM, hybrid signatures; crate choice per `docs/PQ_PLAN.md`.
 2. #26 DoS, #22 real-WAN runs over Pinggy, #25 canary persistence, #23 padding. #21 stays open until an audit.
 3. Research: proofs for S1, S3b, S6; draft paper sections 1 to 3; manual proceedings search before any novelty claim.

@@ -3,15 +3,8 @@ name: Cross-layer study
 # Experiment 3 for docs/research: does a TCP-terminating relay leave a timing gap between the sender's TCP
 # connect time and its application round trip, with no trusted baseline, and can the relay hide it?
 # Results are published to a crosslayer-<run id>-j<jitter> branch.
+# Started by hand (workflow_dispatch) on a branch off main; there is no long-lived working branch.
 on:
-  push:
-    branches: [dev]
-    paths:
-      - ".github/workflows/crosslayer-study.yml"
-      - "testing/research/crosslayer_study.sh"
-      - "testing/research/crosslayer_analyze.py"
-      - "src/relay.rs"
-      - "src/main.rs"
   workflow_dispatch:
 
 permissions:
