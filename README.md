@@ -22,26 +22,19 @@ Normal secure transports encrypt data and authenticate the peer, then send. They
 
 1. Authenticate the receiver with a signed handshake pinned to its public identity.
 2. Send probes (plain probes, bait that looks like credentials, payload-shaped encrypted decoys) over one or several paths.
-3. Check the answers: MACs, duplicates, odd timing, canary touches, path diversity.
+3. Check the answers: MACs, duplicates, odd timing, canary touches, path diversity. Only security findings (alerts) can block release; loss, delay and other path-quality notes are reported but never block.
 4. Release the encrypted payload only if a configurable policy is satisfied. Otherwise withhold it, discard the keys, and retry with a fresh handshake, starting from another path.
 
 ```mermaid
 flowchart TD
-    A[Sender] --> B[Authenticated handshake<br/>pinned receiver identity]
-    B --> C[Verification probes]
-    C --> F[Active-tampering detection]
-    C --> G[Active decoys + canaries]
-    C --> H[Multi-path verification]
-    C --> I[Payload-like decoys]
-    F --> J{Policy satisfied?}
-    G --> J
-    H --> J
-    I --> J
-    J -->|yes| L[Release encrypted payload]
-    J -->|no| M[Withhold, close session, discard keys]
-    M --> N[Fresh handshake, next path]
-    N --> B
-    L --> P[Receiver authenticates and decrypts]
+    H["Handshake<br/>receiver key pinned"] --> P["Probe each path<br/>policy picks probes and decoys"]
+    P --> A["Security alerts<br/>tampering, forgery, replay, canary"]
+    P -.-> Q["Path-quality notes<br/>loss, delay, busy, TransportSplit<br/>reported, never block"]
+    A --> D{Policy met?}
+    D -->|yes| R["Release encrypted payload"]
+    R --> K["Receiver decrypts and acknowledges"]
+    D -->|no| W["Withhold, discard keys"]
+    W -->|"retry on next path (default 2)"| H
 ```
 
 ## The five mechanisms
@@ -50,9 +43,9 @@ Every mechanism is optional and switchable in a [policy file](policies/).
 
 | | Mechanism | What it does | Evidence strength |
 |---|---|---|---|
-| A | Active-tampering detection (config key `interception_detection`) | Authenticated probes; flags bad MACs, rejected probes, duplicate replies, timing outliers | Detects relays that modify, replay, forge or duplicate. Does not detect a relay that only forwards: timing cannot see a forwarder adding under about 1 ms at practical probe counts (see `docs/research/03-rtt-study.md` on the research branch) |
+| A | Active-tampering detection (config key `interception_detection`) | Authenticated probes; flags bad MACs, rejected probes, duplicate replies, timing outliers | Detects relays that modify, replay, forge or duplicate. Does not detect a relay that only forwards: timing cannot see a forwarder adding under about 1 ms at practical probe counts (`docs/research/03-rtt-study.md`). A relay that terminates TCP can be reported as a `TransportSplit` note (off by default, on in `paranoid`) |
 | B | Active decoy attraction | Plaintext bait with canary tokens, watched through a honeypot | Only fires if an attacker takes the bait |
-| C | Multi-path verification | Probes several paths; requires N verified paths with measured hop diversity | Diversity is only as good as the hop data you supply |
+| C | Multi-path verification | Probes several paths; requires N verified paths with enough hop diversity | Diversity is computed from the hops you declare, not measured |
 | D | Payload-like decoys | Encrypted decoys shaped like real traffic, keyed independently of the payload | Makes probe traffic hard to tell from payload by size and shape |
 | E | Canary session invalidation | A canary trigger withholds the payload and kills the session | Indicator of exposure, not proof of interception |
 
