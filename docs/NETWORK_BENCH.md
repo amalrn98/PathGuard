@@ -48,7 +48,7 @@ Reported but not asserted: false-positive rate on honest traffic, how each attac
 
 Definitions used in the reports:
 
-* **clean**: delivered with zero findings. **Not clean**: any other outcome of an honest send, including delivered with alerts.
+* **clean**: delivered with zero alerts (security findings). Path-quality notes (lost or slow probes, `Busy`, the TransportSplit diagnostic) are counted separately and do not make a send unclean. **Not clean**: any other outcome of an honest send, including delivered with alerts. Runs before 2026-12-03 (test-2) counted every finding as an alert.
 * **reached receiver**: the SHA-256 of the sent payload appears in the receiver's log of delivered payloads.
 
 ## Running it

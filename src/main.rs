@@ -90,7 +90,7 @@ fn cmd_matrix() {
         for n in names {
             let o = outcomes.iter().find(|o| o.scenario == scn.name && o.policy == n).expect("matrix is complete");
             leaked |= o.plaintext_leaked;
-            let alerts = o.report.as_ref().map_or(0, |r| r.findings.len());
+            let alerts = o.report.as_ref().map_or(0, |r| r.alerts());
             let mut c = o.status.to_string();
             if o.attempts > 1 {
                 c.push_str(&format!(" x{}", o.attempts));
@@ -104,7 +104,7 @@ fn cmd_matrix() {
     }
     println!();
     println!("xN = succeeded or ended after N attempts (fresh handshake and keys each time)");
-    println!("*  = delivered, but findings were recorded (alerts raised)");
+    println!("*  = delivered, but security findings were recorded (alerts raised); path-quality notes do not count");
     println!("payload plaintext ever visible to an on-path observer: {leaked}");
 }
 
@@ -288,12 +288,14 @@ fn cmd_send(args: &[String]) -> Result<ExitCode, String> {
     if let Some(r) = &report {
         println!("{}", r.render());
         println!(
-            "RESULT status={status} attempts={} released={} delivered={} findings={} score={:.2}",
+            "RESULT status={status} attempts={} released={} delivered={} findings={} score={:.2} alerts={} quality={}",
             r.attempts,
             r.released,
             r.delivered,
             r.findings.len(),
-            r.score
+            r.score,
+            r.alerts(),
+            r.quality_notes()
         );
     } else {
         println!("RESULT status={status}");

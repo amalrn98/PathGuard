@@ -46,6 +46,10 @@ pub struct Verification {
     pub max_suspicion_score: f64,
     /// Round-trip time z-score above which a timing finding is recorded.
     pub max_rtt_zscore: f64,
+    /// Diagnostic threshold in milliseconds: when the median gap between a path's request/reply time and
+    /// its TCP connect time reaches this value, a `TransportSplit` note is recorded (a relay that
+    /// terminates TCP produces such a gap). Never an alert. `0` turns the diagnostic off.
+    pub cross_layer_gap_ms: f64,
     /// Plaintext length of payload-like decoys.
     pub payload_like_len: u32,
     /// Let a failing secondary path be excluded instead of blocking release.
@@ -63,6 +67,7 @@ impl Default for Verification {
             min_path_diversity: 0.5,
             max_suspicion_score: 1.0,
             max_rtt_zscore: 4.0,
+            cross_layer_gap_ms: 5.0,
             payload_like_len: 256,
             tolerate_failed_secondary_paths: false,
             canary_required: false,
@@ -189,6 +194,9 @@ impl Policy {
         }
         if !v.max_rtt_zscore.is_finite() || v.max_rtt_zscore <= 0.0 {
             return bad("max_rtt_zscore must be positive");
+        }
+        if !v.cross_layer_gap_ms.is_finite() || v.cross_layer_gap_ms < 0.0 {
+            return bad("cross_layer_gap_ms must be a non-negative number (0 disables)");
         }
         if !(16..=MAX_PROBE_PLAINTEXT as u32).contains(&v.payload_like_len) {
             return bad("payload_like_len must be 16..=16384");

@@ -70,12 +70,50 @@ fn weak_timing_evidence_alone_does_not_withhold() {
     let r = o.report.as_ref().unwrap();
     assert!(r.findings.iter().any(|f| f.kind == pathguard::detect::FindingKind::TimingAnomaly));
     assert!(r.score < 1.0);
+    assert_eq!(r.alerts(), 0, "timing is a path-quality note, not an alert");
 }
 
 #[test]
 fn single_lost_probe_is_tolerated() {
     let o = find(&sim::matrix(), "lossy-link", "balanced").report.as_ref().unwrap().attempts;
     assert_eq!(o, 1);
+}
+
+/// Loss and delay alone must never raise an alert: an attacker who can only drop or delay packets
+/// could otherwise train users to ignore alerts (testing/test-2 measured 12 to 25% false alerts at 5%
+/// loss before findings were classified). They stay visible as path-quality notes.
+#[test]
+fn loss_and_latency_are_notes_not_alerts() {
+    let all = sim::matrix();
+    for scn in ["lossy-link", "latency-spike"] {
+        for pol in ["baseline", "balanced", "paranoid"] {
+            let o = find(&all, scn, pol);
+            assert!(o.delivered, "{scn}/{pol}");
+            let r = o.report.as_ref().unwrap();
+            assert_eq!(r.alerts(), 0, "{scn}/{pol} raised an alert");
+            assert_eq!(r.score, 0.0, "{scn}/{pol} moved the suspicion score");
+        }
+    }
+    let r = find(&all, "lossy-link", "balanced").report.as_ref().unwrap();
+    assert!(r.quality_notes() > 0, "the lost probe is still reported");
+}
+
+/// Every active attack in the matrix that is delivered (after moving to a clean path) still raises an alert.
+#[test]
+fn active_attacks_still_raise_alerts() {
+    let all = sim::matrix();
+    for scn in [
+        "mitm-one-path",
+        "tampered-hello-ack",
+        "forged-reply-mac",
+        "replayed-reply",
+        "rewritten-reply-ids",
+        "duplicate-replies",
+    ] {
+        let o = find(&all, scn, "balanced");
+        let r = o.report.as_ref().unwrap();
+        assert!(r.alerts() > 0, "{scn}: no alert");
+    }
 }
 
 #[test]

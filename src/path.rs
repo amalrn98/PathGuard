@@ -9,8 +9,13 @@ use std::time::Duration;
 pub struct PathResponse {
     /// Reply datagrams received. More than one means duplication.
     pub replies: Vec<Vec<u8>>,
-    /// Round-trip time.
+    /// Round-trip time of the request/reply exchange. For transports with a connection (TCP), the
+    /// connection set-up is not included: see `connect`.
     pub rtt: Duration,
+    /// Time to open the transport connection (TCP: SYN to SYN-ACK), if the transport has one. A relay
+    /// that terminates TCP answers the handshake itself, so this round trip ends at the relay while
+    /// `rtt` runs to the receiver.
+    pub connect: Option<Duration>,
 }
 
 /// Transport failure.

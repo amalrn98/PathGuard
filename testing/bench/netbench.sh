@@ -153,7 +153,9 @@ FLOOD_SENDS=${FLOOD_SENDS:-0}
 if [ "$FLOOD_SENDS" -gt 0 ] && [ "$NO_NETNS" != 1 ]; then
   for variant in nolimit perip; do
     port=9300; perip=0; [ "$variant" = perip ] && { port=9301; perip=64; }
-    $NSX_R "$PG" recv --identity "$OUT/receiver.key" --listen "0.0.0.0:$port" --allow-any --per-ip-hellos $perip --stats-secs 10 >> "$OUT/receiver.log" 2>&1 &
+    # Its own log file: sharing receiver.log with the main receiver let the main receiver's writes overwrite
+    # this one's lines (run 47131782284 lost a 'delivered' line that way and failed V3 spuriously).
+    $NSX_R "$PG" recv --identity "$OUT/receiver.key" --listen "0.0.0.0:$port" --allow-any --per-ip-hellos $perip --stats-secs 10 > "$OUT/receiver-flood-${variant}.log" 2>&1 &
     RP=$!; PIDS+=($RP)
     wait_port "$NSX_S" 10.10.3.2 $port
     dir="$OUT/cells/flood-${variant}_single_balanced"; mkdir -p "$dir"

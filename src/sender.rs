@@ -8,7 +8,7 @@
 use crate::canary::{CanaryError, CanaryIssuer, CanarySource, Honeypot};
 use crate::clock::{Clock, SystemClock};
 use crate::crypto::{self, derive_session_keys, sha256, Ephemeral, Identity, PublicIdentity, SessionKeys};
-use crate::detect::{score, summarize, Detector, Finding, FindingKind, Severity};
+use crate::detect::{security_score, summarize, Detector, Finding, FindingKind, Severity};
 use crate::handshake::{ack_input, hello_input, transcript};
 use crate::limits::MAX_PATHS;
 use crate::message::{Message, ProbeId, ProbeKind, RejectCode, SessionId};
@@ -39,8 +39,13 @@ pub struct PathReport {
     pub verified: bool,
     /// Excluded from the decision (failing secondary path, when tolerated).
     pub excluded: bool,
-    /// Mean round-trip time of valid probes in milliseconds.
+    /// Mean round-trip time of valid probes in milliseconds (request/reply only, connection set-up excluded).
     pub mean_rtt_ms: f64,
+    /// Median TCP connect time of valid probes in milliseconds, when the transport reports it.
+    pub median_connect_ms: Option<f64>,
+    /// Median of (request/reply time - connect time) over valid probes, in milliseconds. A large value is what
+    /// a relay terminating TCP produces; see `FindingKind::TransportSplit`.
+    pub median_gap_ms: Option<f64>,
 }
 
 /// Whether the canary source gave a trustworthy answer during a send.
@@ -104,6 +109,16 @@ impl SendReport {
     fn log(&mut self, msg: impl Into<String>) {
         self.audit.push(msg.into());
     }
+    /// Security findings across attempts (alerts). Path-quality findings are not counted.
+    pub fn alerts(&self) -> usize {
+        self.findings.iter().filter(|f| f.is_alert()).count()
+    }
+
+    /// Path-quality findings across attempts (loss, delay, busy, diagnostics).
+    pub fn quality_notes(&self) -> usize {
+        self.findings.len() - self.alerts()
+    }
+
     /// Multi-line text rendering for terminals.
     pub fn render(&self) -> String {
         let mut s = String::new();
@@ -113,19 +128,24 @@ impl SendReport {
         ));
         for p in &self.paths {
             s.push_str(&format!(
-                "  path {:<10} probes {}/{} verified={} excluded={} mean_rtt={:.1}ms\n",
+                "  path {:<10} probes {}/{} verified={} excluded={} mean_rtt={:.1}ms",
                 p.path, p.probes_ok, p.probes_sent, p.verified, p.excluded, p.mean_rtt_ms
             ));
+            if let (Some(c), Some(g)) = (p.median_connect_ms, p.median_gap_ms) {
+                s.push_str(&format!(" connect={c:.1}ms gap={g:.1}ms"));
+            }
+            s.push('\n');
         }
         if let Some(d) = self.diversity {
             s.push_str(&format!("  min pairwise path diversity: {d:.2}\n"));
         }
         s.push_str(&format!("  canary source: {:?}\n", self.canary_status));
         for (f, n) in summarize(&self.findings) {
+            let label = if f.is_alert() { "ALERT" } else { "note " };
             if n > 1 {
-                s.push_str(&format!("  finding (x{n}) {f}\n"));
+                s.push_str(&format!("  {label} (x{n}) {f}\n"));
             } else {
-                s.push_str(&format!("  finding {f}\n"));
+                s.push_str(&format!("  {label} {f}\n"));
             }
         }
         for r in &self.reasons {
@@ -187,6 +207,8 @@ impl std::error::Error for SendError {}
 
 enum HandshakeError {
     Busy,
+    /// The hello or its answer was lost: an availability event, not evidence of an active party.
+    Unreachable(String),
     Failed(String),
 }
 
@@ -428,8 +450,8 @@ impl Sender {
             sig,
         }
         .encode();
-        let resp = path.exchange(&req).map_err(|e| HandshakeError::from(format!("transport: {e}")))?;
-        let first = resp.replies.first().ok_or_else(|| HandshakeError::from("no reply to hello".to_string()))?;
+        let resp = path.exchange(&req).map_err(|e| HandshakeError::Unreachable(format!("transport: {e}")))?;
+        let first = resp.replies.first().ok_or_else(|| HandshakeError::Unreachable("no reply to hello".to_string()))?;
         match Message::decode(first) {
             Ok(Message::HelloAck { session_id: sid, recv_eph, recv_id, sig }) => {
                 if sid != session_id {
@@ -542,6 +564,8 @@ impl Sender {
         let intercept = self.policy.mechanisms.interception_detection;
         let (mut sent, mut ok) = (0u32, 0u32);
         let mut rtts: Vec<f64> = Vec::new();
+        let mut connects: Vec<f64> = Vec::new();
+        let mut gaps: Vec<f64> = Vec::new();
         let mut fs: Vec<Finding> = Vec::new();
         for i in 0..self.policy.verification.probes_per_path {
             let kind = kinds[i as usize % kinds.len()];
@@ -573,7 +597,13 @@ impl Sender {
                     match Self::check_reply(&resp.replies[0], session, &probe_id, seq, &content, &pid) {
                         None => {
                             ok += 1;
-                            rtts.push(resp.rtt.as_secs_f64() * 1000.0);
+                            let rtt_ms = resp.rtt.as_secs_f64() * 1000.0;
+                            rtts.push(rtt_ms);
+                            if let Some(c) = resp.connect {
+                                let c_ms = c.as_secs_f64() * 1000.0;
+                                connects.push(c_ms);
+                                gaps.push(rtt_ms - c_ms);
+                            }
                             if intercept {
                                 if let Some(f) = det.observe_rtt(&pid, resp.rtt) {
                                     fs.push(f);
@@ -585,8 +615,25 @@ impl Sender {
                 }
             }
         }
-        let critical = fs.iter().any(|f| f.severity == Severity::Critical);
+        let critical = fs.iter().any(|f| f.severity == Severity::Critical && f.is_alert());
         let mean = if rtts.is_empty() { 0.0 } else { rtts.iter().sum::<f64>() / rtts.len() as f64 };
+        let median_connect_ms = median(&mut connects);
+        let median_gap_ms = median(&mut gaps);
+        let threshold = self.policy.verification.cross_layer_gap_ms;
+        if let (Some(g), Some(c)) = (median_gap_ms, median_connect_ms) {
+            // Two or more probes, so one retransmitted reply cannot raise the note alone.
+            if threshold > 0.0 && gaps.len() >= 2 && g >= threshold {
+                fs.push(Finding::new(
+                    FindingKind::TransportSplit,
+                    Severity::Low,
+                    &pid,
+                    format!(
+                        "TCP handshake answered in {c:.1} ms but replies take {g:.1} ms longer: consistent with a relay \
+                         that terminates TCP (or a slow receiver); diagnostic only"
+                    ),
+                ));
+            }
+        }
         (
             PathReport {
                 path: pid,
@@ -595,6 +642,8 @@ impl Sender {
                 verified: sent > 0 && ok >= sent.div_ceil(2) && !critical,
                 excluded: false,
                 mean_rtt_ms: mean,
+                median_connect_ms,
+                median_gap_ms,
             },
             fs,
         )
@@ -611,18 +660,25 @@ impl Sender {
         let m = &self.policy.mechanisms;
         let tolerate = m.multipath && v.tolerate_failed_secondary_paths;
         for r in reports.iter_mut() {
-            let noisy = findings.iter().any(|f| f.path == r.path && f.severity >= Severity::Medium);
+            let noisy = findings.iter().any(|f| f.path == r.path && f.is_alert() && f.severity >= Severity::Medium);
             r.excluded = tolerate && r.path != primary_id && (!r.verified || noisy);
         }
         let excluded: HashSet<&str> = reports.iter().filter(|r| r.excluded).map(|r| r.path.as_str()).collect();
         let relevant: Vec<&Finding> = findings.iter().filter(|f| !excluded.contains(f.path.as_str())).collect();
-        let mut reasons: Vec<String> = summarize(relevant.iter().copied().filter(|f| f.severity == Severity::Critical))
-            .into_iter()
-            .map(
-                |(f, n)| if n > 1 { format!("critical finding (x{n}): {f}") } else { format!("critical finding: {f}") },
-            )
-            .collect();
-        let sc = score(relevant.iter().copied());
+        let mut reasons: Vec<String> =
+            summarize(relevant.iter().copied().filter(|f| f.severity == Severity::Critical && f.is_alert()))
+                .into_iter()
+                .map(
+                    |(f, n)| {
+                        if n > 1 {
+                            format!("critical finding (x{n}): {f}")
+                        } else {
+                            format!("critical finding: {f}")
+                        }
+                    },
+                )
+                .collect();
+        let sc = security_score(relevant.iter().copied());
         let any_critical = !reasons.is_empty();
         if !any_critical && sc > 0.0 && sc >= v.max_suspicion_score {
             reasons.push(format!("suspicion score {sc:.2} reached the limit {:.2}", v.max_suspicion_score));
@@ -733,6 +789,16 @@ impl Sender {
                     "hello answered Busy (unauthenticated)",
                 ));
                 return AttemptResult::Busy;
+            }
+            Err(HandshakeError::Unreachable(e)) => {
+                rep.log(format!("attempt {n}: hello got no answer on '{primary_id}': {e}"));
+                rep.findings.push(Finding::new(
+                    FindingKind::NoReply,
+                    Severity::Medium,
+                    &primary_id,
+                    format!("hello: {e}"),
+                ));
+                return AttemptResult::HandshakeFailed;
             }
             Err(HandshakeError::Failed(e)) => {
                 rep.log(format!("attempt {n}: handshake failed on '{primary_id}': {e}"));
@@ -892,4 +958,14 @@ impl Sender {
             AttemptResult::DeliveryUnconfirmed
         }
     }
+}
+
+/// Median of the values, or `None` when empty. Sorts in place.
+fn median(v: &mut [f64]) -> Option<f64> {
+    if v.is_empty() {
+        return None;
+    }
+    v.sort_by(|a, b| a.total_cmp(b));
+    let n = v.len();
+    Some(if n % 2 == 1 { v[n / 2] } else { (v[n / 2 - 1] + v[n / 2]) / 2.0 })
 }

@@ -107,7 +107,11 @@ impl SimPath {
             }
             _ => Message::Reject { code: crate::message::RejectCode::UnknownSession },
         };
-        PathResponse { replies: vec![reply.encode()], rtt: Duration::from_secs_f64(self.base_ms / 1000.0) }
+        PathResponse {
+            replies: vec![reply.encode()],
+            rtt: Duration::from_secs_f64(self.base_ms / 1000.0),
+            connect: None,
+        }
     }
 }
 
@@ -210,7 +214,7 @@ impl Path for SimPath {
         if tag == Some(TAG_PROBE) {
             self.last_reply = Some(genuine);
         }
-        Ok(PathResponse { replies, rtt: Duration::from_secs_f64(rtt_ms / 1000.0) })
+        Ok(PathResponse { replies, rtt: Duration::from_secs_f64(rtt_ms / 1000.0), connect: None })
     }
 }
 

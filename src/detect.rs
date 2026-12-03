@@ -2,6 +2,14 @@
 //!
 //! Findings are evidence, not verdicts. Hard cryptographic failures are
 //! `Critical`. Timing and duplication are weak signals and carry small weights.
+//!
+//! Every finding also has a [`FindingClass`]. **Security** findings need an active party: a MAC that
+//! does not verify, an altered probe, a duplicated frame, a touched canary. **Path-quality** findings
+//! are what loss, delay and congestion produce on their own: a lost probe, a slow reply, a `Busy`
+//! answer. Only security findings count as alerts and toward the suspicion score. This is deliberate:
+//! an attacker who can only drop or delay packets could otherwise raise alerts at will and train users
+//! to ignore them before a real attack. Loss still matters, through verification: a path whose probes
+//! mostly fail is not verified, and nothing is released over it.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -27,6 +35,15 @@ impl Severity {
             Severity::Critical => 100.0,
         }
     }
+}
+
+/// Whether a finding is evidence of an active party or only of a poor path.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FindingClass {
+    /// Needs an active party (or a key holder). Counts as an alert and toward the suspicion score.
+    Security,
+    /// Loss, delay, congestion or an outage can cause it alone. Reported, never an alert.
+    PathQuality,
 }
 
 /// What was observed.
@@ -59,6 +76,10 @@ pub enum FindingKind {
     PayloadUnacknowledged,
     /// The canary source could not be reached, or its answer was not authentic.
     CanarySourceFailure,
+    /// Diagnostic: the TCP handshake completes much sooner than the request/reply exchange, which is what
+    /// a relay that terminates TCP produces (docs/research/08-cross-layer-study.md). A relay that delays
+    /// its own handshake replies hides this, and a slow receiver can mimic it, so it is never an alert.
+    TransportSplit,
 }
 
 /// One observation.
@@ -79,6 +100,25 @@ impl Finding {
     pub fn new(kind: FindingKind, severity: Severity, path: &str, detail: impl Into<String>) -> Self {
         Self { kind, severity, path: path.to_string(), detail: detail.into() }
     }
+
+    /// Security evidence or path quality. A canary-source failure is security evidence only when it is
+    /// `Critical` (an untrusted answer, or an outage under `canary_required`).
+    pub fn class(&self) -> FindingClass {
+        match self.kind {
+            FindingKind::NoReply
+            | FindingKind::TimingAnomaly
+            | FindingKind::ReceiverBusy
+            | FindingKind::PayloadUnacknowledged
+            | FindingKind::TransportSplit => FindingClass::PathQuality,
+            FindingKind::CanarySourceFailure if self.severity < Severity::Critical => FindingClass::PathQuality,
+            _ => FindingClass::Security,
+        }
+    }
+
+    /// True for security evidence (an alert).
+    pub fn is_alert(&self) -> bool {
+        self.class() == FindingClass::Security
+    }
 }
 
 impl fmt::Display for Finding {
@@ -90,6 +130,12 @@ impl fmt::Display for Finding {
 /// Sum of finding weights.
 pub fn score<'a>(findings: impl IntoIterator<Item = &'a Finding>) -> f64 {
     findings.into_iter().fold(0.0, |acc, f| acc + f.severity.weight())
+}
+
+/// Sum of the weights of security findings only. This is the suspicion score the sender compares with
+/// `max_suspicion_score`; path-quality findings never move it.
+pub fn security_score<'a>(findings: impl IntoIterator<Item = &'a Finding>) -> f64 {
+    score(findings.into_iter().filter(|f| f.is_alert()))
 }
 
 /// Collapse repeated findings of the same kind on the same path, keeping the
@@ -182,6 +228,47 @@ mod tests {
     #[test]
     fn empty_score_is_positive_zero() {
         assert!(score(&[]).is_sign_positive());
+    }
+
+    #[test]
+    fn loss_delay_and_busy_are_path_quality_not_alerts() {
+        let q = [
+            FindingKind::NoReply,
+            FindingKind::TimingAnomaly,
+            FindingKind::ReceiverBusy,
+            FindingKind::PayloadUnacknowledged,
+            FindingKind::TransportSplit,
+        ];
+        for k in q {
+            assert!(!Finding::new(k, Severity::Medium, "p", "").is_alert(), "{k:?}");
+        }
+        let s = [
+            FindingKind::ReplyAuthFailure,
+            FindingKind::MalformedReply,
+            FindingKind::ProbeRejected,
+            FindingKind::DuplicateReply,
+            FindingKind::CanaryTriggered,
+            FindingKind::PayloadRejected,
+            FindingKind::PayloadAckInvalid,
+            FindingKind::HandshakeFailure,
+        ];
+        for k in s {
+            assert!(Finding::new(k, Severity::Medium, "p", "").is_alert(), "{k:?}");
+        }
+        // A canary-source outage is quality unless the policy made it blocking (Critical).
+        assert!(!Finding::new(FindingKind::CanarySourceFailure, Severity::Medium, "s", "").is_alert());
+        assert!(Finding::new(FindingKind::CanarySourceFailure, Severity::Critical, "s", "").is_alert());
+    }
+
+    #[test]
+    fn security_score_ignores_path_quality() {
+        let f = vec![
+            Finding::new(FindingKind::NoReply, Severity::Medium, "p", ""),
+            Finding::new(FindingKind::NoReply, Severity::Medium, "p", ""),
+            Finding::new(FindingKind::TimingAnomaly, Severity::Low, "p", ""),
+            Finding::new(FindingKind::DuplicateReply, Severity::Medium, "p", ""),
+        ];
+        assert!((security_score(&f) - 0.5).abs() < 1e-9);
     }
 
     #[test]

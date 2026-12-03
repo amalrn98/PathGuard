@@ -10,6 +10,8 @@ import csv, json, math, os, re, statistics, sys
 from collections import defaultdict
 
 COLS = "profile mode topo policy i exit status attempts findings score wall_ms sha".split()
+# Columns added 2026-12-03. Older results have only COLS; for them alerts = findings and quality = split = 0.
+COLS_V2 = COLS + "alerts quality split".split()
 
 
 def wilson(k, n, z=1.96):
@@ -28,6 +30,7 @@ def pct(k, n):
 
 def pctci(k, n):
     lo, hi = wilson(k, n)
+    lo, hi = max(0.0, lo), min(1.0, hi)
     return f"{pct(k, n)} [{100 * lo:.1f}, {100 * hi:.1f}]"
 
 
@@ -40,9 +43,8 @@ def load(root):
         env = open(os.path.join(pdir, "environment.txt")).read() if os.path.exists(os.path.join(pdir, "environment.txt")) else ""
         meta[profile] = env.strip().splitlines()
         delivered = set()
-        rl = os.path.join(pdir, "receiver.log")
-        if os.path.exists(rl):
-            for line in open(rl, errors="replace"):
+        for rl in sorted(f for f in os.listdir(pdir) if f.startswith("receiver") and f.endswith(".log")):
+            for line in open(os.path.join(pdir, rl), errors="replace"):
                 m = re.search(r" delivered n=\d+ bytes=\d+ sha256=([0-9a-f]{64})", line)
                 if m:
                     delivered.add(m.group(1))
@@ -52,10 +54,13 @@ def load(root):
             if not os.path.exists(f):
                 continue
             for r in csv.reader(open(f)):
-                if len(r) != len(COLS):
+                if len(r) == len(COLS_V2):
+                    d = dict(zip(COLS_V2, r))
+                elif len(r) == len(COLS):
+                    d = dict(zip(COLS, r), alerts=r[8], quality="0", split="0")
+                else:
                     continue
-                d = dict(zip(COLS, r))
-                for k in ("attempts", "findings", "wall_ms", "i", "exit"):
+                for k in ("attempts", "findings", "wall_ms", "i", "exit", "alerts", "quality", "split"):
                     d[k] = int(d[k])
                 d["score"] = float(d["score"])
                 d["reached"] = d["sha"] in delivered
@@ -114,8 +119,10 @@ def main():
         out["cells"].append(dict(
             profile=key[0], mode=key[1], topology=key[2], policy=key[3], n=n,
             delivered=c(lambda r: r["status"] == "delivered"),
-            delivered_clean=c(lambda r: r["status"] == "delivered" and r["findings"] == 0),
-            delivered_with_alerts=c(lambda r: r["status"] == "delivered" and r["findings"] > 0),
+            delivered_clean=c(lambda r: r["status"] == "delivered" and r["alerts"] == 0),
+            delivered_with_alerts=c(lambda r: r["status"] == "delivered" and r["alerts"] > 0),
+            delivered_with_quality_notes=c(lambda r: r["status"] == "delivered" and r["quality"] > 0),
+            transport_split_noted=c(lambda r: r["split"] > 0),
             withheld=c(lambda r: r["status"] == "withheld"),
             unconfirmed=c(lambda r: r["status"] == "unconfirmed"),
             handshake_failed=c(lambda r: r["status"] == "handshake-failed"),
@@ -134,19 +141,24 @@ def main():
     for p, n, ok, d in invariants:
         md.append(f"| {p} | {n} | {'PASS' if ok else '**FAIL**'} | {d} |")
     md += ["", "## False positives on an honest path (relay forwards unchanged)", "",
-           "A send counts as *clean* when it was delivered with zero findings. *Not clean* is any other outcome. 95% Wilson interval in brackets.", "",
-           "| profile | topology | policy | n | delivered | clean | not clean (rate) | withheld | unconfirmed | handshake failed | mean attempts | p50 ms | p95 ms | note |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+           "A send counts as *clean* when it was delivered with zero alerts (security findings). Path-quality notes (loss, delay, busy, transport split) do not make a send unclean; they are counted separately. *Not clean* is any other outcome. 95% Wilson interval in brackets.", "",
+           "| profile | topology | policy | n | delivered | clean | not clean (rate) | delivered with quality notes | withheld | unconfirmed | handshake failed | mean attempts | p50 ms | p95 ms | note |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for c in out["cells"]:
         if c["mode"] == "transparent":
             nc = c["n"] - c["delivered_clean"]
-            lo, hi = wilson(nc, c["n"])
-            md.append(f"| {c['profile']} | {c['topology']} | {c['policy']} | {c['n']} | {c['delivered']} | {c['delivered_clean']} | {pct(nc, c['n'])} [{100*lo:.1f}, {100*hi:.1f}] | {c['withheld']} | {c['unconfirmed']} | {c['handshake_failed']} | {c['mean_attempts']} | {c['wall_ms_p50']} | {c['wall_ms_p95']} | {by_design(c['policy'], c['topology'])} |")
+            md.append(f"| {c['profile']} | {c['topology']} | {c['policy']} | {c['n']} | {c['delivered']} | {c['delivered_clean']} | {pctci(nc, c['n'])} | {c['delivered_with_quality_notes']} | {c['withheld']} | {c['unconfirmed']} | {c['handshake_failed']} | {c['mean_attempts']} | {c['wall_ms_p50']} | {c['wall_ms_p95']} | {by_design(c['policy'], c['topology'])} |")
     md += ["", "## Behaviour under each relay attack", "",
-           "`reached receiver` is ground truth from the receiver log (payload hash seen by the application). `alerts` = delivered with at least one finding.", "",
-           "| profile | relay mode | topology | policy | n | reached receiver | delivered clean | delivered with alerts | withheld | unconfirmed | handshake failed | mean attempts | note |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+           "`reached receiver` is ground truth from the receiver log (payload hash seen by the application). `alerts` = delivered with at least one security finding. `split noted` = the sender recorded a TransportSplit diagnostic (all relay modes here terminate TCP, so this is a detection rate; on the flood stage's direct link it is a false-positive rate).", "",
+           "| profile | relay mode | topology | policy | n | reached receiver | delivered clean | delivered with alerts | withheld | unconfirmed | handshake failed | split noted | mean attempts | note |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for c in out["cells"]:
         if c["mode"] != "transparent":
-            md.append(f"| {c['profile']} | {c['mode']} | {c['topology']} | {c['policy']} | {c['n']} | {pct(c['reached_receiver'], c['n'])} | {pct(c['delivered_clean'], c['n'])} | {pct(c['delivered_with_alerts'], c['n'])} | {pct(c['withheld'], c['n'])} | {pct(c['unconfirmed'], c['n'])} | {pct(c['handshake_failed'], c['n'])} | {c['mean_attempts']} | {by_design(c['policy'], c['topology'])} |")
+            md.append(f"| {c['profile']} | {c['mode']} | {c['topology']} | {c['policy']} | {c['n']} | {pct(c['reached_receiver'], c['n'])} | {pct(c['delivered_clean'], c['n'])} | {pct(c['delivered_with_alerts'], c['n'])} | {pct(c['withheld'], c['n'])} | {pct(c['unconfirmed'], c['n'])} | {pct(c['handshake_failed'], c['n'])} | {pct(c['transport_split_noted'], c['n'])} | {c['mean_attempts']} | {by_design(c['policy'], c['topology'])} |")
+    md += ["", "## TransportSplit diagnostic on honest traffic", "",
+           "Honest cells go through the test relay, which terminates TCP, so a note there is correct. The flood stage's honest sender uses a direct link with no relay, so a note there is a false positive.", "",
+           "| profile | cell | n | split noted |", "|---|---|---|---|"]
+    for c in out["cells"]:
+        if c["mode"] == "transparent" or c["mode"].startswith("flood"):
+            md.append(f"| {c['profile']} | {c['mode']} {c['topology']} {c['policy']} | {c['n']} | {pct(c['transport_split_noted'], c['n'])} |")
     open(prefix + ".md", "w").write("\n".join(md) + "\n")
     failed = [i for i in invariants if not i[2]]
     print(f"{len(rows)} sends, {len(invariants)} invariant checks, {len(failed)} failed")

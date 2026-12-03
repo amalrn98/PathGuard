@@ -33,17 +33,41 @@ Out of scope: compromise of either endpoint, theft of private keys, denial of se
 | Abandoned or exhausted sessions | Absolute session lifetime, session caps, fail-closed capacity | Resource bound |
 | Handshake flood | Per-source-IP hello limit in the transport, then a global fixed-window limit in the receiver | Mitigation only, see below |
 | Tampering with probes or replies | Probe and reply MACs | Cryptographic detection |
-| Packet duplication | Duplicate reply finding | Heuristic, weak |
-| Timing manipulation | RTT baseline z-score | Heuristic, weak |
+| Packet duplication | Duplicate reply finding (frame-level, so TCP retransmission cannot cause it) | Heuristic, weak; an alert |
+| Timing manipulation | RTT baseline z-score | Path-quality note only, never an alert (see Alert classes) |
+| Relay that terminates TCP | TransportSplit diagnostic: connect time against request/reply time | Diagnostic only; evaded by a relay that delays its own handshake replies |
 | Snooping | Canary tokens in bait, honeypot polling | Fires only if the attacker acts on it |
 | Single bad path | Multi-path verification and retry on another path | Depends on real path independence |
 | Session exposure | Close, key discard, fresh handshake on retry | Procedural |
+
+## Alert classes
+
+Every finding is either **security evidence** or a **path-quality note** (`Finding::class()`).
+
+* Security evidence needs an active party or a key holder: a MAC or signature that does not verify, an altered or
+  unparseable reply, a rejected probe or payload, a duplicated reply frame, a touched canary, an untrusted canary answer.
+  Only these are alerts, and only these count toward `max_suspicion_score`.
+* Path-quality notes are what loss, delay and congestion produce without any attacker: a lost probe or hello, a slow
+  reply, an unacknowledged payload, a `Busy` answer, a canary-source outage, the TransportSplit diagnostic.
+
+Why: the network bench measured 12 to 25% false alerts (balanced) and about 50% (paranoid, multi-path) at 5% packet loss
+when every finding counted (`assets/tests/test-2/`). An attacker who can only drop or delay packets could then raise
+alerts at will and teach users to ignore them before a real attack. With the split, dropping and delaying can still
+deny service (a path whose probes mostly fail is not verified, and nothing is released over it), but they cannot
+produce an alert. Dropping probes is not detectable as an attack in any case: on its own it looks exactly like loss.
 
 ## Relay attacks
 
 A relay forwards the handshake and every probe unchanged. All MACs verify, because the real receiver produced them. PathGuard cannot, and does not claim to, detect this. The relay still cannot read or alter the payload: it has no ephemeral secret, so it cannot derive the session keys. The only observable effect is extra latency, which is indistinguishable from a slow route. The scenario `passive-relay` encodes this expectation and its test asserts both facts.
 
 Measured limit (research branch `research/endpoint-path-evidence`, `docs/research/03-rtt-study.md`): with a kernel IP forwarder in a network namespace, 90% detection at about 1% false positives needed an added round trip of about 0.5 ms at 0.5 ms RTT jitter and about 1 ms at 1.6 ms jitter, with 100 probes. PathGuard sends a few probes per path and keeps no trusted baseline, so its timing check should be read as a sanity check, not as relay detection. The name `interception_detection` in policy files is kept for compatibility; the property it provides is detection of active tampering.
+
+A relay that **terminates TCP** (a user-space proxy) is different: it answers the TCP handshake itself, so the sender's connect
+time ends at the relay while its request/reply time runs to the receiver. The sender records the median gap per path and adds a
+`TransportSplit` note when it reaches `cross_layer_gap_ms` (default 5 ms). In the research measurement (`docs/research/08-cross-layer-study.md`)
+this caught a non-adaptive TCP-terminating relay with five probes in five of six conditions. It is a **diagnostic, never an alert**:
+a relay that delays its own SYN-ACKs removes the gap completely (0 of 6 in the same study), a relay next to the receiver leaves only a
+small gap, and a slow receiver can produce a gap with no relay at all. Kernel-level forwarders that do not terminate TCP leave no gap.
 
 ## Time of check, time of use
 
