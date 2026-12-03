@@ -1,0 +1,2 @@
+1796320373 flood target=10.10.2.2:9301 rate=400/s secs=30 (TEST TOOL)
+1796320404 flood-result sent=1691 busy=1475 other_reject=198 no_answer=18

@@ -1,0 +1,69 @@
+1796313239 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=drop-probes:30 (TEST TOOL)
+1796313240 relay-event action=drop kind=Probe
+1796313240 relay-event action=drop kind=Probe
+1796313241 relay-event action=drop kind=Probe
+1796313242 relay-event action=drop kind=Probe
+1796313242 relay-event action=drop kind=Probe
+1796313243 relay-event action=drop kind=Probe
+1796313244 relay-event action=drop kind=Probe
+1796313244 relay-stats requests=41 forwarded=33 altered=7
+1796313245 relay-event action=drop kind=Probe
+1796313245 relay-event action=drop kind=Probe
+1796313246 relay-event action=drop kind=Probe
+1796313246 relay-event action=drop kind=Probe
+1796313247 relay-event action=drop kind=Probe
+1796313247 relay-event action=drop kind=Probe
+1796313247 relay-event action=drop kind=Probe
+1796313247 relay-event action=drop kind=Probe
+1796313247 relay-event action=drop kind=Probe
+1796313247 relay-event action=drop kind=Probe
+1796313249 relay-stats requests=84 forwarded=67 altered=17
+1796313250 relay-event action=drop kind=Probe
+1796313250 relay-event action=drop kind=Probe
+1796313250 relay-event action=drop kind=Probe
+1796313251 relay-event action=drop kind=Probe
+1796313251 relay-event action=drop kind=Probe
+1796313251 relay-event action=drop kind=Probe
+1796313252 relay-event action=drop kind=Probe
+1796313253 relay-event action=drop kind=Probe
+1796313253 relay-event action=drop kind=Probe
+1796313254 relay-event action=drop kind=Probe
+1796313254 relay-event action=drop kind=Probe
+1796313254 relay-stats requests=125 forwarded=97 altered=28
+1796313254 relay-event action=drop kind=Probe
+1796313255 relay-event action=drop kind=Probe
+1796313255 relay-event action=drop kind=Probe
+1796313256 relay-event action=drop kind=Probe
+1796313256 relay-event action=drop kind=Probe
+1796313257 relay-event action=drop kind=Probe
+1796313259 relay-event action=drop kind=Probe
+1796313259 relay-event action=drop kind=Probe
+1796313259 relay-stats requests=168 forwarded=130 altered=36
+1796313260 relay-event action=drop kind=Probe
+1796313260 relay-event action=drop kind=Probe
+1796313260 relay-event action=drop kind=Probe
+1796313261 relay-event action=drop kind=Probe
+1796313262 relay-event action=drop kind=Probe
+1796313262 relay-event action=drop kind=Probe
+1796313264 relay-event action=drop kind=Probe
+1796313264 relay-event action=drop kind=Probe
+1796313264 relay-stats requests=204 forwarded=160 altered=44
+1796313265 relay-event action=drop kind=Probe
+1796313265 relay-event action=drop kind=Probe
+1796313266 relay-event action=drop kind=Probe
+1796313268 relay-event action=drop kind=Probe
+1796313268 relay-event action=drop kind=Probe
+1796313269 relay-event action=drop kind=Probe
+1796313269 relay-event action=drop kind=Probe
+1796313269 relay-event action=drop kind=Probe
+1796313269 relay-stats requests=239 forwarded=186 altered=52
+1796313270 relay-event action=drop kind=Probe
+1796313271 relay-event action=drop kind=Probe
+1796313273 relay-event action=drop kind=Probe
+1796313273 relay-event action=drop kind=Probe
+1796313273 relay-event action=drop kind=Probe
+1796313273 relay-event action=drop kind=Probe
+1796313274 relay-stats requests=279 forwarded=221 altered=58
+1796313275 relay-event action=drop kind=Probe
+1796313275 relay-event action=drop kind=Probe
+1796313275 relay-event action=drop kind=Probe

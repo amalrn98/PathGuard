@@ -1,0 +1,2 @@
+1796311984 flood target=10.10.2.2:9300 rate=400/s secs=30 (TEST TOOL)
+1796312014 flood-result sent=12000 busy=11059 other_reject=941 no_answer=0

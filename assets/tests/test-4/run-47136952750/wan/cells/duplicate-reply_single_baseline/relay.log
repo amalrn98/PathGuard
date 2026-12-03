@@ -1,0 +1,5 @@
+1796313398 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=duplicate-reply (TEST TOOL)
+1796313403 relay-stats requests=23 forwarded=22 altered=0
+1796313408 relay-stats requests=50 forwarded=50 altered=0
+1796313413 relay-stats requests=77 forwarded=77 altered=0
+1796313418 relay-stats requests=104 forwarded=104 altered=0

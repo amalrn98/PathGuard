@@ -1,0 +1,5 @@
+1796314741 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=replay-probe-reply (TEST TOOL)
+1796314746 relay-stats requests=21 forwarded=20 altered=0
+1796314751 relay-stats requests=48 forwarded=47 altered=0
+1796314756 relay-stats requests=69 forwarded=69 altered=0
+1796314761 relay-stats requests=105 forwarded=105 altered=0

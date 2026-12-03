@@ -1,0 +1,11 @@
+1796311192 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=transparent (TEST TOOL)
+1796311197 relay-stats requests=23 forwarded=23 altered=0
+1796311202 relay-stats requests=49 forwarded=48 altered=0
+1796311207 relay-stats requests=76 forwarded=75 altered=0
+1796311212 relay-stats requests=97 forwarded=97 altered=0
+1796311217 relay-stats requests=122 forwarded=121 altered=0
+1796311222 relay-stats requests=134 forwarded=132 altered=0
+1796311227 relay-stats requests=154 forwarded=154 altered=0
+1796311232 relay-stats requests=176 forwarded=175 altered=0
+1796311237 relay-stats requests=199 forwarded=199 altered=0
+1796311242 relay-stats requests=226 forwarded=226 altered=0

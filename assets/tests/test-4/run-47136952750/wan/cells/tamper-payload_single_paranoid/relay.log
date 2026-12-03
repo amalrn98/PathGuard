@@ -1,0 +1,15 @@
+1796311524 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=tamper-payload (TEST TOOL)
+1796311529 relay-stats requests=54 forwarded=52 altered=0
+1796311534 relay-stats requests=104 forwarded=104 altered=0
+1796311539 relay-stats requests=157 forwarded=156 altered=0
+1796311544 relay-stats requests=202 forwarded=201 altered=0
+1796311549 relay-stats requests=254 forwarded=254 altered=0
+1796311554 relay-stats requests=308 forwarded=308 altered=0
+1796311559 relay-stats requests=349 forwarded=348 altered=0
+1796311564 relay-stats requests=407 forwarded=407 altered=0
+1796311569 relay-stats requests=458 forwarded=457 altered=0
+1796311574 relay-stats requests=515 forwarded=515 altered=0
+1796311579 relay-stats requests=570 forwarded=570 altered=0
+1796311584 relay-stats requests=623 forwarded=623 altered=0
+1796311589 relay-stats requests=672 forwarded=672 altered=0
+1796311594 relay-stats requests=711 forwarded=710 altered=0

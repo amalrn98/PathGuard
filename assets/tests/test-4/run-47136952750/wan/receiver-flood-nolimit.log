@@ -1,0 +1,19 @@
+public identity: c6e5e96ffe810d58d2079b12ca270014c4650251b1ae97aaf741e21b7e902c9a
+fingerprint:     442bb8d4817fe92e
+1796315401 listening 0.0.0.0:9300
+1796315411 stats sessions=0 delivered_waiting=0 ReceiverStats { rejected_unauthorized: 0, rejected_stale: 0, rejected_replayed_hello: 0, rejected_rate_limited: 941, rejected_capacity: 0, sessions_expired: 0 }
+1796315412 delivered n=1 bytes=70 sha256=c9a52dea25b6cf661c5a12c5c039e2dfacbbc501a8d246b9f877de4137dd53c2
+1796315413 delivered n=2 bytes=70 sha256=473a858fdbdab94b351ef2b09cef5e401ff37c7df03855da6e9a5c59b24ec818
+1796315421 stats sessions=0 delivered_waiting=0 ReceiverStats { rejected_unauthorized: 0, rejected_stale: 0, rejected_replayed_hello: 0, rejected_rate_limited: 1914, rejected_capacity: 0, sessions_expired: 0 }
+1796315422 delivered n=3 bytes=70 sha256=dafd9322ff5595c784cced8cc09a4cbb913977c1fd2012b5a9e8b7d388e049d7
+1796315423 delivered n=4 bytes=70 sha256=0d109983cb17f9c0a349df9f9367a55190e6809b3ef9cdfa55d72106624b7ac0
+1796315424 delivered n=5 bytes=70 sha256=1012af02fd98c06047ba4963e94adf3645502e64e6dbae3d0cbe13457a0e35e5
+1796315431 stats sessions=0 delivered_waiting=0 ReceiverStats { rejected_unauthorized: 0, rejected_stale: 0, rejected_replayed_hello: 0, rejected_rate_limited: 2844, rejected_capacity: 0, sessions_expired: 0 }
+1796315432 delivered n=6 bytes=70 sha256=61f1b6d791d707ea3ee35b3ef080c43629c15eb9d3757ddf97961ab8b0904684
+1796315434 delivered n=7 bytes=70 sha256=d14193c90e5e02330a42e5dc0000c66a91a5acd417647c9390c39391c10d04ee
+1796315435 delivered n=8 bytes=70 sha256=cfb902720e2efd1521fa61ab1630b78a12396f4ec76deea015a551bc4374e95c
+1796315437 delivered n=9 bytes=70 sha256=00fc9cfb1e73fcd74be59ac52a8980f327caad1df92cedb440b241e8538b24e0
+1796315438 delivered n=10 bytes=70 sha256=7337293c114f88b45943bf1cd2d01fb315490128b60e25fb304a836b16da74df
+1796315439 delivered n=11 bytes=70 sha256=07ca315bf81781c1fb59f1be1f5163b5ca692de5d22883e0f11a7fd57cac553c
+1796315440 delivered n=12 bytes=70 sha256=a00333d7b3935a0dbfba72e24d339ee626aec0a5141ba68e78bed2545ecee317
+1796315441 delivered n=13 bytes=70 sha256=89e9f1a3585e31e3169fef05f2717b993ed9201c8714cbb93cf1595de3c2cbcc

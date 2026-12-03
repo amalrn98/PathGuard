@@ -1,0 +1,4 @@
+1796312238 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=forge-reply (TEST TOOL)
+1796312243 relay-stats requests=47 forwarded=47 altered=0
+1796312248 relay-stats requests=85 forwarded=84 altered=0
+1796312253 relay-stats requests=120 forwarded=120 altered=0

@@ -33,10 +33,9 @@ Merging a PR may be stopped by the session's safety check unless the owner names
 1. Bench run 47131782284: **done**, archived as `assets/tests/test-3/` (flood stage: per-IP limit gives 100% honest
    delivery under a single-source flood; V3 failures traced to the shared-log harness bug). Replicates
    `crosslayer-47136952637` and `rtt-study-47136952797` archived under `assets/research-runs/`.
-2. Bench run **47136952750** (on `dev`, after the alert-class fix): clean and wan profiles done at 23:25 IST, lossy still running.
-   Archive as `assets/tests/test-4/` when it finishes. Results so far: all invariants pass (V3 included, so the log fix works);
-   honest false alerts at 0.5% loss fell from 3.7% (balanced) and 10% (paranoid multi-path) in test-3 to **0%**. The lossy
-   profile is the key number (test-2 and test-3: 12 to 28% balanced, about 50% paranoid).
+2. Bench run 47136952750: **done**, archived as `assets/tests/test-4/`. All invariants pass. Honest false alerts 0% in wan and
+   lossy for every policy (were up to 49.5%); attacks still withheld. TransportSplit false notes on the direct link: 7.5 to 35%
+   (wan), 20 to 60% (lossy); missed on clean because the relay adds only about 2 ms.
 3. **New finding to act on: TransportSplit false positives on jittery paths.** On the flood stage's direct link (no relay),
    the diagnostic fired on 7.5% (flood-nolimit) and 35% (flood-perip) of wan sends, 0% on clean. Causes: a fixed 5 ms threshold
    is below the gap noise of a path with 5 ms jitter per direction (connect and request/reply each cross two jittered queues),
@@ -46,8 +45,8 @@ Merging a PR may be stopped by the session's safety check unless the owner names
 4. Also expected and by design: `drop-probes` no longer raises alerts (dropping looks exactly like loss); it still prevents
    release when most probes fail.
 5. Result branches still on GitHub after archiving: `bench-results-47131782284-*`, `crosslayer-47136952637-*`,
-   `rtt-study-47136952797-*` (archived, can be deleted) and `bench-results-47136952750-*` (archive first). Give the owner one
-   list including the older 31 plus `fix/issues-18-27`, `handoff-session-2` and `assets-test-3` (merged PR branches).
+   `rtt-study-47136952797-*` and `bench-results-47136952750-*`: all archived, can be deleted. The owner was given one list
+   (session 2 end). "Automatically delete head branches" is on since 2026-12-03, so merged PR branches go by themselves.
 
 **Open issues and order of work** (status comment on each):
 1. #24 post-quantum: version field and negotiation first, then hybrid KEM, then hybrid signatures; check crate status

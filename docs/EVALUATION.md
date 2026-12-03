@@ -15,7 +15,7 @@ PathGuard makes a claim that has to be tested: do decoys, canaries and multi-pat
 | Metric | Status |
 |---|---|
 | Active-tampering detection rate | Simulated scenarios, and network bench `assets/tests/test-2/` (40 sends per attack cell) |
-| False-positive rate | Measured in network namespaces with netem (`assets/tests/test-2/`): 0% clean; 1 to 4% at 0.5% loss (balanced); 12 to 25% at 5% loss (balanced), about 50% (paranoid, multi-path). Not measured on real WANs |
+| False-positive rate | Measured in network namespaces with netem. Before the alert classes (`assets/tests/test-2/`, `test-3/`): up to 25% at 5% loss (balanced), about 50% (paranoid, multi-path). After (`assets/tests/test-4/`): 0% honest false alerts in every profile and policy. Not measured on real WANs yet |
 | Authentication failure detection | Covered by tests |
 | Added latency | Bench medians only (`assets/tests/test-2/`): about 20 ms clean, 1 s at 0.5% loss, 2.6 s at 5% loss for a balanced send. Not measured on real networks |
 | Bandwidth overhead | Not measured. Probes per path are configurable |
