@@ -61,4 +61,8 @@ clean 0.04 ms (2.08 ms on loopback before the accept fix).
 
 Each timing probe is its own TCP connection. With the diagnostic off (`cross_layer_gap_ms = 0`) no timing probes are sent
 and latency is as before. Recomputed on the split stage, 6 samples with z = 4 give 0% (wan) and 2% (lossy) false notes, so a
-smaller default would cost little accuracy; the choice is left to the owner.
+smaller default would cost little accuracy.
+
+**Owner decision (2026-12-04):** the diagnostic is off by default (`baseline`, `balanced`) and on with 10 samples in
+`paranoid`. The `balanced` rows above measure the setting switched on; with the shipped `balanced` policy no timing probes
+are sent and latency is as in test-4.

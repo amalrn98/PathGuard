@@ -69,7 +69,9 @@ time ends at the relay while its request/reply time runs to the receiver. The se
 `TransportSplit` note when the median gap reaches `max(cross_layer_gap_ms, cross_layer_z` standard errors of the median`)`,
 from at least `cross_layer_min_probes` samples (defaults 5 ms, z = 4, 10 samples; timing probes top up the ordinary probes and
 look the same on the wire). Scaling to the measured spread replaced a fixed 5 ms threshold that gave 7.5 to 60% false notes on
-jittery direct links (`assets/tests/test-4/`). In the research measurement (`docs/research/08-cross-layer-study.md`)
+jittery direct links (`assets/tests/test-4/`). **Off by default** in `baseline` and `balanced`, on in `paranoid`: its timing
+probes about double send latency (`assets/tests/test-5/`), which is too high a price for a note that a careful relay can
+remove. Turn it on in a policy file with `cross_layer_gap_ms = 5.0`. In the research measurement (`docs/research/08-cross-layer-study.md`)
 this caught a non-adaptive TCP-terminating relay with five probes in five of six conditions. It is a **diagnostic, never an alert**:
 a relay that delays its own SYN-ACKs removes the gap completely (0 of 6 in the same study), a relay next to the receiver leaves only a
 small gap, and a slow receiver can produce a gap with no relay at all. Kernel-level forwarders that do not terminate TCP leave no gap.

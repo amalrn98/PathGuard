@@ -24,7 +24,7 @@ once PR #37 merges: `bench-results-47180138931-clean-*`, `bench-results-47183850
 
 **Owner decisions** (unchanged from session 2): two tracks, research first; zero cost, GitHub Actions only, owner on a
 phone; post-quantum hybrid before the wire freeze (`docs/PQ_PLAN.md`); TransportSplit is a diagnostic, never an alert;
-loss and delay never alert; NLnet NGI Zero proposal to draft (deadline 3 January 2027); label stays "research prototype";
+loss and delay never alert; TransportSplit off by default, on in `paranoid` (session 3, latency cost); NLnet NGI Zero proposal to draft (deadline 3 January 2027); label stays "research prototype";
 WAN tests via Pinggy, labelled "via relay"; keep `docs/DEPLOYMENT_CHECKPOINT.md` current.
 
 **Session 3 results.**

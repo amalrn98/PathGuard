@@ -20,7 +20,8 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
   deviation of the gaps, and only with at least `cross_layer_min_probes` samples. New policy settings `cross_layer_min_probes`
   (default 10) and `cross_layer_z` (default 4); `cross_layer_gap_ms` is now the floor. When `probes_per_path` is smaller,
   timing probes (built like ordinary probes) top up the samples; their loss is ignored and they do not count toward
-  verification or the RTT detector. Reason: 7.5 to 60% false notes on direct links with 5 to 8 ms jitter in test-4.
+  verification or the RTT detector. The diagnostic is now **off by default** (`cross_layer_gap_ms = 0` in `baseline` and
+  `balanced`) and on in `paranoid` (5 ms), because the timing probes about double send latency (test-5). Reason for the change: 7.5 to 60% false notes on direct links with 5 to 8 ms jitter in test-4.
   `PathReport` gains `gap_spread_ms`, `split_threshold_ms`, `gap_samples_ms`, `connect_samples_ms`; new
   `sender::transport_split_test`. The CLI prints one `PATHSTAT` line per path.
 - Fixed: the receiver and the test relay accepted connections by polling every 2 ms, which delayed each request by up to 2 ms

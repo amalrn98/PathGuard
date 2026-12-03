@@ -23,7 +23,7 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 | Active-tampering detection (tampered, forged, replayed, duplicated replies; payload tampering) | Done, measured | `assets/tests/test-2/` |
 | Loss and delay never raise alerts (alert-fatigue resistance) | Done; 0% honest false alerts at 0.5% and 5% loss (were up to 49.5%) | `assets/tests/test-4/` |
 | Single-source hello flood | Mitigated: per-IP limit, 100% honest delivery under flood | `assets/tests/test-3/` |
-| TransportSplit diagnostic (TCP-terminating relay) | Fixed (PR #37): threshold scaled to measured jitter, 10 samples; two endpoint timing bugs fixed (2 ms polling accept, two-segment frames). Direct-link false notes 0% on wan (were 7.5 to 35%), 0 to 2.5% on lossy (were 20 to 60%); relay noted 100% on wan, 81 to 92% on lossy; costs about 2x send latency while on; a relay adding under the 5 ms floor (clean) is not noted | `assets/tests/test-5/`, `docs/research/08` |
+| TransportSplit diagnostic (TCP-terminating relay) | Fixed (PR #37): threshold scaled to measured jitter, 10 samples; two endpoint timing bugs fixed (2 ms polling accept, two-segment frames). Direct-link false notes 0% on wan (were 7.5 to 35%), 0 to 2.5% on lossy (were 20 to 60%); relay noted 100% on wan, 81 to 92% on lossy; costs about 2x send latency while on, so it is off by default and on in `paranoid` (owner decision 2026-12-04); a relay adding under the 5 ms floor (clean) is not noted | `assets/tests/test-5/`, `docs/research/08` |
 | Canary service | Works, single instance, in memory | `docs/CANARY_SERVICE.md` |
 | CI: tests on MSRV and stable, lint, audit, fuzz build, pinned actions; `main` protected | Done | `docs/CI.md`, issue #19 closed |
 | Real-network testing | Free WAN path found (Pinggy tunnel, via relay); runs not yet done | `.github/workflows/wan-probe.yml` |
@@ -85,5 +85,6 @@ workflow's paths cancels that workflow's run in progress, so avoid pushing code 
   "via relay". Oracle Cloud's free VMs were declined because signup needs a card.
 - Post-quantum hybrid before the wire-format freeze, not as a later migration.
 - Loss and delay must never produce alerts.
+- TransportSplit diagnostic off by default, on in `paranoid` (latency cost; 2026-12-04).
 - Claims stay as narrow as the evidence; no novelty claims without a documented prior-art comparison.
 - The maturity label changes only by the owner's decision.

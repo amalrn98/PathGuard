@@ -51,6 +51,8 @@ pub struct Verification {
     /// note is recorded when the median of (request/reply time - connect time) reaches
     /// `max(cross_layer_gap_ms, cross_layer_z * standard error of that median)`, the standard error
     /// being estimated from the spread of the measured gaps. Never an alert. `0` turns the diagnostic off.
+    /// Off by default (on in `paranoid` at 5 ms): its timing probes about double send latency (test-5), and it
+    /// only catches a relay that does not know about the check.
     pub cross_layer_gap_ms: f64,
     /// Gap samples needed before the diagnostic decides. When `probes_per_path` is smaller, extra
     /// timing probes (indistinguishable from ordinary probes) are sent; their loss is ignored and they
@@ -75,7 +77,7 @@ impl Default for Verification {
             min_path_diversity: 0.5,
             max_suspicion_score: 1.0,
             max_rtt_zscore: 4.0,
-            cross_layer_gap_ms: 5.0,
+            cross_layer_gap_ms: 0.0,
             cross_layer_min_probes: 10,
             cross_layer_z: 4.0,
             payload_like_len: 256,
@@ -160,6 +162,7 @@ impl Policy {
             verification: Verification {
                 probes_per_path: 4,
                 min_verified_paths: 2,
+                cross_layer_gap_ms: 5.0,
                 tolerate_failed_secondary_paths: true,
                 canary_required: true,
                 ..Verification::default()

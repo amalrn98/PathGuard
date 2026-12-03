@@ -214,8 +214,13 @@ fn tcp_terminating_relay_is_reported_as_a_transport_split_note() {
     use pathguard::detect::FindingKind;
     let rig = start_receiver();
     let (relay_addr, _relay) = start_relay(rig.addr, RelayMode::Delay(30));
+    // Off by default in balanced; switched on here as a user would in a policy file.
+    let mut on = Policy::balanced();
+    on.verification.cross_layer_gap_ms = 5.0;
+    assert_eq!(Policy::balanced().verification.cross_layer_gap_ms, 0.0);
+    assert_eq!(Policy::paranoid().verification.cross_layer_gap_ms, 5.0);
     let mut paths = vec![path("r", relay_addr, &["x"])];
-    let report = Sender::new(Identity::generate(), rig.public, Policy::balanced())
+    let report = Sender::new(Identity::generate(), rig.public, on.clone())
         .send(b"through a slow relay", &mut paths)
         .expect("delivered");
     let split: Vec<_> = report.findings.iter().filter(|f| f.kind == FindingKind::TransportSplit).collect();
@@ -227,7 +232,7 @@ fn tcp_terminating_relay_is_reported_as_a_transport_split_note() {
     // Timing probes top the gap samples up to cross_layer_min_probes but do not count toward verification.
     assert_eq!((p.probes_sent, p.probes_ok), (3, 3));
     assert_eq!(p.gap_samples_ms.len(), Policy::balanced().verification.cross_layer_min_probes as usize);
-    assert!(p.split_threshold_ms.unwrap() >= Policy::balanced().verification.cross_layer_gap_ms);
+    assert!(p.split_threshold_ms.unwrap() >= 5.0);
 
     // Diagnostic off: no timing probes, no decision.
     let mut off = Policy::balanced();
@@ -240,8 +245,7 @@ fn tcp_terminating_relay_is_reported_as_a_transport_split_note() {
 
     // Direct to the receiver, the gap is only the receiver's processing time.
     let mut direct = vec![path("d", rig.addr, &["y"])];
-    let report =
-        Sender::new(Identity::generate(), rig.public, Policy::balanced()).send(b"direct", &mut direct).unwrap();
+    let report = Sender::new(Identity::generate(), rig.public, on).send(b"direct", &mut direct).unwrap();
     let g = report.paths[0].median_gap_ms.unwrap();
     assert!(g < 25.0, "direct gap {g} ms");
 }
