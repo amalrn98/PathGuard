@@ -1,0 +1,75 @@
+# Experiment 1: how small a relay delay can timing detect?
+
+Run 47110662166 on GitHub Actions (ubuntu-latest). The commit and kernel are recorded in each `environment.txt`.
+Raw samples, reports and console logs are in `testing/research/results/rtt-study-47110662166/`.
+Script: `testing/research/rtt_study.sh`. Analysis: `testing/research/rtt_analyze.py`.
+
+## Question
+
+Statement S2 in `02-assumption-map.md` says detecting a delay-adding relay is a statistical problem with
+a hard limit. This experiment measures where that limit falls for a relay that is a kernel IP forwarder
+(it changes no bytes and does no user-space work), at three jitter levels.
+
+## Setup
+
+- Three network namespaces: sender, forwarder, receiver. The relay path crosses two veth links. A direct link exists for reference.
+- Base one-way delay 5 ms per link. netem normal-distributed jitter of 0.2, 1 and 3 ms per egress queue.
+  Measured RTT standard deviation on the honest path: about 0.5, 1.6 and 4.8 ms.
+- Added relay RTT swept over 0, 50, 100, 250, 500, 1000, 2000 and 5000 microseconds by raising the forwarder's egress delay.
+- Each sample is one request/reply exchange on a fresh TCP connection (the timer starts after connect). There are 1000 samples per
+  condition, collected in 10 interleaved rounds of 100 so slow drift affects all conditions equally.
+- The honest reference is the relay path with 0 added delay. Thresholds are set on one half of that reference at about 1% false
+  positives and evaluated on the other half. Windows of 5 to 100 samples are drawn by bootstrap. Four window statistics are tested:
+  mean, median, minimum and 10th percentile.
+
+## Result
+
+Smallest added RTT, in microseconds, with detection of at least 90% at about 1% false positives. "none" means no tested delay reached 90%.
+
+| jitter (RTT sd) | statistic | 10 probes | 50 probes | 100 probes |
+|---|---|---|---|---|
+| 0.2 ms (0.5 ms) | mean | 1000 | 500 | 500 |
+| 0.2 ms | min | 1000 | 1000 | 1000 |
+| 1 ms (1.6 ms) | mean | 2000 | 2000 | 1000 |
+| 1 ms | min | 5000 | 5000 | 2000 |
+| 3 ms (4.8 ms) | mean | none | 5000 | 2000 |
+| 3 ms | min | none | none | none |
+
+Full tables with confidence intervals are in the `report-j*.md` files.
+
+## Reading
+
+1. A forwarder that adds 50 to 100 microseconds, roughly what an in-path device in the same facility adds, is not detectable at
+   any jitter level tested with 100 probes. At 1 ms jitter and 100 probes, 100 microseconds is detected about 2% of the time against a 1% false positive rate.
+2. Detection scales as predicted: the required delay is proportional to jitter and inversely proportional to the square root of the number of probes.
+   For a Gaussian mean test the probes needed are about ((z_alpha + z_beta) * sigma / d)^2. With alpha = 1%, beta = 10%, sigma = 1.6 ms and
+   d = 100 microseconds that is about 3,300 probes, and about 13,000 for d = 50 microseconds. This is a back-of-envelope figure under a Gaussian assumption, not a measured one.
+3. The minimum-RTT statistic, which is robust to queueing, did worse than the mean here. That is a property of the jitter model: netem draws
+   symmetric noise, so the minimum discards information. On real paths with heavy-tailed queueing the order may reverse. This experiment does
+   not settle it.
+4. Real timing is correlated across samples (shared queues, route changes). The bootstrap assumes it is not. Performance on real paths
+   should be expected to be worse than these numbers.
+
+## What this does and does not show
+
+It supports S2 in one controlled setting: against a relay that adds well under a millisecond, endpoint timing has essentially no power at
+practical probe counts. It says nothing about relays that add several milliseconds or a geographic detour. ICRP reports clean separation
+for such a detour on real Internet paths, and this result is consistent with that.
+
+Limits: one machine class, synthetic jitter, added delay split evenly between directions, and 1000 samples per condition. The condition
+medians therefore have a standard error of roughly 50 to 150 microseconds at the jitter levels tested. Rows for added delay at or below
+250 microseconds are not reliably ordered, and the non-monotone 50 versus 100 microsecond rows at 1 ms jitter reflect that.
+Not tested: heavy-tailed cross-traffic, wireless links, NAT or VPN, and an adversary who adapts to the test.
+
+## Consequence for PathGuard
+
+The existing `max_rtt_zscore` check on a few probes per path cannot detect a transparent forwarder. Timing evidence is meaningful only for
+relays and detours that add about the path's own jitter or more, and then only with a trusted baseline (S3). The current implementation
+sends too few probes per path for any of the detection rates above and does not maintain a baseline. The documentation should say so,
+and the policy names should not imply otherwise.
+
+## Side finding
+
+An earlier local run showed that the user-space test relay used for the tamper experiments adds about 2 ms by itself, even with no configured delay.
+It is therefore easy to detect by timing and is not a model of a strong transparent relay. Results from that relay should not be read as
+evidence about timing detection of real forwarders.
