@@ -126,7 +126,23 @@ assert!(report.delivered);
 println!("{}", report.render());                // full audit trail
 ```
 
-To use real networks, implement the [`Path`](src/path.rs) trait (one request/response route to the receiver) and run a [`Receiver`](src/receiver.rs) behind your transport. Real transports (QUIC, UDP) are on the [roadmap](docs/ROADMAP.md).
+To use your own transport, implement the [`Path`](src/path.rs) trait (one request/response route to the receiver) and run a [`Receiver`](src/receiver.rs) behind it. A TCP transport ships in [`src/transport.rs`](src/transport.rs). UDP and QUIC are on the [roadmap](docs/ROADMAP.md).
+
+## Run it over TCP
+
+```bash
+# receiver host: create an identity, then listen. It prints the public identity.
+pathguard keygen receiver.key
+pathguard recv --identity receiver.key --listen 0.0.0.0:9100 --allow-any
+
+# sender host: verify the paths, then send. Several --path flags give multi-path verification.
+pathguard send --receiver <PUBLIC_IDENTITY_HEX> \
+  --path direct=203.0.113.10:9100@as64500,ix-a \
+  --path other=198.51.100.7:9100@as64501,ix-b \
+  --policy paranoid --message "hello"
+```
+
+`send` exits 0 on delivery, 3 if the policy withheld the payload, 4 if the payload was sent but not acknowledged, 5 if the receiver could not be authenticated. `--allow-any` is for tests: use `--allow-sender <HEX>` to restrict who may send. `pathguard relay` is a **test tool** that plays a hostile on-path node, see the [network bench](docs/NETWORK_BENCH.md).
 
 ## Policy
 
@@ -201,6 +217,8 @@ src/
   multipath.rs   path diversity
   policy.rs      TOML policy, presets, validation
   path.rs        transport trait
+  transport.rs   TCP framing, TcpPath, receiver server
+  relay.rs       test-only hostile or faulty on-path relay
   sim.rs         deterministic network and adversary simulator
   main.rs        CLI
 tests/           protocol properties and the scenario matrix
@@ -218,6 +236,7 @@ policies/        example policies
 * [Architecture](docs/ARCHITECTURE.md)
 * [Evaluation plan and current results](docs/EVALUATION.md)
 * [Testing and fuzzing](docs/TESTING.md)
+* [Network bench](docs/NETWORK_BENCH.md)
 * [Archived validation runs](testing/README.md) (test 1: live-network validation, 2026-12-02)
 * [CI and branch protection](docs/CI.md)
 * [Roadmap](docs/ROADMAP.md)
