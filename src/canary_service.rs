@@ -44,6 +44,11 @@ use std::time::Duration;
 const MAX_HEAD: usize = 16 * 1024;
 const MAX_BODY: usize = 256 * 1024;
 const MAX_TOKENS_PER_REQUEST: usize = 4096;
+/// Tokens per `GET /events` request. The token list travels in the request line, which must fit in
+/// `MAX_HEAD` together with the method, nonce, path and headers (512 bytes reserved for those). At 34-byte
+/// tokens plus a comma this is 453. Bigger sets are split into several authenticated polls (issue #18:
+/// a 4096-token poll used to build a 143 KB request line and fail with 431).
+const MAX_TOKENS_PER_POLL: usize = (MAX_HEAD - 512) / (crate::canary::TOKEN_LEN + 1);
 const MAX_RESPONSE: usize = 1 << 20;
 
 /// Service settings.
@@ -522,7 +527,7 @@ impl CanarySource for RemoteCanary {
         let mut sorted: Vec<String> = tokens.iter().cloned().collect();
         sorted.sort();
         let mut all = Vec::new();
-        for chunk in sorted.chunks(MAX_TOKENS_PER_REQUEST) {
+        for chunk in sorted.chunks(MAX_TOKENS_PER_POLL) {
             let nonce = util::hex(&util::random::<16>());
             let req = format!(
                 "GET /events?nonce={nonce}&tokens={} HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n\r\n",

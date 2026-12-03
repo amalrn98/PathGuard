@@ -70,6 +70,7 @@ A touch after release cannot undo a delivery. `Sender::collect_late_events()` po
 ## Limits
 
 * The HTTP server is deliberately small (standard library only, 64 concurrent connections, 3 s timeouts, 16 KiB head, 256 KiB body). Put it behind a real proxy for anything public.
+* Token limits: at most 4,096 tokens per registration (POST body) and per poll on the service side. `RemoteCanary` polls in batches of 453 tokens so the `GET /events` request line stays under the 16 KiB head limit; a request that still exceeds it gets `431`. Tested at 500, 1,024 and 4,096 tokens (`tests/canary_service.rs`).
 * The reporting key is symmetric and shared by the service and every sender it serves. Rotate it by deploying a new key to both sides.
 * The service is a single instance with in-memory state. A restart forgets registrations and events.
 * The service sees every touch from anyone who finds the bait, including scanners. A hit is a signal to investigate, not a verdict.

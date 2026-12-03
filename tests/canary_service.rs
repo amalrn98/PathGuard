@@ -408,3 +408,24 @@ fn wrong_reporting_key_is_reported_as_untrusted_not_as_a_clean_path() {
     assert!(matches!(remote.register(&[token(1)]), Err(CanaryError::Untrusted(_))));
     let _ = Honeypot::new();
 }
+
+/// Issue #18: large token sets must be polled in batches whose request line fits the service's header
+/// limit. Registers N tokens, touches one, and expects exactly that hit back through the real socket.
+#[test]
+fn large_token_sets_poll_within_http_limits() {
+    let clock = ManualClock::new(1_700_000_000);
+    for n in [500usize, 1024, 4096] {
+        let svc = start(ServiceConfig::new(KEY), clock.clone());
+        let remote = RemoteCanary::new(svc.addr.clone(), KEY, Arc::new(clock.clone()));
+        let tokens: Vec<String> = (0..n as u32)
+            .map(|i| format!("pg-canary-{}", util::hex(&[&i.to_be_bytes()[..], &[7u8; 8]].concat())))
+            .collect();
+        remote.register(&tokens).expect("register");
+        let touched = &tokens[n - 1];
+        assert_eq!(get(&svc.addr, &format!("/c/{touched}")).0, 200);
+        let set: HashSet<String> = tokens.iter().cloned().collect();
+        let hits = remote.poll(&set).unwrap_or_else(|e| panic!("poll of {n} tokens failed: {e}"));
+        assert_eq!(hits.len(), 1, "{n} tokens");
+        assert_eq!(&hits[0].token, touched);
+    }
+}
