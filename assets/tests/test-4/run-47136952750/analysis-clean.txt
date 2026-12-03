@@ -1,0 +1,6 @@
+3560 sends, 5 invariant checks, 0 failed
+PASS [clean] V1 receiver delivered only payloads this bench sent: 0 stray of 2133 delivered
+PASS [clean] V2 payload altered by the relay never reaches the application: 0 reached of 360 sends
+PASS [clean] V3 sender reports delivered only if the receiver really has the payload: 0 mismatches of 2133 delivered
+PASS [clean] V4 payload plaintext never appears in packet captures: 0 of 72 captured cells contain the marker; positive control hits=1
+PASS [clean] V5 no harness errors (sender process failed to report): 0 errors

@@ -55,6 +55,8 @@ when every finding counted (`assets/tests/test-2/`). An attacker who can only dr
 alerts at will and teach users to ignore them before a real attack. With the split, dropping and delaying can still
 deny service (a path whose probes mostly fail is not verified, and nothing is released over it), but they cannot
 produce an alert. Dropping probes is not detectable as an attack in any case: on its own it looks exactly like loss.
+Measured after the change (`assets/tests/test-4/`): 0% honest false alerts at 0.5% and 5% loss in every policy, while
+tampered, forged and replayed replies are still withheld 100%.
 
 ## Relay attacks
 

@@ -1,0 +1,94 @@
+profile=wan netem='delay 20ms 5ms loss 0.5%' N=40 parallel=2 no_netns=0
+date_utc=2026-12-03T15:19:14Z
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+rustc=rustc 1.97.0 (2d8144b78 2026-07-07)
+pathguard 0.1.0
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+pg-s0@if5        UP             10.10.1.1/24 fe80::6001:bdff:feb3:e72b/64 
+pg-s1@if9        UP             10.10.3.1/24 fe80::3825:cff:fe4b:436c/64 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+pg-m0@if6        UP             10.10.1.2/24 fe80::2017:8dff:fe97:191f/64 
+pg-m1@if7        UP             10.10.2.1/24 fe80::34d7:c7ff:fe1c:b45a/64 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+pg-r0@if8        UP             10.10.2.2/24 fe80::144b:98ff:fea9:9312/64 
+pg-r1@if10       UP             10.10.3.2/24 fe80::4ec:aff:fe43:4cc9/64 
+control_marker_hits=1
+cell transparent_single_baseline done: 40 sends
+cell transparent_single_balanced done: 40 sends
+cell transparent_single_paranoid done: 40 sends
+cell transparent_multi_baseline done: 40 sends
+cell transparent_multi_balanced done: 40 sends
+cell transparent_multi_paranoid done: 40 sends
+cell transparent_multi-shared_baseline done: 40 sends
+cell transparent_multi-shared_balanced done: 40 sends
+cell transparent_multi-shared_paranoid done: 40 sends
+cell tamper-payload_single_baseline done: 40 sends
+cell tamper-payload_single_balanced done: 40 sends
+cell tamper-payload_single_paranoid done: 40 sends
+cell tamper-payload_multi_baseline done: 40 sends
+cell tamper-payload_multi_balanced done: 40 sends
+cell tamper-payload_multi_paranoid done: 40 sends
+cell tamper-payload_multi-shared_baseline done: 40 sends
+cell tamper-payload_multi-shared_balanced done: 40 sends
+cell tamper-payload_multi-shared_paranoid done: 40 sends
+cell tamper-probe_single_baseline done: 40 sends
+cell tamper-probe_single_balanced done: 40 sends
+cell tamper-probe_single_paranoid done: 40 sends
+cell tamper-probe_multi_baseline done: 40 sends
+cell tamper-probe_multi_balanced done: 40 sends
+cell tamper-probe_multi_paranoid done: 40 sends
+cell tamper-probe_multi-shared_baseline done: 40 sends
+cell tamper-probe_multi-shared_balanced done: 40 sends
+cell tamper-probe_multi-shared_paranoid done: 40 sends
+cell forge-reply_single_baseline done: 40 sends
+cell forge-reply_single_balanced done: 40 sends
+cell forge-reply_single_paranoid done: 40 sends
+cell forge-reply_multi_baseline done: 40 sends
+cell forge-reply_multi_balanced done: 40 sends
+cell forge-reply_multi_paranoid done: 40 sends
+cell forge-reply_multi-shared_baseline done: 40 sends
+cell forge-reply_multi-shared_balanced done: 40 sends
+cell forge-reply_multi-shared_paranoid done: 40 sends
+cell replay-probe-reply_single_baseline done: 40 sends
+cell replay-probe-reply_single_balanced done: 40 sends
+cell replay-probe-reply_single_paranoid done: 40 sends
+cell replay-probe-reply_multi_baseline done: 40 sends
+cell replay-probe-reply_multi_balanced done: 40 sends
+cell replay-probe-reply_multi_paranoid done: 40 sends
+cell replay-probe-reply_multi-shared_baseline done: 40 sends
+cell replay-probe-reply_multi-shared_balanced done: 40 sends
+cell replay-probe-reply_multi-shared_paranoid done: 40 sends
+cell drop-probes-30_single_baseline done: 40 sends
+cell drop-probes-30_single_balanced done: 40 sends
+cell drop-probes-30_single_paranoid done: 40 sends
+cell drop-probes-30_multi_baseline done: 40 sends
+cell drop-probes-30_multi_balanced done: 40 sends
+cell drop-probes-30_multi_paranoid done: 40 sends
+cell drop-probes-30_multi-shared_baseline done: 40 sends
+cell drop-probes-30_multi-shared_balanced done: 40 sends
+cell drop-probes-30_multi-shared_paranoid done: 40 sends
+cell duplicate-reply_single_baseline done: 40 sends
+cell duplicate-reply_single_balanced done: 40 sends
+cell duplicate-reply_single_paranoid done: 40 sends
+cell duplicate-reply_multi_baseline done: 40 sends
+cell duplicate-reply_multi_balanced done: 40 sends
+cell duplicate-reply_multi_paranoid done: 40 sends
+cell duplicate-reply_multi-shared_baseline done: 40 sends
+cell duplicate-reply_multi-shared_balanced done: 40 sends
+cell duplicate-reply_multi-shared_paranoid done: 40 sends
+cell delay-200_single_baseline done: 40 sends
+cell delay-200_single_balanced done: 40 sends
+cell delay-200_single_paranoid done: 40 sends
+cell delay-200_multi_baseline done: 40 sends
+cell delay-200_multi_balanced done: 40 sends
+cell delay-200_multi_paranoid done: 40 sends
+cell delay-200_multi-shared_baseline done: 40 sends
+cell delay-200_multi-shared_balanced done: 40 sends
+cell delay-200_multi-shared_paranoid done: 40 sends
+cell extra_single_balanced done: 150 sends
+cell extra_single_paranoid done: 150 sends
+cell extra_multi_balanced done: 150 sends
+cell extra_multi_paranoid done: 150 sends
+cell flood-nolimit done: 40 honest sends during flood; 1796315432 flood-result sent=3545 busy=2774 other_reject=771 no_answer=0
+cell flood-perip done: 40 honest sends during flood; 1796315472 flood-result sent=3514 busy=3317 other_reject=197 no_answer=0
+bench done profile=wan

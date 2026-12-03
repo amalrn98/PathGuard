@@ -1,0 +1,43 @@
+1796313292 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=drop-probes:30 (TEST TOOL)
+1796313293 relay-event action=drop kind=Probe
+1796313293 relay-event action=drop kind=Probe
+1796313293 relay-event action=drop kind=Probe
+1796313293 relay-event action=drop kind=Probe
+1796313294 relay-event action=drop kind=Probe
+1796313295 relay-event action=drop kind=Probe
+1796313295 relay-event action=drop kind=Probe
+1796313295 relay-event action=drop kind=Probe
+1796313296 relay-event action=drop kind=Probe
+1796313297 relay-stats requests=49 forwarded=39 altered=9
+1796313297 relay-event action=drop kind=Probe
+1796313297 relay-event action=drop kind=Probe
+1796313299 relay-event action=drop kind=Probe
+1796313299 relay-event action=drop kind=Probe
+1796313300 relay-event action=drop kind=Probe
+1796313302 relay-stats requests=94 forwarded=80 altered=14
+1796313303 relay-event action=drop kind=Probe
+1796313303 relay-event action=drop kind=Probe
+1796313305 relay-event action=drop kind=Probe
+1796313305 relay-event action=drop kind=Probe
+1796313306 relay-event action=drop kind=Probe
+1796313306 relay-event action=drop kind=Probe
+1796313307 relay-stats requests=139 forwarded=118 altered=20
+1796313307 relay-event action=drop kind=Probe
+1796313307 relay-event action=drop kind=Probe
+1796313308 relay-event action=drop kind=Probe
+1796313308 relay-event action=drop kind=Probe
+1796313309 relay-event action=drop kind=Probe
+1796313309 relay-event action=drop kind=Probe
+1796313310 relay-event action=drop kind=Probe
+1796313310 relay-event action=drop kind=Probe
+1796313310 relay-event action=drop kind=Probe
+1796313311 relay-event action=drop kind=Probe
+1796313311 relay-event action=drop kind=Probe
+1796313312 relay-stats requests=195 forwarded=164 altered=31
+1796313312 relay-event action=drop kind=Probe
+1796313312 relay-event action=drop kind=Probe
+1796313313 relay-event action=drop kind=Probe
+1796313313 relay-event action=drop kind=Probe
+1796313314 relay-event action=drop kind=Probe
+1796313314 relay-event action=drop kind=Probe
+1796313315 relay-event action=drop kind=Probe

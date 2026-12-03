@@ -1,0 +1,9 @@
+1796316953 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=duplicate-reply (TEST TOOL)
+1796316958 relay-stats requests=5 forwarded=5 altered=0
+1796316963 relay-stats requests=24 forwarded=24 altered=0
+1796316968 relay-stats requests=34 forwarded=33 altered=0
+1796316973 relay-stats requests=48 forwarded=48 altered=0
+1796316978 relay-stats requests=66 forwarded=66 altered=0
+1796316983 relay-stats requests=82 forwarded=81 altered=0
+1796316988 relay-stats requests=95 forwarded=95 altered=0
+1796316993 relay-stats requests=111 forwarded=110 altered=0

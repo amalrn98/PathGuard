@@ -21,9 +21,9 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 | TCP transport, `pathguard recv` / `send` | Done | `tests/tcp_transport.rs`, issue #20 closed |
 | Safety invariants under clean, 0.5% and 5% loss (no altered payload delivered, no plaintext on the wire) | Passing | `assets/tests/test-2/`, `test-3/` |
 | Active-tampering detection (tampered, forged, replayed, duplicated replies; payload tampering) | Done, measured | `assets/tests/test-2/` |
-| Loss and delay never raise alerts (alert-fatigue resistance) | Done; wan profile 0% false alerts, lossy pending | PR #31; test-4 in progress |
+| Loss and delay never raise alerts (alert-fatigue resistance) | Done; 0% honest false alerts at 0.5% and 5% loss (were up to 49.5%) | `assets/tests/test-4/` |
 | Single-source hello flood | Mitigated: per-IP limit, 100% honest delivery under flood | `assets/tests/test-3/` |
-| TransportSplit diagnostic (TCP-terminating relay) | Shipped as a note; **too noisy on jittery paths**, fix next | `docs/research/08`, HANDOFF |
+| TransportSplit diagnostic (TCP-terminating relay) | Shipped as a note; **too noisy on jittery paths** (20 to 60% false notes on a lossy direct link), fix next | `assets/tests/test-4/`, `docs/research/08` |
 | Canary service | Works, single instance, in memory | `docs/CANARY_SERVICE.md` |
 | CI: tests on MSRV and stable, lint, audit, fuzz build, pinned actions; `main` protected | Done | `docs/CI.md`, issue #19 closed |
 | Real-network testing | Free WAN path found (Pinggy tunnel, via relay); runs not yet done | `.github/workflows/wan-probe.yml` |

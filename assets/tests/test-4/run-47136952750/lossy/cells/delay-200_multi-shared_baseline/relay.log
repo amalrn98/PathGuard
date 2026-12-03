@@ -1,0 +1,10 @@
+1796318526 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=delay:200 (TEST TOOL)
+1796318531 relay-stats requests=9 forwarded=9 altered=0
+1796318536 relay-stats requests=27 forwarded=25 altered=0
+1796318541 relay-stats requests=44 forwarded=42 altered=0
+1796318546 relay-stats requests=60 forwarded=58 altered=0
+1796318551 relay-stats requests=71 forwarded=70 altered=0
+1796318556 relay-stats requests=86 forwarded=84 altered=0
+1796318561 relay-stats requests=96 forwarded=95 altered=0
+1796318566 relay-stats requests=112 forwarded=111 altered=0
+1796318571 relay-stats requests=120 forwarded=120 altered=0

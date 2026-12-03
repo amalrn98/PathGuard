@@ -1,0 +1,8 @@
+1796316006 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=drop-probes:30 (TEST TOOL)
+1796316011 relay-stats requests=23 forwarded=22 altered=0
+1796316016 relay-stats requests=41 forwarded=39 altered=0
+1796316021 relay-stats requests=58 forwarded=58 altered=0
+1796316026 relay-stats requests=81 forwarded=81 altered=0
+1796316031 relay-stats requests=92 forwarded=92 altered=0
+1796316036 relay-stats requests=110 forwarded=110 altered=0
+1796316041 relay-stats requests=120 forwarded=120 altered=0
