@@ -86,6 +86,13 @@ def load(root):
     return rows, invariants, meta
 
 
+def by_design(policy, topo):
+    """The paranoid preset needs 2 verified paths with diversity >= 0.5 (policies/paranoid.toml)."""
+    if policy == "paranoid" and topo in ("single", "multi-shared"):
+        return "unsatisfiable by design"
+    return ""
+
+
 def group(rows, keyf):
     g = defaultdict(list)
     for r in rows:
@@ -128,18 +135,18 @@ def main():
         md.append(f"| {p} | {n} | {'PASS' if ok else '**FAIL**'} | {d} |")
     md += ["", "## False positives on an honest path (relay forwards unchanged)", "",
            "A send counts as *clean* when it was delivered with zero findings. *Not clean* is any other outcome. 95% Wilson interval in brackets.", "",
-           "| profile | topology | policy | n | delivered | clean | not clean (rate) | withheld | unconfirmed | mean attempts | p50 ms | p95 ms |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+           "| profile | topology | policy | n | delivered | clean | not clean (rate) | withheld | unconfirmed | handshake failed | mean attempts | p50 ms | p95 ms | note |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for c in out["cells"]:
         if c["mode"] == "transparent":
             nc = c["n"] - c["delivered_clean"]
             lo, hi = wilson(nc, c["n"])
-            md.append(f"| {c['profile']} | {c['topology']} | {c['policy']} | {c['n']} | {c['delivered']} | {c['delivered_clean']} | {pct(nc, c['n'])} [{100*lo:.1f}, {100*hi:.1f}] | {c['withheld']} | {c['unconfirmed']} | {c['mean_attempts']} | {c['wall_ms_p50']} | {c['wall_ms_p95']} |")
+            md.append(f"| {c['profile']} | {c['topology']} | {c['policy']} | {c['n']} | {c['delivered']} | {c['delivered_clean']} | {pct(nc, c['n'])} [{100*lo:.1f}, {100*hi:.1f}] | {c['withheld']} | {c['unconfirmed']} | {c['handshake_failed']} | {c['mean_attempts']} | {c['wall_ms_p50']} | {c['wall_ms_p95']} | {by_design(c['policy'], c['topology'])} |")
     md += ["", "## Behaviour under each relay attack", "",
            "`reached receiver` is ground truth from the receiver log (payload hash seen by the application). `alerts` = delivered with at least one finding.", "",
-           "| profile | relay mode | topology | policy | n | reached receiver | delivered clean | delivered with alerts | withheld | unconfirmed | handshake failed | mean attempts |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+           "| profile | relay mode | topology | policy | n | reached receiver | delivered clean | delivered with alerts | withheld | unconfirmed | handshake failed | mean attempts | note |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for c in out["cells"]:
         if c["mode"] != "transparent":
-            md.append(f"| {c['profile']} | {c['mode']} | {c['topology']} | {c['policy']} | {c['n']} | {pct(c['reached_receiver'], c['n'])} | {pct(c['delivered_clean'], c['n'])} | {pct(c['delivered_with_alerts'], c['n'])} | {pct(c['withheld'], c['n'])} | {pct(c['unconfirmed'], c['n'])} | {pct(c['handshake_failed'], c['n'])} | {c['mean_attempts']} |")
+            md.append(f"| {c['profile']} | {c['mode']} | {c['topology']} | {c['policy']} | {c['n']} | {pct(c['reached_receiver'], c['n'])} | {pct(c['delivered_clean'], c['n'])} | {pct(c['delivered_with_alerts'], c['n'])} | {pct(c['withheld'], c['n'])} | {pct(c['unconfirmed'], c['n'])} | {pct(c['handshake_failed'], c['n'])} | {c['mean_attempts']} | {by_design(c['policy'], c['topology'])} |")
     open(prefix + ".md", "w").write("\n".join(md) + "\n")
     failed = [i for i in invariants if not i[2]]
     print(f"{len(rows)} sends, {len(invariants)} invariant checks, {len(failed)} failed")

@@ -9,7 +9,8 @@
 #
 # usage: netbench.sh PROFILE OUTDIR [N_PER_CELL] [PARALLEL]
 #   PROFILE: clean | wan | lossy
-# env:  PG (binary), RUSTC_VERSION (recorded in environment.txt), MODES, POLICIES, TOPOS (space separated), NO_NETNS=1 (loopback smoke run,
+# env:  PG (binary), RECV_MAX_HANDSHAKES (receiver handshake limit per 10 s window, default 1000000 so
+#       the receiver's own rate limit is not what is being measured), RUSTC_VERSION (recorded in environment.txt), MODES, POLICIES, TOPOS (space separated), NO_NETNS=1 (loopback smoke run,
 #       no namespaces, no netem, no packet capture), KEEP_PCAP_CELL (cell name whose pcap is kept)
 set -euo pipefail
 PROFILE=${1:?profile}; OUT=${2:?outdir}; N=${3:-30}; PAR=${4:-2}
@@ -84,7 +85,7 @@ wait_port() { # ns-prefix host port
 [ "$NO_NETNS" = 1 ] || { setup_net; for ns in pg-s pg-m pg-r; do ip netns exec $ns ip -brief addr; done | tee "$OUT/network.txt"; }
 
 $PG keygen "$OUT/receiver.key" >/dev/null
-$NSX_R "$PG" recv --identity "$OUT/receiver.key" --listen "$RECV_LISTEN" --allow-any --stats-secs 30 > "$OUT/receiver.log" 2>&1 &
+$NSX_R "$PG" recv --identity "$OUT/receiver.key" --listen "$RECV_LISTEN" --allow-any --stats-secs 30 --max-handshakes "${RECV_MAX_HANDSHAKES:-1000000}" > "$OUT/receiver.log" 2>&1 &
 PIDS+=($!)
 for _ in $(seq 1 50); do grep -q "public identity" "$OUT/receiver.log" 2>/dev/null && break; sleep 0.1; done
 RECV_PUB=$(awk '/public identity/ {print $3}' "$OUT/receiver.log")

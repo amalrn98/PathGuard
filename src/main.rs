@@ -8,7 +8,7 @@ use pathguard::sender::SendError;
 use pathguard::sim;
 use pathguard::transport::{self, ServeConfig, TcpPath};
 use pathguard::util;
-use pathguard::{Identity, Path, Policy, PublicIdentity, Receiver, Sender};
+use pathguard::{Identity, Path, Policy, PublicIdentity, Receiver, ReceiverConfig, Sender};
 use sha2::{Digest, Sha256};
 use std::io::Write;
 use std::process::ExitCode;
@@ -30,6 +30,7 @@ COMMANDS:
     canary-serve --listen ADDR --key-file FILE [--log-source] [--ttl SECS]
                                                   Run the canary listener (bait URLs at /c/<token>)
     recv --identity FILE --listen ADDR (--allow-sender HEX ... | --allow-any) [--save-dir DIR] [--stats-secs N]
+         [--max-handshakes N] [--handshake-window-secs S]
                                                   Run a receiver on TCP. Prints its public identity at startup
     send --receiver HEX --path NAME=ADDR[@HOP,HOP] ... (--message TEXT | --file FILE)
          [--identity FILE] [--policy NAME|FILE] [--reply-window-ms N]
@@ -188,7 +189,14 @@ fn log_line(kind: &str, msg: &str) {
 fn cmd_recv(args: &[String]) -> Result<(), String> {
     let id_file = flag(args, "--identity").ok_or("--identity is required (create one with `pathguard keygen FILE`)")?;
     let listen = flag(args, "--listen").unwrap_or_else(|| "127.0.0.1:9100".into());
-    let mut receiver = Receiver::new(load_identity(&id_file)?);
+    let mut cfg = ReceiverConfig::default();
+    if let Some(n) = flag(args, "--max-handshakes") {
+        cfg.max_handshakes_per_window = n.parse().map_err(|_| "--max-handshakes must be a number")?;
+    }
+    if let Some(n) = flag(args, "--handshake-window-secs") {
+        cfg.handshake_window_secs = n.parse().map_err(|_| "--handshake-window-secs must be a number")?;
+    }
+    let mut receiver = Receiver::new(load_identity(&id_file)?).with_config(cfg).map_err(|e| e.to_string())?;
     let allowed = flags(args, "--allow-sender");
     if args.iter().any(|a| a == "--allow-any") {
         receiver.allow_any_authenticated_sender();
