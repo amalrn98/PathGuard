@@ -1,0 +1,72 @@
+name: Network bench
+
+# Runs the PathGuard network bench: sender, hostile relay and receiver in separate Linux network
+# namespaces joined by veth links with tc netem impairment. Parameters live in testing/bench/bench.conf.
+# Results are uploaded as artifacts and, after review, copied into testing/ by hand.
+on:
+  push:
+    branches: [operational-prototype]
+    paths:
+      - ".github/workflows/bench.yml"
+      - "testing/bench/**"
+      - "src/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Pinned so runs are comparable. The crate's minimum supported version (1.88) is tested in ci.yml.
+  RUST_TOOLCHAIN: "1.97.0"
+
+jobs:
+  bench:
+    name: bench (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [clean, wan, lossy]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master as of 2026-11-15
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build release binary
+        run: cargo build --release --locked
+      - name: Install capture tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq iproute2 tcpdump
+      - name: Run bench
+        run: |
+          set -euo pipefail
+          source testing/bench/bench.conf
+          mkdir -p bench-out
+          sudo -E env "PATH=$PATH" PG="$PWD/target/release/pathguard" \
+            bash testing/bench/netbench.sh "${{ matrix.profile }}" "bench-out/${{ matrix.profile }}" "$N" "$PAR" \
+            2>&1 | tee "bench-out/${{ matrix.profile }}.console.log"
+      - name: Analyze this profile
+        if: always()
+        run: |
+          mkdir -p analyze-in && cp -r "bench-out/${{ matrix.profile }}" analyze-in/ || true
+          python3 testing/bench/analyze.py analyze-in "bench-out/report-${{ matrix.profile }}" | tee "bench-out/analysis-${{ matrix.profile }}.txt"
+      - name: Show report
+        if: always()
+        run: cat "bench-out/report-${{ matrix.profile }}.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: bench-${{ matrix.profile }}
+          path: bench-out/
+          if-no-files-found: warn
+          retention-days: 90
