@@ -29,9 +29,17 @@ total variation distance between P^n and its shifted version. That distance tend
 tends to 0, where sigma is the jitter scale. Detection of delay-adding relays is therefore a
 statistical question with a hard limit, not a protocol-design question. This is the regime ICRP works in.
 
-**S3 (baseline problem).** If the relay is present when S first measures, the baseline already
-includes d, and S2 gives no advantage. A timing baseline needs the same first-contact trust that key
-pinning needs. It can be replaced by a physical bound only in one direction.
+**S3a (baseline problem).** If a relay that terminates no layer S can time is present when S first
+measures, the baseline already includes d, and S2 gives no advantage. A timing baseline needs the same
+first-contact trust that key pinning needs. It can be replaced by a physical bound only in one direction.
+
+**S3b (self-referential baseline, added in session 2).** A relay that terminates a layer S can time (for
+example TCP) gives S a baseline inside the same connection: the terminated layer's round trip ends at the
+relay, the next layer's ends at R. The gap is about the relay-to-R round trip. Experiment 3
+(`08-cross-layer-study.md`) detects a non-adaptive TCP-terminating relay with five probes in five of six
+conditions, and detects nothing once the relay delays its own SYN-ACKs by the gap. The relay controls the
+timing of the layer it terminates, so this evidence holds only against a relay that does not adapt.
+Prior art: Xue et al., NDSS 2025 (observer side); Benton and Bross 2013.
 
 **S4 (the provable direction).** If the measured RTT is at most r, then the responder and any relay on
 the path are within c_f * r / 2 of S, where c_f is signal speed in fibre or free space. A small RTT
@@ -57,6 +65,7 @@ bench confirms this and shows that the baseline policy, which sends no probes, d
 |---|---|---|
 | None (pinned key only) | Confidentiality and integrity against A0, A1, A2 | Any authenticated key exchange |
 | Trusted RTT baseline | Detection of relays adding delay above jitter | ICRP |
+| None, but the relay terminates a timed layer and does not adapt | Detection of the relay from the cross-layer gap | Xue et al. 2025; Experiment 3 |
 | Known locations plus RTT upper bound | Path stays within a distance; avoids far regions | Distance bounding, Alibi Routing |
 | k of n paths free of the adversary | Confidentiality via threshold sharing | Multipath secret sharing |
 | Routers cooperate | Path validation, ordered compliance | ICING, EPIC, PrivNPV, Symphony |

@@ -73,3 +73,40 @@ and the policy names should not imply otherwise.
 An earlier local run showed that the user-space test relay used for the tamper experiments adds about 2 ms by itself, even with no configured delay.
 It is therefore easy to detect by timing and is not a model of a strong transparent relay. Results from that relay should not be read as
 evidence about timing detection of real forwarders.
+
+## Session 2 extension: heavy-tailed jitter and a replicate (run 47124448465)
+
+Same script with a `DIST` setting, run for normal and Pareto netem jitter at each level (commit 05d0c59, `rtt --connect`
+added but not used here). Raw data: `testing/research/results/rtt-study-47124448465/`. The normal legs are a replicate of
+run 47110662166.
+
+Smallest added RTT (microseconds) detected at 90% or more at about 1% false positives:
+
+| jitter | distribution | RTT sd at 0 added | statistic | 10 probes | 50 probes | 100 probes |
+|---|---|---|---|---|---|---|
+| 0.2 ms | normal | 515 | mean | 1000 | 500 | 500 |
+| 0.2 ms | normal | | min | 1000 | 1000 | 1000 |
+| 0.2 ms | Pareto | 465 | mean | 1000 | 1000 | 1000 |
+| 0.2 ms | Pareto | | min | 2000 | 1000 | 1000 |
+| 1 ms | normal | 1569 | mean | 5000 | 2000 | 1000 |
+| 1 ms | normal | | min | 5000 | 5000 | 5000 |
+| 1 ms | Pareto | 1714 | mean | 2000 | 1000 | 1000 |
+| 1 ms | Pareto | | min | 2000 | 2000 | 1000 |
+| 3 ms | normal | 4793 | mean | none | 5000 | 5000 |
+| 3 ms | normal | | min | none | none | none |
+| 3 ms | Pareto | 5641 | mean | none | 5000 | 5000 |
+| 3 ms | Pareto | | min | none | 5000 | 2000 |
+
+Reading:
+1. The main result replicates: nothing at or below 250 microseconds reaches 90% in any of the six legs.
+2. Under heavy-tailed jitter the minimum statistic gains ground, as point 3 above predicted: at 1 ms it needs 1 to 2 ms
+   instead of 5 ms, and at 3 ms it is the only statistic that reaches 2 ms with 100 probes. Under normal jitter the mean stays
+   better. Which statistic to use depends on the path's delay distribution, which an endpoint has to estimate.
+3. The replicate's normal 1 ms mean row (5000 at 10 probes) is worse than run 47110662166 (2000). With 1000 samples per
+   condition, thresholds near the 90% line move by one grid step between runs; read the grid as order of magnitude.
+4. Calibration is not exact. The 1% threshold comes from one half of the honest samples and is checked on the other half.
+   For the mean and min rows in the table, the measured false positive rate on that held-out half reached 4.0% (1 ms Pareto,
+   mean, 100 probes) and 6.9% (3 ms normal, min, 100 probes, where ties make the threshold coarse); the p10 statistic, not
+   tabled, reached 12% at 0.2 ms normal. Cells with a measured false positive rate above 1% overstate detection a little.
+   With 1000 honest samples split in two, thresholds for large windows rest on few independent values; a larger honest
+   sample is needed before quoting single cells.

@@ -1,0 +1,33 @@
+jitter_ms=2 block=50 rounds=6 placements='1,8 4.5,4.5 8,1'
+date_utc=2026-12-03T14:21:47Z
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+rustc=rustc 1.97.0 (2d8144b78 2026-07-07)
+pathguard 0.1.0
+placement a1_b8 round 1/6 done (adversary SYN-ACK delay 33644 us)
+placement a1_b8 round 2/6 done (adversary SYN-ACK delay 35539 us)
+placement a1_b8 round 3/6 done (adversary SYN-ACK delay 35620 us)
+placement a1_b8 round 4/6 done (adversary SYN-ACK delay 36155 us)
+placement a1_b8 round 5/6 done (adversary SYN-ACK delay 36035 us)
+placement a1_b8 round 6/6 done (adversary SYN-ACK delay 35947 us)
+placement a4.5_b4.5 round 1/6 done (adversary SYN-ACK delay 22630 us)
+placement a4.5_b4.5 round 2/6 done (adversary SYN-ACK delay 22630 us)
+placement a4.5_b4.5 round 3/6 done (adversary SYN-ACK delay 23270 us)
+placement a4.5_b4.5 round 4/6 done (adversary SYN-ACK delay 23603 us)
+placement a4.5_b4.5 round 5/6 done (adversary SYN-ACK delay 23078 us)
+placement a4.5_b4.5 round 6/6 done (adversary SYN-ACK delay 23168 us)
+placement a8_b1 round 1/6 done (adversary SYN-ACK delay 10125 us)
+placement a8_b1 round 2/6 done (adversary SYN-ACK delay 10587 us)
+placement a8_b1 round 3/6 done (adversary SYN-ACK delay 9998 us)
+placement a8_b1 round 4/6 done (adversary SYN-ACK delay 10484 us)
+placement a8_b1 round 5/6 done (adversary SYN-ACK delay 10482 us)
+placement a8_b1 round 6/6 done (adversary SYN-ACK delay 10504 us)
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/K_a1_b8.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/K_a4.5_b4.5.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/K_a8_b1.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/TA_a1_b8.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/TA_a4.5_b4.5.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/TA_a8_b1.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/T_a1_b8.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/T_a4.5_b4.5.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/T_a8_b1.txt
+ 2700 total
