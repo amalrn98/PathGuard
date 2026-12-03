@@ -13,12 +13,17 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
   workflow_dispatch:
+    inputs:
+      only_split:
+        description: "Run only the TransportSplit stage (part single); skip all other cells and stages"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: bench-${{ github.ref }}
+  group: bench-${{ github.ref }}-${{ inputs.only_split && 'split' || 'full' }}
   cancel-in-progress: true
 
 env:
@@ -50,36 +55,40 @@ jobs:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build release binary
+        if: (!inputs.only_split || matrix.part == 'single')
         run: cargo build --release --locked
       - name: Install capture tools
+        if: (!inputs.only_split || matrix.part == 'single')
         run: sudo apt-get update -qq && sudo apt-get install -y -qq iproute2 tcpdump
       - name: Run bench
+        if: (!inputs.only_split || matrix.part == 'single')
         run: |
           set -euo pipefail
           source testing/bench/bench.conf
           mkdir -p bench-out
-          extra=0; flood=0; split=0; extra_topos=""
+          extra=0; flood=0; split=0; extra_topos=""; modes=""
+          [ "${{ inputs.only_split && 'true' || 'false' }}" = true ] && modes="none"
           case "${{ matrix.part }}" in
-            single) flood="${FLOOD_SENDS:-0}"; split="${SPLIT_SENDS:-0}" ;;
-            multi) extra="${HONEST_EXTRA_N:-0}"; extra_topos="single multi" ;;
+            single) [ "$modes" = none ] || flood="${FLOOD_SENDS:-0}"; split="${SPLIT_SENDS:-0}" ;;
+            multi) [ "$modes" = none ] || { extra="${HONEST_EXTRA_N:-0}"; extra_topos="single multi"; } ;;
           esac
           sudo env "PATH=$PATH" PG="$PWD/target/release/pathguard" RUSTC_VERSION="$(rustc --version)" TOPOS="${{ matrix.part }}" \
-            HONEST_EXTRA_N="$extra" EXTRA_TOPOS="$extra_topos" FLOOD_SENDS="$flood" SPLIT_SENDS="$split" \
+            HONEST_EXTRA_N="$extra" EXTRA_TOPOS="$extra_topos" FLOOD_SENDS="$flood" SPLIT_SENDS="$split" ${modes:+MODES=} \
             bash testing/bench/netbench.sh "${{ matrix.profile }}" "bench-out/${{ matrix.profile }}" "$N" "$PAR" \
             2>&1 | tee "bench-out/${{ matrix.profile }}.console.log"
       - name: Analyze this profile
-        if: always()
+        if: always() && (!inputs.only_split || matrix.part == 'single')
         run: |
           mkdir -p analyze-in && cp -r "bench-out/${{ matrix.profile }}" analyze-in/ || true
           python3 testing/bench/analyze.py analyze-in "bench-out/report-${{ matrix.profile }}" | tee "bench-out/analysis-${{ matrix.profile }}.txt"
           python3 testing/bench/split_analysis.py analyze-in "bench-out/split-${{ matrix.profile }}.md" > /dev/null || true
       - name: Show report
-        if: always()
+        if: always() && (!inputs.only_split || matrix.part == 'single')
         run: |
           cat "bench-out/report-${{ matrix.profile }}.md" >> "$GITHUB_STEP_SUMMARY" || true
           cat "bench-out/report-${{ matrix.profile }}.md" || true
       - name: Publish results to a branch
-        if: always()
+        if: always() && (!inputs.only_split || matrix.part == 'single')
         env:
           GH_TOKEN: ${{ github.token }}
           PROFILE: ${{ matrix.profile }}
@@ -98,7 +107,7 @@ jobs:
           git commit -q -m "Bench results: run ${GITHUB_RUN_ID}, profile ${PROFILE}, part ${PART}, commit ${GITHUB_SHA}"
           git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
+        if: always() && (!inputs.only_split || matrix.part == 'single')
         with:
           name: bench-${{ matrix.profile }}-${{ matrix.part }}
           path: bench-out/

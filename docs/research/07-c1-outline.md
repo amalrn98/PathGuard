@@ -1,6 +1,6 @@
 # C1 outline: what endpoints can and cannot establish about a path
 
-Status: draft outline, 2026-12-03 (session 2). Working title: *"What the Endpoints Can Know: Limits and Measurements
+Status: draft outline, 2026-12-03 (session 2); comparison table filled 2026-12-04 (session 3). Working title: *"What the Endpoints Can Know: Limits and Measurements
 of Endpoint-Only Path Evidence"*. Format target: a systematisation-of-knowledge (SoK) style paper with
 measurements. No claim of novelty is made for any single statement below; see section 9 for what is and is not
 claimed, and `01-prior-art.md` for the comparison.
@@ -66,9 +66,28 @@ bootstrap independence assumptions. Real-host replication needs a decision from 
 
 ## 6. Comparison table against systems (from `01-prior-art.md`, all rows VERIFIED except VALNET)
 
-Columns: needs routers; needs trusted baseline; needs location knowledge; detects relay; detects copying; gives content
-protection. Rows: ICING, EPIC, PrivNPV, Symphony, QUIC path validation, ICRP, Alibi Routing, Xue et al. 2025, Rai and Modiano
-2019, Bowen et al. 2010, PathGuard probes. To be filled in the draft; the key entry is that no row detects copying.
+Filled 2026-12-04 (session 3) from the readings recorded in `01-prior-art.md`; each cell states only what that row's
+source says, with the section where it matters. "Relay" means an on-path node that forwards traffic between S and R.
+"Copying" means an on-path node keeping or forwarding a copy of what it carries.
+
+| System | Needs routers | Needs trusted baseline | Needs location knowledge | Detects a relay | Detects copying | Content protection |
+|---|---|---|---|---|---|---|
+| ICING (CoNEXT 2011) | Yes, ICING nodes check proofs | No | No | Deviation from the approved path, detected by on-path ICING nodes | No: "ICING nodes can copy packets" (2.2) | No (7) |
+| EPIC (USENIX Sec 2020) | Yes, AS border routers, DRKey, SCION | No | No | L3: source and destination validate the path from router confirmations, if honest ASes sit at the needed positions | No | No; defers to TLS (2.1) |
+| PrivNPV (TOIT 2020) | Yes, every on-path node, plus a trusted KGC | No | No | Path deviation, except a detour between two adjacent colluding nodes | No | Optional |
+| Symphony (NDSS 2024) | Yes, routers and end-host stacks | No | No | Hop-wise path validation over packet groups | No: copying is outside its model (II-C) | No |
+| QUIC path validation (RFC 9000, 8.2) | No | No | No | No: reachability only | No | Yes, from the QUIC handshake, not from path validation |
+| ICRP (Cryptography 2022) | No | Yes, an RTT sample taken without the adversary | No | A relay that adds delay above jitter | No | No (out of its scope) |
+| Alibi Routing (SIGCOMM 2015) | No; cooperating overlay peers | No; speed-of-light bound instead | Yes, approximate locations | Proof that traffic avoided a region F; not detection of an arbitrary relay | No (2, 5) | No |
+| Xue et al. (NDSS 2025) | No | Self-referential within a flow, population-calibrated threshold | No | A proxy that terminates the transport, seen by an observer between client and proxy | No | n/a (observer) |
+| Rai and Modiano (2019) | No | No | No | No; detects intersecting paths through shared link queues, cooperative traffic only | No | n/a |
+| Bowen et al. (WiSec 2010) | No | No | No | No | Only when the reader acts on bait | n/a |
+| PathGuard probes (this repo) | No | No | No | A2 behaviours (tamper, forge, replay, duplicate); a non-adaptive TCP-terminating relay as a diagnostic note | No; decoys bound exposure only to a prompt A3 (S7) | Yes, pinned-key AKE (S5) |
+
+Reading of the table: no row detects copying by an on-path node in general. Bowen et al. and PathGuard's decoys
+detect a reader who acts on what was copied, which is a weaker property. Every row that validates the path needs
+router participation; every endpoint-only row needs either a trusted baseline, location knowledge, a layer the relay
+terminates, or the adversary acting on bait. This is the content of the assumption map (section 5).
 
 ## 7. Consequences for protocol design
 

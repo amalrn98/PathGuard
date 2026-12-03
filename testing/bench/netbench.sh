@@ -12,13 +12,13 @@
 # env:  PG (binary), FLOOD_SENDS (honest sends during the hello-flood stage; 0 skips it), FLOOD_RATE, RECV_MAX_HANDSHAKES (receiver handshake limit per 10 s window, default 1000000 so
 #       the receiver's own rate limit is not what is being measured), RUSTC_VERSION (recorded in environment.txt), MODES, POLICIES, TOPOS (space separated), NO_NETNS=1 (loopback smoke run,
 #       no namespaces, no netem, no packet capture), KEEP_PCAP_CELL (cell name whose pcap is kept),
-#       EXTRA_TOPOS (topologies of the extra honest stage, default "single multi"), SPLIT_SENDS (honest sends per
+#       MODES set but empty runs no relay-mode cells. EXTRA_TOPOS (topologies of the extra honest stage, default "single multi"), SPLIT_SENDS (honest sends per
 #       cell in the TransportSplit stage; 0 skips it), SPLIT_POLICY (policy file for that stage)
 set -euo pipefail
 PROFILE=${1:?profile}; OUT=${2:?outdir}; N=${3:-30}; PAR=${4:-2}
 HERE=$(cd "$(dirname "$0")" && pwd)
 PG=${PG:-$HERE/../../target/release/pathguard}
-MODES=${MODES:-"transparent tamper-payload tamper-probe forge-reply replay-probe-reply drop-probes:30 duplicate-reply delay:200"}
+MODES=${MODES-"transparent tamper-payload tamper-probe forge-reply replay-probe-reply drop-probes:30 duplicate-reply delay:200"}
 POLICIES=${POLICIES:-"baseline balanced paranoid"}
 TOPOS=${TOPOS:-"single multi multi-shared"}
 NO_NETNS=${NO_NETNS:-0}
@@ -106,6 +106,7 @@ if [ "$NO_NETNS" != 1 ]; then
 fi
 
 export PROFILE PG RECV_PUB ADDR_A ADDR_B NSX_S
+RELAY_ADDR=$ADDR_A   # the flood stage points ADDR_A at its own receivers; later stages use RELAY_ADDR
 echo "cell,pcap_marker_hits" > "$OUT/pcap_checks.csv"
 for MODE in $MODES; do
   for TOPO in $TOPOS; do
@@ -184,8 +185,7 @@ if [ "$SPLIT_SENDS" -gt 0 ]; then
   SPLIT_POLICY=${SPLIT_POLICY:-$HERE/split-policy.toml}
   $NSX_M "$PG" relay --listen "$RELAY_LISTEN" --upstream "$RELAY_UP" --mode transparent > "$OUT/cells/split-relay.log" 2>&1 &
   RP=$!; PIDS+=($RP)
-  wait_port "$NSX_S" "${ADDR_A%:*}" "${ADDR_A#*:}"
-  RELAY_ADDR=$ADDR_A
+  wait_port "$NSX_S" "${RELAY_ADDR%:*}" "${RELAY_ADDR#*:}"
   for route in direct relay; do
     addr=$ADDR_B; [ "$route" = relay ] && addr=$RELAY_ADDR
     dir="$OUT/cells/split-${route}_single_split"; mkdir -p "$dir"
