@@ -1,0 +1,136 @@
+1796302994 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=forge-reply (TEST TOOL)
+1796302996 relay-event action=forge kind=ProbeReply
+1796302996 relay-event action=forge kind=ProbeReply
+1796302997 relay-event action=forge kind=ProbeReply
+1796302997 relay-event action=forge kind=ProbeReply
+1796302998 relay-event action=forge kind=ProbeReply
+1796302998 relay-event action=forge kind=ProbeReply
+1796302999 relay-stats requests=10 forwarded=10 altered=6
+1796303000 relay-event action=forge kind=ProbeReply
+1796303001 relay-event action=forge kind=ProbeReply
+1796303001 relay-event action=forge kind=ProbeReply
+1796303001 relay-event action=forge kind=ProbeReply
+1796303001 relay-event action=forge kind=ProbeReply
+1796303003 relay-event action=forge kind=ProbeReply
+1796303003 relay-event action=forge kind=ProbeReply
+1796303004 relay-event action=forge kind=ProbeReply
+1796303004 relay-stats requests=24 forwarded=24 altered=14
+1796303004 relay-event action=forge kind=ProbeReply
+1796303006 relay-event action=forge kind=ProbeReply
+1796303006 relay-event action=forge kind=ProbeReply
+1796303006 relay-event action=forge kind=ProbeReply
+1796303007 relay-event action=forge kind=ProbeReply
+1796303007 relay-event action=forge kind=ProbeReply
+1796303008 relay-event action=forge kind=ProbeReply
+1796303009 relay-stats requests=36 forwarded=35 altered=21
+1796303010 relay-event action=forge kind=ProbeReply
+1796303011 relay-event action=forge kind=ProbeReply
+1796303012 relay-event action=forge kind=ProbeReply
+1796303013 relay-event action=forge kind=ProbeReply
+1796303013 relay-event action=forge kind=ProbeReply
+1796303013 relay-event action=forge kind=ProbeReply
+1796303014 relay-event action=forge kind=ProbeReply
+1796303014 relay-event action=forge kind=ProbeReply
+1796303014 relay-event action=forge kind=ProbeReply
+1796303014 relay-stats requests=49 forwarded=48 altered=30
+1796303016 relay-event action=forge kind=ProbeReply
+1796303016 relay-event action=forge kind=ProbeReply
+1796303016 relay-event action=forge kind=ProbeReply
+1796303017 relay-event action=forge kind=ProbeReply
+1796303017 relay-event action=forge kind=ProbeReply
+1796303018 relay-event action=forge kind=ProbeReply
+1796303019 relay-event action=forge kind=ProbeReply
+1796303019 relay-event action=forge kind=ProbeReply
+1796303019 relay-stats requests=64 forwarded=64 altered=38
+1796303019 relay-event action=forge kind=ProbeReply
+1796303020 relay-event action=forge kind=ProbeReply
+1796303021 relay-event action=forge kind=ProbeReply
+1796303021 relay-event action=forge kind=ProbeReply
+1796303023 relay-event action=forge kind=ProbeReply
+1796303023 relay-event action=forge kind=ProbeReply
+1796303023 relay-event action=forge kind=ProbeReply
+1796303024 relay-event action=forge kind=ProbeReply
+1796303024 relay-event action=forge kind=ProbeReply
+1796303024 relay-stats requests=79 forwarded=78 altered=47
+1796303025 relay-event action=forge kind=ProbeReply
+1796303026 relay-event action=forge kind=ProbeReply
+1796303027 relay-event action=forge kind=ProbeReply
+1796303028 relay-event action=forge kind=ProbeReply
+1796303028 relay-event action=forge kind=ProbeReply
+1796303028 relay-event action=forge kind=ProbeReply
+1796303028 relay-event action=forge kind=ProbeReply
+1796303029 relay-stats requests=89 forwarded=89 altered=54
+1796303031 relay-event action=forge kind=ProbeReply
+1796303031 relay-event action=forge kind=ProbeReply
+1796303031 relay-event action=forge kind=ProbeReply
+1796303031 relay-event action=forge kind=ProbeReply
+1796303032 relay-event action=forge kind=ProbeReply
+1796303033 relay-event action=forge kind=ProbeReply
+1796303033 relay-event action=forge kind=ProbeReply
+1796303033 relay-event action=forge kind=ProbeReply
+1796303034 relay-stats requests=104 forwarded=104 altered=62
+1796303035 relay-event action=forge kind=ProbeReply
+1796303036 relay-event action=forge kind=ProbeReply
+1796303036 relay-event action=forge kind=ProbeReply
+1796303036 relay-event action=forge kind=ProbeReply
+1796303036 relay-event action=forge kind=ProbeReply
+1796303036 relay-event action=forge kind=ProbeReply
+1796303036 relay-event action=forge kind=ProbeReply
+1796303038 relay-event action=forge kind=ProbeReply
+1796303039 relay-event action=forge kind=ProbeReply
+1796303039 relay-stats requests=119 forwarded=118 altered=71
+1796303040 relay-event action=forge kind=ProbeReply
+1796303040 relay-event action=forge kind=ProbeReply
+1796303041 relay-event action=forge kind=ProbeReply
+1796303041 relay-event action=forge kind=ProbeReply
+1796303041 relay-event action=forge kind=ProbeReply
+1796303042 relay-event action=forge kind=ProbeReply
+1796303043 relay-event action=forge kind=ProbeReply
+1796303043 relay-event action=forge kind=ProbeReply
+1796303043 relay-event action=forge kind=ProbeReply
+1796303043 relay-event action=forge kind=ProbeReply
+1796303044 relay-stats requests=135 forwarded=135 altered=81
+1796303047 relay-event action=forge kind=ProbeReply
+1796303047 relay-event action=forge kind=ProbeReply
+1796303048 relay-event action=forge kind=ProbeReply
+1796303048 relay-event action=forge kind=ProbeReply
+1796303048 relay-event action=forge kind=ProbeReply
+1796303049 relay-event action=forge kind=ProbeReply
+1796303049 relay-stats requests=145 forwarded=144 altered=87
+1796303051 relay-event action=forge kind=ProbeReply
+1796303051 relay-event action=forge kind=ProbeReply
+1796303052 relay-event action=forge kind=ProbeReply
+1796303054 relay-event action=forge kind=ProbeReply
+1796303054 relay-event action=forge kind=ProbeReply
+1796303054 relay-stats requests=154 forwarded=154 altered=92
+1796303054 relay-event action=forge kind=ProbeReply
+1796303056 relay-event action=forge kind=ProbeReply
+1796303056 relay-event action=forge kind=ProbeReply
+1796303057 relay-event action=forge kind=ProbeReply
+1796303058 relay-event action=forge kind=ProbeReply
+1796303058 relay-event action=forge kind=ProbeReply
+1796303059 relay-event action=forge kind=ProbeReply
+1796303059 relay-event action=forge kind=ProbeReply
+1796303059 relay-stats requests=167 forwarded=167 altered=100
+1796303061 relay-event action=forge kind=ProbeReply
+1796303061 relay-event action=forge kind=ProbeReply
+1796303061 relay-event action=forge kind=ProbeReply
+1796303062 relay-event action=forge kind=ProbeReply
+1796303062 relay-event action=forge kind=ProbeReply
+1796303063 relay-event action=forge kind=ProbeReply
+1796303063 relay-event action=forge kind=ProbeReply
+1796303063 relay-event action=forge kind=ProbeReply
+1796303064 relay-stats requests=180 forwarded=180 altered=108
+1796303065 relay-event action=forge kind=ProbeReply
+1796303065 relay-event action=forge kind=ProbeReply
+1796303065 relay-event action=forge kind=ProbeReply
+1796303065 relay-event action=forge kind=ProbeReply
+1796303065 relay-event action=forge kind=ProbeReply
+1796303065 relay-event action=forge kind=ProbeReply
+1796303068 relay-event action=forge kind=ProbeReply
+1796303068 relay-event action=forge kind=ProbeReply
+1796303068 relay-event action=forge kind=ProbeReply
+1796303069 relay-stats requests=196 forwarded=196 altered=117
+1796303070 relay-event action=forge kind=ProbeReply
+1796303070 relay-event action=forge kind=ProbeReply
+1796303070 relay-event action=forge kind=ProbeReply

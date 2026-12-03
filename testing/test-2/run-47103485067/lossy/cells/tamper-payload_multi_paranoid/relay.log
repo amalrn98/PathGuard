@@ -1,0 +1,57 @@
+1796301164 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=tamper-payload (TEST TOOL)
+1796301167 relay-event action=tamper kind=Payload
+1796301168 relay-event action=tamper kind=Payload
+1796301169 relay-event action=tamper kind=Payload
+1796301169 relay-stats requests=23 forwarded=22 altered=3
+1796301172 relay-event action=tamper kind=Payload
+1796301174 relay-event action=tamper kind=Payload
+1796301174 relay-stats requests=37 forwarded=37 altered=5
+1796301177 relay-event action=tamper kind=Payload
+1796301178 relay-event action=tamper kind=Payload
+1796301179 relay-stats requests=54 forwarded=54 altered=7
+1796301180 relay-event action=tamper kind=Payload
+1796301182 relay-event action=tamper kind=Payload
+1796301184 relay-stats requests=70 forwarded=70 altered=9
+1796301185 relay-event action=tamper kind=Payload
+1796301186 relay-event action=tamper kind=Payload
+1796301188 relay-event action=tamper kind=Payload
+1796301189 relay-stats requests=91 forwarded=90 altered=12
+1796301191 relay-event action=tamper kind=Payload
+1796301191 relay-event action=tamper kind=Payload
+1796301194 relay-stats requests=108 forwarded=108 altered=14
+1796301195 relay-event action=tamper kind=Payload
+1796301196 relay-event action=tamper kind=Payload
+1796301198 relay-event action=tamper kind=Payload
+1796301199 relay-stats requests=123 forwarded=122 altered=17
+1796301200 relay-event action=tamper kind=Payload
+1796301203 relay-event action=tamper kind=Payload
+1796301204 relay-stats requests=141 forwarded=141 altered=19
+1796301204 relay-event action=tamper kind=Payload
+1796301205 relay-event action=tamper kind=Payload
+1796301208 relay-event action=tamper kind=Payload
+1796301209 relay-stats requests=163 forwarded=163 altered=22
+1796301210 relay-event action=tamper kind=Payload
+1796301210 relay-event action=tamper kind=Payload
+1796301213 relay-event action=tamper kind=Payload
+1796301213 relay-event action=tamper kind=Payload
+1796301214 relay-stats requests=181 forwarded=181 altered=26
+1796301217 relay-event action=tamper kind=Payload
+1796301218 relay-event action=tamper kind=Payload
+1796301219 relay-stats requests=201 forwarded=201 altered=28
+1796301220 relay-event action=tamper kind=Payload
+1796301224 relay-event action=tamper kind=Payload
+1796301224 relay-stats requests=214 forwarded=214 altered=30
+1796301225 relay-event action=tamper kind=Payload
+1796301228 relay-event action=tamper kind=Payload
+1796301229 relay-stats requests=228 forwarded=227 altered=32
+1796301231 relay-event action=tamper kind=Payload
+1796301233 relay-event action=tamper kind=Payload
+1796301234 relay-stats requests=242 forwarded=241 altered=34
+1796301235 relay-event action=tamper kind=Payload
+1796301238 relay-event action=tamper kind=Payload
+1796301239 relay-stats requests=254 forwarded=253 altered=36
+1796301241 relay-event action=tamper kind=Payload
+1796301242 relay-event action=tamper kind=Payload
+1796301244 relay-stats requests=273 forwarded=273 altered=38
+1796301245 relay-event action=tamper kind=Payload
+1796301246 relay-event action=tamper kind=Payload

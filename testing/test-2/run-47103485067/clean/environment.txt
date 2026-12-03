@@ -1,0 +1,5 @@
+profile=clean netem='' N=40 parallel=2 no_netns=0
+date_utc=2026-12-03T12:14:24Z
+Linux ip-10-0-140-105 7.0.0-1018-aws #19-Ubuntu SMP PREEMPT Tue Nov 10 20:30:58 UTC 2026 x86_64 GNU/Linux
+rustc=rustc 1.97.0 (2d8144b78 2026-07-07)
+pathguard 0.1.0

@@ -1,0 +1,7 @@
+1796300523 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=transparent (TEST TOOL)
+1796300528 relay-stats requests=19 forwarded=19 altered=0
+1796300533 relay-stats requests=38 forwarded=38 altered=0
+1796300538 relay-stats requests=65 forwarded=65 altered=0
+1796300543 relay-stats requests=76 forwarded=76 altered=0
+1796300548 relay-stats requests=95 forwarded=94 altered=0
+1796300553 relay-stats requests=117 forwarded=117 altered=0

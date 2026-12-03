@@ -1,0 +1,51 @@
+1796301987 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=drop-probes:30 (TEST TOOL)
+1796301990 relay-event action=drop kind=Probe
+1796301990 relay-event action=drop kind=Probe
+1796301991 relay-event action=drop kind=Probe
+1796301991 relay-event action=drop kind=Probe
+1796301991 relay-event action=drop kind=Probe
+1796301991 relay-event action=drop kind=Probe
+1796301992 relay-event action=drop kind=Probe
+1796301992 relay-stats requests=37 forwarded=30 altered=7
+1796301992 relay-event action=drop kind=Probe
+1796301994 relay-event action=drop kind=Probe
+1796301994 relay-event action=drop kind=Probe
+1796301994 relay-event action=drop kind=Probe
+1796301995 relay-event action=drop kind=Probe
+1796301995 relay-event action=drop kind=Probe
+1796301996 relay-event action=drop kind=Probe
+1796301997 relay-event action=drop kind=Probe
+1796301997 relay-stats requests=79 forwarded=64 altered=15
+1796301997 relay-event action=drop kind=Probe
+1796301997 relay-event action=drop kind=Probe
+1796301998 relay-event action=drop kind=Probe
+1796301998 relay-event action=drop kind=Probe
+1796301998 relay-event action=drop kind=Probe
+1796301998 relay-event action=drop kind=Probe
+1796301999 relay-event action=drop kind=Probe
+1796302000 relay-event action=drop kind=Probe
+1796302000 relay-event action=drop kind=Probe
+1796302000 relay-event action=drop kind=Probe
+1796302000 relay-event action=drop kind=Probe
+1796302002 relay-stats requests=141 forwarded=114 altered=26
+1796302003 relay-event action=drop kind=Probe
+1796302003 relay-event action=drop kind=Probe
+1796302004 relay-event action=drop kind=Probe
+1796302004 relay-event action=drop kind=Probe
+1796302005 relay-event action=drop kind=Probe
+1796302005 relay-event action=drop kind=Probe
+1796302006 relay-event action=drop kind=Probe
+1796302006 relay-event action=drop kind=Probe
+1796302007 relay-stats requests=193 forwarded=158 altered=34
+1796302007 relay-event action=drop kind=Probe
+1796302008 relay-event action=drop kind=Probe
+1796302008 relay-event action=drop kind=Probe
+1796302009 relay-event action=drop kind=Probe
+1796302010 relay-event action=drop kind=Probe
+1796302010 relay-event action=drop kind=Probe
+1796302010 relay-event action=drop kind=Probe
+1796302010 relay-event action=drop kind=Probe
+1796302011 relay-event action=drop kind=Probe
+1796302012 relay-event action=drop kind=Probe
+1796302012 relay-stats requests=250 forwarded=205 altered=44
+1796302015 relay-event action=drop kind=Probe

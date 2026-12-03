@@ -14,14 +14,14 @@ PathGuard makes a claim that has to be tested: do decoys, canaries and multi-pat
 
 | Metric | Status |
 |---|---|
-| Interception detection rate | Simulated scenarios only |
-| False-positive rate | Not measured. Needs real network noise |
+| Active-tampering detection rate | Simulated scenarios, and network bench `testing/test-2/` (40 sends per attack cell) |
+| False-positive rate | Measured in network namespaces with netem (`testing/test-2/`): 0% clean; 1 to 4% at 0.5% loss (balanced); 12 to 25% at 5% loss (balanced), about 50% (paranoid, multi-path). Not measured on real WANs |
 | Authentication failure detection | Covered by tests |
-| Added latency | Not measured on real networks |
+| Added latency | Bench medians only (`testing/test-2/`): about 20 ms clean, 1 s at 0.5% loss, 2.6 s at 5% loss for a balanced send. Not measured on real networks |
 | Bandwidth overhead | Not measured. Probes per path are configurable |
 | CPU and memory overhead | Not measured |
 | Recovery time | Not measured |
-| Path diversity accuracy | Depends on hop data. Not measured |
+| Path diversity accuracy | Not measurable as designed: diversity is computed from hops the user declares, so it reflects the declaration, not the network (`testing/test-2/`, finding 4; research branch Experiment 2) |
 
 Run `cargo run --release -- matrix` for the current simulated results. They are regression tests for design decisions, not evidence of real-world security.
 
@@ -49,9 +49,11 @@ Each row is asserted in `tests/scenarios.rs`. The response-attack rows are addit
 | passive-relay | Delivered everywhere, undetected. Plaintext never exposed. Documented limitation. |
 | shared-infrastructure | `paranoid` withholds: diversity 0.0 is below 0.5. |
 
-## Planned real-world experiments
+## Real-network experiments
 
-* Linux network namespaces with `tc netem` for loss, delay and reordering, to measure false positives.
-* A real on-path proxy implementing each adversary.
+Done (see `testing/test-2/`): Linux network namespaces with `tc netem` loss and delay, and a test relay implementing each adversary
+in `src/relay.rs`, on GitHub Actions runners.
+
+Still planned:
 * Overhead curves for probes per path against detection rate.
 * Comparison with a plain TLS 1.3 or Noise session on the same paths.
