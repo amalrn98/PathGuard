@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # One send, one CSV line on stdout. All parameters come from the environment (set by netbench.sh).
-# Columns: profile,mode,topology,policy,i,exit,status,attempts,findings,score,wall_ms,sha256
+# Columns: profile,mode,topology,policy,i,exit,status,attempts,findings,score,wall_ms,sha256,alerts,quality,split
+# (alerts = security findings, quality = path-quality notes, split = TransportSplit notes; added 2026-12-03)
 set -u
 msg="PGMARKER-${PROFILE}-${MODE}-${TOPO}-${POLICY}-${I}-$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 sha=$(printf '%s' "$msg" | sha256sum | cut -d' ' -f1)
@@ -19,5 +20,8 @@ status=$(sed -n 's/.*status=\([^ ]*\).*/\1/p' <<<"$res"); : "${status:=error}"
 attempts=$(sed -n 's/.*attempts=\([0-9]*\).*/\1/p' <<<"$res"); : "${attempts:=0}"
 findings=$(sed -n 's/.*findings=\([0-9]*\).*/\1/p' <<<"$res"); : "${findings:=0}"
 score=$(sed -n 's/.*score=\([0-9.]*\).*/\1/p' <<<"$res"); : "${score:=0}"
+alerts=$(sed -n 's/.*alerts=\([0-9]*\).*/\1/p' <<<"$res"); : "${alerts:=0}"
+quality=$(sed -n 's/.*quality=\([0-9]*\).*/\1/p' <<<"$res"); : "${quality:=0}"
+split=$(printf '%s\n' "$out" | grep -c 'TransportSplit')
 [ "$status" = "error" ] && printf '%s\n' "$out" | tail -3 >&2
-echo "${PROFILE},${MODE},${TOPO},${POLICY},${I},${code},${status},${attempts},${findings},${score},${ms},${sha}"
+echo "${PROFILE},${MODE},${TOPO},${POLICY},${I},${code},${status},${attempts},${findings},${score},${ms},${sha},${alerts},${quality},${split}"

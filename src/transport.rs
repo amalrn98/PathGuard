@@ -104,12 +104,14 @@ impl Path for TcpPath {
     }
 
     fn exchange(&mut self, request: &[u8]) -> Result<PathResponse, PathError> {
-        let started = Instant::now();
         let addr = self.addr.to_socket_addrs().map_err(|_| PathError::Closed)?.next().ok_or(PathError::Closed)?;
+        let connect_started = Instant::now();
         let mut stream = TcpStream::connect_timeout(&addr, self.connect_timeout).map_err(|e| classify(&e))?;
+        let connect = connect_started.elapsed();
         let _ = stream.set_nodelay(true);
         stream.set_read_timeout(Some(self.io_timeout)).map_err(|_| PathError::Closed)?;
         stream.set_write_timeout(Some(self.io_timeout)).map_err(|_| PathError::Closed)?;
+        let started = Instant::now();
         write_frame(&mut stream, request).map_err(|e| classify(&e))?;
         let first = read_frame(&mut stream).map_err(|e| classify(&e))?;
         let rtt = started.elapsed();
@@ -123,7 +125,7 @@ impl Path for TcpPath {
                 }
             }
         }
-        Ok(PathResponse { replies, rtt })
+        Ok(PathResponse { replies, rtt, connect: Some(connect) })
     }
 }
 

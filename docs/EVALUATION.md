@@ -32,8 +32,8 @@ Each row is asserted in `tests/scenarios.rs`. The response-attack rows are addit
 | Scenario | Expected outcome and why |
 |---|---|
 | honest | Delivered under all policies. |
-| lossy-link | Delivered. One lost probe is tolerated (majority rule, Medium weight 0.5 is below the limit 1.0). |
-| latency-spike | Delivered with an alert. Timing is weak evidence and cannot withhold alone. |
+| lossy-link | Delivered with no alert. The lost probe is a path-quality note; one lost probe is tolerated by the majority rule. |
+| latency-spike | Delivered with no alert. The timing anomaly is a path-quality note: delay alone never raises an alert or moves the score. |
 | mitm-all-paths | Never delivered. Receiver signature does not match the pinned identity. |
 | mitm-one-path | Delivered after a retry on another path. |
 | tamper-primary | `baseline` sends a modified payload, the receiver rejects it, delivery is unconfirmed. Probing policies detect tampering first and never send. |

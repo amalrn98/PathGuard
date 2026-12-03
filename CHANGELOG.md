@@ -13,6 +13,22 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
   the sender reports `SendError::Busy` (CLI exit code 6). Limits and trade-offs in `docs/THREAT_MODEL.md`.
 - Docs: mechanism A is described as active-tampering detection; the measured timing limit for relay detection is cited.
 
+### Changed (dev, 2026-12-03)
+
+- Findings are classified as security evidence or path-quality notes (`Finding::class`, `is_alert`). Only security findings
+  are alerts and count toward the suspicion score. Lost or slow probes, a lost hello, `Busy`, an unacknowledged payload and a
+  canary-source outage are notes. Reason: 12 to 25% false alerts at 5% loss in the network bench, which an attacker who drops
+  packets could exploit to cause alert fatigue. `SendReport::alerts()` and `quality_notes()`; the CLI `RESULT` line adds
+  `alerts=` and `quality=`.
+- A hello that gets no answer is recorded as a lost hello (`NoReply`, path quality), not as a critical handshake failure.
+- Probe round-trip times exclude TCP connection set-up, which is measured separately (`PathResponse::connect`). Breaking for custom `Path` implementations: set `connect: None` when the transport has no connection set-up.
+- New `TransportSplit` diagnostic and `cross_layer_gap_ms` policy setting (default 5 ms, 0 disables): flags a path whose
+  request/reply time exceeds its TCP connect time by the threshold, as a relay that terminates TCP produces. Never an alert.
+  `PathReport` gains `median_connect_ms` and `median_gap_ms`.
+- Bench: each flood-stage receiver writes its own log (a shared log let one receiver overwrite another's lines and failed
+  invariant V3 spuriously in run 47131782284); results record alerts, quality notes and TransportSplit per send; Wilson
+  bounds are clamped to [0, 100].
+
 ### Changed (breaking, draft protocol)
 
 - Receivers are deny-by-default: a sender must be allowed explicitly (`allow_sender`, `set_sender_policy`) or the receiver must opt out with `allow_any_authenticated_sender` (#10).

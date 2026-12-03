@@ -72,8 +72,8 @@ Result of running every built-in scenario under three policies (`baseline` is au
 scenario                 baseline       balanced       paranoid      
 --------------------------------------------------------------------
 honest                   delivered      delivered      delivered     
-lossy-link               delivered      delivered*     delivered*    
-latency-spike            delivered      delivered*     delivered*    
+lossy-link               delivered      delivered      delivered     
+latency-spike            delivered      delivered      delivered     
 mitm-all-paths           no-auth x3     no-auth x3     no-auth x3    
 mitm-one-path            delivered x2*  delivered x2*  delivered x2* 
 tamper-primary           unconfirmed    delivered x2*  delivered x2* 
@@ -90,7 +90,7 @@ passive-relay            delivered      delivered      delivered
 shared-infrastructure    delivered      delivered      withheld x3   
 
 xN = succeeded or ended after N attempts (fresh handshake and keys each time)
-*  = delivered, but findings were recorded (alerts raised)
+*  = delivered, but security findings were recorded (alerts raised); path-quality notes do not count
 payload plaintext ever visible to an on-path observer: false
 ```
 

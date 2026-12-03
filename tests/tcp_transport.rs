@@ -205,3 +205,30 @@ fn per_ip_limit_keeps_one_source_from_exhausting_the_global_handshake_budget() {
     let stats = rig.receiver.lock().unwrap().stats().clone();
     assert_eq!(stats.rejected_rate_limited, 0, "the flood reached the receiver's global limit: {stats:?}");
 }
+
+/// A relay that terminates TCP answers the handshake itself, so the sender sees a gap between its
+/// connect time and its request/reply time (docs/research/08-cross-layer-study.md). The sender reports
+/// it as a path-quality note, never as an alert, and delivery is not affected.
+#[test]
+fn tcp_terminating_relay_is_reported_as_a_transport_split_note() {
+    use pathguard::detect::FindingKind;
+    let rig = start_receiver();
+    let (relay_addr, _relay) = start_relay(rig.addr, RelayMode::Delay(30));
+    let mut paths = vec![path("r", relay_addr, &["x"])];
+    let report = Sender::new(Identity::generate(), rig.public, Policy::balanced())
+        .send(b"through a slow relay", &mut paths)
+        .expect("delivered");
+    let split: Vec<_> = report.findings.iter().filter(|f| f.kind == FindingKind::TransportSplit).collect();
+    assert!(!split.is_empty(), "no TransportSplit note: {}", report.render());
+    assert!(split.iter().all(|f| !f.is_alert()));
+    assert_eq!(report.alerts(), 0, "{}", report.render());
+    let p = &report.paths[0];
+    assert!(p.median_gap_ms.unwrap() >= 25.0, "gap {:?}", p.median_gap_ms);
+
+    // Direct to the receiver, the gap is only the receiver's processing time.
+    let mut direct = vec![path("d", rig.addr, &["y"])];
+    let report =
+        Sender::new(Identity::generate(), rig.public, Policy::balanced()).send(b"direct", &mut direct).unwrap();
+    let g = report.paths[0].median_gap_ms.unwrap();
+    assert!(g < 25.0, "direct gap {g} ms");
+}
