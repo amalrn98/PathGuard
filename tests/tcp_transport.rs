@@ -189,7 +189,10 @@ fn unauthenticated_hello_flood_exhausts_the_global_handshake_budget_without_a_pe
     assert!(rig.receiver.lock().unwrap().stats().rejected_rate_limited > 0, "global limit was never reached");
     let err = send(&rig, Policy::baseline(), b"locked out", vec![path("p", rig.addr, &["a"])])
         .expect_err("an honest sender is refused while the global budget is exhausted");
-    assert!(matches!(err, SendError::Handshake(_)), "got {err}");
+    assert!(
+        matches!(err, SendError::Busy(_)),
+        "a rate-limited sender must see Busy, not an authentication failure: got {err}"
+    );
     assert!(rig.delivered.lock().unwrap().is_empty());
 }
 

@@ -34,6 +34,9 @@ impl Severity {
 pub enum FindingKind {
     /// Handshake failed (wrong identity, bad signature, rejection).
     HandshakeFailure,
+    /// The receiver (or something on the path) answered `Busy` to the hello. The answer is not
+    /// authenticated, so it only says "try later": it is an availability signal, not evidence of tampering.
+    ReceiverBusy,
     /// Probe reply MAC did not verify.
     ReplyAuthFailure,
     /// Reply could not be parsed or answered a different probe.

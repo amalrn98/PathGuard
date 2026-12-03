@@ -35,7 +35,7 @@ COMMANDS:
     send --receiver HEX --path NAME=ADDR[@HOP,HOP] ... (--message TEXT | --file FILE)
          [--identity FILE] [--policy NAME|FILE] [--reply-window-ms N]
                                                   Verify the paths, then send. Exit 0 delivered, 3 withheld,
-                                                  4 unconfirmed, 5 handshake failed, 2 usage error
+                                                  4 unconfirmed, 5 handshake failed, 6 receiver busy, 2 usage error
     relay --listen ADDR --upstream ADDR [--mode MODE]
                                                   TEST TOOL: hostile or faulty on-path node. MODE is one of
                                                   transparent, tamper-payload, tamper-probe, forge-reply,
@@ -283,6 +283,7 @@ fn cmd_send(args: &[String]) -> Result<ExitCode, String> {
         Err(e @ SendError::Withheld(_)) => ("withheld", 3, e.report().cloned()),
         Err(e @ SendError::DeliveryUnconfirmed(_)) => ("unconfirmed", 4, e.report().cloned()),
         Err(e @ SendError::Handshake(_)) => ("handshake-failed", 5, e.report().cloned()),
+        Err(e @ SendError::Busy(_)) => ("busy", 6, e.report().cloned()),
     };
     if let Some(r) = &report {
         println!("{}", r.render());
