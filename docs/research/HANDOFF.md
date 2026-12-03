@@ -1,6 +1,65 @@
-# PathGuard handoff (2026-12-03, updated during session 2)
+# PathGuard handoff (end of session 2, 2026-12-03 22:00 IST)
 
-Written so a fresh session can continue without the earlier conversation. Read this first, then `05-gap-analysis.md`.
+Written so a fresh session can continue without the earlier conversation. Read **Start here** first; everything
+below it is the detailed record. For research context, read `07-c1-outline.md` next.
+
+## Start here: state at the end of session 2
+
+**Repository.** Everything is on `main` (PRs #30, #31, #32). `main` is protected: pull request required, `ci-success`
+must pass, branch up to date, rules apply to admins, no force push or deletion. So every change goes through a branch
+and a PR; direct pushes to `main` are refused. Working branch: `dev` (3 commits behind `main` at handoff; bring it up to
+date first, `git merge origin/main` into `dev`, once no bench is running on it). Evidence lives in `assets/`
+(see `assets/README.md`); every old branch is recorded in `assets/branch-archive.md`.
+
+**What this session cannot do** (refused by the session's GitHub proxy, HTTP 403): delete branches, push or create tags,
+change repository settings. Do not work around this (no workflows or browsers acting for the owner, no pasted tokens).
+The owner deletes branches himself. No personal access token is needed for anything else: the session's own access
+pushes, opens and merges PRs (use `gh api` REST routes; GraphQL and `gh pr` are blocked), and comments on issues.
+Merging a PR may be stopped by the session's safety check unless the owner names the PR explicitly ("merge PR 31").
+
+**Owner decisions so far.**
+- Two tracks: research (higher priority, C1 characterisation) and operational (make PathGuard deployable).
+- Zero cost, no cards anywhere; GitHub Actions is the test bed. The owner is travelling with only an Android phone.
+- Post-quantum hybrid (X25519 + ML-KEM-768, Ed25519 + ML-DSA-65) **before** the wire format is frozen (`docs/PQ_PLAN.md`).
+- TransportSplit cross-layer check ships as a diagnostic, never an alert.
+- Loss and delay must never raise alerts (alert-fatigue attack surface): done in #31.
+- Free audit route: draft an NLnet NGI Zero proposal (deadline shown on their site: 3 January 2027) for the owner to submit.
+- Keep the "research prototype" label until the evidence supports more; the owner decides label changes.
+
+**In flight at handoff (check first).**
+1. Bench run **47131782284** (on `operational-prototype`, before the alert-class fix, includes the flood stage). Archive as
+   `assets/tests/test-3/`. Its clean profile shows a V3 failure that is a harness artefact (two receivers shared
+   `receiver.log`; the receiver's own counter shows the delivery happened); say so in the README.
+2. Bench run **47136952750** (on `dev`, after the alert-class fix). Archive as `assets/tests/test-4/`. Compare honest
+   false-alert rates at 5% loss with test-2 (balanced was 12 to 25%, paranoid multi-path about 50%) and record the
+   TransportSplit rates (honest cells go through a TCP-terminating relay, so notes are expected there; the flood stage's
+   direct link gives the false-positive rate).
+3. Result branches from tonight still on GitHub: `bench-results-47131782284-*`, `bench-results-47136952750-*`,
+   `crosslayer-47136952637-*`, `rtt-study-47136952797-*` (the last two are replicate runs triggered by the #31 code;
+   archive them under `assets/research-runs/` as replicates). After archiving and verifying file by file, give the owner one
+   list of branches to delete, then `operational-prototype` too if he agrees (its content is in `main`).
+4. The owner was deleting 31 older branches himself (list in the session-2 chat; all are recorded in `assets/branch-archive.md`).
+
+**Open issues and order of work** (status comment on each):
+1. #24 post-quantum: version field and negotiation first, then hybrid KEM, then hybrid signatures; check crate status
+   (`docs/PQ_PLAN.md`: RustCrypto `ml-kem`/`ml-dsa` are unaudited; libcrux ML-KEM is formally verified).
+2. #26 DoS: distributed floods (4 or more sources can exhaust the global budget), IPv6 prefix grouping, stateless cookies,
+   load tests; re-check budgets after PQ makes the hello larger.
+3. #22 detection accuracy: real-WAN runs. Free path found: GitHub runners land in different clouds and regions; direct inbound
+   is blocked; **Pinggy's free TCP tunnel works** (`.github/workflows/wan-probe.yml`, run 47148112256, median echo RTT 70 ms).
+   The tunnel terminates TCP, so label WAN results "via relay". Check Pinggy's free-tier time limit.
+4. #25 canary service persistence. 5. #23 traffic-analysis padding. #21 (external review) stays open until an audit happens.
+
+**Research track next steps.** Proofs for S1, S3b, S6; fill the comparison table in `07-c1-outline.md`; draft paper
+sections 1 to 3; a manual proceedings search (ACM DL, IEEE Xplore, USENIX, NDSS) before any novelty claim. Experiment 3
+can be repeated over the Pinggy WAN path, where the tunnel itself is a real TCP-terminating relay.
+
+**Working agreement.** The assistant handles implementation and asks only for strategic decisions. Copy logs and results into
+`assets/` as public evidence, including negative and void runs. No novelty claims without a documented prior-art comparison.
+Use Firecrawl alongside native search for papers and prior art. Commits end with the Co-Authored-By and session lines.
+
+## History (session 1 and session 2 detail)
+
 
 ## Owner and working agreement
 
@@ -159,7 +218,7 @@ Next research steps after session 2:
 
 ## Practical notes for the next session
 
-- Clone with push access through the session's repo tool, then `git fetch origin` all branches above.
+- Clone with push access through the session's repo tool (`add_repo` with push access), shallow clone, then fetch the branches you need.
 - Build: `cargo build --release --locked`; tests: `cargo test --release --locked` (122 pass); lint: `cargo clippy --all-targets --locked -- -D warnings`;
   `bash scripts/check-pinned-actions.sh` must pass (all actions pinned to SHAs). MSRV 1.88 is tested in `ci.yml`; benches pin 1.97.0.
 - The sandbox has no `ip`, `tc` or Docker: namespace experiments only run in GitHub Actions (`sudo` in the workflow).
