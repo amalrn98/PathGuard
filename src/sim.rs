@@ -469,6 +469,7 @@ pub fn run(scn: &Scenario, policy: &Policy) -> Outcome {
         Ok(r) => ("delivered", Some(r)),
         Err(SendError::Withheld(r)) => ("withheld", Some(*r)),
         Err(SendError::Handshake(r)) => ("no-auth", Some(*r)),
+        Err(SendError::Busy(r)) => ("busy", Some(*r)),
         Err(SendError::DeliveryUnconfirmed(r)) => ("unconfirmed", Some(*r)),
         Err(SendError::Policy(_)) => ("invalid", None),
     };

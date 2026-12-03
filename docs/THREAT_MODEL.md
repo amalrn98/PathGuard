@@ -31,7 +31,7 @@ Out of scope: compromise of either endpoint, theft of private keys, denial of se
 | Hello replay to another receiver | Recipient inside the signed hello | Cryptographic |
 | Hello replay to the same receiver | Signed timestamp, replay cache until the hello is stale | Cryptographic plus bounded state |
 | Abandoned or exhausted sessions | Absolute session lifetime, session caps, fail-closed capacity | Resource bound |
-| Handshake flood | Global fixed-window rate limit | Mitigation only, see below |
+| Handshake flood | Per-source-IP hello limit in the transport, then a global fixed-window limit in the receiver | Mitigation only, see below |
 | Tampering with probes or replies | Probe and reply MACs | Cryptographic detection |
 | Packet duplication | Duplicate reply finding | Heuristic, weak |
 | Timing manipulation | RTT baseline z-score | Heuristic, weak |
@@ -42,6 +42,8 @@ Out of scope: compromise of either endpoint, theft of private keys, denial of se
 ## Relay attacks
 
 A relay forwards the handshake and every probe unchanged. All MACs verify, because the real receiver produced them. PathGuard cannot, and does not claim to, detect this. The relay still cannot read or alter the payload: it has no ephemeral secret, so it cannot derive the session keys. The only observable effect is extra latency, which is indistinguishable from a slow route. The scenario `passive-relay` encodes this expectation and its test asserts both facts.
+
+Measured limit (research branch `research/endpoint-path-evidence`, `docs/research/03-rtt-study.md`): with a kernel IP forwarder in a network namespace, 90% detection at about 1% false positives needed an added round trip of about 0.5 ms at 0.5 ms RTT jitter and about 1 ms at 1.6 ms jitter, with 100 probes. PathGuard sends a few probes per path and keeps no trusted baseline, so its timing check should be read as a sanity check, not as relay detection. The name `interception_detection` in policy files is kept for compatibility; the property it provides is detection of active tampering.
 
 ## Time of check, time of use
 
@@ -65,7 +67,23 @@ A new route with correct authentication is not an attack. PathGuard never treats
 * **Traffic analysis:** probes add traffic with a recognizable shape in plaintext (`pgprobe:` and bait). Padding and timing obfuscation are not implemented. Payload-like decoys match payload size only roughly.
 * **Probe confidentiality:** kinds 0 and 1 are intentionally readable (they are bait). An observer can tell a verification phase is happening.
 * **Honeypot:** the in-process honeypot is for the simulator. Real deployments use the [canary service](CANARY_SERVICE.md). It is a small single-instance service with a shared symmetric key, and an outage lowers confidence (or withholds, with `canary_required`) rather than being treated as clean.
-* **Handshake rate limit is global, not per source.** Before a hello is authenticated the receiver cannot attribute it to anyone, so unauthenticated traffic can consume the rate budget and delay legitimate senders. The limit protects CPU and memory, not availability. Per-address limiting belongs in the transport layer, which sees addresses.
+* **Handshake flood (found by the network bench, run 47100584069).** The receiver's global handshake limit (default 256 hellos
+  per 10 s) counts hellos before they are authenticated. One unauthenticated source could use up that budget and lock out every
+  honest sender. The TCP transport now applies a per-source-IP limit first (`--per-ip-hellos`, default 64 per 10 s) and answers
+  `Busy` itself; the sender reports this as `SendError::Busy` (CLI exit code 6), not as a handshake failure. What this does and
+  does not fix:
+  * It is meant to stop a **single source** from locking out others. The bench flood stage (`flood-nolimit` against
+    `flood-perip`) measures this; results are recorded under `assets/tests/` once reviewed.
+  * It does **not** stop a **distributed** flood: global budget / per-IP budget = 256 / 64, so **4 or more source addresses**
+    can still exhaust the global budget. The limit protects CPU and memory; availability against many sources needs filtering
+    upstream (firewall, SYN cookies, a front proxy, or an allow-list of sender addresses).
+  * Senders **behind one NAT address share** one budget, so a busy NAT can be throttled by its own honest users. Raise the limit
+    or set it to 0 where many senders share an address.
+  * Addresses are tracked one by one. An IPv6 attacker can use many addresses from one /64. Past 65,536 tracked addresses new
+    addresses are not tracked and only the global limit applies (memory is bounded on purpose). Grouping IPv6 by prefix is not
+    implemented.
+  * `Busy` is unauthenticated, like every pre-handshake answer, so an on-path attacker can forge it. That is denial of service,
+    which an on-path attacker can do anyway by dropping packets.
 * **Clock dependence:** hello freshness needs loosely synchronized clocks (default window 120 s). An attacker who can move the receiver's clock can widen the replay window. Within the window, replay is blocked by the replay cache.
 * **Replay cache is in memory:** a receiver restart forgets it. Hellos older than the skew window are still rejected as stale, so after a restart a captured hello is replayable only for the remaining part of its window if the receiver restarts inside it.
 * **Post-quantum:** key agreement is classical X25519.

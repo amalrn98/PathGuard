@@ -1,0 +1,45 @@
+secs_per_run=45 reps=8 bottleneck=8mbit
+2026-12-03T14:15:19Z
+Linux runnervm3lb7s 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+rustc=rustc 1.97.0 (2d8144b78 2026-07-07)
+pathguard 0.1.0
+case D rep 1 done: 794 and 798 samples
+case N rep 1 done: 792 and 798 samples
+case B rep 1 done: 785 and 786 samples
+case L rep 1 done: 653 and 653 samples
+case F rep 1 done: 745 and 745 samples
+case D rep 2 done: 823 and 777 samples
+case N rep 2 done: 824 and 776 samples
+case B rep 2 done: 818 and 817 samples
+case L rep 2 done: 677 and 680 samples
+case F rep 2 done: 761 and 718 samples
+case D rep 3 done: 786 and 834 samples
+case N rep 3 done: 787 and 835 samples
+case B rep 3 done: 782 and 781 samples
+case L rep 3 done: 649 and 648 samples
+case F rep 3 done: 733 and 776 samples
+case D rep 4 done: 811 and 822 samples
+case N rep 4 done: 812 and 821 samples
+case B rep 4 done: 801 and 803 samples
+case L rep 4 done: 667 and 668 samples
+case F rep 4 done: 752 and 763 samples
+case D rep 5 done: 756 and 761 samples
+case N rep 5 done: 759 and 761 samples
+case B rep 5 done: 753 and 755 samples
+case L rep 5 done: 626 and 626 samples
+case F rep 5 done: 705 and 705 samples
+case D rep 6 done: 832 and 812 samples
+case N rep 6 done: 831 and 810 samples
+case B rep 6 done: 832 and 830 samples
+case L rep 6 done: 686 and 687 samples
+case F rep 6 done: 774 and 754 samples
+case D rep 7 done: 794 and 796 samples
+case N rep 7 done: 791 and 793 samples
+case B rep 7 done: 781 and 780 samples
+case L rep 7 done: 653 and 651 samples
+case F rep 7 done: 737 and 740 samples
+case D rep 8 done: 755 and 773 samples
+case N rep 8 done: 755 and 773 samples
+case B rep 8 done: 749 and 748 samples
+case L rep 8 done: 621 and 621 samples
+case F rep 8 done: 699 and 717 samples

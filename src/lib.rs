@@ -40,8 +40,10 @@ pub mod multipath;
 pub mod path;
 pub mod policy;
 pub mod receiver;
+pub mod relay;
 pub mod sender;
 pub mod sim;
+pub mod transport;
 pub mod util;
 
 pub use crypto::{Identity, PublicIdentity};
@@ -50,3 +52,4 @@ pub use path::{Path, PathError, PathResponse};
 pub use policy::Policy;
 pub use receiver::{Receiver, ReceiverConfig, ReceiverStats, SenderPolicy};
 pub use sender::{CanaryStatus, LateCanaryEvent, SendError, SendReport, Sender};
+pub use transport::TcpPath;

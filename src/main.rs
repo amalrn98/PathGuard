@@ -2,12 +2,18 @@
 //! and policy presets.
 
 use pathguard::canary_service::{CanaryService, ServiceConfig};
-use pathguard::clock::SystemClock;
+use pathguard::clock::{Clock, SystemClock};
+use pathguard::relay::{self, RelayMode, RelayStats};
+use pathguard::sender::SendError;
 use pathguard::sim;
+use pathguard::transport::{self, ServeConfig, TcpPath};
 use pathguard::util;
-use pathguard::{Identity, Policy};
+use pathguard::{Identity, Path, Policy, PublicIdentity, Receiver, ReceiverConfig, Sender};
+use sha2::{Digest, Sha256};
 use std::io::Write;
 use std::process::ExitCode;
+use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Mutex};
 
 const HELP: &str = "pathguard: decoy-assisted authenticated transmission (research prototype)
 
@@ -23,6 +29,19 @@ COMMANDS:
     canary-keygen <FILE>                          Create the shared reporting key for a canary service (mode 0600)
     canary-serve --listen ADDR --key-file FILE [--log-source] [--ttl SECS]
                                                   Run the canary listener (bait URLs at /c/<token>)
+    recv --identity FILE --listen ADDR (--allow-sender HEX ... | --allow-any) [--save-dir DIR] [--stats-secs N]
+         [--max-handshakes N] [--handshake-window-secs S] [--per-ip-hellos N]
+                                                  Run a receiver on TCP. Prints its public identity at startup
+    send --receiver HEX --path NAME=ADDR[@HOP,HOP] ... (--message TEXT | --file FILE)
+         [--identity FILE] [--policy NAME|FILE] [--reply-window-ms N]
+                                                  Verify the paths, then send. Exit 0 delivered, 3 withheld,
+                                                  4 unconfirmed, 5 handshake failed, 6 receiver busy, 2 usage error
+    relay --listen ADDR --upstream ADDR [--mode MODE]
+                                                  TEST TOOL: hostile or faulty on-path node. MODE is one of
+                                                  transparent, tamper-payload, tamper-probe, forge-reply,
+                                                  replay-probe-reply, drop-probes:PCT, duplicate-reply, delay:MS
+    flood --target ADDR --recipient HEX [--rate N] [--secs S]
+                                                  TEST TOOL: send unsigned hellos to measure rate-limit behaviour
     version                                       Print the version
     help                                          Print this help
 
@@ -143,6 +162,215 @@ fn cmd_canary_serve(args: &[String]) -> Result<(), String> {
     svc.serve(listener, std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false))).map_err(|e| e.to_string())
 }
 
+fn flags(args: &[String], name: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        if args[i] == name {
+            if let Some(v) = args.get(i + 1) {
+                out.push(v.clone());
+            }
+            i += 1;
+        }
+        i += 1;
+    }
+    out
+}
+
+fn load_identity(file: &str) -> Result<Identity, String> {
+    let text = std::fs::read_to_string(file).map_err(|e| format!("cannot read identity '{file}': {e}"))?;
+    let seed = util::from_hex::<32>(text.trim()).ok_or("identity file must contain 64 hex characters")?;
+    Ok(Identity::from_seed(seed))
+}
+
+fn log_line(kind: &str, msg: &str) {
+    println!("{} {kind} {msg}", SystemClock.unix_secs());
+    let _ = std::io::stdout().flush();
+}
+
+fn cmd_recv(args: &[String]) -> Result<(), String> {
+    let id_file = flag(args, "--identity").ok_or("--identity is required (create one with `pathguard keygen FILE`)")?;
+    let listen = flag(args, "--listen").unwrap_or_else(|| "127.0.0.1:9100".into());
+    let mut cfg = ReceiverConfig::default();
+    if let Some(n) = flag(args, "--max-handshakes") {
+        cfg.max_handshakes_per_window = n.parse().map_err(|_| "--max-handshakes must be a number")?;
+    }
+    if let Some(n) = flag(args, "--handshake-window-secs") {
+        cfg.handshake_window_secs = n.parse().map_err(|_| "--handshake-window-secs must be a number")?;
+    }
+    let mut serve_cfg = ServeConfig::default();
+    if let Some(n) = flag(args, "--per-ip-hellos") {
+        serve_cfg.per_ip_hellos_per_window = n.parse().map_err(|_| "--per-ip-hellos must be a number (0 disables)")?;
+    }
+    let mut receiver = Receiver::new(load_identity(&id_file)?).with_config(cfg).map_err(|e| e.to_string())?;
+    let allowed = flags(args, "--allow-sender");
+    if args.iter().any(|a| a == "--allow-any") {
+        receiver.allow_any_authenticated_sender();
+    } else if allowed.is_empty() {
+        return Err("choose who may send: --allow-sender HEX (repeatable) or --allow-any".into());
+    }
+    for hex in &allowed {
+        receiver.allow_sender(PublicIdentity::from_hex(hex).ok_or_else(|| format!("bad sender key '{hex}'"))?);
+    }
+    let public = receiver.public();
+    let save_dir = flag(args, "--save-dir");
+    if let Some(d) = &save_dir {
+        std::fs::create_dir_all(d).map_err(|e| format!("cannot create '{d}': {e}"))?;
+    }
+    let listener = std::net::TcpListener::bind(&listen).map_err(|e| format!("cannot listen on {listen}: {e}"))?;
+    println!("public identity: {}", public.to_hex());
+    println!("fingerprint:     {}", public.fingerprint());
+    log_line("listening", &listen);
+    let receiver = Arc::new(Mutex::new(receiver));
+    if let Some(secs) = flag(args, "--stats-secs").and_then(|s| s.parse::<u64>().ok()).filter(|s| *s > 0) {
+        let r = receiver.clone();
+        std::thread::spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_secs(secs));
+            let g = r.lock().unwrap_or_else(|e| e.into_inner());
+            log_line(
+                "stats",
+                &format!("sessions={} delivered_waiting={} {:?}", g.session_count(), g.delivered_len(), g.stats()),
+            );
+        });
+    }
+    let counter = std::sync::atomic::AtomicU64::new(0);
+    transport::serve(receiver, listener, Arc::new(AtomicBool::new(false)), serve_cfg, move |payload| {
+        let n = counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+        let digest = util::hex(&Sha256::digest(&payload));
+        log_line("delivered", &format!("n={n} bytes={} sha256={digest}", payload.len()));
+        if let Some(d) = &save_dir {
+            let _ = std::fs::write(format!("{d}/payload-{n}.bin"), &payload);
+        }
+    })
+    .map_err(|e| e.to_string())
+}
+
+fn cmd_send(args: &[String]) -> Result<ExitCode, String> {
+    let receiver_hex = flag(args, "--receiver").ok_or("--receiver HEX is required (printed by `pathguard recv`)")?;
+    let receiver = PublicIdentity::from_hex(&receiver_hex).ok_or("--receiver must be 64 hex characters")?;
+    let identity = match flag(args, "--identity") {
+        Some(f) => load_identity(&f)?,
+        None => Identity::generate(),
+    };
+    let policy = load_policy(&flag(args, "--policy").unwrap_or_else(|| "balanced".into()))?;
+    let payload = match (flag(args, "--message"), flag(args, "--file")) {
+        (Some(m), None) => m.into_bytes(),
+        (None, Some(f)) => std::fs::read(&f).map_err(|e| format!("cannot read '{f}': {e}"))?,
+        _ => return Err("give exactly one of --message TEXT or --file FILE".into()),
+    };
+    let window = flag(args, "--reply-window-ms").and_then(|s| s.parse::<u64>().ok());
+    let mut paths: Vec<Box<dyn Path>> = Vec::new();
+    for spec in flags(args, "--path") {
+        let (name, rest) =
+            spec.split_once('=').ok_or_else(|| format!("--path '{spec}' must look like NAME=ADDR[@HOP,HOP]"))?;
+        let (addr, hops) = match rest.split_once('@') {
+            Some((a, h)) => (a, h.split(',').filter(|s| !s.is_empty()).map(String::from).collect()),
+            None => (rest, Vec::new()),
+        };
+        let mut p = TcpPath::new(name, addr, hops);
+        if let Some(ms) = window {
+            p = p.with_extra_reply_window(std::time::Duration::from_millis(ms));
+        }
+        paths.push(Box::new(p));
+    }
+    if paths.is_empty() {
+        return Err("give at least one --path NAME=ADDR".into());
+    }
+    let sender = Sender::new(identity, receiver, policy);
+    let (status, code, report) = match sender.send(&payload, &mut paths) {
+        Ok(r) => ("delivered", 0u8, Some(r)),
+        Err(SendError::Policy(m)) => return Err(m),
+        Err(e @ SendError::Withheld(_)) => ("withheld", 3, e.report().cloned()),
+        Err(e @ SendError::DeliveryUnconfirmed(_)) => ("unconfirmed", 4, e.report().cloned()),
+        Err(e @ SendError::Handshake(_)) => ("handshake-failed", 5, e.report().cloned()),
+        Err(e @ SendError::Busy(_)) => ("busy", 6, e.report().cloned()),
+    };
+    if let Some(r) = &report {
+        println!("{}", r.render());
+        println!(
+            "RESULT status={status} attempts={} released={} delivered={} findings={} score={:.2}",
+            r.attempts,
+            r.released,
+            r.delivered,
+            r.findings.len(),
+            r.score
+        );
+    } else {
+        println!("RESULT status={status}");
+    }
+    Ok(ExitCode::from(code))
+}
+
+fn cmd_flood(args: &[String]) -> Result<(), String> {
+    let target = flag(args, "--target").ok_or("--target ADDR is required")?;
+    let recipient = util::from_hex::<32>(&flag(args, "--recipient").ok_or("--recipient HEX is required")?)
+        .ok_or("--recipient must be 64 hex characters")?;
+    let rate = flag(args, "--rate").and_then(|s| s.parse::<u32>().ok()).unwrap_or(100);
+    let secs = flag(args, "--secs").and_then(|s| s.parse::<u64>().ok()).unwrap_or(10);
+    log_line("flood", &format!("target={target} rate={rate}/s secs={secs} (TEST TOOL)"));
+    let r = relay::flood(&target, recipient, rate, secs);
+    log_line(
+        "flood-result",
+        &format!("sent={} busy={} other_reject={} no_answer={}", r.sent, r.busy, r.other_reject, r.no_answer),
+    );
+    Ok(())
+}
+
+fn cmd_rtt(args: &[String]) -> Result<(), String> {
+    let target = flag(args, "--target").ok_or("--target ADDR is required")?;
+    let recipient = util::from_hex::<32>(&flag(args, "--recipient").ok_or("--recipient HEX is required")?)
+        .ok_or("--recipient must be 64 hex characters")?;
+    let n: u32 = flag(args, "--n").and_then(|v| v.parse().ok()).unwrap_or(200);
+    let gap_ms: u64 = flag(args, "--gap-ms").and_then(|v| v.parse().ok()).unwrap_or(5);
+    let stamp = args.iter().any(|a| a == "--stamp");
+    let connect = args.iter().any(|a| a == "--connect");
+    use std::io::Write as _;
+    let stdout = std::io::stdout();
+    relay::rtt_stream(&target, recipient, n, std::time::Duration::from_millis(gap_ms), |t, us, c| {
+        let mut o = stdout.lock();
+        let _ = match (stamp, connect) {
+            (true, true) => writeln!(o, "{t} {us} {c}"),
+            (true, false) => writeln!(o, "{t} {us}"),
+            (false, true) => writeln!(o, "{us} {c}"),
+            (false, false) => writeln!(o, "{us}"),
+        };
+        let _ = o.flush();
+    });
+    Ok(())
+}
+
+fn cmd_relay(args: &[String]) -> Result<(), String> {
+    let listen = flag(args, "--listen").ok_or("--listen ADDR is required")?;
+    let upstream = flag(args, "--upstream").ok_or("--upstream ADDR is required")?;
+    let mode_name = flag(args, "--mode").unwrap_or_else(|| "transparent".into());
+    let mode = RelayMode::parse(&mode_name).ok_or_else(|| format!("unknown relay mode '{mode_name}'"))?;
+    let listener = std::net::TcpListener::bind(&listen).map_err(|e| format!("cannot listen on {listen}: {e}"))?;
+    log_line("relay", &format!("listening={listen} upstream={upstream} mode={mode_name} (TEST TOOL)"));
+    let stats = Arc::new(RelayStats::default());
+    let s = stats.clone();
+    std::thread::spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_secs(5));
+        log_line(
+            "relay-stats",
+            &format!(
+                "requests={} forwarded={} altered={}",
+                s.requests.load(std::sync::atomic::Ordering::Relaxed),
+                s.forwarded.load(std::sync::atomic::Ordering::Relaxed),
+                s.altered.load(std::sync::atomic::Ordering::Relaxed)
+            ),
+        );
+    });
+    relay::run(
+        listener,
+        upstream,
+        mode,
+        Arc::new(AtomicBool::new(false)),
+        stats,
+        Arc::new(|m| log_line("relay-event", &m)),
+    )
+    .map_err(|e| e.to_string())
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let cmd = args.first().map(String::as_str).unwrap_or("help");
@@ -172,6 +400,14 @@ fn main() -> ExitCode {
         "keygen" => cmd_keygen(rest),
         "canary-keygen" => cmd_canary_keygen(rest),
         "canary-serve" => cmd_canary_serve(rest),
+        "recv" => cmd_recv(rest),
+        "relay" => cmd_relay(rest),
+        "flood" => cmd_flood(rest),
+        "rtt" => cmd_rtt(rest),
+        "send" => match cmd_send(rest) {
+            Ok(code) => return code,
+            Err(e) => Err(e),
+        },
         "version" | "--version" | "-V" => {
             println!("pathguard {}", env!("CARGO_PKG_VERSION"));
             Ok(())

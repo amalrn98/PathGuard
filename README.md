@@ -29,7 +29,7 @@ Normal secure transports encrypt data and authenticate the peer, then send. They
 flowchart TD
     A[Sender] --> B[Authenticated handshake<br/>pinned receiver identity]
     B --> C[Verification probes]
-    C --> F[Interception detection]
+    C --> F[Active-tampering detection]
     C --> G[Active decoys + canaries]
     C --> H[Multi-path verification]
     C --> I[Payload-like decoys]
@@ -50,7 +50,7 @@ Every mechanism is optional and switchable in a [policy file](policies/).
 
 | | Mechanism | What it does | Evidence strength |
 |---|---|---|---|
-| A | Interception detection | Authenticated probes; flags bad MACs, rejected probes, duplicate replies, timing outliers | Strong for tampering, weak for timing and duplication |
+| A | Active-tampering detection (config key `interception_detection`) | Authenticated probes; flags bad MACs, rejected probes, duplicate replies, timing outliers | Detects relays that modify, replay, forge or duplicate. Does not detect a relay that only forwards: timing cannot see a forwarder adding under about 1 ms at practical probe counts (see `docs/research/03-rtt-study.md` on the research branch) |
 | B | Active decoy attraction | Plaintext bait with canary tokens, watched through a honeypot | Only fires if an attacker takes the bait |
 | C | Multi-path verification | Probes several paths; requires N verified paths with measured hop diversity | Diversity is only as good as the hop data you supply |
 | D | Payload-like decoys | Encrypted decoys shaped like real traffic, keyed independently of the payload | Makes probe traffic hard to tell from payload by size and shape |
@@ -126,7 +126,23 @@ assert!(report.delivered);
 println!("{}", report.render());                // full audit trail
 ```
 
-To use real networks, implement the [`Path`](src/path.rs) trait (one request/response route to the receiver) and run a [`Receiver`](src/receiver.rs) behind your transport. Real transports (QUIC, UDP) are on the [roadmap](docs/ROADMAP.md).
+To use your own transport, implement the [`Path`](src/path.rs) trait (one request/response route to the receiver) and run a [`Receiver`](src/receiver.rs) behind it. A TCP transport ships in [`src/transport.rs`](src/transport.rs). UDP and QUIC are on the [roadmap](docs/ROADMAP.md).
+
+## Run it over TCP
+
+```bash
+# receiver host: create an identity, then listen. It prints the public identity.
+pathguard keygen receiver.key
+pathguard recv --identity receiver.key --listen 0.0.0.0:9100 --allow-any
+
+# sender host: verify the paths, then send. Several --path flags give multi-path verification.
+pathguard send --receiver <PUBLIC_IDENTITY_HEX> \
+  --path direct=203.0.113.10:9100@as64500,ix-a \
+  --path other=198.51.100.7:9100@as64501,ix-b \
+  --policy paranoid --message "hello"
+```
+
+`send` exits 0 on delivery, 3 if the policy withheld the payload, 4 if the payload was sent but not acknowledged, 5 if the receiver could not be authenticated. `--allow-any` is for tests: use `--allow-sender <HEX>` to restrict who may send. `pathguard relay` is a **test tool** that plays a hostile on-path node, see the [network bench](docs/NETWORK_BENCH.md).
 
 ## Policy
 
@@ -201,10 +217,13 @@ src/
   multipath.rs   path diversity
   policy.rs      TOML policy, presets, validation
   path.rs        transport trait
+  transport.rs   TCP framing, TcpPath, receiver server
+  relay.rs       test-only hostile or faulty on-path relay
   sim.rs         deterministic network and adversary simulator
   main.rs        CLI
 tests/           protocol properties and the scenario matrix
-testing/         archived validation runs with reports and handoff notes
+testing/         bench and research harness scripts
+assets/          evidence archive: test runs, research runs, branch archive
 docs/            protocol spec, threat model, architecture, evaluation, roadmap
 policies/        example policies
 ```
@@ -218,7 +237,9 @@ policies/        example policies
 * [Architecture](docs/ARCHITECTURE.md)
 * [Evaluation plan and current results](docs/EVALUATION.md)
 * [Testing and fuzzing](docs/TESTING.md)
-* [Archived validation runs](testing/README.md) (test 1: live-network validation, 2026-12-02)
+* [Network bench](docs/NETWORK_BENCH.md)
+* [Evidence archive](assets/README.md): validation runs (test 1, live network; test 2, network bench), research experiment data, branch archive
+* [Research: what endpoints can and cannot establish about a path](docs/research/07-c1-outline.md) (outline, experiments 1 to 3, prior art)
 * [CI and branch protection](docs/CI.md)
 * [Roadmap](docs/ROADMAP.md)
 * [Original proposal](docs/PROPOSAL.md)

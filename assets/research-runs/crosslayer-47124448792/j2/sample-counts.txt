@@ -1,0 +1,10 @@
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/K_a1_b8.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/K_a4.5_b4.5.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/K_a8_b1.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/TA_a1_b8.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/TA_a4.5_b4.5.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/TA_a8_b1.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/T_a1_b8.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/T_a4.5_b4.5.txt
+  300 /home/runner/work/PathGuard/PathGuard/study-out/j2/samples/T_a8_b1.txt
+ 2700 total

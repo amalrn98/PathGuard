@@ -1,0 +1,3 @@
+1796300697 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=tamper-probe (TEST TOOL)
+1796300702 relay-stats requests=48 forwarded=48 altered=0
+1796300707 relay-stats requests=99 forwarded=98 altered=0

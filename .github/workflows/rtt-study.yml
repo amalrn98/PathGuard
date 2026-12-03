@@ -1,0 +1,82 @@
+name: RTT study
+
+# Timing study for docs/research: how large must a forwarding relay's added delay be before an
+# endpoint can detect it from round-trip times? Kernel IP forwarding in a network namespace, tc netem
+# for base delay and jitter. Results are published to an rtt-study-<run id>-<jitter> branch.
+on:
+  push:
+    branches: [dev]
+    paths:
+      - ".github/workflows/rtt-study.yml"
+      - "testing/research/rtt_study.sh"
+      - "testing/research/rtt_analyze.py"
+      - "src/relay.rs"
+      - "src/main.rs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rtt-study-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: "1.97.0"
+
+jobs:
+  study:
+    name: rtt study (jitter ${{ matrix.jitter }} ms, ${{ matrix.dist }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write   # only to publish this job's results to an rtt-study-* branch
+    strategy:
+      fail-fast: false
+      matrix:
+        jitter: ["0.2", "1", "3"]
+        dist: ["normal", "pareto"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master as of 2026-11-15
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build release binary
+        run: cargo build --release --locked
+      - name: Install tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq iproute2
+      - name: Run study
+        run: |
+          set -euo pipefail
+          mkdir -p study-out
+          sudo env "PATH=$PATH" DIST="${{ matrix.dist }}" PG="$PWD/target/release/pathguard" RUSTC_VERSION="$(rustc --version)" \
+            bash testing/research/rtt_study.sh "${{ matrix.jitter }}" "study-out/j${{ matrix.jitter }}-${{ matrix.dist }}" 100 10 \
+            2>&1 | tee "study-out/j${{ matrix.jitter }}-${{ matrix.dist }}.console.log"
+      - name: Analyze
+        if: always()
+        run: python3 testing/research/rtt_analyze.py "study-out/j${{ matrix.jitter }}-${{ matrix.dist }}" "study-out/report-j${{ matrix.jitter }}-${{ matrix.dist }}" | tee "study-out/analysis-j${{ matrix.jitter }}-${{ matrix.dist }}.txt"
+      - name: Show report
+        if: always()
+        run: cat "study-out/report-j${{ matrix.jitter }}-${{ matrix.dist }}.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Publish results to a branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JIT: ${{ matrix.jitter }}-${{ matrix.dist }}
+        run: |
+          set -euo pipefail
+          branch="rtt-study-${GITHUB_RUN_ID}-j${JIT}"
+          rm -rf publish && mkdir publish
+          cp -r "study-out/j${JIT}" "publish/j${JIT}"
+          cp study-out/report-j${JIT}.* study-out/analysis-j${JIT}.txt study-out/j${JIT}.console.log publish/ 2>/dev/null || true
+          cd publish
+          git init -q -b "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "RTT study results: run ${GITHUB_RUN_ID}, jitter and distribution ${JIT}, commit ${GITHUB_SHA}"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"

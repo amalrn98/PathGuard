@@ -11,7 +11,7 @@ use crate::crypto::{self, derive_session_keys, sha256, Ephemeral, Identity, Publ
 use crate::detect::{score, summarize, Detector, Finding, FindingKind, Severity};
 use crate::handshake::{ack_input, hello_input, transcript};
 use crate::limits::MAX_PATHS;
-use crate::message::{Message, ProbeId, ProbeKind, SessionId};
+use crate::message::{Message, ProbeId, ProbeKind, RejectCode, SessionId};
 use crate::multipath::min_pairwise_diversity;
 use crate::path::Path;
 use crate::policy::Policy;
@@ -146,6 +146,9 @@ pub enum SendError {
     Policy(String),
     /// No attempt completed a handshake with the expected receiver.
     Handshake(Box<SendReport>),
+    /// Every attempt was answered `Busy`: the receiver is rate limiting or overloaded, or something
+    /// on the path is pretending it is (the answer is not authenticated). Nothing was sent. Retry later.
+    Busy(Box<SendReport>),
     /// The policy withheld the payload in every attempt. Nothing was sent.
     Withheld(Box<SendReport>),
     /// The payload was sent but no valid acknowledgement arrived. It is not
@@ -158,7 +161,10 @@ impl SendError {
     pub fn report(&self) -> Option<&SendReport> {
         match self {
             SendError::Policy(_) => None,
-            SendError::Handshake(r) | SendError::Withheld(r) | SendError::DeliveryUnconfirmed(r) => Some(r),
+            SendError::Handshake(r)
+            | SendError::Busy(r)
+            | SendError::Withheld(r)
+            | SendError::DeliveryUnconfirmed(r) => Some(r),
         }
     }
 }
@@ -168,6 +174,9 @@ impl fmt::Display for SendError {
         match self {
             SendError::Policy(m) => write!(f, "invalid request: {m}"),
             SendError::Handshake(_) => write!(f, "receiver could not be authenticated on any attempt"),
+            SendError::Busy(_) => {
+                write!(f, "receiver reported busy on every attempt (rate limited or overloaded); retry later")
+            }
             SendError::Withheld(_) => write!(f, "payload withheld by policy; nothing was sent"),
             SendError::DeliveryUnconfirmed(_) => write!(f, "payload sent but not acknowledged"),
         }
@@ -175,6 +184,17 @@ impl fmt::Display for SendError {
 }
 
 impl std::error::Error for SendError {}
+
+enum HandshakeError {
+    Busy,
+    Failed(String),
+}
+
+impl From<String> for HandshakeError {
+    fn from(s: String) -> Self {
+        HandshakeError::Failed(s)
+    }
+}
 
 struct Session {
     id: SessionId,
@@ -193,6 +213,7 @@ enum AttemptResult {
     Delivered,
     Withheld,
     HandshakeFailed,
+    Busy,
     DeliveryUnconfirmed,
 }
 
@@ -350,6 +371,7 @@ impl Sender {
         let mut det = Detector::new(self.policy.verification.max_rtt_zscore);
         let n = paths.len();
         let mut reached_decision = false;
+        let mut busy_attempts = 0u32;
         for attempt in 0..=self.policy.failure.max_retries {
             rep.attempts = attempt + 1;
             rep.released = false;
@@ -362,10 +384,13 @@ impl Sender {
                 AttemptResult::DeliveryUnconfirmed => return Err(SendError::DeliveryUnconfirmed(Box::new(rep))),
                 AttemptResult::Withheld => reached_decision = true,
                 AttemptResult::HandshakeFailed => {}
+                AttemptResult::Busy => busy_attempts += 1,
             }
         }
         if reached_decision {
             Err(SendError::Withheld(Box::new(rep)))
+        } else if busy_attempts == rep.attempts {
+            Err(SendError::Busy(Box::new(rep)))
         } else {
             Err(SendError::Handshake(Box::new(rep)))
         }
@@ -386,7 +411,7 @@ impl Sender {
         k
     }
 
-    fn handshake(&self, path: &mut dyn Path) -> Result<Session, String> {
+    fn handshake(&self, path: &mut dyn Path) -> Result<Session, HandshakeError> {
         let session_id = util::random::<16>();
         let eph = Ephemeral::generate();
         let eph_pub = eph.public;
@@ -403,31 +428,33 @@ impl Sender {
             sig,
         }
         .encode();
-        let resp = path.exchange(&req).map_err(|e| format!("transport: {e}"))?;
-        let first = resp.replies.first().ok_or_else(|| "no reply to hello".to_string())?;
+        let resp = path.exchange(&req).map_err(|e| HandshakeError::from(format!("transport: {e}")))?;
+        let first = resp.replies.first().ok_or_else(|| HandshakeError::from("no reply to hello".to_string()))?;
         match Message::decode(first) {
             Ok(Message::HelloAck { session_id: sid, recv_eph, recv_id, sig }) => {
                 if sid != session_id {
-                    return Err("session id mismatch in hello ack".into());
+                    return Err("session id mismatch in hello ack".to_string().into());
                 }
                 if !util::ct_eq(&recv_id, &self.recipient.0) {
                     return Err(format!(
                         "receiver identity mismatch: got {}, expected {}",
                         PublicIdentity(recv_id).fingerprint(),
                         self.recipient.fingerprint()
-                    ));
+                    )
+                    .into());
                 }
                 let ai = ack_input(&sha256(&[&hi]), &session_id, &recv_eph, &recv_id);
                 if !self.recipient.verify(&ai, &sig) {
-                    return Err("receiver signature invalid".into());
+                    return Err("receiver signature invalid".to_string().into());
                 }
-                let mut shared = eph.agree(&recv_eph).map_err(|e| e.to_string())?;
+                let mut shared = eph.agree(&recv_eph).map_err(|e| HandshakeError::from(e.to_string()))?;
                 let keys = derive_session_keys(&shared, &transcript(&hi, &ai));
                 shared.zeroize();
                 Ok(Session { id: session_id, keys, probe_seq: 0 })
             }
-            Ok(Message::Reject { code }) => Err(format!("receiver rejected hello: {code:?}")),
-            _ => Err("unexpected reply to hello".into()),
+            Ok(Message::Reject { code: RejectCode::Busy }) => Err(HandshakeError::Busy),
+            Ok(Message::Reject { code }) => Err(format!("receiver rejected hello: {code:?}").into()),
+            _ => Err("unexpected reply to hello".to_string().into()),
         }
     }
 
@@ -697,7 +724,17 @@ impl Sender {
         rep.log(format!("attempt {n}: handshake via '{primary_id}'"));
         let mut session = match self.handshake(&mut *paths[primary]) {
             Ok(s) => s,
-            Err(e) => {
+            Err(HandshakeError::Busy) => {
+                rep.log(format!("attempt {n}: receiver answered Busy on '{primary_id}'"));
+                rep.findings.push(Finding::new(
+                    FindingKind::ReceiverBusy,
+                    Severity::Low,
+                    &primary_id,
+                    "hello answered Busy (unauthenticated)",
+                ));
+                return AttemptResult::Busy;
+            }
+            Err(HandshakeError::Failed(e)) => {
                 rep.log(format!("attempt {n}: handshake failed on '{primary_id}': {e}"));
                 rep.findings.push(Finding::new(FindingKind::HandshakeFailure, Severity::Critical, &primary_id, e));
                 return AttemptResult::HandshakeFailed;
