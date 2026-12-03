@@ -2,7 +2,7 @@
 
 The simulator in `src/sim.rs` is deterministic and fast, but it cannot tell you how the protocol behaves when real kernels, real TCP, loss, jitter and an active attacker are involved. The network bench runs the real binaries over real sockets in isolated Linux network namespaces.
 
-It lives in [`testing/bench/`](../testing/bench/) and runs on GitHub Actions ([`.github/workflows/bench.yml`](../.github/workflows/bench.yml)). Archived results are under [`testing/`](../testing/README.md).
+It lives in [`testing/bench/`](../testing/bench/) and runs on GitHub Actions ([`.github/workflows/bench.yml`](../.github/workflows/bench.yml)). Archived results are under [`assets/tests/`](../assets/tests/README.md).
 
 ## Topology
 
@@ -53,7 +53,7 @@ Definitions used in the reports:
 
 ## Running it
 
-On GitHub Actions: push to the `operational-prototype` branch (or edit `testing/bench/bench.conf`). Each profile publishes its results to a branch named `bench-results-<run id>-<profile>`.
+On GitHub Actions: push to the `dev` branch with a change under `src/`, `testing/bench/` or the workflow, or start it by hand (workflow_dispatch). Each profile publishes its results to a branch named `bench-results-<run id>-<profile>`.
 
 Locally (Linux, root, `iproute2` and `tcpdump` installed):
 

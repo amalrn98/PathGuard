@@ -5,7 +5,7 @@ name: Network bench
 # Results are uploaded as artifacts and, after review, copied into testing/ by hand.
 on:
   push:
-    branches: [operational-prototype]
+    branches: [dev]
     paths:
       - ".github/workflows/bench.yml"
       - "testing/bench/**"

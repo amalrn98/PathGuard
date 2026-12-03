@@ -7,7 +7,7 @@ Written so a fresh session can continue without the earlier conversation. Read t
 - Owner: Amal Nair (GitHub `amalrn98`). Repository: https://github.com/amalrn98/PathGuard (public, open source).
 - Split of work: the assistant handles implementation details on its own and asks the owner only for strategic decisions
   (maturity label, merge to main, release, paid or external infrastructure, research direction).
-- Never modify `main` without the owner's explicit sign-off after he has seen results. Goal for the operational track:
+- Never modify `main` without the owner's explicit sign-off after he has seen results (consolidation of 2026-12-03 was signed off). Goal for the operational track:
   one `main` branch with code usable by anyone, labelled only as mature as the evidence supports.
 - Zero cost: no cards are attached to any service. Hugging Face sandboxes returned 402. GitHub Actions is the test bed.
 - Copy logs and results into the repo as public evidence. Record negative findings too.
@@ -19,15 +19,17 @@ Written so a fresh session can continue without the earlier conversation. Read t
 2. **Research track (higher priority)**: the owner's question is whether endpoints can get meaningful, defensible evidence
    about a communication path before releasing sensitive data. The architecture may be replaced entirely.
 
-## Branch map
+## Branch map (after consolidation, 2026-12-03 session 2)
 
-| Branch | Contents | State |
-|---|---|---|
-| `main` | Original research prototype | Untouched. Do not change without sign-off |
-| `operational-prototype` | TCP transport, test relay, CLI `recv/send/relay/flood`, netns bench, CI workflow `bench.yml`. Pushed up to commit 7f16148 | Draft PR #29 open against main |
-| `operational-prototype-pending` | `operational-prototype` plus 4 commits not yet on it: e799122 (per-IP hello limit in transport, flood tool), 1c08c41 (`SendError::Busy`, exit code 6), aa3a2ce (docs: mechanism A renamed "active-tampering detection", timing limit cited), 01b5865 (session 2: THREAT_MODEL flood finding and per-IP trade-offs) | Held back only so a push would not cancel bench run 47103485067. Fast-forward `operational-prototype` to it once that run ends |
-| `research/endpoint-path-evidence` | Branched from 1c08c41. Research docs `docs/research/01..06`, scripts `testing/research/`, archived results `testing/research/results/`, workflows `rtt-study.yml` and `independence-study.yml`, `pathguard rtt` tool, relay mode `delay-us:N` | Pushed, current |
-| `bench-results-<run>-<profile>`, `rtt-study-<run>-j<jitter>[-<dist>]`, `independence-<run>`, `crosslayer-<run>-j<jitter>` | Raw results published by CI (artifact downloads are blocked from the sandbox, so workflows push results to branches) | Fetch with `git fetch --depth=1 origin <branch>` |
+| Branch | Role |
+|---|---|
+| `main` | Everything: code, docs, research write-ups, and all evidence under `assets/` |
+| `dev` | Working branch. Bench and research workflows run on pushes to it (path-filtered) or by hand. Merged into `main` after the owner has seen results |
+| `bench-results-*`, `rtt-study-*`, `independence-*`, `crosslayer-*` | Temporary result branches written by CI; copy into `assets/`, verify, delete |
+
+Every branch that existed before consolidation is listed in `assets/branch-archive.md` with its `archive/<branch>` tag.
+The owner approved this consolidation on 2026-12-03 (after seeing the session 2 report). The rule still holds for new
+work: changes reach `main` only after the owner has seen the results.
 
 ## Operational track: status
 
@@ -51,8 +53,8 @@ Findings from the bench:
 - A first clean run (47100584069) was polluted by that rate limit; keep it as evidence of the finding, labelled as polluted (results were in /tmp of session 1 and are lost; the branch `bench-results-47100584069-clean` may still exist).
 
 Remaining operational tasks:
-1. When 47103485067 finishes: fetch `bench-results-47103485067-{clean,wan,lossy}`, copy into `testing/test-2/` with a README, update
-   `testing/README.md`, `docs/EVALUATION.md`, `docs/THREAT_MODEL.md` (flood finding, per-IP limit trade-offs), `docs/ROADMAP.md`, `CHANGELOG.md`.
+1. When 47103485067 finishes: fetch `bench-results-47103485067-{clean,wan,lossy}`, copy into `assets/tests/test-2/` with a README, update
+   `assets/tests/README.md`, `docs/EVALUATION.md`, `docs/THREAT_MODEL.md` (flood finding, per-IP limit trade-offs), `docs/ROADMAP.md`, `CHANGELOG.md`.
 2. Fast-forward `operational-prototype` to `operational-prototype-pending` and push. This starts a new bench run that includes the flood stage
    (`flood-nolimit` vs `flood-perip`) and the Busy change. Review it.
 3. Keep the "research prototype" label until the owner decides otherwise. Ask him before merging PR #29.
@@ -97,7 +99,7 @@ Next research steps:
 
 ## Session 2 (2026-12-03) results, operational track
 
-- Bench run 47103485067 finished (lossy at 14:47 UTC). Archived with the polluted run 47100584069 as `testing/test-2/` on
+- Bench run 47103485067 finished (lossy at 14:47 UTC). Archived with the polluted run 47100584069 as `assets/tests/test-2/` on
   `operational-prototype` (commit 7f3e2d4), with README. All safety invariants pass in all profiles. New finding: at 5% loss the
   probe layer gives 12 to 25% honest false alerts (balanced) and about 50% (paranoid multi-path); duplicate-reply detection on a
   single path weakens (2 of 40 delivered with alerts).
@@ -136,6 +138,7 @@ Next research steps after session 2:
   `bash scripts/check-pinned-actions.sh` must pass (all actions pinned to SHAs). MSRV 1.88 is tested in `ci.yml`; benches pin 1.97.0.
 - The sandbox has no `ip`, `tc` or Docker: namespace experiments only run in GitHub Actions (`sudo` in the workflow).
 - Pushing to `operational-prototype` cancels a running bench (concurrency group). Research workflows trigger on pushes to the research branch for their own paths only.
+- No PAT is needed: the session's own GitHub access has admin rights on the repo (REST API; GraphQL is blocked, so use `gh api` routes, not `gh pr`).
 - Results reach the sandbox only through result branches; job logs through `gh api repos/amalrn98/pathguard/actions/jobs/<id>/logs` (may 404 while running).
 - Bench scripts delete `receiver.key` on exit; check no key files are copied into the repo.
 - A PAT was pasted in the first conversation and another in session 2; neither was used (the session's own GitHub access was). Both should be treated as exposed and revoked.

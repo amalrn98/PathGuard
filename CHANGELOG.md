@@ -4,10 +4,10 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
-### Operational prototype (branch `operational-prototype`, not yet on `main`)
+### Operational prototype (merged into `main` on 2026-12-03)
 
 - TCP transport, `pathguard recv` and `send`, and test tools `relay` (hostile relay modes) and `flood`.
-- Network bench in Linux network namespaces with `tc netem`, run on GitHub Actions; first results archived in `testing/test-2/`.
+- Network bench in Linux network namespaces with `tc netem`, run on GitHub Actions; first results archived in `assets/tests/test-2/`.
 - Fixed: the receiver's global handshake limit counted unauthenticated hellos, so one source could lock out honest senders.
   The transport now applies a per-source-IP hello limit first (`--per-ip-hellos`, default 64 per 10 s) and answers `Busy`;
   the sender reports `SendError::Busy` (CLI exit code 6). Limits and trade-offs in `docs/THREAT_MODEL.md`.

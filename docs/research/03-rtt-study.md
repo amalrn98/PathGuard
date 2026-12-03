@@ -1,7 +1,7 @@
 # Experiment 1: how small a relay delay can timing detect?
 
 Run 47110662166 on GitHub Actions (ubuntu-latest). The commit and kernel are recorded in each `environment.txt`.
-Raw samples, reports and console logs are in `testing/research/results/rtt-study-47110662166/`.
+Raw samples, reports and console logs are in `assets/research-runs/rtt-study-47110662166/`.
 Script: `testing/research/rtt_study.sh`. Analysis: `testing/research/rtt_analyze.py`.
 
 ## Question
@@ -77,7 +77,7 @@ evidence about timing detection of real forwarders.
 ## Session 2 extension: heavy-tailed jitter and a replicate (run 47124448465)
 
 Same script with a `DIST` setting, run for normal and Pareto netem jitter at each level (commit 05d0c59, `rtt --connect`
-added but not used here). Raw data: `testing/research/results/rtt-study-47124448465/`. The normal legs are a replicate of
+added but not used here). Raw data: `assets/research-runs/rtt-study-47124448465/`. The normal legs are a replicate of
 run 47110662166.
 
 Smallest added RTT (microseconds) detected at 90% or more at about 1% false positives:

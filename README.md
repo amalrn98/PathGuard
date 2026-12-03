@@ -222,7 +222,8 @@ src/
   sim.rs         deterministic network and adversary simulator
   main.rs        CLI
 tests/           protocol properties and the scenario matrix
-testing/         archived validation runs with reports and handoff notes
+testing/         bench and research harness scripts
+assets/          evidence archive: test runs, research runs, branch archive
 docs/            protocol spec, threat model, architecture, evaluation, roadmap
 policies/        example policies
 ```
@@ -237,7 +238,8 @@ policies/        example policies
 * [Evaluation plan and current results](docs/EVALUATION.md)
 * [Testing and fuzzing](docs/TESTING.md)
 * [Network bench](docs/NETWORK_BENCH.md)
-* [Archived validation runs](testing/README.md) (test 1: live-network validation, 2026-12-02)
+* [Evidence archive](assets/README.md): validation runs (test 1, live network; test 2, network bench), research experiment data, branch archive
+* [Research: what endpoints can and cannot establish about a path](docs/research/07-c1-outline.md) (outline, experiments 1 to 3, prior art)
 * [CI and branch protection](docs/CI.md)
 * [Roadmap](docs/ROADMAP.md)
 * [Original proposal](docs/PROPOSAL.md)

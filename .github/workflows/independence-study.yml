@@ -4,7 +4,7 @@ name: Independence study
 # share a queue, a node, or nothing? Results are published to an independence-<run id> branch.
 on:
   push:
-    branches: [research/endpoint-path-evidence]
+    branches: [dev]
     paths:
       - ".github/workflows/independence-study.yml"
       - "testing/research/independence_study.sh"

@@ -1,7 +1,7 @@
 # Experiment 3: the cross-layer gap, and how a relay hides it
 
 Runs on GitHub Actions (ubuntu-latest, kernel 7.0.0-1020-azure, rustc 1.97.0):
-- **47125694776** (commit c2f83b8): the result reported here. Raw data in `testing/research/results/crosslayer-47125694776/`.
+- **47125694776** (commit c2f83b8): the result reported here. Raw data in `assets/research-runs/crosslayer-47125694776/`.
 - **47124448792**: first run. Cases K and T agree with the run above; case TA is void because the SYN-ACK filter matched
   no packets (see that directory's README). Kept as evidence and as a replicate of K and T.
 

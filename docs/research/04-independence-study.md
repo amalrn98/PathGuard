@@ -1,7 +1,7 @@
 # Experiment 2: can delay correlation reveal that two paths share something?
 
 Run 47116806993 on GitHub Actions. Raw timestamped samples and reports are in
-`testing/research/results/independence-47116806993/`. Script: `testing/research/independence_study.sh`.
+`assets/research-runs/independence-47116806993/`. Script: `testing/research/independence_study.sh`.
 Analysis: `testing/research/independence_analyze.py`. An earlier run (47112999732) recorded no samples because
 the probe tool only printed at exit and was stopped early; the tool now streams samples. That run is not used.
 
@@ -60,7 +60,7 @@ controls, not on an endpoint measurement of independence. This matches how the m
 ## Session 2 extension: shared last link and faked dependence (run 47124448494)
 
 Commit 05d0c59, same probers and cross traffic, five cases with 8 runs each. Raw data:
-`testing/research/results/independence-47124448494/`. Run 47120282798 (`results/independence-47120282798/`) is a
+`assets/research-runs/independence-47124448494/`. Run 47120282798 (`results/independence-47120282798/`) is a
 straight replicate of the first study and gave shared node vs disjoint AUC 0.53.
 
 New cases:

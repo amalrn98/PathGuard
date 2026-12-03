@@ -1,0 +1,5 @@
+jitter_ms=3 base_ms=5 block=100 rounds=10 delays_us='0 50 100 250 500 1000 2000 5000'
+date_utc=2026-12-03T13:33:04Z
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+rustc=rustc 1.97.0 (2d8144b78 2026-07-07)
+pathguard 0.1.0

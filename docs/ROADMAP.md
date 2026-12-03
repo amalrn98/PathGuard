@@ -22,13 +22,13 @@ The project status is tracked by evidence, not by feel. The criteria are the sam
 
 ## Next up
 
-- [ ] Real transports: UDP and QUIC `Path` implementations (TCP transport and `pathguard recv` exist on `operational-prototype`)
+- [ ] Real transports: UDP and QUIC `Path` implementations (TCP transport and `pathguard recv` exist)
 - [x] Receiver session expiry, caps and rate limits (session lifetime, per-sender caps, handshake rate limit)
 - [x] `cargo-fuzz` targets for the decoder, receiver, policy parser and canary service (scheduled in CI)
 - [ ] Long coverage-guided fuzz runs and triage of results
 - [ ] Traffic padding and timing obfuscation options
-- [x] Network namespace test bench with `tc netem` (`testing/bench/`, first results in `testing/test-2/`)
-- [ ] Make the probe layer usable on lossy links (false alerts at 5% loss are 12 to 25% under `balanced`; see `testing/test-2/`)
+- [x] Network namespace test bench with `tc netem` (`testing/bench/`, first results in `assets/tests/test-2/`)
+- [ ] Make the probe layer usable on lossy links (false alerts at 5% loss are 12 to 25% under `balanced`; see `assets/tests/test-2/`)
 - [ ] Group IPv6 sources by prefix in the per-IP hello limit
 - [ ] Structured audit output (JSON) and OpenTelemetry export
 - [ ] Hop discovery helpers (traceroute and ASN lookup) feeding diversity scoring

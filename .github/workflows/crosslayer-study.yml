@@ -5,7 +5,7 @@ name: Cross-layer study
 # Results are published to a crosslayer-<run id>-j<jitter> branch.
 on:
   push:
-    branches: [research/endpoint-path-evidence]
+    branches: [dev]
     paths:
       - ".github/workflows/crosslayer-study.yml"
       - "testing/research/crosslayer_study.sh"

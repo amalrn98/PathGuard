@@ -5,7 +5,7 @@ name: RTT study
 # for base delay and jitter. Results are published to an rtt-study-<run id>-<jitter> branch.
 on:
   push:
-    branches: [research/endpoint-path-evidence]
+    branches: [dev]
     paths:
       - ".github/workflows/rtt-study.yml"
       - "testing/research/rtt_study.sh"

@@ -1,0 +1,33 @@
+# Assets: evidence archive
+
+Everything PathGuard's claims rest on, kept in the repository so it can be checked later: raw measurements, logs,
+reports and the record of past branches. Code that produced the data lives in `testing/` (harness scripts) and
+`.github/workflows/`; the write-ups live in `docs/`.
+
+| Folder | What it holds | Write-up |
+|---|---|---|
+| [`tests/`](tests/README.md) | Validation runs of the implementation: test-1 (simulator plus live TCP, 2026-12-02), test-2 (network bench run 47103485067 and the polluted run 47100584069) | Each test's README; `docs/EVALUATION.md`, `docs/NETWORK_BENCH.md` |
+| [`research-runs/`](research-runs/) | Raw samples, reports and console logs of every research experiment run, one folder per GitHub Actions run id | `docs/research/03` (RTT), `04` (independence), `08` (cross-layer) |
+| [`branch-archive.md`](branch-archive.md) | Every branch that existed before consolidation, its tip commit, its `archive/` tag, and where its contents went | |
+
+Research runs:
+
+| Run | Experiment | Status |
+|---|---|---|
+| rtt-study-47110662166 | Exp. 1, timing limit (jitter 0.2, 1, 3 ms) | Reported in `03-rtt-study.md` |
+| rtt-study-47112999271, rtt-study-47116807023 | Exp. 1 replicates | Kept, not separately analysed |
+| rtt-study-47124448465 | Exp. 1, normal and Pareto jitter | Reported in `03-rtt-study.md` (session 2 section) |
+| independence-47112999732 | Exp. 2 | Void (empty sample files, tool bug fixed in 928cf21) |
+| independence-47116806993, independence-47120282798 | Exp. 2 and replicate | Reported in `04-independence-study.md` |
+| independence-47124448494 | Exp. 2 with shared-link and faked-dependence cases | Reported in `04-independence-study.md` (session 2 section) |
+| crosslayer-47124448792 | Exp. 3, first run | K and T valid; adaptive case void (filter bug) |
+| crosslayer-47125694776 | Exp. 3 | Reported in `08-cross-layer-study.md` |
+
+## How new evidence gets here
+
+1. Work happens on the `dev` branch. Bench and research workflows run on pushes to `dev` (path-filtered) or by hand.
+2. Each workflow pushes its raw results to a temporary branch (`bench-results-<run>-<profile>`, `rtt-study-<run>-...`, and so on).
+3. After review, the results are copied into `assets/` with a README, checked file by file, and the temporary branch is deleted.
+4. Negative and void runs are kept and labelled, not dropped.
+
+No private keys are stored: harness scripts delete `receiver.key` on exit and the copy step removes any `*.key` file.
