@@ -296,13 +296,16 @@ pub fn flood(target: &str, recipient: [u8; 32], rate: u32, secs: u64) -> FloodRe
 /// stops when the reply frame has been read. Test tool for the timing experiments in docs/research.
 pub fn rtt_samples(target: &str, recipient: [u8; 32], n: u32, gap: Duration) -> Vec<(u64, u64)> {
     let mut out = Vec::with_capacity(n as usize);
-    rtt_stream(target, recipient, n, gap, |t, r| out.push((t, r)));
+    rtt_stream(target, recipient, n, gap, |t, r, _c| out.push((t, r)));
     out
 }
 
 /// Like [`rtt_samples`], but hands each sample to `emit` as soon as it is taken, so a caller that is
-/// stopped early still keeps what it measured.
-pub fn rtt_stream(target: &str, recipient: [u8; 32], n: u32, gap: Duration, mut emit: impl FnMut(u64, u64)) {
+/// stopped early still keeps what it measured. `emit` receives (time since start, application RTT,
+/// TCP connect time), all in microseconds. The connect time is a transport-layer round trip to whichever
+/// host completes the TCP handshake: the receiver, or a relay that terminates TCP. Comparing the two
+/// round trips is the cross-layer test of `docs/research/08-cross-layer-study.md`.
+pub fn rtt_stream(target: &str, recipient: [u8; 32], n: u32, gap: Duration, mut emit: impl FnMut(u64, u64, u64)) {
     use crate::message::Message as M;
     let epoch = std::time::Instant::now();
     let Some(addr) = std::net::ToSocketAddrs::to_socket_addrs(target).ok().and_then(|mut a| a.next()) else {
@@ -318,13 +321,15 @@ pub fn rtt_stream(target: &str, recipient: [u8; 32], n: u32, gap: Duration, mut 
             sig: [0u8; 64],
         }
         .encode();
+        let c0 = std::time::Instant::now();
         if let Ok(mut s) = TcpStream::connect_timeout(&addr, Duration::from_secs(2)) {
+            let connect_us = u64::try_from(c0.elapsed().as_micros()).unwrap_or(u64::MAX);
             let _ = s.set_nodelay(true);
             let _ = s.set_read_timeout(Some(Duration::from_secs(2)));
             let t = std::time::Instant::now();
             if write_frame(&mut s, &hello).is_ok() && read_frame(&mut s).is_ok() {
                 let rtt = u64::try_from(t.elapsed().as_micros()).unwrap_or(u64::MAX);
-                emit(u64::try_from(t.duration_since(epoch).as_micros()).unwrap_or(u64::MAX), rtt);
+                emit(u64::try_from(t.duration_since(epoch).as_micros()).unwrap_or(u64::MAX), rtt, connect_us);
             }
         }
         thread::sleep(gap);

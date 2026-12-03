@@ -9,12 +9,14 @@
 # docs/research/02-assumption-map.md, S1 and S2). Its added round-trip delay is set per condition.
 #
 # usage: rtt_study.sh JITTER_MS OUTDIR [SAMPLES_PER_BLOCK] [ROUNDS]
-# env: PG (binary), BASE_MS (one-way base delay per link, default 5), DELAYS_US (added RTT in microseconds)
+# env: PG (binary), BASE_MS (one-way base delay per link, default 5), DELAYS_US (added RTT in microseconds),
+#      DIST (netem delay distribution: normal, pareto or paretonormal; default normal)
 set -euo pipefail
 JIT=${1:?jitter ms}; OUT=${2:?outdir}; BLOCK=${3:-100}; ROUNDS=${4:-10}
 HERE=$(cd "$(dirname "$0")" && pwd)
 PG=${PG:-$HERE/../../target/release/pathguard}
 BASE=${BASE_MS:-5}
+DIST=${DIST:-normal}
 DELAYS_US=${DELAYS_US:-"0 50 100 250 500 1000 2000 5000"}
 mkdir -p "$OUT/samples"; OUT=$(cd "$OUT" && pwd)
 PIDS=()
@@ -45,7 +47,7 @@ ip netns exec pg-r ip route add 10.10.1.0/24 via 10.10.2.1
 DIRECT_D=$(python3 -c "print(2*$BASE)"); DIRECT_J=$(python3 -c "print(round($JIT*2**0.5,4))")
 nm() { # ns dev delay_ms jitter_ms
   if ip netns exec "$1" tc qdisc show dev "$2" | grep -q netem; then verb=change; else verb=add; fi
-  ip netns exec "$1" tc qdisc $verb dev "$2" root netem delay "${3}ms" "${4}ms" distribution normal limit 10000
+  ip netns exec "$1" tc qdisc $verb dev "$2" root netem delay "${3}ms" "${4}ms" distribution "$DIST" limit 10000
 }
 nm pg-s pg-s0 "$BASE" "$JIT"; nm pg-m pg-m0 "$BASE" "$JIT"; nm pg-m pg-m1 "$BASE" "$JIT"; nm pg-r pg-r0 "$BASE" "$JIT"
 nm pg-s pg-s1 "$DIRECT_D" "$DIRECT_J"; nm pg-r pg-r1 "$DIRECT_D" "$DIRECT_J"
@@ -55,7 +57,7 @@ set_added() { # added RTT in microseconds, split across the relay's two egress q
 }
 
 {
-  echo "jitter_ms=$JIT base_ms=$BASE block=$BLOCK rounds=$ROUNDS delays_us='$DELAYS_US'"
+  echo "jitter_ms=$JIT dist=$DIST base_ms=$BASE block=$BLOCK rounds=$ROUNDS delays_us='$DELAYS_US'"
   echo "date_utc=$(date -u +%FT%TZ)"; uname -a; echo "rustc=${RUSTC_VERSION:-unknown}"; "$PG" version
 } | tee "$OUT/environment.txt"
 for ns in pg-s pg-m pg-r; do ip netns exec $ns ip -brief addr; done > "$OUT/network.txt"

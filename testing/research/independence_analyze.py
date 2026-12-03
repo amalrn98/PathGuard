@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Analyse the independence study. For each run, RTTs of the two probers are averaged in 100 ms bins and
 the Pearson and Spearman correlation of the two binned series is computed. Cases: D disjoint, N shared
-node without shared queue, B shared queue. usage: independence_analyze.py INDIR OUTPREFIX"""
+node without shared queue, B shared queue, L shared last link, F disjoint paths
+with adversary-injected common delay steps. usage: independence_analyze.py INDIR OUTPREFIX"""
 import json, math, os, re, sys, statistics as st
 
 def load(p):
@@ -39,7 +40,7 @@ def main(indir, outprefix):
     runs = {}
     sd = os.path.join(indir, "samples")
     for f in sorted(os.listdir(sd)):
-        m = re.match(r"([DNB])_rep(\d+)_p1\.txt", f)
+        m = re.match(r"([DNBLF])_rep(\d+)_p1\.txt", f)
         if not m: continue
         c, rep = m.group(1), int(m.group(2))
         a, b = bins(load(os.path.join(sd, f))), bins(load(os.path.join(sd, f.replace("_p1", "_p2"))))
@@ -48,17 +49,20 @@ def main(indir, outprefix):
         x, y = [a[k] for k in ks], [b[k] for k in ks]
         runs.setdefault(c, []).append(dict(rep=rep, bins=len(ks), pearson=pearson(x, y), spearman=pearson(ranks(x), ranks(y)),
                                            mean_rtt_us=(st.mean(x)+st.mean(y))/2, sd_us=(st.pstdev(x)+st.pstdev(y))/2))
-    names = {"D": "disjoint", "N": "shared node, no shared queue", "B": "shared queue"}
+    names = {"D": "disjoint", "N": "shared node, no shared queue", "B": "shared queue", "L": "shared last link",
+             "F": "disjoint, adversary fakes dependence"}
     L = ["# Independence study: delay correlation across two paths", "", "```", open(os.path.join(indir, "environment.txt")).read().strip(), "```", "",
          "Pearson and Spearman correlation of 100 ms binned RTT series from two concurrent probers, one run per row.", "",
          "| case | rep | bins | Pearson | Spearman | mean RTT us |", "|---|---|---|---|---|---|"]
-    for c in "DNB":
+    for c in "DNBLF":
         for r in runs.get(c, []):
             L.append(f"| {c} {names[c]} | {r['rep']} | {r['bins']} | {r['pearson']:.2f} | {r['spearman']:.2f} | {r['mean_rtt_us']:.0f} |")
     L += ["", "## Separability (AUC of Pearson r across runs, 0.5 = indistinguishable)", ""]
-    val = {c: [r["pearson"] for r in runs.get(c, [])] for c in "DNB"}
+    val = {c: [r["pearson"] for r in runs.get(c, [])] for c in "DNBLF"}
     summary = {}
-    for a, b, lab in [("B", "D", "shared queue vs disjoint"), ("B", "N", "shared queue vs shared node"), ("N", "D", "shared node vs disjoint")]:
+    for a, b, lab in [("B", "D", "shared queue vs disjoint"), ("B", "N", "shared queue vs shared node"), ("N", "D", "shared node vs disjoint"),
+                      ("L", "D", "shared last link vs disjoint"), ("F", "D", "faked dependence vs disjoint"),
+                      ("F", "B", "faked dependence vs shared queue")]:
         summary[lab] = auc(val[a], val[b])
         L.append(f"- {lab}: AUC {summary[lab]:.2f} (runs: {len(val[a])} vs {len(val[b])})")
     L += ["", "Few runs per case, so AUC values are coarse. Treat them as direction, not as precise estimates."]
