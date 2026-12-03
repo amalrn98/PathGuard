@@ -275,3 +275,22 @@ fn accept_until_returns_after_stop() {
     assert!(stopped.elapsed() < std::time::Duration::from_secs(2), "took {:?}", stopped.elapsed());
     assert_eq!(seen.load(Ordering::Relaxed), 3, "the wake-up connection must not be handed over");
 }
+
+/// A frame goes out in one write, so with TCP_NODELAY a small frame is one segment (two segments made every
+/// exchange wait for the later of two jittered packets, a bias the TransportSplit diagnostic read as a relay).
+#[test]
+fn a_frame_is_written_in_one_call() {
+    struct Count(Vec<usize>);
+    impl Write for Count {
+        fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
+            self.0.push(b.len());
+            Ok(b.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let mut w = Count(Vec::new());
+    write_frame(&mut w, &[7u8; 300]).unwrap();
+    assert_eq!(w.0, vec![304]);
+}

@@ -39,12 +39,19 @@ pub fn read_frame<R: Read>(r: &mut R) -> io::Result<Vec<u8>> {
 }
 
 /// Write one frame.
+///
+/// Length and body go out in one write. With `TCP_NODELAY` two writes became two segments, so every
+/// exchange waited for the later of two independently delayed packets in each direction. On a jittered path
+/// that biased request/reply time above the single-packet TCP handshake (bench run 47183850741: +3.5 ms
+/// median gap on a direct link with no relay), which the TransportSplit diagnostic read as a relay.
 pub fn write_frame<W: Write>(w: &mut W, data: &[u8]) -> io::Result<()> {
     if data.is_empty() || data.len() > MAX_FRAME {
         return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid frame length"));
     }
-    w.write_all(&(data.len() as u32).to_be_bytes())?;
-    w.write_all(data)?;
+    let mut frame = Vec::with_capacity(4 + data.len());
+    frame.extend_from_slice(&(data.len() as u32).to_be_bytes());
+    frame.extend_from_slice(data);
+    w.write_all(&frame)?;
     w.flush()
 }
 

@@ -38,6 +38,11 @@ in the earlier runs: the polling accounted for about 0.15 to 0.7 ms of it. K's p
 jitter the difference is inside the noise. The conclusions below replicate: T detected with 5 probes in 5 of 6 conditions
 (58% in the relay-near-receiver placement at 2 ms jitter), TA in none.
 
+A second artefact, found the same day: `write_frame` sent each frame as two TCP segments (length, then body), so the
+application round trip waited for the later of two jittered packets in each direction while the TCP handshake used one
+packet each way. This biases every application RTT, and so every gap, upward by roughly the expected maximum of two jitter
+draws per direction; it affects absolute gap values in K, T and TA alike and does not change the comparisons. Fixed in PR #37.
+
 ## Result (run 47125694776)
 
 Median gap, microseconds, and detection rate of a median-of-5 test at 1% false positives:
