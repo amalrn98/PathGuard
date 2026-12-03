@@ -27,7 +27,7 @@ Written so a fresh session can continue without the earlier conversation. Read t
 | `dev` | Working branch. Bench and research workflows run on pushes to it (path-filtered) or by hand. Merged into `main` after the owner has seen results |
 | `bench-results-*`, `rtt-study-*`, `independence-*`, `crosslayer-*` | Temporary result branches written by CI; copy into `assets/`, verify, delete |
 
-Every branch that existed before consolidation is listed in `assets/branch-archive.md` with its `archive/<branch>` tag.
+Every branch that existed before consolidation is listed in `assets/branch-archive.md` with its tip commit.
 The owner approved this consolidation on 2026-12-03 (after seeing the session 2 report). The rule still holds for new
 work: changes reach `main` only after the owner has seen the results.
 

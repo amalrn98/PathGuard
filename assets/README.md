@@ -8,7 +8,7 @@ reports and the record of past branches. Code that produced the data lives in `t
 |---|---|---|
 | [`tests/`](tests/README.md) | Validation runs of the implementation: test-1 (simulator plus live TCP, 2026-12-02), test-2 (network bench run 47103485067 and the polluted run 47100584069) | Each test's README; `docs/EVALUATION.md`, `docs/NETWORK_BENCH.md` |
 | [`research-runs/`](research-runs/) | Raw samples, reports and console logs of every research experiment run, one folder per GitHub Actions run id | `docs/research/03` (RTT), `04` (independence), `08` (cross-layer) |
-| [`branch-archive.md`](branch-archive.md) | Every branch that existed before consolidation, its tip commit, its `archive/` tag, and where its contents went | |
+| [`branch-archive.md`](branch-archive.md) | Every branch that existed before consolidation, its tip commit and message, and where its contents went | |
 
 Research runs:
 
