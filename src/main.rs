@@ -322,8 +322,13 @@ fn cmd_rtt(args: &[String]) -> Result<(), String> {
         .ok_or("--recipient must be 64 hex characters")?;
     let n: u32 = flag(args, "--n").and_then(|v| v.parse().ok()).unwrap_or(200);
     let gap_ms: u64 = flag(args, "--gap-ms").and_then(|v| v.parse().ok()).unwrap_or(5);
-    for us in relay::rtt_samples(&target, recipient, n, std::time::Duration::from_millis(gap_ms)) {
-        println!("{us}");
+    let stamp = args.iter().any(|a| a == "--stamp");
+    for (t, us) in relay::rtt_samples(&target, recipient, n, std::time::Duration::from_millis(gap_ms)) {
+        if stamp {
+            println!("{t} {us}");
+        } else {
+            println!("{us}");
+        }
     }
     Ok(())
 }

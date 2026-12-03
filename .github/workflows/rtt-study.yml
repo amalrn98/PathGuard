@@ -8,7 +8,8 @@ on:
     branches: [research/endpoint-path-evidence]
     paths:
       - ".github/workflows/rtt-study.yml"
-      - "testing/research/**"
+      - "testing/research/rtt_study.sh"
+      - "testing/research/rtt_analyze.py"
       - "src/relay.rs"
       - "src/main.rs"
   workflow_dispatch:
