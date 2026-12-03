@@ -74,3 +74,5 @@ for rep in $(seq 1 "$REPS"); do
     echo "case $c rep $rep done: $(wc -l < "$OUT/samples/${c}_rep${rep}_p1.txt") and $(wc -l < "$OUT/samples/${c}_rep${rep}_p2.txt") samples"
   done
 done
+
+# rerun after rtt streaming fix

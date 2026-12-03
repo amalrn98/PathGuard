@@ -323,13 +323,13 @@ fn cmd_rtt(args: &[String]) -> Result<(), String> {
     let n: u32 = flag(args, "--n").and_then(|v| v.parse().ok()).unwrap_or(200);
     let gap_ms: u64 = flag(args, "--gap-ms").and_then(|v| v.parse().ok()).unwrap_or(5);
     let stamp = args.iter().any(|a| a == "--stamp");
-    for (t, us) in relay::rtt_samples(&target, recipient, n, std::time::Duration::from_millis(gap_ms)) {
-        if stamp {
-            println!("{t} {us}");
-        } else {
-            println!("{us}");
-        }
-    }
+    use std::io::Write as _;
+    let stdout = std::io::stdout();
+    relay::rtt_stream(&target, recipient, n, std::time::Duration::from_millis(gap_ms), |t, us| {
+        let mut o = stdout.lock();
+        let _ = if stamp { writeln!(o, "{t} {us}") } else { writeln!(o, "{us}") };
+        let _ = o.flush();
+    });
     Ok(())
 }
 

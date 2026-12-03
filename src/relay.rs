@@ -295,11 +295,18 @@ pub fn flood(target: &str, recipient: [u8; 32], rate: u32, secs: u64) -> FloodRe
 /// and transport time, not cryptographic work. The timer starts after the TCP connection is open and
 /// stops when the reply frame has been read. Test tool for the timing experiments in docs/research.
 pub fn rtt_samples(target: &str, recipient: [u8; 32], n: u32, gap: Duration) -> Vec<(u64, u64)> {
-    use crate::message::Message as M;
     let mut out = Vec::with_capacity(n as usize);
+    rtt_stream(target, recipient, n, gap, |t, r| out.push((t, r)));
+    out
+}
+
+/// Like [`rtt_samples`], but hands each sample to `emit` as soon as it is taken, so a caller that is
+/// stopped early still keeps what it measured.
+pub fn rtt_stream(target: &str, recipient: [u8; 32], n: u32, gap: Duration, mut emit: impl FnMut(u64, u64)) {
+    use crate::message::Message as M;
     let epoch = std::time::Instant::now();
     let Some(addr) = std::net::ToSocketAddrs::to_socket_addrs(target).ok().and_then(|mut a| a.next()) else {
-        return out;
+        return;
     };
     for _ in 0..n {
         let hello = M::Hello {
@@ -317,10 +324,9 @@ pub fn rtt_samples(target: &str, recipient: [u8; 32], n: u32, gap: Duration) -> 
             let t = std::time::Instant::now();
             if write_frame(&mut s, &hello).is_ok() && read_frame(&mut s).is_ok() {
                 let rtt = u64::try_from(t.elapsed().as_micros()).unwrap_or(u64::MAX);
-                out.push((u64::try_from(t.duration_since(epoch).as_micros()).unwrap_or(u64::MAX), rtt));
+                emit(u64::try_from(t.duration_since(epoch).as_micros()).unwrap_or(u64::MAX), rtt);
             }
         }
         thread::sleep(gap);
     }
-    out
 }
