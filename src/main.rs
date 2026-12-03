@@ -30,7 +30,7 @@ COMMANDS:
     canary-serve --listen ADDR --key-file FILE [--log-source] [--ttl SECS]
                                                   Run the canary listener (bait URLs at /c/<token>)
     recv --identity FILE --listen ADDR (--allow-sender HEX ... | --allow-any) [--save-dir DIR] [--stats-secs N]
-         [--max-handshakes N] [--handshake-window-secs S]
+         [--max-handshakes N] [--handshake-window-secs S] [--per-ip-hellos N]
                                                   Run a receiver on TCP. Prints its public identity at startup
     send --receiver HEX --path NAME=ADDR[@HOP,HOP] ... (--message TEXT | --file FILE)
          [--identity FILE] [--policy NAME|FILE] [--reply-window-ms N]
@@ -40,6 +40,8 @@ COMMANDS:
                                                   TEST TOOL: hostile or faulty on-path node. MODE is one of
                                                   transparent, tamper-payload, tamper-probe, forge-reply,
                                                   replay-probe-reply, drop-probes:PCT, duplicate-reply, delay:MS
+    flood --target ADDR --recipient HEX [--rate N] [--secs S]
+                                                  TEST TOOL: send unsigned hellos to measure rate-limit behaviour
     version                                       Print the version
     help                                          Print this help
 
@@ -196,6 +198,10 @@ fn cmd_recv(args: &[String]) -> Result<(), String> {
     if let Some(n) = flag(args, "--handshake-window-secs") {
         cfg.handshake_window_secs = n.parse().map_err(|_| "--handshake-window-secs must be a number")?;
     }
+    let mut serve_cfg = ServeConfig::default();
+    if let Some(n) = flag(args, "--per-ip-hellos") {
+        serve_cfg.per_ip_hellos_per_window = n.parse().map_err(|_| "--per-ip-hellos must be a number (0 disables)")?;
+    }
     let mut receiver = Receiver::new(load_identity(&id_file)?).with_config(cfg).map_err(|e| e.to_string())?;
     let allowed = flags(args, "--allow-sender");
     if args.iter().any(|a| a == "--allow-any") {
@@ -228,7 +234,7 @@ fn cmd_recv(args: &[String]) -> Result<(), String> {
         });
     }
     let counter = std::sync::atomic::AtomicU64::new(0);
-    transport::serve(receiver, listener, Arc::new(AtomicBool::new(false)), ServeConfig::default(), move |payload| {
+    transport::serve(receiver, listener, Arc::new(AtomicBool::new(false)), serve_cfg, move |payload| {
         let n = counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
         let digest = util::hex(&Sha256::digest(&payload));
         log_line("delivered", &format!("n={n} bytes={} sha256={digest}", payload.len()));
@@ -294,6 +300,21 @@ fn cmd_send(args: &[String]) -> Result<ExitCode, String> {
     Ok(ExitCode::from(code))
 }
 
+fn cmd_flood(args: &[String]) -> Result<(), String> {
+    let target = flag(args, "--target").ok_or("--target ADDR is required")?;
+    let recipient = util::from_hex::<32>(&flag(args, "--recipient").ok_or("--recipient HEX is required")?)
+        .ok_or("--recipient must be 64 hex characters")?;
+    let rate = flag(args, "--rate").and_then(|s| s.parse::<u32>().ok()).unwrap_or(100);
+    let secs = flag(args, "--secs").and_then(|s| s.parse::<u64>().ok()).unwrap_or(10);
+    log_line("flood", &format!("target={target} rate={rate}/s secs={secs} (TEST TOOL)"));
+    let r = relay::flood(&target, recipient, rate, secs);
+    log_line(
+        "flood-result",
+        &format!("sent={} busy={} other_reject={} no_answer={}", r.sent, r.busy, r.other_reject, r.no_answer),
+    );
+    Ok(())
+}
+
 fn cmd_relay(args: &[String]) -> Result<(), String> {
     let listen = flag(args, "--listen").ok_or("--listen ADDR is required")?;
     let upstream = flag(args, "--upstream").ok_or("--upstream ADDR is required")?;
@@ -357,6 +378,7 @@ fn main() -> ExitCode {
         "canary-serve" => cmd_canary_serve(rest),
         "recv" => cmd_recv(rest),
         "relay" => cmd_relay(rest),
+        "flood" => cmd_flood(rest),
         "send" => match cmd_send(rest) {
             Ok(code) => return code,
             Err(e) => Err(e),

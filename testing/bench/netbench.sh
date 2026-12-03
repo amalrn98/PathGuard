@@ -9,7 +9,7 @@
 #
 # usage: netbench.sh PROFILE OUTDIR [N_PER_CELL] [PARALLEL]
 #   PROFILE: clean | wan | lossy
-# env:  PG (binary), RECV_MAX_HANDSHAKES (receiver handshake limit per 10 s window, default 1000000 so
+# env:  PG (binary), FLOOD_SENDS (honest sends during the hello-flood stage; 0 skips it), FLOOD_RATE, RECV_MAX_HANDSHAKES (receiver handshake limit per 10 s window, default 1000000 so
 #       the receiver's own rate limit is not what is being measured), RUSTC_VERSION (recorded in environment.txt), MODES, POLICIES, TOPOS (space separated), NO_NETNS=1 (loopback smoke run,
 #       no namespaces, no netem, no packet capture), KEEP_PCAP_CELL (cell name whose pcap is kept)
 set -euo pipefail
@@ -85,7 +85,7 @@ wait_port() { # ns-prefix host port
 [ "$NO_NETNS" = 1 ] || { setup_net; for ns in pg-s pg-m pg-r; do ip netns exec $ns ip -brief addr; done | tee "$OUT/network.txt"; }
 
 $PG keygen "$OUT/receiver.key" >/dev/null
-$NSX_R "$PG" recv --identity "$OUT/receiver.key" --listen "$RECV_LISTEN" --allow-any --stats-secs 30 --max-handshakes "${RECV_MAX_HANDSHAKES:-1000000}" > "$OUT/receiver.log" 2>&1 &
+$NSX_R "$PG" recv --identity "$OUT/receiver.key" --listen "$RECV_LISTEN" --allow-any --stats-secs 30 --max-handshakes "${RECV_MAX_HANDSHAKES:-1000000}" --per-ip-hellos 0 > "$OUT/receiver.log" 2>&1 &
 PIDS+=($!)
 for _ in $(seq 1 50); do grep -q "public identity" "$OUT/receiver.log" 2>/dev/null && break; sleep 0.1; done
 RECV_PUB=$(awk '/public identity/ {print $3}' "$OUT/receiver.log")
@@ -144,6 +144,32 @@ if [ "$HONEST_EXTRA_N" -gt 0 ]; then
     done
   done
   kill $RP 2>/dev/null || true; wait $RP 2>/dev/null || true
+fi
+
+# Flood stage: an unauthenticated attacker (pg-m, its own source IP) floods hellos at the receiver while an
+# honest sender (pg-s, another IP) sends over the direct link. Receiver default handshake limit, with and
+# without the transport's per-IP hello limit.
+FLOOD_SENDS=${FLOOD_SENDS:-0}
+if [ "$FLOOD_SENDS" -gt 0 ] && [ "$NO_NETNS" != 1 ]; then
+  for variant in nolimit perip; do
+    port=9300; perip=0; [ "$variant" = perip ] && { port=9301; perip=64; }
+    $NSX_R "$PG" recv --identity "$OUT/receiver.key" --listen "0.0.0.0:$port" --allow-any --per-ip-hellos $perip --stats-secs 10 >> "$OUT/receiver.log" 2>&1 &
+    RP=$!; PIDS+=($RP)
+    wait_port "$NSX_S" 10.10.3.2 $port
+    dir="$OUT/cells/flood-${variant}_single_balanced"; mkdir -p "$dir"
+    secs=$(( FLOOD_SENDS / 2 + 10 ))
+    $NSX_M "$PG" flood --target "10.10.2.2:$port" --recipient "$RECV_PUB" --rate "${FLOOD_RATE:-400}" --secs "$secs" > "$dir/flood.log" 2>&1 &
+    FP=$!; sleep 3
+    export MODE="flood-${variant}" TOPO=single POLICY=balanced ADDR_A="10.10.3.2:$port"
+    : > "$dir/results.csv"
+    for i in $(seq 1 "$FLOOD_SENDS"); do
+      I=$i bash "$HERE/send_one.sh" >> "$dir/results.csv"; sleep 0.4
+    done
+    wait $FP || true
+    echo "cell flood-${variant} done: $(wc -l < "$dir/results.csv") honest sends during flood; $(tail -1 "$dir/flood.log")"
+    kill $RP 2>/dev/null || true; wait $RP 2>/dev/null || true
+  done
+  export ADDR_A
 fi
 
 if [ "$NO_NETNS" != 1 ]; then

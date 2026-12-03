@@ -31,10 +31,16 @@ struct Rig {
     addr: SocketAddr,
     public: PublicIdentity,
     delivered: Arc<Mutex<Vec<Vec<u8>>>>,
+    receiver: Arc<Mutex<Receiver>>,
     _server: Running,
 }
 
 fn start_receiver() -> Rig {
+    // These tests share one loopback address, so the per-IP limit is off unless a test turns it on.
+    start_receiver_with(ServeConfig { per_ip_hellos_per_window: 0, ..ServeConfig::default() })
+}
+
+fn start_receiver_with(serve_cfg: ServeConfig) -> Rig {
     let mut receiver = Receiver::new(Identity::generate());
     receiver.allow_any_authenticated_sender();
     let public = receiver.public();
@@ -45,12 +51,13 @@ fn start_receiver() -> Rig {
     let stop = Arc::new(AtomicBool::new(false));
     let stopping = stop.clone();
     let receiver = Arc::new(Mutex::new(receiver));
+    let served = receiver.clone();
     let handle = thread::spawn(move || {
-        let _ = transport::serve(receiver, listener, stopping, ServeConfig::default(), move |p| {
+        let _ = transport::serve(served, listener, stopping, serve_cfg, move |p| {
             sink.lock().unwrap().push(p);
         });
     });
-    Rig { addr, public, delivered, _server: Running { stop, handle: Some(handle) } }
+    Rig { addr, public, delivered, receiver, _server: Running { stop, handle: Some(handle) } }
 }
 
 fn start_relay(upstream: SocketAddr, mode: RelayMode) -> (SocketAddr, Running) {
@@ -171,4 +178,27 @@ fn frame_limits_are_enforced_before_allocation() {
     assert!(read_frame(&mut zero).is_err());
     assert!(write_frame(&mut Vec::new(), &[]).is_err());
     assert!(write_frame(&mut Vec::new(), &vec![0u8; MAX_FRAME + 1]).is_err());
+}
+
+#[test]
+fn unauthenticated_hello_flood_exhausts_the_global_handshake_budget_without_a_per_ip_limit() {
+    // Documents the known limitation: hellos are counted before authentication.
+    let rig = start_receiver();
+    let report = relay::flood(&rig.addr.to_string(), rig.public.0, 600, 1);
+    assert!(report.sent > 300, "flood too slow to be meaningful: {report:?}");
+    assert!(rig.receiver.lock().unwrap().stats().rejected_rate_limited > 0, "global limit was never reached");
+    let err = send(&rig, Policy::baseline(), b"locked out", vec![path("p", rig.addr, &["a"])])
+        .expect_err("an honest sender is refused while the global budget is exhausted");
+    assert!(matches!(err, SendError::Handshake(_)), "got {err}");
+    assert!(rig.delivered.lock().unwrap().is_empty());
+}
+
+#[test]
+fn per_ip_limit_keeps_one_source_from_exhausting_the_global_handshake_budget() {
+    let rig = start_receiver_with(ServeConfig { per_ip_hellos_per_window: 20, ..ServeConfig::default() });
+    let report = relay::flood(&rig.addr.to_string(), rig.public.0, 600, 1);
+    assert!(report.sent > 300, "flood too slow to be meaningful: {report:?}");
+    assert!(report.busy > 250, "transport did not shed the flood: {report:?}");
+    let stats = rig.receiver.lock().unwrap().stats().clone();
+    assert_eq!(stats.rejected_rate_limited, 0, "the flood reached the receiver's global limit: {stats:?}");
 }

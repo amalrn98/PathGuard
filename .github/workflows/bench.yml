@@ -54,7 +54,7 @@ jobs:
           set -euo pipefail
           source testing/bench/bench.conf
           mkdir -p bench-out
-          sudo env "PATH=$PATH" PG="$PWD/target/release/pathguard" RUSTC_VERSION="$(rustc --version)" HONEST_EXTRA_N="${HONEST_EXTRA_N:-0}" \
+          sudo env "PATH=$PATH" PG="$PWD/target/release/pathguard" RUSTC_VERSION="$(rustc --version)" HONEST_EXTRA_N="${HONEST_EXTRA_N:-0}" FLOOD_SENDS="${FLOOD_SENDS:-0}" \
             bash testing/bench/netbench.sh "${{ matrix.profile }}" "bench-out/${{ matrix.profile }}" "$N" "$PAR" \
             2>&1 | tee "bench-out/${{ matrix.profile }}.console.log"
       - name: Analyze this profile

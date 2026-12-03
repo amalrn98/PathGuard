@@ -11,10 +11,12 @@
 //! authenticated or bounded by the protocol layer above it.
 
 use crate::limits::MAX_MESSAGE;
+use crate::message::{Message, RejectCode, TAG_HELLO};
 use crate::path::{Path, PathError, PathResponse};
 use crate::receiver::Receiver;
+use std::collections::HashMap;
 use std::io::{self, Read, Write};
-use std::net::{TcpListener, TcpStream, ToSocketAddrs};
+use std::net::{IpAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -132,11 +134,63 @@ pub struct ServeConfig {
     pub read_timeout: Duration,
     /// Connections served at once. Further connections are dropped immediately.
     pub max_connections: usize,
+    /// Hello messages one source IP may send per window before the transport answers `Busy`
+    /// itself, without involving the receiver. This keeps one source from using up the
+    /// receiver's global handshake budget (which counts hellos before authentication).
+    /// `0` disables the limit. Senders behind one shared address (NAT) share this budget.
+    pub per_ip_hellos_per_window: u32,
+    /// Length of the per-IP window.
+    pub per_ip_window: Duration,
 }
 
 impl Default for ServeConfig {
     fn default() -> Self {
-        Self { read_timeout: Duration::from_secs(8), max_connections: 256 }
+        Self {
+            read_timeout: Duration::from_secs(8),
+            max_connections: 256,
+            per_ip_hellos_per_window: 64,
+            per_ip_window: Duration::from_secs(10),
+        }
+    }
+}
+
+/// Most source addresses tracked at once. Beyond this, new addresses are not tracked and only
+/// the receiver's global limit applies to them (bounded memory beats a perfect limiter).
+const MAX_TRACKED_IPS: usize = 65_536;
+
+struct IpLimiter {
+    limit: u32,
+    window: Duration,
+    seen: Mutex<HashMap<IpAddr, (Instant, u32)>>,
+}
+
+impl IpLimiter {
+    fn new(limit: u32, window: Duration) -> Self {
+        Self { limit, window, seen: Mutex::new(HashMap::new()) }
+    }
+
+    /// Record one hello from `ip`. False if this source is over its budget.
+    fn allow(&self, ip: IpAddr) -> bool {
+        if self.limit == 0 {
+            return true;
+        }
+        let now = Instant::now();
+        let mut seen = self.seen.lock().unwrap_or_else(|e| e.into_inner());
+        if seen.len() >= MAX_TRACKED_IPS && !seen.contains_key(&ip) {
+            seen.retain(|_, (start, _)| now.duration_since(*start) < self.window);
+            if seen.len() >= MAX_TRACKED_IPS {
+                return true;
+            }
+        }
+        let entry = seen.entry(ip).or_insert((now, 0));
+        if now.duration_since(entry.0) >= self.window {
+            *entry = (now, 0);
+        }
+        if entry.1 >= self.limit {
+            return false;
+        }
+        entry.1 += 1;
+        true
     }
 }
 
@@ -155,9 +209,10 @@ where
     listener.set_nonblocking(true)?;
     let on_delivery = Arc::new(on_delivery);
     let active = Arc::new(AtomicUsize::new(0));
+    let limiter = Arc::new(IpLimiter::new(cfg.per_ip_hellos_per_window, cfg.per_ip_window));
     while !stop.load(Ordering::Relaxed) {
         match listener.accept() {
-            Ok((stream, _)) => {
+            Ok((stream, peer)) => {
                 if active.load(Ordering::Relaxed) >= cfg.max_connections {
                     drop(stream);
                     continue;
@@ -166,9 +221,10 @@ where
                 let receiver = receiver.clone();
                 let on_delivery = on_delivery.clone();
                 let active = active.clone();
+                let limiter = limiter.clone();
                 let read_timeout = cfg.read_timeout;
                 thread::spawn(move || {
-                    handle_connection(stream, &receiver, read_timeout, &*on_delivery);
+                    handle_connection(stream, peer.ip(), &receiver, &limiter, read_timeout, &*on_delivery);
                     active.fetch_sub(1, Ordering::Relaxed);
                 });
             }
@@ -182,7 +238,9 @@ where
 
 fn handle_connection(
     mut stream: TcpStream,
+    peer: IpAddr,
     receiver: &Mutex<Receiver>,
+    limiter: &IpLimiter,
     read_timeout: Duration,
     on_delivery: &(dyn Fn(Vec<u8>) + Send + Sync),
 ) {
@@ -191,6 +249,13 @@ fn handle_connection(
     let _ = stream.set_read_timeout(Some(read_timeout));
     let _ = stream.set_write_timeout(Some(read_timeout));
     while let Ok(request) = read_frame(&mut stream) {
+        if request.first() == Some(&TAG_HELLO) && !limiter.allow(peer) {
+            let busy = Message::Reject { code: RejectCode::Busy }.encode();
+            if write_frame(&mut stream, &busy).is_err() {
+                break;
+            }
+            continue;
+        }
         let (response, delivered) = {
             let mut r = receiver.lock().unwrap_or_else(|e| e.into_inner());
             let response = r.handle(&request);

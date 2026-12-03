@@ -202,3 +202,76 @@ fn relay_connection(
         }
     }
 }
+
+/// Outcome counters of [`flood`].
+#[derive(Debug, Default, Clone, Copy)]
+pub struct FloodReport {
+    /// Hello frames sent.
+    pub sent: u64,
+    /// Answered `Busy` (rate limited, by the transport or the receiver).
+    pub busy: u64,
+    /// Answered with any other rejection, such as an authentication failure.
+    pub other_reject: u64,
+    /// No answer (connection failed or timed out).
+    pub no_answer: u64,
+}
+
+/// **Test tool.** Send unsigned hello messages addressed to `recipient` at about `rate` per second for
+/// `secs` seconds, to measure how a receiver's handshake limit behaves under an unauthenticated flood.
+/// Each hello carries a current timestamp and random keys and signature, so it passes the cheap checks
+/// and fails authentication. Several worker threads are used so added network delay does not cap the rate.
+pub fn flood(target: &str, recipient: [u8; 32], rate: u32, secs: u64) -> FloodReport {
+    use crate::message::Message as M;
+    let workers = (rate / 25).clamp(1, 64);
+    let gap = Duration::from_secs_f64(f64::from(workers) / f64::from(rate.max(1)));
+    let addr = std::net::ToSocketAddrs::to_socket_addrs(target).ok().and_then(|mut a| a.next());
+    let (sent, busy, other, none) = (AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0));
+    let started = std::time::Instant::now();
+    thread::scope(|scope| {
+        for _ in 0..workers {
+            scope.spawn(|| {
+                let mut next = std::time::Instant::now();
+                while started.elapsed() < Duration::from_secs(secs) {
+                    let mut sig = [0u8; 64];
+                    sig[..32].copy_from_slice(&util::random::<32>());
+                    sig[32..].copy_from_slice(&util::random::<32>());
+                    let hello = M::Hello {
+                        session_id: util::random::<16>(),
+                        timestamp: crate::clock::Clock::unix_secs(&crate::clock::SystemClock),
+                        sender_eph: util::random::<32>(),
+                        sender_id: util::random::<32>(),
+                        recipient,
+                        sig,
+                    }
+                    .encode();
+                    sent.fetch_add(1, Ordering::Relaxed);
+                    let answer = addr
+                        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "target address"))
+                        .and_then(|a| TcpStream::connect_timeout(&a, Duration::from_secs(2)))
+                        .and_then(|mut s| {
+                            s.set_read_timeout(Some(Duration::from_secs(2)))?;
+                            write_frame(&mut s, &hello)?;
+                            read_frame(&mut s)
+                        });
+                    match answer.ok().and_then(|b| M::decode(&b).ok()) {
+                        Some(M::Reject { code: crate::message::RejectCode::Busy }) => {
+                            busy.fetch_add(1, Ordering::Relaxed)
+                        }
+                        Some(_) => other.fetch_add(1, Ordering::Relaxed),
+                        None => none.fetch_add(1, Ordering::Relaxed),
+                    };
+                    next += gap;
+                    if let Some(wait) = next.checked_duration_since(std::time::Instant::now()) {
+                        thread::sleep(wait);
+                    }
+                }
+            });
+        }
+    });
+    FloodReport {
+        sent: sent.load(Ordering::Relaxed),
+        busy: busy.load(Ordering::Relaxed),
+        other_reject: other.load(Ordering::Relaxed),
+        no_answer: none.load(Ordering::Relaxed),
+    }
+}
