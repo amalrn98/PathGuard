@@ -14,9 +14,10 @@ made anywhere in this repository until every LISTED row is VERIFIED and compared
 | ICING (Naous et al., CoNEXT 2011) | LISTED | Path consent and compliance via cryptographic proofs by on-path nodes | Yes | Participating nodes | Endpoint-only setting |
 | QUIC path validation (RFC 9000) | LISTED | Reachability and address ownership at a new path | No | None beyond reachability | Anything about intermediaries |
 | PrivNPV (2020) | LISTED | Privacy-preserving path validation | Yes | Participating routers | Endpoint-only setting |
-| VALNET | LISTED | Privacy-preserving multipath validation | To be checked | To be checked | To be checked |
+| VALNET | NOT LOCATED (one search returned only unrelated VANET papers) | Per the brief: privacy-preserving multipath validation | To be checked | To be checked | Need the exact title or a link from the owner of the notes |
 | EPIC (2020) | LISTED | Per-packet origin and path authentication | Yes | Participating routers | Endpoint-only setting |
-| Symphony (2024) | LISTED | Efficient, formally analysed path validation | Yes (to be confirmed) | To be checked | To be checked |
+| Symphony (He et al., NDSS 2024, https://www.ndss-symposium.org/wp-content/uploads/2024-104-paper.pdf) | VERIFIED (search excerpt only) | End-hosts specify forwarding paths and verify that traffic followed them, at scale | Yes (path validation by on-path routers) | Participating routers | Endpoint-only setting; full text and formal model not yet read |
+| Shared bottleneck detection (many papers, e.g. arXiv 1812.05816 and passive delay-shape methods) | Search hits only, not read | Whether two flows share a congested link, inferred from delay trend, loss or rate correlation; built for MPTCP and multipath QUIC congestion control | No | Non-adversarial endpoints and traffic | Detects shared queueing, not shared ownership. A node that sits on two paths without being their bottleneck is invisible to it. No adversarial model |
 | Secure multipath with secret sharing (many papers, mostly MANET and key exchange; e.g. "Redundant multipath PQC key exchange using Shamir's Secret Sharing") | Search hits only, not read | Confidentiality when an adversary controls fewer than k of n disjoint paths | No | Paths are disjoint, adversary budget below threshold | How disjointness is established is usually assumed, not measured |
 
 ## Observations so far
@@ -26,7 +27,8 @@ made anywhere in this repository until every LISTED row is VERIFIED and compared
    relay delay exceeding jitter. PathGuard's current probes carry no timing guarantee of this kind.
 2. Provable statements from timing come from the direction "a small RTT bounds how far away the
    responder, and any detour, can be" (distance bounding, alibi routing). A large RTT proves nothing.
-3. Threshold secret sharing across paths is old. What is usually left as an assumption is that the
+3. Measuring path sharing from delay and loss is an established topic in congestion control, so the measurement is not new. Whether it can bear security weight against an adversary who sits on several paths without causing shared congestion is a different question, and the answer is probably no for a single shared node. This limits H1 and should be tested before building on it.
+4. Threshold secret sharing across paths is old. What is usually left as an assumption is that the
    paths are independent. That assumption is the possible gap, and it is not yet shown to be open.
 
 ## To do before any novelty claim
