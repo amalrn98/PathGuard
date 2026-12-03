@@ -45,6 +45,8 @@ fi
 cleanup() {
   for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null || true; done
   if [ "$NO_NETNS" != 1 ]; then for n in pg-s pg-m pg-r; do ip netns del "$n" 2>/dev/null || true; done; fi
+  rm -f "$OUT/receiver.key"   # throwaway identity, must not be published
+  if [ -n "${SUDO_UID:-}" ]; then chown -R "$SUDO_UID:${SUDO_GID:-$SUDO_UID}" "$OUT" 2>/dev/null || true; fi
 }
 trap cleanup EXIT
 
@@ -116,13 +118,32 @@ for MODE in $MODES; do
         sleep 0.5; kill $TD 2>/dev/null || true; wait $TD 2>/dev/null || true
         hits=$(grep -c -a PGMARKER "$dir/cell.pcap" || true)
         echo "$cell,$hits" >> "$OUT/pcap_checks.csv"
-        if [ "$cell" = "$KEEP_PCAP_CELL" ]; then mv "$dir/cell.pcap" "$OUT/sample-$cell.pcap"; else rm -f "$dir/cell.pcap"; fi
+        if [ "$cell" = "$KEEP_PCAP_CELL" ]; then tcpdump -r "$dir/cell.pcap" -w "$OUT/sample-$cell.pcap" -c 6000 2>/dev/null || true; fi
+        rm -f "$dir/cell.pcap"
       fi
       kill $RP 2>/dev/null || true; wait $RP 2>/dev/null || true
       echo "cell $cell done: $(wc -l < "$dir/results.csv") sends"
     done
   done
 done
+
+# Extra honest-traffic sends for a tighter false-positive estimate (relay forwards unchanged).
+HONEST_EXTRA_N=${HONEST_EXTRA_N:-0}
+if [ "$HONEST_EXTRA_N" -gt 0 ]; then
+  MODE=transparent; export MODE
+  $NSX_M "$PG" relay --listen "$RELAY_LISTEN" --upstream "$RELAY_UP" --mode transparent > "$OUT/cells/extra-relay.log" 2>&1 &
+  RP=$!; PIDS+=($RP)
+  wait_port "$NSX_S" "${ADDR_A%:*}" "${ADDR_A#*:}"
+  for TOPO in single multi; do
+    for POLICY in balanced paranoid; do
+      export TOPO POLICY
+      dir="$OUT/cells/extra_${TOPO}_${POLICY}"; mkdir -p "$dir"
+      seq 1001 $((1000 + HONEST_EXTRA_N)) | xargs -P "$PAR" -I{} env I={} bash "$HERE/send_one.sh" > "$dir/results.csv"
+      echo "cell extra_${TOPO}_${POLICY} done: $(wc -l < "$dir/results.csv") sends"
+    done
+  done
+  kill $RP 2>/dev/null || true; wait $RP 2>/dev/null || true
+fi
 
 if [ "$NO_NETNS" != 1 ]; then
   { for ns in pg-s pg-m pg-r; do echo "== $ns"; ip netns exec $ns tc -s qdisc show 2>/dev/null; done; } > "$OUT/netem-counters.txt" || true

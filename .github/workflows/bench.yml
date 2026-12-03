@@ -30,7 +30,9 @@ jobs:
   bench:
     name: bench (${{ matrix.profile }})
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 340
+    permissions:
+      contents: write   # only to publish this job's results to a bench-results-* branch
     strategy:
       fail-fast: false
       matrix:
@@ -52,7 +54,7 @@ jobs:
           set -euo pipefail
           source testing/bench/bench.conf
           mkdir -p bench-out
-          sudo env "PATH=$PATH" PG="$PWD/target/release/pathguard" RUSTC_VERSION="$(rustc --version)" \
+          sudo env "PATH=$PATH" PG="$PWD/target/release/pathguard" RUSTC_VERSION="$(rustc --version)" HONEST_EXTRA_N="${HONEST_EXTRA_N:-0}" \
             bash testing/bench/netbench.sh "${{ matrix.profile }}" "bench-out/${{ matrix.profile }}" "$N" "$PAR" \
             2>&1 | tee "bench-out/${{ matrix.profile }}.console.log"
       - name: Analyze this profile
@@ -62,7 +64,27 @@ jobs:
           python3 testing/bench/analyze.py analyze-in "bench-out/report-${{ matrix.profile }}" | tee "bench-out/analysis-${{ matrix.profile }}.txt"
       - name: Show report
         if: always()
-        run: cat "bench-out/report-${{ matrix.profile }}.md" >> "$GITHUB_STEP_SUMMARY" || true
+        run: |
+          cat "bench-out/report-${{ matrix.profile }}.md" >> "$GITHUB_STEP_SUMMARY" || true
+          cat "bench-out/report-${{ matrix.profile }}.md" || true
+      - name: Publish results to a branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          branch="bench-results-${GITHUB_RUN_ID}-${PROFILE}"
+          rm -rf publish && mkdir publish
+          cp -r "bench-out/${PROFILE}" "publish/${PROFILE}"
+          cp bench-out/report-${PROFILE}.* bench-out/analysis-${PROFILE}.txt bench-out/${PROFILE}.console.log publish/ 2>/dev/null || true
+          cd publish
+          git init -q -b "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Bench results: run ${GITHUB_RUN_ID}, profile ${PROFILE}, commit ${GITHUB_SHA}"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
