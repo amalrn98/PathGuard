@@ -31,6 +31,13 @@ TCP-terminating relay; does relay placement matter; and can a relay that knows a
 - 300 samples per case and placement, in 6 interleaved rounds of 50. Statistic: gap = application RTT - connect time.
   Thresholds are set on K at 1% false positives; detection is a median-of-n test, bootstrapped.
 
+**Note added 2026-12-04.** The receiver and the test relay in these runs accepted connections by polling every 2 ms, so each
+request waited 0 to 2 ms after the TCP handshake before it was read. This added about 1 ms on average, with a uniform 0 to 2 ms
+spread, to every gap: most of K's 1.2 ms median gap is this artefact, not network or processing time. It widens K's
+distribution, so the 1%-false-positive thresholds here are higher than a polling-free endpoint needs, and the detection rates
+for T are conservative. TA's evasion does not depend on it. Both loops now block (`transport::accept_until`); a re-run would
+give the clean K baseline.
+
 ## Result (run 47125694776)
 
 Median gap, microseconds, and detection rate of a median-of-5 test at 1% false positives:

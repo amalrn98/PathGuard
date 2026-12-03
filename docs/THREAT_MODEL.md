@@ -65,8 +65,11 @@ A relay forwards the handshake and every probe unchanged. All MACs verify, becau
 Measured limit (research branch `research/endpoint-path-evidence`, `docs/research/03-rtt-study.md`): with a kernel IP forwarder in a network namespace, 90% detection at about 1% false positives needed an added round trip of about 0.5 ms at 0.5 ms RTT jitter and about 1 ms at 1.6 ms jitter, with 100 probes. PathGuard sends a few probes per path and keeps no trusted baseline, so its timing check should be read as a sanity check, not as relay detection. The name `interception_detection` in policy files is kept for compatibility; the property it provides is detection of active tampering.
 
 A relay that **terminates TCP** (a user-space proxy) is different: it answers the TCP handshake itself, so the sender's connect
-time ends at the relay while its request/reply time runs to the receiver. The sender records the median gap per path and adds a
-`TransportSplit` note when it reaches `cross_layer_gap_ms` (default 5 ms). In the research measurement (`docs/research/08-cross-layer-study.md`)
+time ends at the relay while its request/reply time runs to the receiver. The sender records the gap per probe and adds a
+`TransportSplit` note when the median gap reaches `max(cross_layer_gap_ms, cross_layer_z` standard errors of the median`)`,
+from at least `cross_layer_min_probes` samples (defaults 5 ms, z = 4, 10 samples; timing probes top up the ordinary probes and
+look the same on the wire). Scaling to the measured spread replaced a fixed 5 ms threshold that gave 7.5 to 60% false notes on
+jittery direct links (`assets/tests/test-4/`). In the research measurement (`docs/research/08-cross-layer-study.md`)
 this caught a non-adaptive TCP-terminating relay with five probes in five of six conditions. It is a **diagnostic, never an alert**:
 a relay that delays its own SYN-ACKs removes the gap completely (0 of 6 in the same study), a relay next to the receiver leaves only a
 small gap, and a slow receiver can produce a gap with no relay at all. Kernel-level forwarders that do not terminate TCP leave no gap.

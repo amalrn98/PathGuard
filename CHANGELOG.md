@@ -13,6 +13,23 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
   the sender reports `SendError::Busy` (CLI exit code 6). Limits and trade-offs in `docs/THREAT_MODEL.md`.
 - Docs: mechanism A is described as active-tampering detection; the measured timing limit for relay detection is cited.
 
+### Changed (2026-12-04)
+
+- `TransportSplit` threshold scales with the measured jitter: the note is recorded when the median gap reaches
+  `max(cross_layer_gap_ms, cross_layer_z * 1.2533 * spread / sqrt(n))`, spread being 1.4826 times the median absolute
+  deviation of the gaps, and only with at least `cross_layer_min_probes` samples. New policy settings `cross_layer_min_probes`
+  (default 10) and `cross_layer_z` (default 4); `cross_layer_gap_ms` is now the floor. When `probes_per_path` is smaller,
+  timing probes (built like ordinary probes) top up the samples; their loss is ignored and they do not count toward
+  verification or the RTT detector. Reason: 7.5 to 60% false notes on direct links with 5 to 8 ms jitter in test-4.
+  `PathReport` gains `gap_spread_ms`, `split_threshold_ms`, `gap_samples_ms`, `connect_samples_ms`; new
+  `sender::transport_split_test`. The CLI prints one `PATHSTAT` line per path.
+- Fixed: the receiver and the test relay accepted connections by polling every 2 ms, which delayed each request by up to 2 ms
+  after the TCP handshake and added a gap of about 2 ms to every direct path. Both now use a blocking accept
+  (`transport::accept_until`), woken at shutdown by a connection to the listener.
+- Bench: each profile runs as three jobs (one per topology), result branches are `bench-results-<run>-<profile>-<part>`; every
+  cell writes the raw gap and connect samples to `gapstats.csv`; a new split stage sends honest traffic with no flood over the
+  direct link and through the relay; `testing/bench/split_analysis.py` recomputes the decision for other parameters.
+
 ### Changed (dev, 2026-12-03)
 
 - Findings are classified as security evidence or path-quality notes (`Finding::class`, `is_alert`). Only security findings

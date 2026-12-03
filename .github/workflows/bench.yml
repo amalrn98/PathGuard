@@ -28,7 +28,7 @@ env:
 
 jobs:
   bench:
-    name: bench (${{ matrix.profile }})
+    name: bench (${{ matrix.profile }}, ${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 340
     permissions:
@@ -37,6 +37,10 @@ jobs:
       fail-fast: false
       matrix:
         profile: [clean, wan, lossy]
+        # Each profile runs as three jobs (one per topology) so the lossy profile stays well inside the job time
+        # limit now that the TransportSplit diagnostic sends timing probes. Stages that do not depend on the
+        # topology go with one part each: flood and split stages with `single`, extra honest sends with `multi`.
+        part: [single, multi, multi-shared]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,7 +58,13 @@ jobs:
           set -euo pipefail
           source testing/bench/bench.conf
           mkdir -p bench-out
-          sudo env "PATH=$PATH" PG="$PWD/target/release/pathguard" RUSTC_VERSION="$(rustc --version)" HONEST_EXTRA_N="${HONEST_EXTRA_N:-0}" FLOOD_SENDS="${FLOOD_SENDS:-0}" \
+          extra=0; flood=0; split=0; extra_topos=""
+          case "${{ matrix.part }}" in
+            single) flood="${FLOOD_SENDS:-0}"; split="${SPLIT_SENDS:-0}" ;;
+            multi) extra="${HONEST_EXTRA_N:-0}"; extra_topos="single multi" ;;
+          esac
+          sudo env "PATH=$PATH" PG="$PWD/target/release/pathguard" RUSTC_VERSION="$(rustc --version)" TOPOS="${{ matrix.part }}" \
+            HONEST_EXTRA_N="$extra" EXTRA_TOPOS="$extra_topos" FLOOD_SENDS="$flood" SPLIT_SENDS="$split" \
             bash testing/bench/netbench.sh "${{ matrix.profile }}" "bench-out/${{ matrix.profile }}" "$N" "$PAR" \
             2>&1 | tee "bench-out/${{ matrix.profile }}.console.log"
       - name: Analyze this profile
@@ -62,6 +72,7 @@ jobs:
         run: |
           mkdir -p analyze-in && cp -r "bench-out/${{ matrix.profile }}" analyze-in/ || true
           python3 testing/bench/analyze.py analyze-in "bench-out/report-${{ matrix.profile }}" | tee "bench-out/analysis-${{ matrix.profile }}.txt"
+          python3 testing/bench/split_analysis.py analyze-in "bench-out/split-${{ matrix.profile }}.md" > /dev/null || true
       - name: Show report
         if: always()
         run: |
@@ -72,23 +83,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PROFILE: ${{ matrix.profile }}
+          PART: ${{ matrix.part }}
         run: |
           set -euo pipefail
-          branch="bench-results-${GITHUB_RUN_ID}-${PROFILE}"
+          branch="bench-results-${GITHUB_RUN_ID}-${PROFILE}-${PART}"
           rm -rf publish && mkdir publish
           cp -r "bench-out/${PROFILE}" "publish/${PROFILE}"
-          cp bench-out/report-${PROFILE}.* bench-out/analysis-${PROFILE}.txt bench-out/${PROFILE}.console.log publish/ 2>/dev/null || true
+          cp bench-out/report-${PROFILE}.* bench-out/split-${PROFILE}.md bench-out/analysis-${PROFILE}.txt bench-out/${PROFILE}.console.log publish/ 2>/dev/null || true
           cd publish
           git init -q -b "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "Bench results: run ${GITHUB_RUN_ID}, profile ${PROFILE}, commit ${GITHUB_SHA}"
+          git commit -q -m "Bench results: run ${GITHUB_RUN_ID}, profile ${PROFILE}, part ${PART}, commit ${GITHUB_SHA}"
           git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: bench-${{ matrix.profile }}
+          name: bench-${{ matrix.profile }}-${{ matrix.part }}
           path: bench-out/
           if-no-files-found: warn
           retention-days: 90

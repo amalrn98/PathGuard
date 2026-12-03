@@ -224,6 +224,19 @@ fn tcp_terminating_relay_is_reported_as_a_transport_split_note() {
     assert_eq!(report.alerts(), 0, "{}", report.render());
     let p = &report.paths[0];
     assert!(p.median_gap_ms.unwrap() >= 25.0, "gap {:?}", p.median_gap_ms);
+    // Timing probes top the gap samples up to cross_layer_min_probes but do not count toward verification.
+    assert_eq!((p.probes_sent, p.probes_ok), (3, 3));
+    assert_eq!(p.gap_samples_ms.len(), Policy::balanced().verification.cross_layer_min_probes as usize);
+    assert!(p.split_threshold_ms.unwrap() >= Policy::balanced().verification.cross_layer_gap_ms);
+
+    // Diagnostic off: no timing probes, no decision.
+    let mut off = Policy::balanced();
+    off.verification.cross_layer_gap_ms = 0.0;
+    let mut paths = vec![path("r", relay_addr, &["x"])];
+    let report = Sender::new(Identity::generate(), rig.public, off).send(b"diagnostic off", &mut paths).unwrap();
+    assert_eq!(report.paths[0].gap_samples_ms.len(), 3);
+    assert!(report.paths[0].split_threshold_ms.is_none());
+    assert!(report.findings.iter().all(|f| f.kind != FindingKind::TransportSplit));
 
     // Direct to the receiver, the gap is only the receiver's processing time.
     let mut direct = vec![path("d", rig.addr, &["y"])];
@@ -231,4 +244,34 @@ fn tcp_terminating_relay_is_reported_as_a_transport_split_note() {
         Sender::new(Identity::generate(), rig.public, Policy::balanced()).send(b"direct", &mut direct).unwrap();
     let g = report.paths[0].median_gap_ms.unwrap();
     assert!(g < 25.0, "direct gap {g} ms");
+}
+
+/// The blocking accept hands connections over at once and still returns promptly when asked to stop.
+#[test]
+fn accept_until_returns_after_stop() {
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    use std::sync::Arc;
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let stop = Arc::new(AtomicBool::new(false));
+    let seen = Arc::new(AtomicUsize::new(0));
+    let (s, n) = (stop.clone(), seen.clone());
+    let t = std::thread::spawn(move || {
+        transport::accept_until(&listener, &s, |_, _| {
+            n.fetch_add(1, Ordering::Relaxed);
+        })
+    });
+    for _ in 0..3 {
+        drop(std::net::TcpStream::connect(addr).unwrap());
+    }
+    let started = std::time::Instant::now();
+    while seen.load(Ordering::Relaxed) < 3 && started.elapsed() < std::time::Duration::from_secs(5) {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_eq!(seen.load(Ordering::Relaxed), 3);
+    stop.store(true, Ordering::Relaxed);
+    let stopped = std::time::Instant::now();
+    t.join().unwrap().unwrap();
+    assert!(stopped.elapsed() < std::time::Duration::from_secs(2), "took {:?}", stopped.elapsed());
+    assert_eq!(seen.load(Ordering::Relaxed), 3, "the wake-up connection must not be handed over");
 }

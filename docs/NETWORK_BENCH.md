@@ -53,7 +53,7 @@ Definitions used in the reports:
 
 ## Running it
 
-On GitHub Actions: push to the `dev` branch with a change under `src/`, `testing/bench/` or the workflow, or start it by hand (workflow_dispatch). Each profile publishes its results to a branch named `bench-results-<run id>-<profile>`.
+On GitHub Actions: push to the `dev` branch with a change under `src/`, `testing/bench/` or the workflow, or start it by hand (workflow_dispatch). Each profile runs as three jobs, one per topology (`single` also runs the flood and split stages, `multi` the extra honest sends), and each job publishes its results to a branch named `bench-results-<run id>-<profile>-<part>` (runs before 2026-12-04: `bench-results-<run id>-<profile>`). Every cell writes `gapstats.csv` with the raw TransportSplit inputs; `testing/bench/split_analysis.py` summarises them.
 
 Locally (Linux, root, `iproute2` and `tcpdump` installed):
 

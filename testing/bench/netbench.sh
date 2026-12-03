@@ -11,7 +11,9 @@
 #   PROFILE: clean | wan | lossy
 # env:  PG (binary), FLOOD_SENDS (honest sends during the hello-flood stage; 0 skips it), FLOOD_RATE, RECV_MAX_HANDSHAKES (receiver handshake limit per 10 s window, default 1000000 so
 #       the receiver's own rate limit is not what is being measured), RUSTC_VERSION (recorded in environment.txt), MODES, POLICIES, TOPOS (space separated), NO_NETNS=1 (loopback smoke run,
-#       no namespaces, no netem, no packet capture), KEEP_PCAP_CELL (cell name whose pcap is kept)
+#       no namespaces, no netem, no packet capture), KEEP_PCAP_CELL (cell name whose pcap is kept),
+#       EXTRA_TOPOS (topologies of the extra honest stage, default "single multi"), SPLIT_SENDS (honest sends per
+#       cell in the TransportSplit stage; 0 skips it), SPLIT_POLICY (policy file for that stage)
 set -euo pipefail
 PROFILE=${1:?profile}; OUT=${2:?outdir}; N=${3:-30}; PAR=${4:-2}
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -113,7 +115,7 @@ for MODE in $MODES; do
       RP=$!; PIDS+=($RP)
       wait_port "$NSX_S" "${ADDR_A%:*}" "${ADDR_A#*:}"
       if [ "$NO_NETNS" != 1 ]; then $NSX_S tcpdump -i any -U -s 0 -w "$dir/cell.pcap" >/dev/null 2>&1 & TD=$!; sleep 0.5; fi
-      export MODE TOPO POLICY
+      export MODE TOPO POLICY GAPSTATS="$dir/gapstats.csv"
       seq 1 "$N" | xargs -P "$PAR" -I{} env I={} bash "$HERE/send_one.sh" > "$dir/results.csv"
       if [ "$NO_NETNS" != 1 ]; then
         sleep 0.5; kill $TD 2>/dev/null || true; wait $TD 2>/dev/null || true
@@ -135,10 +137,10 @@ if [ "$HONEST_EXTRA_N" -gt 0 ]; then
   $NSX_M "$PG" relay --listen "$RELAY_LISTEN" --upstream "$RELAY_UP" --mode transparent > "$OUT/cells/extra-relay.log" 2>&1 &
   RP=$!; PIDS+=($RP)
   wait_port "$NSX_S" "${ADDR_A%:*}" "${ADDR_A#*:}"
-  for TOPO in single multi; do
+  for TOPO in ${EXTRA_TOPOS:-single multi}; do
     for POLICY in balanced paranoid; do
-      export TOPO POLICY
       dir="$OUT/cells/extra_${TOPO}_${POLICY}"; mkdir -p "$dir"
+      export TOPO POLICY GAPSTATS="$dir/gapstats.csv"
       seq 1001 $((1000 + HONEST_EXTRA_N)) | xargs -P "$PAR" -I{} env I={} bash "$HERE/send_one.sh" > "$dir/results.csv"
       echo "cell extra_${TOPO}_${POLICY} done: $(wc -l < "$dir/results.csv") sends"
     done
@@ -162,7 +164,7 @@ if [ "$FLOOD_SENDS" -gt 0 ] && [ "$NO_NETNS" != 1 ]; then
     secs=$(( FLOOD_SENDS / 2 + 10 ))
     $NSX_M "$PG" flood --target "10.10.2.2:$port" --recipient "$RECV_PUB" --rate "${FLOOD_RATE:-400}" --secs "$secs" > "$dir/flood.log" 2>&1 &
     FP=$!; sleep 3
-    export MODE="flood-${variant}" TOPO=single POLICY=balanced ADDR_A="10.10.3.2:$port"
+    export MODE="flood-${variant}" TOPO=single POLICY=balanced ADDR_A="10.10.3.2:$port" GAPSTATS="$dir/gapstats.csv"
     : > "$dir/results.csv"
     for i in $(seq 1 "$FLOOD_SENDS"); do
       I=$i bash "$HERE/send_one.sh" >> "$dir/results.csv"; sleep 0.4
@@ -172,6 +174,29 @@ if [ "$FLOOD_SENDS" -gt 0 ] && [ "$NO_NETNS" != 1 ]; then
     kill $RP 2>/dev/null || true; wait $RP 2>/dev/null || true
   done
   export ADDR_A
+fi
+
+# TransportSplit stage: honest sends with no flood, on the direct link (no relay: a note is a false positive)
+# and through the transparent test relay (TCP-terminating: a note is correct). The stage policy collects more
+# gap samples than the default so other sample counts and thresholds can be evaluated offline from gapstats.csv.
+SPLIT_SENDS=${SPLIT_SENDS:-0}
+if [ "$SPLIT_SENDS" -gt 0 ]; then
+  SPLIT_POLICY=${SPLIT_POLICY:-$HERE/split-policy.toml}
+  $NSX_M "$PG" relay --listen "$RELAY_LISTEN" --upstream "$RELAY_UP" --mode transparent > "$OUT/cells/split-relay.log" 2>&1 &
+  RP=$!; PIDS+=($RP)
+  wait_port "$NSX_S" "${ADDR_A%:*}" "${ADDR_A#*:}"
+  RELAY_ADDR=$ADDR_A
+  for route in direct relay; do
+    addr=$ADDR_B; [ "$route" = relay ] && addr=$RELAY_ADDR
+    dir="$OUT/cells/split-${route}_single_split"; mkdir -p "$dir"
+    export MODE="split-${route}" TOPO=single POLICY="$SPLIT_POLICY" ADDR_A="$addr" GAPSTATS="$dir/gapstats.csv"
+    # One send at a time, so concurrent senders do not add their own timing noise.
+    seq 1 "$SPLIT_SENDS" | xargs -P 1 -I{} env I={} bash "$HERE/send_one.sh" | sed "s#,${SPLIT_POLICY},#,split,#" > "$dir/results.csv"
+    sed -i "s#,${SPLIT_POLICY},#,split,#" "$dir/gapstats.csv" 2>/dev/null || true
+    echo "cell split-${route} done: $(wc -l < "$dir/results.csv") sends"
+  done
+  kill $RP 2>/dev/null || true; wait $RP 2>/dev/null || true
+  export ADDR_A=$RELAY_ADDR
 fi
 
 if [ "$NO_NETNS" != 1 ]; then
