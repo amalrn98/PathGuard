@@ -1,3 +1,5 @@
+> Historical document: the original project proposal. Where it says "interception detection", the implemented and tested property is detection of active tampering. See `THREAT_MODEL.md`.
+
 # PathGuard: an adaptive, decoy-assisted and authenticated data transmission security protocol
 
 *Original project proposal. Preserved as the starting point of the project. The implementation status is tracked in the [roadmap](ROADMAP.md), and where the code differs from this text, [PROTOCOL.md](PROTOCOL.md) is authoritative.*

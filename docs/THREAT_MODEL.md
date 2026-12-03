@@ -43,6 +43,8 @@ Out of scope: compromise of either endpoint, theft of private keys, denial of se
 
 A relay forwards the handshake and every probe unchanged. All MACs verify, because the real receiver produced them. PathGuard cannot, and does not claim to, detect this. The relay still cannot read or alter the payload: it has no ephemeral secret, so it cannot derive the session keys. The only observable effect is extra latency, which is indistinguishable from a slow route. The scenario `passive-relay` encodes this expectation and its test asserts both facts.
 
+Measured limit (research branch `research/endpoint-path-evidence`, `docs/research/03-rtt-study.md`): with a kernel IP forwarder in a network namespace, 90% detection at about 1% false positives needed an added round trip of about 0.5 ms at 0.5 ms RTT jitter and about 1 ms at 1.6 ms jitter, with 100 probes. PathGuard sends a few probes per path and keeps no trusted baseline, so its timing check should be read as a sanity check, not as relay detection. The name `interception_detection` in policy files is kept for compatibility; the property it provides is detection of active tampering.
+
 ## Time of check, time of use
 
 Verification and release are separate steps, so a path that passed every probe can still change behaviour before the payload crosses it. An attacker who behaves honestly toward probes and modifies only the payload defeats the *detection* layer completely. That is expected: probes never protected the payload.

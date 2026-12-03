@@ -29,7 +29,7 @@ Normal secure transports encrypt data and authenticate the peer, then send. They
 flowchart TD
     A[Sender] --> B[Authenticated handshake<br/>pinned receiver identity]
     B --> C[Verification probes]
-    C --> F[Interception detection]
+    C --> F[Active-tampering detection]
     C --> G[Active decoys + canaries]
     C --> H[Multi-path verification]
     C --> I[Payload-like decoys]
@@ -50,7 +50,7 @@ Every mechanism is optional and switchable in a [policy file](policies/).
 
 | | Mechanism | What it does | Evidence strength |
 |---|---|---|---|
-| A | Interception detection | Authenticated probes; flags bad MACs, rejected probes, duplicate replies, timing outliers | Strong for tampering, weak for timing and duplication |
+| A | Active-tampering detection (config key `interception_detection`) | Authenticated probes; flags bad MACs, rejected probes, duplicate replies, timing outliers | Detects relays that modify, replay, forge or duplicate. Does not detect a relay that only forwards: timing cannot see a forwarder adding under about 1 ms at practical probe counts (see `docs/research/03-rtt-study.md` on the research branch) |
 | B | Active decoy attraction | Plaintext bait with canary tokens, watched through a honeypot | Only fires if an attacker takes the bait |
 | C | Multi-path verification | Probes several paths; requires N verified paths with measured hop diversity | Diversity is only as good as the hop data you supply |
 | D | Payload-like decoys | Encrypted decoys shaped like real traffic, keyed independently of the payload | Makes probe traffic hard to tell from payload by size and shape |
