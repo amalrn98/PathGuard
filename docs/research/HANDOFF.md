@@ -97,6 +97,20 @@ Next research steps:
 4. Strengthen the experiments: heavy-tailed cross traffic for Experiment 1; a shared single link (not whole path) for Experiment 2 case B;
    an adaptive adversary. Later, real separate hosts: needs a decision from the owner (free cloud VMs or his own machines).
 
+## Session 2, part 2 (2026-12-03 evening): consolidation and dev work
+
+- Owner decisions: consolidate onto `main` (done, PR #30; PR #29 closed as superseded); ship the cross-layer check as a
+  diagnostic; fix false alerts on lossy links (treated as an alert-fatigue attack surface); no PAT needed.
+- Branch and tag deletion and tag pushes are refused for this session (HTTP 403 from the proxy). The owner deletes old
+  branches; the list is in `assets/branch-archive.md`.
+- `dev` (PR #31, draft): alert classes (security vs path quality), TransportSplit diagnostic, bench log fix, per-send
+  alert/quality/split columns. Bench run 47136952750 on `dev` measures it.
+- Bench run 47131782284 (operational-prototype, before the fix): flood stage works (honest sends reaching the receiver:
+  5% without the per-IP limit, 100% with it). Its V3 failure is a harness artefact: two receivers shared one log and a
+  `delivered` line was overwritten (the receiver's own counter shows n=2 and n=3 after it). Archive it as test-3 with that note.
+- Next: archive 47131782284 as test-3 and 47136952750 as test-4, compare false-alert rates at 5% loss, report to the owner,
+  and merge PR #31 only after he has seen them.
+
 ## Session 2 (2026-12-03) results, operational track
 
 - Bench run 47103485067 finished (lossy at 14:47 UTC). Archived with the polluted run 47100584069 as `assets/tests/test-2/` on
