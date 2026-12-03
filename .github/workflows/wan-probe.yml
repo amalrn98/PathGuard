@@ -47,19 +47,25 @@ jobs:
           sudo ufw disable >/dev/null 2>&1 || true
           ip4=$(curl -4 -s --max-time 10 https://api.ipify.org || echo none)
           ip6=$(curl -6 -s --max-time 10 https://api64.ipify.org || echo none)
-          gh release download -R ekzhang/bore --pattern '*x86_64-unknown-linux-musl.tar.gz' -O bore.tgz
-          tar xzf bore.tgz
-          nohup ./bore local 9500 --to bore.pub > out/bore.log 2>&1 &
-          for _ in $(seq 1 30); do grep -q "listening at" out/bore.log && break; sleep 1; done
-          bport=$(sed -n 's/.*listening at bore.pub:\([0-9]*\).*/\1/p' out/bore.log | head -1)
-          printf 'ip4=%s\nip6=%s\nbore_port=%s\n' "$ip4" "$ip6" "${bport:-none}" | tee out/rendezvous.txt
+          # Public TCP tunnels that need no account. Each tunnel server is a TCP-terminating relay in the path.
+          gh release download -R ekzhang/bore --pattern '*x86_64-unknown-linux-musl.tar.gz' -O bore.tgz && tar xzf bore.tgz || true
+          [ -x ./bore ] && { nohup ./bore local 9500 --to bore.pub > out/bore.log 2>&1 & }
+          ssh_opts="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ServerAliveInterval=30 -o ExitOnForwardFailure=yes -T -n"
+          nohup ssh $ssh_opts -p 443 -R0:localhost:9500 tcp@free.pinggy.io > out/pinggy.log 2>&1 &
+          nohup ssh $ssh_opts -R 0:localhost:9500 serveo.net > out/serveo.log 2>&1 &
+          sleep 25
+          bport=$(sed -n 's/.*listening at bore.pub:\([0-9]*\).*/\1/p' out/bore.log 2>/dev/null | head -1)
+          pinggy=$(grep -oE 'tcp://[A-Za-z0-9.-]+:[0-9]+' out/pinggy.log | head -1 | sed 's#tcp://##')
+          serveo=$(grep -oE 'serveo\.net:[0-9]+' out/serveo.log | head -1)
+          for f in bore pinggy serveo; do echo "--- $f"; head -c 1500 out/$f.log 2>/dev/null; echo; done
+          printf 'ip4=%s\nip6=%s\nbore_port=%s\npinggy=%s\nserveo=%s\n' "$ip4" "$ip6" "${bport:-none}" "${pinggy:-none}" "${serveo:-none}" | tee out/rendezvous.txt
           curl -s --max-time 10 "https://ipinfo.io/json" | tee out/ipinfo.json || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rendezvous
           path: out/rendezvous.txt
       - name: Stay up for the prober
-        run: sleep 360; cat out/echo.log out/bore.log || true
+        run: sleep 360; cat out/*.log || true
 
   prober:
     runs-on: ubuntu-latest
@@ -101,7 +107,10 @@ jobs:
           {
             echo "## WAN probe"; echo
             echo "listener ip4=$ip4 ip6=$ip6 bore_port=$bore_port; prober ip4=$me4"; echo
-            [ "$ip4" != none ] && python3 probe.py "$ip4" 9500
-            [ "$ip6" != none ] && python3 probe.py "$ip6" 9500
-            [ "$bore_port" != none ] && python3 probe.py bore.pub "$bore_port"
+            echo "listener tunnels: pinggy=$pinggy serveo=$serveo"; echo
+            if [ "$ip4" != none ]; then python3 probe.py "$ip4" 9500; fi
+            if [ "$ip6" != none ]; then python3 probe.py "$ip6" 9500; fi
+            if [ "$bore_port" != none ]; then python3 probe.py bore.pub "$bore_port"; fi
+            if [ "$pinggy" != none ]; then python3 probe.py "${pinggy%:*}" "${pinggy##*:}"; fi
+            if [ "$serveo" != none ]; then python3 probe.py "${serveo%:*}" "${serveo##*:}"; fi
           } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
