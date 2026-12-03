@@ -17,7 +17,7 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 
 | Area | State | Evidence |
 |---|---|---|
-| Protocol core: pinned-identity handshake, X25519, HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 128 tests |
+| Protocol core: pinned-identity handshake, X25519, HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 135 tests |
 | TCP transport, `pathguard recv` / `send` | Done | `tests/tcp_transport.rs`, issue #20 closed |
 | Safety invariants under clean, 0.5% and 5% loss (no altered payload delivered, no plaintext on the wire) | Passing | `assets/tests/test-2/`, `test-3/` |
 | Active-tampering detection (tampered, forged, replayed, duplicated replies; payload tampering) | Done, measured | `assets/tests/test-2/` |

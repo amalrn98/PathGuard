@@ -15,6 +15,10 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ### Changed (2026-12-04)
 
+- Repository: `main` is the only branch. `dev`, `operational-prototype` and all result branches were checked against
+  `main` and `assets/` and deleted (record in `assets/branch-archive.md`). Bench and research workflows run only by
+  `workflow_dispatch` on a short branch off `main` (PR #38).
+
 - `TransportSplit` threshold scales with the measured jitter: the note is recorded when the median gap reaches
   `max(cross_layer_gap_ms, cross_layer_z * 1.2533 * spread / sqrt(n))`, spread being 1.4826 times the median absolute
   deviation of the gaps, and only with at least `cross_layer_min_probes` samples. New policy settings `cross_layer_min_probes`

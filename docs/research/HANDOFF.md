@@ -11,12 +11,10 @@ Session 3's work was merged in **PR #37** (TransportSplit fix, two endpoint timi
 C1 comparison table) and **PR #38** (main-only branch model). All old result branches were deleted by the owner. Since 2026-12-04 `main` is the only long-lived branch: `dev` and `operational-prototype` were fully contained in `main` and retired at the owner's request, and every workflow is started by hand on a branch off `main`.
 
 **What this session cannot do** (HTTP 403 from the session's GitHub proxy): delete branches, push or create tags, change
-settings. Do not work around this. Branch deletion: the agent checks, the owner runs one `git push origin --delete ...`.
-The 48 branches checked in session 3 (all passed: result branches blob-identical to `assets/`, other tips in main's history)
-were sent to the owner as one command. Result branches created in session 3, all archived in `assets/` and safe to delete
-once PR #37 merges: `bench-results-47180138931-clean-*`, `bench-results-47183850741-{clean,wan}-single`,
-`bench-results-47186394300-*`, `bench-results-47186479291-*`, `crosslayer-47180144274-*`, and the branch
-`fix/transport-split-noise` (deleted automatically on merge).
+settings, take a PR out of draft (GraphQL is blocked; open PRs as ready, not draft). Do not work around this. Branch
+deletion: the agent checks each branch (result branch: every file blob-identical to `assets/`; other branch: tip in `main`'s
+history), records it in `assets/branch-archive.md`, and the owner runs one `git push origin --delete ...`. On 2026-12-04 all
+69 remaining branches were checked, recorded and deleted; only `main` exists.
 
 **Owner decisions** (unchanged from session 2): two tracks, research first; zero cost, GitHub Actions only, owner on a
 phone; post-quantum hybrid before the wire freeze (`docs/PQ_PLAN.md`); TransportSplit is a diagnostic, never an alert;
@@ -271,10 +269,16 @@ Next research steps after session 2:
 ## Practical notes for the next session
 
 - Clone with push access through the session's repo tool (`add_repo` with push access), shallow clone, then fetch the branches you need.
-- Build: `cargo build --release --locked`; tests: `cargo test --release --locked` (122 pass); lint: `cargo clippy --all-targets --locked -- -D warnings`;
+- Build: `cargo build --release --locked`; tests: `cargo test --release --locked` (135 pass); lint: `cargo clippy --all-targets --locked -- -D warnings`;
   `bash scripts/check-pinned-actions.sh` must pass (all actions pinned to SHAs). MSRV 1.88 is tested in `ci.yml`; benches pin 1.97.0.
 - The sandbox has no `ip`, `tc` or Docker: namespace experiments only run in GitHub Actions (`sudo` in the workflow).
-- Pushing to `operational-prototype` cancels a running bench (concurrency group). Research workflows trigger on pushes to the research branch for their own paths only.
+- All bench and research workflows are `workflow_dispatch` only (PR #38): start them on the working branch with
+  `gh api -X POST repos/amalrn98/pathguard/actions/workflows/<file>/dispatches -f ref=<branch>`; bench takes
+  `-f 'inputs[only_split]=true'` for the TransportSplit stage alone. A second full bench run on the same branch cancels the first.
+- The bench runs as 18 jobs (profile x topology x half); each publishes `bench-results-<run>-<profile>-<topology>-<half>`.
+  Archive with a blob-hash check, then merge parts with `testing/bench/merge_parts.sh` and run `analyze.py` and
+  `split_analysis.py` on the merged directory (see `assets/tests/test-5/` for the layout).
+- Lossy profile is the slow one (5% loss stalls TCP: 1 s SYN retry, 200 ms data retransmit); expect about an hour.
 - No PAT is needed: the session's own GitHub access has admin rights on the repo (REST API; GraphQL is blocked, so use `gh api` routes, not `gh pr`).
 - Results reach the sandbox only through result branches; job logs through `gh api repos/amalrn98/pathguard/actions/jobs/<id>/logs` (may 404 while running).
 - Bench scripts delete `receiver.key` on exit; check no key files are copied into the repo.
