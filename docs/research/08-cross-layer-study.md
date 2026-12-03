@@ -32,11 +32,11 @@ TCP-terminating relay; does relay placement matter; and can a relay that knows a
   Thresholds are set on K at 1% false positives; detection is a median-of-n test, bootstrapped.
 
 **Note added 2026-12-04.** The receiver and the test relay in these runs accepted connections by polling every 2 ms, so each
-request waited 0 to 2 ms after the TCP handshake before it was read. This added about 1 ms on average, with a uniform 0 to 2 ms
-spread, to every gap: most of K's 1.2 ms median gap is this artefact, not network or processing time. It widens K's
-distribution, so the 1%-false-positive thresholds here are higher than a polling-free endpoint needs, and the detection rates
-for T are conservative. TA's evasion does not depend on it. Both loops now block (`transport::accept_until`); a re-run would
-give the clean K baseline.
+request could wait up to 2 ms after the TCP handshake before it was read. Replicate run 47180144274, with a blocking accept
+in both and the scripts unchanged, measured K's median gap at 0.5 ms jitter as 0.96, 0.63 and 0.73 ms, against 1.11 to 1.33 ms
+in the earlier runs: the polling accounted for about 0.15 to 0.7 ms of it. K's p5 to p95 spread did not change, and at 2 ms
+jitter the difference is inside the noise. The conclusions below replicate: T detected with 5 probes in 5 of 6 conditions
+(58% in the relay-near-receiver placement at 2 ms jitter), TA in none.
 
 ## Result (run 47125694776)
 

@@ -80,7 +80,7 @@ protection. Rows: ICING, EPIC, PrivNPV, Symphony, QUIC path validation, ICRP, Al
 
 ## 8. Threats to validity
 
-Synthetic networks; the user-space test relay and receiver polled their accept loops every 2 ms (fixed 2026-12-04; this inflated K's gap in Exp. 3 by about 1 ms, see the note in `08-cross-layer-study.md`), and the relay connects upstream lazily (Exp. 3 gap includes
+Synthetic networks; the user-space test relay and receiver polled their accept loops every 2 ms (fixed 2026-12-04; it added 0.15 to 0.7 ms to K's median gap in Exp. 3 without changing the conclusions, see the note in `08-cross-layer-study.md`), and the relay connects upstream lazily (Exp. 3 gap includes
 one extra relay-to-receiver round trip that a pooling relay avoids); bootstrap windows; few runs per case in Exp. 2;
 the adaptive relay in Exp. 3 uses a median measured by the experimenter, which a real relay would estimate itself.
 

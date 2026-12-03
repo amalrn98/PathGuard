@@ -23,11 +23,12 @@ Research runs:
 | crosslayer-47124448792 | Exp. 3, first run | K and T valid; adaptive case void (filter bug) |
 | crosslayer-47125694776 | Exp. 3 | Reported in `08-cross-layer-study.md` |
 | crosslayer-47136952637, rtt-study-47136952797 | Exp. 3 and Exp. 1 replicates (triggered by the alert-class code) | Kept; Exp. 3 replicate agrees |
+| crosslayer-47180144274 | Exp. 3 replicate with blocking accept in receiver and relay | Agrees; K gap 0.15 to 0.7 ms lower (note in `08-cross-layer-study.md`) |
 
 ## How new evidence gets here
 
 1. Work happens on the `dev` branch. Bench and research workflows run on pushes to `dev` (path-filtered) or by hand.
-2. Each workflow pushes its raw results to a temporary branch (`bench-results-<run>-<profile>`, `rtt-study-<run>-...`, and so on).
+2. Each workflow pushes its raw results to a temporary branch (`bench-results-<run>-<profile>-<part>`, `rtt-study-<run>-...`, and so on).
 3. After review, the results are copied into `assets/` with a README, checked file by file, and the temporary branch is deleted.
 4. Negative and void runs are kept and labelled, not dropped.
 
