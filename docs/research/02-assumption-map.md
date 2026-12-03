@@ -65,13 +65,13 @@ bench confirms this and shows that the baseline policy, which sends no probes, d
 
 ## Candidate hypotheses (untested)
 
-**H1, measured path independence gating threshold disclosure.** Replace declared hop lists with
+**H1, measured path independence gating threshold disclosure. Status: refuted for the security claim by Experiment 2 (`04-independence-study.md`): a shared node with per-path queues is indistinguishable from disjoint paths.** Replace declared hop lists with
 independence estimates from correlated delay and loss across paths, and release secret shares only
 when the estimate supports a stated bound on the probability that one adversary sits on k paths.
 Open question: whether a useful bound exists against an adversary who knows the test and shapes its
 traffic to look independent. If not, the result is a negative one and worth recording.
 
-**H2, sequential relay test with a calibrated false-positive rate.** Treat the RTT test as a
+**H2, sequential relay test with a calibrated false-positive rate. Status: Experiment 1 (`03-rtt-study.md`) shows the detectable delay is bounded below by jitter and probe count, so H2 can only refine ICRP's regime, not reach sub-millisecond forwarders.** Treat the RTT test as a
 sequential probability ratio test with an explicit alpha and beta, a baseline refreshed under a
 poisoning model, and per-path state. Open question: what it adds over ICRP's decision function.
 

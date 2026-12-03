@@ -75,4 +75,3 @@ for rep in $(seq 1 "$REPS"); do
   done
 done
 
-# rerun after rtt streaming fix
