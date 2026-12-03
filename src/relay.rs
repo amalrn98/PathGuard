@@ -91,22 +91,14 @@ pub fn run(
     stats: Arc<RelayStats>,
     log: Arc<dyn Fn(String) + Send + Sync>,
 ) -> io::Result<()> {
-    listener.set_nonblocking(true)?;
     let captured: Arc<Mutex<Option<Vec<u8>>>> = Arc::new(Mutex::new(None));
-    while !stop.load(Ordering::Relaxed) {
-        match listener.accept() {
-            Ok((client, _)) => {
-                let (upstream, captured, stats, log) = (upstream.clone(), captured.clone(), stats.clone(), log.clone());
-                thread::spawn(move || {
-                    let _ = relay_connection(client, &upstream, mode, &captured, &stats, &*log);
-                });
-            }
-            Err(e) if e.kind() == io::ErrorKind::WouldBlock => thread::sleep(Duration::from_millis(2)),
-            Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
-            Err(e) => return Err(e),
-        }
-    }
-    Ok(())
+    // Blocking accept: no added delay between the client's TCP handshake and the relay reading the request.
+    crate::transport::accept_until(&listener, &stop, |client, _| {
+        let (upstream, captured, stats, log) = (upstream.clone(), captured.clone(), stats.clone(), log.clone());
+        thread::spawn(move || {
+            let _ = relay_connection(client, &upstream, mode, &captured, &stats, &*log);
+        });
+    })
 }
 
 fn relay_connection(

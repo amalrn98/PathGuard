@@ -4,7 +4,7 @@ The big picture for anyone picking up PathGuard: where it stands, the engineerin
 deployment-ready, and every automated workflow. Updated at each milestone. For session-level detail (runs in
 flight, exact next steps) see `docs/research/HANDOFF.md`.
 
-**Checkpoint: 2026-12-03.** Version 0.1.0, labelled **research prototype**. The independent security review
+**Checkpoint: 2026-12-04.** Version 0.1.0, labelled **research prototype**. The independent security review
 (issue #21) is a separate, external gate and is left out of this page on purpose.
 
 ## What PathGuard is, on current evidence
@@ -23,7 +23,7 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 | Active-tampering detection (tampered, forged, replayed, duplicated replies; payload tampering) | Done, measured | `assets/tests/test-2/` |
 | Loss and delay never raise alerts (alert-fatigue resistance) | Done; 0% honest false alerts at 0.5% and 5% loss (were up to 49.5%) | `assets/tests/test-4/` |
 | Single-source hello flood | Mitigated: per-IP limit, 100% honest delivery under flood | `assets/tests/test-3/` |
-| TransportSplit diagnostic (TCP-terminating relay) | Shipped as a note; **too noisy on jittery paths** (20 to 60% false notes on a lossy direct link), fix next | `assets/tests/test-4/`, `docs/research/08` |
+| TransportSplit diagnostic (TCP-terminating relay) | Fixed (PR #37): threshold scaled to measured jitter, 10 samples; two endpoint timing bugs fixed (2 ms polling accept, two-segment frames). Direct-link false notes 0% on wan (were 7.5 to 35%), 0 to 2.5% on lossy (were 20 to 60%); relay noted 100% on wan, 81 to 92% on lossy; costs about 2x send latency while on, so it is off by default and on in `paranoid` (owner decision 2026-12-04); a relay adding under the 5 ms floor (clean) is not noted | `assets/tests/test-5/`, `docs/research/08` |
 | Canary service | Works, single instance, in memory | `docs/CANARY_SERVICE.md` |
 | CI: tests on MSRV and stable, lint, audit, fuzz build, pinned actions; `main` protected | Done | `docs/CI.md`, issue #19 closed |
 | Real-network testing | Free WAN path found (Pinggy tunnel, via relay); runs not yet done | `.github/workflows/wan-probe.yml` |
@@ -34,7 +34,7 @@ Each item closes when its PR merges with evidence in `assets/`. Order matters wh
 
 ### Stage 1: alpha
 
-- [ ] **TransportSplit noise fix.** Scale the threshold to measured jitter, use more probes; bench shows a low false-positive rate on direct links.
+- [x] **TransportSplit noise fix.** Scale the threshold to measured jitter, use more probes; bench shows a low false-positive rate on direct links. (PR #37, `assets/tests/test-5/`)
 - [ ] **Post-quantum hybrid (#24).** Version field and negotiation, then X25519 + ML-KEM-768, then Ed25519 + ML-DSA-65 (`docs/PQ_PLAN.md`). Must land before the wire-format freeze.
 - [ ] **DoS hardening (#26).** Distributed floods, IPv6 prefix grouping, stateless cookies before signature work, load tests. Re-check budgets after the post-quantum handshake grows to 4 to 7 KB per message.
 - [ ] **Real-network measurements (#22).** Honest and attack cells over the WAN path, route changes, canary access, time to detection, with confidence intervals.
@@ -61,7 +61,7 @@ Exit: a deployment guide someone outside the project can follow, every claim in 
 |---|---|---|---|---|
 | CI | `ci.yml` | Push to `main`, every pull request, manual | Tests (MSRV 1.88 and stable), lint (fmt, clippy), dependency audit, fuzz-target build, pinned-action check; aggregate `ci-success` is required to merge | Pass or fail on the PR |
 | Fuzz | `fuzz.yml` | Weekly (Monday 03:17 UTC), manual with `seconds` (1 to 3600) | Coverage-guided fuzzing of the decoder, receiver, policy parser, canary service and scanner | Crashing inputs as artifacts |
-| Network bench | `bench.yml` | Push to `dev` touching `src/`, `testing/bench/`, Cargo files or the workflow; manual | Sender, hostile relay and receiver in network namespaces with netem (clean, wan, lossy); safety invariants, false-alert rates, attack outcomes, flood stage | Branch `bench-results-<run>-<profile>`, then archived in `assets/tests/` |
+| Network bench | `bench.yml` | Push to `dev` touching `src/`, `testing/bench/`, Cargo files or the workflow; manual (input `only_split` runs only the TransportSplit stage) | Sender, hostile relay and receiver in network namespaces with netem (clean, wan, lossy), three jobs per profile (one per topology); safety invariants, false-alert rates, attack outcomes, flood stage, TransportSplit stage with raw gap samples | Branch `bench-results-<run>-<profile>-<part>`, then archived in `assets/tests/` |
 | RTT study | `rtt-study.yml` | Push to `dev` touching its scripts, `src/relay.rs` or `src/main.rs`; manual | Research Exp. 1: smallest relay delay timing can detect, normal and Pareto jitter | Branch `rtt-study-<run>-...`, then `assets/research-runs/` |
 | Independence study | `independence-study.yml` | Push to `dev` touching its scripts; manual | Research Exp. 2: can delay correlation show two paths are independent | Branch `independence-<run>`, then `assets/research-runs/` |
 | Cross-layer study | `crosslayer-study.yml` | Push to `dev` touching its scripts, `src/relay.rs` or `src/main.rs`; manual | Research Exp. 3: TCP connect time against request/reply time, and a relay that hides the gap | Branch `crosslayer-<run>-...`, then `assets/research-runs/` |
@@ -85,5 +85,6 @@ workflow's paths cancels that workflow's run in progress, so avoid pushing code 
   "via relay". Oracle Cloud's free VMs were declined because signup needs a card.
 - Post-quantum hybrid before the wire-format freeze, not as a later migration.
 - Loss and delay must never produce alerts.
+- TransportSplit diagnostic off by default, on in `paranoid` (latency cost; 2026-12-04).
 - Claims stay as narrow as the evidence; no novelty claims without a documented prior-art comparison.
 - The maturity label changes only by the owner's decision.

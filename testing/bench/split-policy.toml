@@ -1,0 +1,27 @@
+# Policy for the bench's TransportSplit stage: the balanced preset, except that it collects 16 gap samples per
+# path so that other sample counts and thresholds can be evaluated offline from gapstats.csv.
+name = "split"
+
+[mechanisms]
+interception_detection = true
+active_decoys = false
+multipath = false
+payload_like_decoys = false
+canary = true
+
+[verification]
+probes_per_path = 3
+min_verified_paths = 1
+min_path_diversity = 0.5
+max_suspicion_score = 1.0
+max_rtt_zscore = 4.0
+cross_layer_gap_ms = 5.0
+cross_layer_min_probes = 16
+cross_layer_z = 4.0
+payload_like_len = 256
+tolerate_failed_secondary_paths = false
+canary_required = false
+
+[failure]
+max_retries = 2
+close_session_on_failure = true

@@ -70,7 +70,7 @@ and the policy names should not imply otherwise.
 
 ## Side finding
 
-An earlier local run showed that the user-space test relay used for the tamper experiments adds about 2 ms by itself, even with no configured delay.
+An earlier local run showed that the user-space test relay used for the tamper experiments adds about 2 ms by itself, even with no configured delay. Found on 2026-12-04: the relay's accept loop polled every 2 ms, which accounts for much of this; with a blocking accept the relay adds about 0.15 ms on loopback (the receiver had the same poll; both fixed). This experiment used a kernel forwarder, so the polling does not affect it. Frames were sent as two TCP segments until PR #37, which shifts every application RTT up by about the expected maximum of two jitter draws per direction, with and without the forwarder alike.
 It is therefore easy to detect by timing and is not a model of a strong transparent relay. Results from that relay should not be read as
 evidence about timing detection of real forwarders.
 

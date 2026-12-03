@@ -31,6 +31,18 @@ TCP-terminating relay; does relay placement matter; and can a relay that knows a
 - 300 samples per case and placement, in 6 interleaved rounds of 50. Statistic: gap = application RTT - connect time.
   Thresholds are set on K at 1% false positives; detection is a median-of-n test, bootstrapped.
 
+**Note added 2026-12-04.** The receiver and the test relay in these runs accepted connections by polling every 2 ms, so each
+request could wait up to 2 ms after the TCP handshake before it was read. Replicate run 47180144274, with a blocking accept
+in both and the scripts unchanged, measured K's median gap at 0.5 ms jitter as 0.96, 0.63 and 0.73 ms, against 1.11 to 1.33 ms
+in the earlier runs: the polling accounted for about 0.15 to 0.7 ms of it. K's p5 to p95 spread did not change, and at 2 ms
+jitter the difference is inside the noise. The conclusions below replicate: T detected with 5 probes in 5 of 6 conditions
+(58% in the relay-near-receiver placement at 2 ms jitter), TA in none.
+
+A second artefact, found the same day: `write_frame` sent each frame as two TCP segments (length, then body), so the
+application round trip waited for the later of two jittered packets in each direction while the TCP handshake used one
+packet each way. This biases every application RTT, and so every gap, upward by roughly the expected maximum of two jitter
+draws per direction; it affects absolute gap values in K, T and TA alike and does not change the comparisons. Fixed in PR #37.
+
 ## Result (run 47125694776)
 
 Median gap, microseconds, and detection rate of a median-of-5 test at 1% false positives:

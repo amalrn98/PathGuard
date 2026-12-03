@@ -6,7 +6,7 @@ reports and the record of past branches. Code that produced the data lives in `t
 
 | Folder | What it holds | Write-up |
 |---|---|---|
-| [`tests/`](tests/README.md) | Validation runs of the implementation: test-1 (simulator plus live TCP, 2026-12-02), test-2 (network bench run 47103485067 and the polluted run 47100584069) | Each test's README; `docs/EVALUATION.md`, `docs/NETWORK_BENCH.md` |
+| [`tests/`](tests/README.md) | Validation runs of the implementation: test-1 (simulator plus live TCP, 2026-12-02), test-2 to test-5 (network bench runs; test-5 is the TransportSplit fix) | Each test's README; `docs/EVALUATION.md`, `docs/NETWORK_BENCH.md` |
 | [`research-runs/`](research-runs/) | Raw samples, reports and console logs of every research experiment run, one folder per GitHub Actions run id | `docs/research/03` (RTT), `04` (independence), `08` (cross-layer) |
 | [`branch-archive.md`](branch-archive.md) | Every branch that existed before consolidation, its tip commit and message, and where its contents went | |
 
@@ -23,11 +23,12 @@ Research runs:
 | crosslayer-47124448792 | Exp. 3, first run | K and T valid; adaptive case void (filter bug) |
 | crosslayer-47125694776 | Exp. 3 | Reported in `08-cross-layer-study.md` |
 | crosslayer-47136952637, rtt-study-47136952797 | Exp. 3 and Exp. 1 replicates (triggered by the alert-class code) | Kept; Exp. 3 replicate agrees |
+| crosslayer-47180144274 | Exp. 3 replicate with blocking accept in receiver and relay | Agrees; K gap 0.15 to 0.7 ms lower (note in `08-cross-layer-study.md`) |
 
 ## How new evidence gets here
 
 1. Work happens on the `dev` branch. Bench and research workflows run on pushes to `dev` (path-filtered) or by hand.
-2. Each workflow pushes its raw results to a temporary branch (`bench-results-<run>-<profile>`, `rtt-study-<run>-...`, and so on).
+2. Each workflow pushes its raw results to a temporary branch (`bench-results-<run>-<profile>-<part>`, `rtt-study-<run>-...`, and so on).
 3. After review, the results are copied into `assets/` with a README, checked file by file, and the temporary branch is deleted.
 4. Negative and void runs are kept and labelled, not dropped.
 

@@ -3,6 +3,7 @@
 
 use pathguard::canary_service::{CanaryService, ServiceConfig};
 use pathguard::clock::{Clock, SystemClock};
+use pathguard::detect::FindingKind;
 use pathguard::relay::{self, RelayMode, RelayStats};
 use pathguard::sender::SendError;
 use pathguard::sim;
@@ -287,6 +288,26 @@ fn cmd_send(args: &[String]) -> Result<ExitCode, String> {
     };
     if let Some(r) = &report {
         println!("{}", r.render());
+        // One machine-readable line per path for the bench (raw gap and connect samples, in probe order).
+        for p in &r.paths {
+            let join = |v: &[f64]| v.iter().map(|x| format!("{x:.3}")).collect::<Vec<_>>().join(";");
+            let opt = |o: Option<f64>| o.map(|x| format!("{x:.3}")).unwrap_or_else(|| "-".into());
+            let split = r.findings.iter().any(|f| f.kind == FindingKind::TransportSplit && f.path == p.path);
+            println!(
+                "PATHSTAT path={} ok={} sent={} n={} connect={} gap={} spread={} threshold={} split={} gaps={} connects={}",
+                p.path,
+                p.probes_ok,
+                p.probes_sent,
+                p.gap_samples_ms.len(),
+                opt(p.median_connect_ms),
+                opt(p.median_gap_ms),
+                opt(p.gap_spread_ms),
+                opt(p.split_threshold_ms),
+                u8::from(split),
+                join(&p.gap_samples_ms),
+                join(&p.connect_samples_ms)
+            );
+        }
         println!(
             "RESULT status={status} attempts={} released={} delivered={} findings={} score={:.2} alerts={} quality={}",
             r.attempts,

@@ -10,7 +10,7 @@ use crate::clock::{Clock, SystemClock};
 use crate::crypto::{self, derive_session_keys, sha256, Ephemeral, Identity, PublicIdentity, SessionKeys};
 use crate::detect::{security_score, summarize, Detector, Finding, FindingKind, Severity};
 use crate::handshake::{ack_input, hello_input, transcript};
-use crate::limits::MAX_PATHS;
+use crate::limits::{MAX_PATHS, MAX_PROBES_PER_PATH};
 use crate::message::{Message, ProbeId, ProbeKind, RejectCode, SessionId};
 use crate::multipath::min_pairwise_diversity;
 use crate::path::Path;
@@ -46,6 +46,15 @@ pub struct PathReport {
     /// Median of (request/reply time - connect time) over valid probes, in milliseconds. A large value is what
     /// a relay terminating TCP produces; see `FindingKind::TransportSplit`.
     pub median_gap_ms: Option<f64>,
+    /// Robust spread of the gap samples (1.4826 times their median absolute deviation), in milliseconds,
+    /// when the diagnostic had enough samples to decide.
+    pub gap_spread_ms: Option<f64>,
+    /// Threshold the median gap was compared against, in milliseconds, when the diagnostic decided.
+    pub split_threshold_ms: Option<f64>,
+    /// Every gap sample (request/reply time minus connect time), in probe order, timing probes included.
+    pub gap_samples_ms: Vec<f64>,
+    /// Every TCP connect time, in probe order, timing probes included.
+    pub connect_samples_ms: Vec<f64>,
 }
 
 /// Whether the canary source gave a trustworthy answer during a send.
@@ -133,6 +142,9 @@ impl SendReport {
             ));
             if let (Some(c), Some(g)) = (p.median_connect_ms, p.median_gap_ms) {
                 s.push_str(&format!(" connect={c:.1}ms gap={g:.1}ms"));
+            }
+            if let (Some(sp), Some(t)) = (p.gap_spread_ms, p.split_threshold_ms) {
+                s.push_str(&format!(" gap_n={} spread={sp:.1}ms split_threshold={t:.1}ms", p.gap_samples_ms.len()));
             }
             s.push('\n');
         }
@@ -562,12 +574,30 @@ impl Sender {
     ) -> (PathReport, Vec<Finding>) {
         let pid = path.id().to_string();
         let intercept = self.policy.mechanisms.interception_detection;
+        let v = &self.policy.verification;
         let (mut sent, mut ok) = (0u32, 0u32);
         let mut rtts: Vec<f64> = Vec::new();
         let mut connects: Vec<f64> = Vec::new();
         let mut gaps: Vec<f64> = Vec::new();
         let mut fs: Vec<Finding> = Vec::new();
-        for i in 0..self.policy.verification.probes_per_path {
+        // Ordinary probes first. When the TransportSplit diagnostic is on and needs more gap samples than
+        // that, timing probes follow: built exactly like ordinary probes (a relay cannot tell them apart),
+        // but a lost one is ignored and they do not count toward verification or the RTT detector.
+        // Security findings from their replies (bad MAC, rejection, duplicates) are kept: tampering is
+        // tampering whichever probe reveals it.
+        let split_on = v.cross_layer_gap_ms > 0.0;
+        let target = if split_on { v.cross_layer_min_probes.max(v.probes_per_path) } else { v.probes_per_path };
+        // Room for two lost timing probes, never above the per-path probe limit the receiver enforces.
+        let max_total =
+            if target > v.probes_per_path { (target + 2).min(MAX_PROBES_PER_PATH) } else { v.probes_per_path };
+        for i in 0..max_total {
+            let timing_only = i >= v.probes_per_path;
+            if timing_only {
+                let critical = fs.iter().any(|f| f.severity == Severity::Critical && f.is_alert());
+                if gaps.len() as u32 >= target || ok == 0 || critical {
+                    break;
+                }
+            }
             let kind = kinds[i as usize % kinds.len()];
             session.probe_seq += 1;
             let seq = session.probe_seq;
@@ -578,12 +608,20 @@ impl Sender {
                 &[b"probe", &session.id, &probe_id, &[kind as u8], &seq.to_be_bytes(), &body],
             );
             let req = Message::Probe { session_id: session.id, probe_id, kind, seq, body, mac: tag }.encode();
-            sent += 1;
+            if !timing_only {
+                sent += 1;
+            }
             match path.exchange(&req) {
-                Err(e) => fs.push(Finding::new(FindingKind::NoReply, Severity::Medium, &pid, format!("no reply: {e}"))),
+                Err(e) => {
+                    if !timing_only {
+                        fs.push(Finding::new(FindingKind::NoReply, Severity::Medium, &pid, format!("no reply: {e}")))
+                    }
+                }
                 Ok(resp) => {
                     if resp.replies.is_empty() {
-                        fs.push(Finding::new(FindingKind::NoReply, Severity::Medium, &pid, "empty response"));
+                        if !timing_only {
+                            fs.push(Finding::new(FindingKind::NoReply, Severity::Medium, &pid, "empty response"));
+                        }
                         continue;
                     }
                     if resp.replies.len() > 1 && intercept {
@@ -596,17 +634,19 @@ impl Sender {
                     }
                     match Self::check_reply(&resp.replies[0], session, &probe_id, seq, &content, &pid) {
                         None => {
-                            ok += 1;
                             let rtt_ms = resp.rtt.as_secs_f64() * 1000.0;
-                            rtts.push(rtt_ms);
                             if let Some(c) = resp.connect {
                                 let c_ms = c.as_secs_f64() * 1000.0;
                                 connects.push(c_ms);
                                 gaps.push(rtt_ms - c_ms);
                             }
-                            if intercept {
-                                if let Some(f) = det.observe_rtt(&pid, resp.rtt) {
-                                    fs.push(f);
+                            if !timing_only {
+                                ok += 1;
+                                rtts.push(rtt_ms);
+                                if intercept {
+                                    if let Some(f) = det.observe_rtt(&pid, resp.rtt) {
+                                        fs.push(f);
+                                    }
                                 }
                             }
                         }
@@ -617,19 +657,31 @@ impl Sender {
         }
         let critical = fs.iter().any(|f| f.severity == Severity::Critical && f.is_alert());
         let mean = if rtts.is_empty() { 0.0 } else { rtts.iter().sum::<f64>() / rtts.len() as f64 };
+        let gap_samples_ms = gaps.clone();
+        let connect_samples_ms = connects.clone();
         let median_connect_ms = median(&mut connects);
         let median_gap_ms = median(&mut gaps);
-        let threshold = self.policy.verification.cross_layer_gap_ms;
-        if let (Some(g), Some(c)) = (median_gap_ms, median_connect_ms) {
-            // Two or more probes, so one retransmitted reply cannot raise the note alone.
-            if threshold > 0.0 && gaps.len() >= 2 && g >= threshold {
+        let split = if split_on {
+            transport_split_test(
+                &gap_samples_ms,
+                v.cross_layer_gap_ms,
+                v.cross_layer_z,
+                v.cross_layer_min_probes as usize,
+            )
+        } else {
+            None
+        };
+        if let (Some(t), Some(c)) = (split, median_connect_ms) {
+            if t.noted {
                 fs.push(Finding::new(
                     FindingKind::TransportSplit,
                     Severity::Low,
                     &pid,
                     format!(
-                        "TCP handshake answered in {c:.1} ms but replies take {g:.1} ms longer: consistent with a relay \
-                         that terminates TCP (or a slow receiver); diagnostic only"
+                        "TCP handshake answered in {c:.1} ms but replies take {:.1} ms longer (threshold {:.1} ms from \
+                         {} samples, gap spread {:.1} ms): consistent with a relay that terminates TCP (or a slow \
+                         receiver); diagnostic only",
+                        t.median_ms, t.threshold_ms, t.n, t.spread_ms
                     ),
                 ));
             }
@@ -644,6 +696,10 @@ impl Sender {
                 mean_rtt_ms: mean,
                 median_connect_ms,
                 median_gap_ms,
+                gap_spread_ms: split.map(|t| t.spread_ms),
+                split_threshold_ms: split.map(|t| t.threshold_ms),
+                gap_samples_ms,
+                connect_samples_ms,
             },
             fs,
         )
@@ -961,6 +1017,43 @@ impl Sender {
 }
 
 /// Median of the values, or `None` when empty. Sorts in place.
+/// Outcome of the `TransportSplit` decision for one path.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SplitTest {
+    /// Gap samples used.
+    pub n: usize,
+    /// Median gap in milliseconds.
+    pub median_ms: f64,
+    /// Robust spread of the gaps: 1.4826 times the median absolute deviation (estimates the standard
+    /// deviation for normal noise), in milliseconds.
+    pub spread_ms: f64,
+    /// `max(floor, z * 1.2533 * spread / sqrt(n))`: the floor, or z standard errors of the median.
+    pub threshold_ms: f64,
+    /// The median gap reached the threshold.
+    pub noted: bool,
+}
+
+/// Decide the `TransportSplit` diagnostic from gap samples (request/reply time minus connect time, in
+/// milliseconds). Returns `None` when the diagnostic is off (`floor_ms <= 0`) or there are fewer than
+/// `min_n` samples.
+///
+/// A fixed threshold is inside the noise on a jittery path: each gap is the difference of two round trips,
+/// so its spread is about 1.4 times the per-round-trip jitter (test-4: 20 to 60% false notes on a direct
+/// link at 5 to 8 ms jitter). Here the threshold grows with the measured spread of the gaps and shrinks
+/// with more samples. Median and MAD keep one retransmitted segment or SYN from deciding the outcome.
+pub fn transport_split_test(gaps_ms: &[f64], floor_ms: f64, z: f64, min_n: usize) -> Option<SplitTest> {
+    if floor_ms <= 0.0 || gaps_ms.len() < min_n.max(2) {
+        return None;
+    }
+    let mut g = gaps_ms.to_vec();
+    let m = median(&mut g)?;
+    let mut dev: Vec<f64> = g.iter().map(|x| (x - m).abs()).collect();
+    let spread = 1.4826 * median(&mut dev)?;
+    let n = g.len();
+    let threshold = floor_ms.max(z * 1.2533 * spread / (n as f64).sqrt());
+    Some(SplitTest { n, median_ms: m, spread_ms: spread, threshold_ms: threshold, noted: m >= threshold })
+}
+
 fn median(v: &mut [f64]) -> Option<f64> {
     if v.is_empty() {
         return None;
@@ -968,4 +1061,80 @@ fn median(v: &mut [f64]) -> Option<f64> {
     v.sort_by(|a, b| a.total_cmp(b));
     let n = v.len();
     Some(if n % 2 == 1 { v[n / 2] } else { (v[n / 2 - 1] + v[n / 2]) / 2.0 })
+}
+
+#[cfg(test)]
+mod split_tests {
+    use super::transport_split_test;
+
+    /// Deterministic normal samples (LCG plus Box-Muller), so the rates below do not flake.
+    struct Noise(u64);
+    impl Noise {
+        fn uniform(&mut self) -> f64 {
+            self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        }
+        fn normal(&mut self, mean: f64, sd: f64) -> f64 {
+            let (u1, u2) = (self.uniform(), self.uniform());
+            mean + sd * (-2.0 * u1.ln()).sqrt() * (2.0 * std::f64::consts::PI * u2).cos()
+        }
+    }
+
+    /// Share of trials noted, each trial being `n` gaps of `mean` ms with normal noise `sd`.
+    fn rate(mean: f64, sd: f64, n: usize, floor: f64, z: f64, min_n: usize, seed: u64) -> f64 {
+        let mut rng = Noise(seed);
+        let trials = 4000;
+        let noted = (0..trials)
+            .filter(|_| {
+                let g: Vec<f64> = (0..n).map(|_| rng.normal(mean, sd)).collect();
+                transport_split_test(&g, floor, z, min_n).is_some_and(|t| t.noted)
+            })
+            .count();
+        noted as f64 / trials as f64
+    }
+
+    #[test]
+    fn off_or_too_few_samples_gives_no_decision() {
+        assert!(transport_split_test(&[50.0; 8], 0.0, 3.0, 8).is_none());
+        assert!(transport_split_test(&[50.0; 7], 5.0, 3.0, 8).is_none());
+        assert!(transport_split_test(&[50.0], 5.0, 3.0, 1).is_none(), "one sample never decides");
+    }
+
+    #[test]
+    fn steady_gap_above_the_floor_is_noted_and_below_is_not() {
+        let t = transport_split_test(&[12.0; 8], 5.0, 3.0, 8).unwrap();
+        assert!(t.noted && t.spread_ms == 0.0 && t.threshold_ms == 5.0, "{t:?}");
+        assert!(!transport_split_test(&[1.0; 8], 5.0, 3.0, 8).unwrap().noted);
+    }
+
+    #[test]
+    fn jitter_no_longer_produces_notes_on_a_direct_link() {
+        // Defaults: 10 samples, z = 4, 5 ms floor. Direct link, wan-like profile: each gap is the difference of two round trips with about 7 ms
+        // jitter each, so its noise is about 10 ms; true gap 0.3 ms of receiver processing.
+        let old = rate(0.3, 10.0, 3, 5.0, 0.0001, 2, 1); // fixed 5 ms threshold, 3 probes (before this change)
+        let new = rate(0.3, 10.0, 10, 5.0, 4.0, 10, 1);
+        assert!(old > 0.15, "old rule should be noisy here: {old}");
+        assert!(new < 0.01, "false notes {new}");
+        // Lossy-like profile: 8 ms jitter per direction.
+        assert!(rate(0.3, 16.0, 10, 5.0, 4.0, 10, 2) < 0.01);
+    }
+
+    #[test]
+    fn a_tcp_terminating_relay_is_still_noted() {
+        // Relay half way along a wan-like path: the gap is about one relay-to-receiver round trip (40 ms).
+        assert!(rate(40.0, 10.0, 10, 5.0, 4.0, 10, 3) > 0.99);
+        // Clean path, user-space relay adding 2 ms: below the 5 ms floor (documented limit), noted with a
+        // 1 ms floor.
+        assert_eq!(rate(2.0, 0.1, 10, 5.0, 4.0, 10, 4), 0.0);
+        assert!(rate(2.0, 0.1, 10, 1.0, 4.0, 10, 4) > 0.99);
+    }
+
+    #[test]
+    fn one_retransmission_does_not_decide() {
+        let mut g = vec![0.4, 0.2, 0.5, 0.3, 0.6, 0.1, 0.4, 0.3, 0.5, 0.2];
+        g[3] = 210.0; // one data segment retransmitted after a 200 ms timeout
+        assert!(!transport_split_test(&g, 5.0, 4.0, 10).unwrap().noted);
+        g[0] = -1000.0; // and one SYN retransmitted (connect 1 s longer, so the gap is negative)
+        assert!(!transport_split_test(&g, 5.0, 4.0, 10).unwrap().noted);
+    }
 }

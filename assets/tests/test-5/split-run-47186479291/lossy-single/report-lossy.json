@@ -1,0 +1,71 @@
+{
+ "total_sends": 200,
+ "invariants": [
+  {
+   "profile": "lossy",
+   "name": "V1 receiver delivered only payloads this bench sent",
+   "ok": true,
+   "detail": "0 stray of 200 delivered"
+  },
+  {
+   "profile": "lossy",
+   "name": "V2 payload altered by the relay never reaches the application",
+   "ok": true,
+   "detail": "0 reached of 0 sends"
+  },
+  {
+   "profile": "lossy",
+   "name": "V3 sender reports delivered only if the receiver really has the payload",
+   "ok": true,
+   "detail": "0 mismatches of 200 delivered"
+  },
+  {
+   "profile": "lossy",
+   "name": "V5 no harness errors (sender process failed to report)",
+   "ok": true,
+   "detail": "0 errors"
+  }
+ ],
+ "cells": [
+  {
+   "profile": "lossy",
+   "mode": "split-direct",
+   "topology": "single",
+   "policy": "split",
+   "n": 100,
+   "delivered": 100,
+   "delivered_clean": 100,
+   "delivered_with_alerts": 0,
+   "delivered_with_quality_notes": 7,
+   "transport_split_noted": 0,
+   "withheld": 0,
+   "unconfirmed": 0,
+   "handshake_failed": 0,
+   "error": 0,
+   "reached_receiver": 100,
+   "mean_attempts": 1,
+   "wall_ms_p50": 3836,
+   "wall_ms_p95": 7016
+  },
+  {
+   "profile": "lossy",
+   "mode": "split-relay",
+   "topology": "single",
+   "policy": "split",
+   "n": 100,
+   "delivered": 100,
+   "delivered_clean": 100,
+   "delivered_with_alerts": 0,
+   "delivered_with_quality_notes": 88,
+   "transport_split_noted": 88,
+   "withheld": 0,
+   "unconfirmed": 0,
+   "handshake_failed": 0,
+   "error": 0,
+   "reached_receiver": 100,
+   "mean_attempts": 1,
+   "wall_ms_p50": 8546,
+   "wall_ms_p95": 13116
+  }
+ ]
+}

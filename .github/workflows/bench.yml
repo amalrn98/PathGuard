@@ -13,12 +13,17 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
   workflow_dispatch:
+    inputs:
+      only_split:
+        description: "Run only the TransportSplit stage (part single); skip all other cells and stages"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: bench-${{ github.ref }}
+  group: bench-${{ github.ref }}-${{ inputs.only_split && 'split' || 'full' }}
   cancel-in-progress: true
 
 env:
@@ -28,7 +33,7 @@ env:
 
 jobs:
   bench:
-    name: bench (${{ matrix.profile }})
+    name: bench (${{ matrix.profile }}, ${{ matrix.part }}, ${{ matrix.half }})
     runs-on: ubuntu-latest
     timeout-minutes: 340
     permissions:
@@ -37,6 +42,13 @@ jobs:
       fail-fast: false
       matrix:
         profile: [clean, wan, lossy]
+        # Each profile runs as three jobs (one per topology) so the lossy profile stays well inside the job time
+        # limit now that the TransportSplit diagnostic sends timing probes. Stages that do not depend on the
+        # topology go with one part each: flood and split stages with `single`, extra honest sends with `multi`.
+        part: [single, multi, multi-shared]
+        # And each topology's relay modes in two halves: 18 jobs, inside the 20 concurrent jobs a free public repository
+        # gets. The extra, flood and split stages run in half h1 only.
+        half: [h1, h2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,49 +58,65 @@ jobs:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build release binary
+        if: (!inputs.only_split || (matrix.part == 'single' && matrix.half == 'h1'))
         run: cargo build --release --locked
       - name: Install capture tools
+        if: (!inputs.only_split || (matrix.part == 'single' && matrix.half == 'h1'))
         run: sudo apt-get update -qq && sudo apt-get install -y -qq iproute2 tcpdump
       - name: Run bench
+        if: (!inputs.only_split || (matrix.part == 'single' && matrix.half == 'h1'))
         run: |
           set -euo pipefail
           source testing/bench/bench.conf
           mkdir -p bench-out
-          sudo env "PATH=$PATH" PG="$PWD/target/release/pathguard" RUSTC_VERSION="$(rustc --version)" HONEST_EXTRA_N="${HONEST_EXTRA_N:-0}" FLOOD_SENDS="${FLOOD_SENDS:-0}" \
+          extra=0; flood=0; split=0; extra_topos=""; modes=""
+          if [ "${{ matrix.half }}" = h1 ]; then modes_list="transparent tamper-payload tamper-probe forge-reply"
+          else modes_list="replay-probe-reply drop-probes:30 duplicate-reply delay:200"; fi
+          [ "${{ inputs.only_split && 'true' || 'false' }}" = true ] && modes="none"
+          stages=yes; [ "${{ matrix.half }}" = h1 ] || stages=no
+          case "${{ matrix.part }}" in
+            single) if [ $stages = yes ]; then [ "$modes" = none ] || flood="${FLOOD_SENDS:-0}"; split="${SPLIT_SENDS:-0}"; fi ;;
+            multi) if [ $stages = yes ] && [ "$modes" != none ]; then extra="${HONEST_EXTRA_N:-0}"; extra_topos="single multi"; fi ;;
+          esac
+          [ "$modes" = none ] && modes_list=
+          sudo env "PATH=$PATH" PG="$PWD/target/release/pathguard" RUSTC_VERSION="$(rustc --version)" TOPOS="${{ matrix.part }}" \
+            HONEST_EXTRA_N="$extra" EXTRA_TOPOS="$extra_topos" FLOOD_SENDS="$flood" SPLIT_SENDS="$split" MODES="$modes_list" \
             bash testing/bench/netbench.sh "${{ matrix.profile }}" "bench-out/${{ matrix.profile }}" "$N" "$PAR" \
             2>&1 | tee "bench-out/${{ matrix.profile }}.console.log"
       - name: Analyze this profile
-        if: always()
+        if: always() && (!inputs.only_split || (matrix.part == 'single' && matrix.half == 'h1'))
         run: |
           mkdir -p analyze-in && cp -r "bench-out/${{ matrix.profile }}" analyze-in/ || true
           python3 testing/bench/analyze.py analyze-in "bench-out/report-${{ matrix.profile }}" | tee "bench-out/analysis-${{ matrix.profile }}.txt"
+          python3 testing/bench/split_analysis.py analyze-in "bench-out/split-${{ matrix.profile }}.md" > /dev/null || true
       - name: Show report
-        if: always()
+        if: always() && (!inputs.only_split || (matrix.part == 'single' && matrix.half == 'h1'))
         run: |
           cat "bench-out/report-${{ matrix.profile }}.md" >> "$GITHUB_STEP_SUMMARY" || true
           cat "bench-out/report-${{ matrix.profile }}.md" || true
       - name: Publish results to a branch
-        if: always()
+        if: always() && (!inputs.only_split || (matrix.part == 'single' && matrix.half == 'h1'))
         env:
           GH_TOKEN: ${{ github.token }}
           PROFILE: ${{ matrix.profile }}
+          PART: ${{ matrix.part }}-${{ matrix.half }}
         run: |
           set -euo pipefail
-          branch="bench-results-${GITHUB_RUN_ID}-${PROFILE}"
+          branch="bench-results-${GITHUB_RUN_ID}-${PROFILE}-${PART}"
           rm -rf publish && mkdir publish
           cp -r "bench-out/${PROFILE}" "publish/${PROFILE}"
-          cp bench-out/report-${PROFILE}.* bench-out/analysis-${PROFILE}.txt bench-out/${PROFILE}.console.log publish/ 2>/dev/null || true
+          cp bench-out/report-${PROFILE}.* bench-out/split-${PROFILE}.md bench-out/analysis-${PROFILE}.txt bench-out/${PROFILE}.console.log publish/ 2>/dev/null || true
           cd publish
           git init -q -b "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "Bench results: run ${GITHUB_RUN_ID}, profile ${PROFILE}, commit ${GITHUB_SHA}"
+          git commit -q -m "Bench results: run ${GITHUB_RUN_ID}, profile ${PROFILE}, part ${PART}, commit ${GITHUB_SHA}"
           git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
+        if: always() && (!inputs.only_split || (matrix.part == 'single' && matrix.half == 'h1'))
         with:
-          name: bench-${{ matrix.profile }}
+          name: bench-${{ matrix.profile }}-${{ matrix.part }}-${{ matrix.half }}
           path: bench-out/
           if-no-files-found: warn
           retention-days: 90

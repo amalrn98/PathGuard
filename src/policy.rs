@@ -46,10 +46,20 @@ pub struct Verification {
     pub max_suspicion_score: f64,
     /// Round-trip time z-score above which a timing finding is recorded.
     pub max_rtt_zscore: f64,
-    /// Diagnostic threshold in milliseconds: when the median gap between a path's request/reply time and
-    /// its TCP connect time reaches this value, a `TransportSplit` note is recorded (a relay that
-    /// terminates TCP produces such a gap). Never an alert. `0` turns the diagnostic off.
+    /// Floor, in milliseconds, of the `TransportSplit` diagnostic threshold. A relay that terminates TCP
+    /// answers the TCP handshake itself, so a path's request/reply time exceeds its connect time. The
+    /// note is recorded when the median of (request/reply time - connect time) reaches
+    /// `max(cross_layer_gap_ms, cross_layer_z * standard error of that median)`, the standard error
+    /// being estimated from the spread of the measured gaps. Never an alert. `0` turns the diagnostic off.
+    /// Off by default (on in `paranoid` at 5 ms): its timing probes about double send latency (test-5), and it
+    /// only catches a relay that does not know about the check.
     pub cross_layer_gap_ms: f64,
+    /// Gap samples needed before the diagnostic decides. When `probes_per_path` is smaller, extra
+    /// timing probes (indistinguishable from ordinary probes) are sent; their loss is ignored and they
+    /// do not count toward verification. Range 2..=64.
+    pub cross_layer_min_probes: u32,
+    /// How many standard errors above zero the median gap must be before the note is recorded.
+    pub cross_layer_z: f64,
     /// Plaintext length of payload-like decoys.
     pub payload_like_len: u32,
     /// Let a failing secondary path be excluded instead of blocking release.
@@ -67,7 +77,9 @@ impl Default for Verification {
             min_path_diversity: 0.5,
             max_suspicion_score: 1.0,
             max_rtt_zscore: 4.0,
-            cross_layer_gap_ms: 5.0,
+            cross_layer_gap_ms: 0.0,
+            cross_layer_min_probes: 10,
+            cross_layer_z: 4.0,
             payload_like_len: 256,
             tolerate_failed_secondary_paths: false,
             canary_required: false,
@@ -150,6 +162,7 @@ impl Policy {
             verification: Verification {
                 probes_per_path: 4,
                 min_verified_paths: 2,
+                cross_layer_gap_ms: 5.0,
                 tolerate_failed_secondary_paths: true,
                 canary_required: true,
                 ..Verification::default()
@@ -198,6 +211,12 @@ impl Policy {
         if !v.cross_layer_gap_ms.is_finite() || v.cross_layer_gap_ms < 0.0 {
             return bad("cross_layer_gap_ms must be a non-negative number (0 disables)");
         }
+        if !(2..=MAX_PROBES_PER_PATH).contains(&v.cross_layer_min_probes) {
+            return bad("cross_layer_min_probes must be 2..=64");
+        }
+        if !v.cross_layer_z.is_finite() || v.cross_layer_z <= 0.0 {
+            return bad("cross_layer_z must be positive");
+        }
         if !(16..=MAX_PROBE_PLAINTEXT as u32).contains(&v.payload_like_len) {
             return bad("payload_like_len must be 16..=16384");
         }
@@ -233,5 +252,8 @@ mod tests {
         assert!(Policy::from_toml_str("[mechanisms]\nbogus = true\n").is_err());
         assert!(Policy::from_toml_str("[verification]\nprobes_per_path = 0\n").is_err());
         assert!(Policy::from_toml_str("[verification]\nmin_path_diversity = 2.0\n").is_err());
+        assert!(Policy::from_toml_str("[verification]\ncross_layer_min_probes = 1\n").is_err());
+        assert!(Policy::from_toml_str("[verification]\ncross_layer_min_probes = 65\n").is_err());
+        assert!(Policy::from_toml_str("[verification]\ncross_layer_z = 0.0\n").is_err());
     }
 }

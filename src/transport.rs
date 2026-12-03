@@ -16,7 +16,7 @@ use crate::path::{Path, PathError, PathResponse};
 use crate::receiver::Receiver;
 use std::collections::HashMap;
 use std::io::{self, Read, Write};
-use std::net::{IpAddr, TcpListener, TcpStream, ToSocketAddrs};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -39,12 +39,19 @@ pub fn read_frame<R: Read>(r: &mut R) -> io::Result<Vec<u8>> {
 }
 
 /// Write one frame.
+///
+/// Length and body go out in one write. With `TCP_NODELAY` two writes became two segments, so every
+/// exchange waited for the later of two independently delayed packets in each direction. On a jittered path
+/// that biased request/reply time above the single-packet TCP handshake (bench run 47183850741: +3.5 ms
+/// median gap on a direct link with no relay), which the TransportSplit diagnostic read as a relay.
 pub fn write_frame<W: Write>(w: &mut W, data: &[u8]) -> io::Result<()> {
     if data.is_empty() || data.len() > MAX_FRAME {
         return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid frame length"));
     }
-    w.write_all(&(data.len() as u32).to_be_bytes())?;
-    w.write_all(data)?;
+    let mut frame = Vec::with_capacity(4 + data.len());
+    frame.extend_from_slice(&(data.len() as u32).to_be_bytes());
+    frame.extend_from_slice(data);
+    w.write_all(&frame)?;
     w.flush()
 }
 
@@ -196,6 +203,59 @@ impl IpLimiter {
     }
 }
 
+/// Accept connections on `listener` and pass each to `on_conn` until `stop` is set.
+///
+/// The accept blocks, so a connection is handed over as soon as the kernel has it. (A non-blocking accept
+/// polled every 2 ms used to delay each connection by up to 2 ms after the TCP handshake had completed, which
+/// showed up as a gap between connect time and request/reply time on every direct path.) A watcher thread
+/// checks `stop` every 50 ms and then connects to the listener once to wake the blocking accept.
+pub fn accept_until<F>(listener: &TcpListener, stop: &Arc<AtomicBool>, mut on_conn: F) -> io::Result<()>
+where
+    F: FnMut(TcpStream, SocketAddr),
+{
+    listener.set_nonblocking(false)?;
+    let local = listener.local_addr()?;
+    let wake = match local.ip() {
+        IpAddr::V4(ip) if ip.is_unspecified() => SocketAddr::new(Ipv4Addr::LOCALHOST.into(), local.port()),
+        IpAddr::V6(ip) if ip.is_unspecified() => SocketAddr::new(Ipv6Addr::LOCALHOST.into(), local.port()),
+        _ => local,
+    };
+    let done = Arc::new(AtomicBool::new(false));
+    let watcher = {
+        let (stop, done) = (stop.clone(), done.clone());
+        thread::spawn(move || {
+            while !stop.load(Ordering::Relaxed) && !done.load(Ordering::Relaxed) {
+                thread::sleep(Duration::from_millis(50));
+            }
+            if !done.load(Ordering::Relaxed) {
+                let _ = TcpStream::connect_timeout(&wake, Duration::from_secs(1));
+            }
+        })
+    };
+    let result = loop {
+        if stop.load(Ordering::Relaxed) {
+            break Ok(());
+        }
+        match listener.accept() {
+            Ok((stream, peer)) => {
+                if stop.load(Ordering::Relaxed) {
+                    break Ok(());
+                }
+                on_conn(stream, peer);
+            }
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    io::ErrorKind::Interrupted | io::ErrorKind::WouldBlock | io::ErrorKind::ConnectionAborted
+                ) => {}
+            Err(e) => break Err(e),
+        }
+    };
+    done.store(true, Ordering::Relaxed);
+    let _ = watcher.join();
+    result
+}
+
 /// Serve a receiver on `listener` until `stop` is set. `on_delivery` is called once per
 /// delivered payload, before the acknowledgement is written.
 pub fn serve<F>(
@@ -208,34 +268,25 @@ pub fn serve<F>(
 where
     F: Fn(Vec<u8>) + Send + Sync + 'static,
 {
-    listener.set_nonblocking(true)?;
     let on_delivery = Arc::new(on_delivery);
     let active = Arc::new(AtomicUsize::new(0));
     let limiter = Arc::new(IpLimiter::new(cfg.per_ip_hellos_per_window, cfg.per_ip_window));
-    while !stop.load(Ordering::Relaxed) {
-        match listener.accept() {
-            Ok((stream, peer)) => {
-                if active.load(Ordering::Relaxed) >= cfg.max_connections {
-                    drop(stream);
-                    continue;
-                }
-                active.fetch_add(1, Ordering::Relaxed);
-                let receiver = receiver.clone();
-                let on_delivery = on_delivery.clone();
-                let active = active.clone();
-                let limiter = limiter.clone();
-                let read_timeout = cfg.read_timeout;
-                thread::spawn(move || {
-                    handle_connection(stream, peer.ip(), &receiver, &limiter, read_timeout, &*on_delivery);
-                    active.fetch_sub(1, Ordering::Relaxed);
-                });
-            }
-            Err(e) if e.kind() == io::ErrorKind::WouldBlock => thread::sleep(Duration::from_millis(2)),
-            Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
-            Err(e) => return Err(e),
+    accept_until(&listener, &stop, |stream, peer| {
+        if active.load(Ordering::Relaxed) >= cfg.max_connections {
+            drop(stream);
+            return;
         }
-    }
-    Ok(())
+        active.fetch_add(1, Ordering::Relaxed);
+        let receiver = receiver.clone();
+        let on_delivery = on_delivery.clone();
+        let active = active.clone();
+        let limiter = limiter.clone();
+        let read_timeout = cfg.read_timeout;
+        thread::spawn(move || {
+            handle_connection(stream, peer.ip(), &receiver, &limiter, read_timeout, &*on_delivery);
+            active.fetch_sub(1, Ordering::Relaxed);
+        });
+    })
 }
 
 fn handle_connection(

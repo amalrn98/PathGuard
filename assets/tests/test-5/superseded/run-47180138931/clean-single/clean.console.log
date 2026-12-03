@@ -1,0 +1,42 @@
+profile=clean netem='' N=40 parallel=2 no_netns=0
+date_utc=2026-12-03T19:00:59Z
+Linux runnervm3lb7s 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+rustc=rustc 1.97.0 (2d8144b78 2026-07-07)
+pathguard 0.1.0
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+pg-s0@if5        UP             10.10.1.1/24 fe80::70d0:8cff:fee6:3031/64 
+pg-s1@if9        UP             10.10.3.1/24 fe80::1ce8:a4ff:fe92:7866/64 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+pg-m0@if6        UP             10.10.1.2/24 fe80::2848:cfff:fe4c:966f/64 
+pg-m1@if7        UP             10.10.2.1/24 fe80::40c3:eeff:fe0e:5429/64 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+pg-r0@if8        UP             10.10.2.2/24 fe80::6c82:a4ff:fe0d:37c4/64 
+pg-r1@if10       UP             10.10.3.2/24 fe80::30ff:beff:fed4:e902/64 
+control_marker_hits=1
+cell transparent_single_baseline done: 40 sends
+cell transparent_single_balanced done: 40 sends
+cell transparent_single_paranoid done: 40 sends
+cell tamper-payload_single_baseline done: 40 sends
+cell tamper-payload_single_balanced done: 40 sends
+cell tamper-payload_single_paranoid done: 40 sends
+cell tamper-probe_single_baseline done: 40 sends
+cell tamper-probe_single_balanced done: 40 sends
+cell tamper-probe_single_paranoid done: 40 sends
+cell forge-reply_single_baseline done: 40 sends
+cell forge-reply_single_balanced done: 40 sends
+cell forge-reply_single_paranoid done: 40 sends
+cell replay-probe-reply_single_baseline done: 40 sends
+cell replay-probe-reply_single_balanced done: 40 sends
+cell replay-probe-reply_single_paranoid done: 40 sends
+cell drop-probes-30_single_baseline done: 40 sends
+cell drop-probes-30_single_balanced done: 40 sends
+cell drop-probes-30_single_paranoid done: 40 sends
+cell duplicate-reply_single_baseline done: 40 sends
+cell duplicate-reply_single_balanced done: 40 sends
+cell duplicate-reply_single_paranoid done: 40 sends
+cell delay-200_single_baseline done: 40 sends
+cell delay-200_single_balanced done: 40 sends
+cell delay-200_single_paranoid done: 40 sends
+cell flood-nolimit done: 40 honest sends during flood; 1796324988 flood-result sent=12000 busy=11026 other_reject=974 no_answer=0
+cell flood-perip done: 40 honest sends during flood; 1796325018 flood-result sent=12000 busy=11808 other_reject=192 no_answer=0
+port 10.10.3.2:9301 did not open

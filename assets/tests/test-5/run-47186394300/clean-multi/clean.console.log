@@ -1,0 +1,44 @@
+profile=clean netem='' N=40 parallel=2 no_netns=0
+date_utc=2026-12-03T19:34:39Z
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+rustc=rustc 1.97.0 (2d8144b78 2026-07-07)
+pathguard 0.1.0
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+pg-s0@if5        UP             10.10.1.1/24 fe80::8834:45ff:fe1e:b66f/64 
+pg-s1@if9        UP             10.10.3.1/24 fe80::1c2d:8ff:fe0b:83f4/64 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+pg-m0@if6        UP             10.10.1.2/24 fe80::40a1:a5ff:fe74:fda2/64 
+pg-m1@if7        UP             10.10.2.1/24 fe80::a8b3:ceff:fee1:665c/64 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+pg-r0@if8        UP             10.10.2.2/24 fe80::144b:98ff:fea9:9312/64 
+pg-r1@if10       UP             10.10.3.2/24 fe80::4ec:aff:fe43:4cc9/64 
+control_marker_hits=1
+cell transparent_multi_baseline done: 40 sends
+cell transparent_multi_balanced done: 40 sends
+cell transparent_multi_paranoid done: 40 sends
+cell tamper-payload_multi_baseline done: 40 sends
+cell tamper-payload_multi_balanced done: 40 sends
+cell tamper-payload_multi_paranoid done: 40 sends
+cell tamper-probe_multi_baseline done: 40 sends
+cell tamper-probe_multi_balanced done: 40 sends
+cell tamper-probe_multi_paranoid done: 40 sends
+cell forge-reply_multi_baseline done: 40 sends
+cell forge-reply_multi_balanced done: 40 sends
+cell forge-reply_multi_paranoid done: 40 sends
+cell replay-probe-reply_multi_baseline done: 40 sends
+cell replay-probe-reply_multi_balanced done: 40 sends
+cell replay-probe-reply_multi_paranoid done: 40 sends
+cell drop-probes-30_multi_baseline done: 40 sends
+cell drop-probes-30_multi_balanced done: 40 sends
+cell drop-probes-30_multi_paranoid done: 40 sends
+cell duplicate-reply_multi_baseline done: 40 sends
+cell duplicate-reply_multi_balanced done: 40 sends
+cell duplicate-reply_multi_paranoid done: 40 sends
+cell delay-200_multi_baseline done: 40 sends
+cell delay-200_multi_balanced done: 40 sends
+cell delay-200_multi_paranoid done: 40 sends
+cell extra_single_balanced done: 150 sends
+cell extra_single_paranoid done: 150 sends
+cell extra_multi_balanced done: 150 sends
+cell extra_multi_paranoid done: 150 sends
+bench done profile=clean

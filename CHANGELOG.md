@@ -13,6 +13,28 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
   the sender reports `SendError::Busy` (CLI exit code 6). Limits and trade-offs in `docs/THREAT_MODEL.md`.
 - Docs: mechanism A is described as active-tampering detection; the measured timing limit for relay detection is cited.
 
+### Changed (2026-12-04)
+
+- `TransportSplit` threshold scales with the measured jitter: the note is recorded when the median gap reaches
+  `max(cross_layer_gap_ms, cross_layer_z * 1.2533 * spread / sqrt(n))`, spread being 1.4826 times the median absolute
+  deviation of the gaps, and only with at least `cross_layer_min_probes` samples. New policy settings `cross_layer_min_probes`
+  (default 10) and `cross_layer_z` (default 4); `cross_layer_gap_ms` is now the floor. When `probes_per_path` is smaller,
+  timing probes (built like ordinary probes) top up the samples; their loss is ignored and they do not count toward
+  verification or the RTT detector. The diagnostic is now **off by default** (`cross_layer_gap_ms = 0` in `baseline` and
+  `balanced`) and on in `paranoid` (5 ms), because the timing probes about double send latency (test-5). Reason for the change: 7.5 to 60% false notes on direct links with 5 to 8 ms jitter in test-4.
+  `PathReport` gains `gap_spread_ms`, `split_threshold_ms`, `gap_samples_ms`, `connect_samples_ms`; new
+  `sender::transport_split_test`. The CLI prints one `PATHSTAT` line per path.
+- Fixed: the receiver and the test relay accepted connections by polling every 2 ms, which delayed each request by up to 2 ms
+  after the TCP handshake and added a gap of about 2 ms to every direct path. Both now use a blocking accept
+  (`transport::accept_until`), woken at shutdown by a connection to the listener.
+- Fixed: `write_frame` wrote the length and the body in two calls, so with `TCP_NODELAY` every frame was two segments and
+  each exchange waited for the later of two independently delayed packets per direction. On a jittered link this added a
+  median 3.5 ms to request/reply time over a direct path (bench run 47183850741, netem uniform 5 ms jitter), which the
+  TransportSplit diagnostic took for a relay. Frames are now written in one call. Bytes on the wire are unchanged.
+- Bench: each profile runs as six parallel jobs (topology times two halves of the relay modes), result branches are `bench-results-<run>-<profile>-<topology>-<half>`, merged for analysis by `merge_parts.sh`; every
+  cell writes the raw gap and connect samples to `gapstats.csv`; a new split stage sends honest traffic with no flood over the
+  direct link and through the relay; `testing/bench/split_analysis.py` recomputes the decision for other parameters.
+
 ### Changed (dev, 2026-12-03)
 
 - Findings are classified as security evidence or path-quality notes (`Finding::class`, `is_alert`). Only security findings

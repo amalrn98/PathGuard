@@ -154,10 +154,10 @@ def main():
         if c["mode"] != "transparent":
             md.append(f"| {c['profile']} | {c['mode']} | {c['topology']} | {c['policy']} | {c['n']} | {pct(c['reached_receiver'], c['n'])} | {pct(c['delivered_clean'], c['n'])} | {pct(c['delivered_with_alerts'], c['n'])} | {pct(c['withheld'], c['n'])} | {pct(c['unconfirmed'], c['n'])} | {pct(c['handshake_failed'], c['n'])} | {pct(c['transport_split_noted'], c['n'])} | {c['mean_attempts']} | {by_design(c['policy'], c['topology'])} |")
     md += ["", "## TransportSplit diagnostic on honest traffic", "",
-           "Honest cells go through the test relay, which terminates TCP, so a note there is correct. The flood stage's honest sender uses a direct link with no relay, so a note there is a false positive.", "",
+           "Honest cells go through the test relay, which terminates TCP, so a note there is correct. The flood stage's honest sender and the `split-direct` cell use a direct link with no relay, so a note there is a false positive (`split-relay` goes through the relay). Raw gap samples and recomputed rates: `split-<profile>.md`.", "",
            "| profile | cell | n | split noted |", "|---|---|---|---|"]
     for c in out["cells"]:
-        if c["mode"] == "transparent" or c["mode"].startswith("flood"):
+        if c["mode"] == "transparent" or c["mode"].startswith(("flood", "split")):
             md.append(f"| {c['profile']} | {c['mode']} {c['topology']} {c['policy']} | {c['n']} | {pct(c['transport_split_noted'], c['n'])} |")
     open(prefix + ".md", "w").write("\n".join(md) + "\n")
     failed = [i for i in invariants if not i[2]]

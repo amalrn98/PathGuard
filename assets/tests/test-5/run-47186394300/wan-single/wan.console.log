@@ -1,0 +1,44 @@
+profile=wan netem='delay 20ms 5ms loss 0.5%' N=40 parallel=2 no_netns=0
+date_utc=2026-12-03T19:34:38Z
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+rustc=rustc 1.97.0 (2d8144b78 2026-07-07)
+pathguard 0.1.0
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+pg-s0@if5        UP             10.10.1.1/24 fe80::6c2d:a3ff:fe52:8ed5/64 
+pg-s1@if9        UP             10.10.3.1/24 fe80::c076:11ff:fe6b:9921/64 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+pg-m0@if6        UP             10.10.1.2/24 fe80::3c25:85ff:fe7b:6038/64 
+pg-m1@if7        UP             10.10.2.1/24 fe80::4c55:7dff:fe9e:3f90/64 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+pg-r0@if8        UP             10.10.2.2/24 fe80::144b:98ff:fea9:9312/64 
+pg-r1@if10       UP             10.10.3.2/24 fe80::4ec:aff:fe43:4cc9/64 
+control_marker_hits=1
+cell transparent_single_baseline done: 40 sends
+cell transparent_single_balanced done: 40 sends
+cell transparent_single_paranoid done: 40 sends
+cell tamper-payload_single_baseline done: 40 sends
+cell tamper-payload_single_balanced done: 40 sends
+cell tamper-payload_single_paranoid done: 40 sends
+cell tamper-probe_single_baseline done: 40 sends
+cell tamper-probe_single_balanced done: 40 sends
+cell tamper-probe_single_paranoid done: 40 sends
+cell forge-reply_single_baseline done: 40 sends
+cell forge-reply_single_balanced done: 40 sends
+cell forge-reply_single_paranoid done: 40 sends
+cell replay-probe-reply_single_baseline done: 40 sends
+cell replay-probe-reply_single_balanced done: 40 sends
+cell replay-probe-reply_single_paranoid done: 40 sends
+cell drop-probes-30_single_baseline done: 40 sends
+cell drop-probes-30_single_balanced done: 40 sends
+cell drop-probes-30_single_paranoid done: 40 sends
+cell duplicate-reply_single_baseline done: 40 sends
+cell duplicate-reply_single_balanced done: 40 sends
+cell duplicate-reply_single_paranoid done: 40 sends
+cell delay-200_single_baseline done: 40 sends
+cell delay-200_single_balanced done: 40 sends
+cell delay-200_single_paranoid done: 40 sends
+cell flood-nolimit done: 40 honest sends during flood; 1796328482 flood-result sent=5205 busy=4357 other_reject=848 no_answer=0
+cell flood-perip done: 40 honest sends during flood; 1796328520 flood-result sent=5127 busy=4932 other_reject=195 no_answer=0
+cell split-direct done: 100 sends
+cell split-relay done: 100 sends
+bench done profile=wan
