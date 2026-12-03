@@ -27,7 +27,7 @@ Research runs:
 
 ## How new evidence gets here
 
-1. Work happens on the `dev` branch. Bench and research workflows run on pushes to `dev` (path-filtered) or by hand.
+1. Work happens on a short branch off `main`. Bench and research workflows are started by hand (`workflow_dispatch`) on it.
 2. Each workflow pushes its raw results to a temporary branch (`bench-results-<run>-<profile>-<part>`, `rtt-study-<run>-...`, and so on).
 3. After review, the results are copied into `assets/` with a README, checked file by file, and the temporary branch is deleted.
 4. Negative and void runs are kept and labelled, not dropped.

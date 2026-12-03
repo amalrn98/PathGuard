@@ -3,15 +3,8 @@ name: Network bench
 # Runs the PathGuard network bench: sender, hostile relay and receiver in separate Linux network
 # namespaces joined by veth links with tc netem impairment. Parameters live in testing/bench/bench.conf.
 # Results are uploaded as artifacts and, after review, copied into testing/ by hand.
+# Started by hand (workflow_dispatch) on a branch off main; there is no long-lived working branch.
 on:
-  push:
-    branches: [dev]
-    paths:
-      - ".github/workflows/bench.yml"
-      - "testing/bench/**"
-      - "src/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
   workflow_dispatch:
     inputs:
       only_split:

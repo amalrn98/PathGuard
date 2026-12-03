@@ -3,15 +3,8 @@ name: RTT study
 # Timing study for docs/research: how large must a forwarding relay's added delay be before an
 # endpoint can detect it from round-trip times? Kernel IP forwarding in a network namespace, tc netem
 # for base delay and jitter. Results are published to an rtt-study-<run id>-<jitter> branch.
+# Started by hand (workflow_dispatch) on a branch off main; there is no long-lived working branch.
 on:
-  push:
-    branches: [dev]
-    paths:
-      - ".github/workflows/rtt-study.yml"
-      - "testing/research/rtt_study.sh"
-      - "testing/research/rtt_analyze.py"
-      - "src/relay.rs"
-      - "src/main.rs"
   workflow_dispatch:
 
 permissions:

@@ -61,21 +61,22 @@ Exit: a deployment guide someone outside the project can follow, every claim in 
 |---|---|---|---|---|
 | CI | `ci.yml` | Push to `main`, every pull request, manual | Tests (MSRV 1.88 and stable), lint (fmt, clippy), dependency audit, fuzz-target build, pinned-action check; aggregate `ci-success` is required to merge | Pass or fail on the PR |
 | Fuzz | `fuzz.yml` | Weekly (Monday 03:17 UTC), manual with `seconds` (1 to 3600) | Coverage-guided fuzzing of the decoder, receiver, policy parser, canary service and scanner | Crashing inputs as artifacts |
-| Network bench | `bench.yml` | Push to `dev` touching `src/`, `testing/bench/`, Cargo files or the workflow; manual (input `only_split` runs only the TransportSplit stage) | Sender, hostile relay and receiver in network namespaces with netem (clean, wan, lossy), three jobs per profile (one per topology); safety invariants, false-alert rates, attack outcomes, flood stage, TransportSplit stage with raw gap samples | Branch `bench-results-<run>-<profile>-<part>`, then archived in `assets/tests/` |
-| RTT study | `rtt-study.yml` | Push to `dev` touching its scripts, `src/relay.rs` or `src/main.rs`; manual | Research Exp. 1: smallest relay delay timing can detect, normal and Pareto jitter | Branch `rtt-study-<run>-...`, then `assets/research-runs/` |
-| Independence study | `independence-study.yml` | Push to `dev` touching its scripts; manual | Research Exp. 2: can delay correlation show two paths are independent | Branch `independence-<run>`, then `assets/research-runs/` |
-| Cross-layer study | `crosslayer-study.yml` | Push to `dev` touching its scripts, `src/relay.rs` or `src/main.rs`; manual | Research Exp. 3: TCP connect time against request/reply time, and a relay that hides the gap | Branch `crosslayer-<run>-...`, then `assets/research-runs/` |
-| WAN probe | `wan-probe.yml` | Push to `dev` touching the workflow; manual | Two runners on different machines: direct reachability and public TCP tunnels (Pinggy works) | Job log and step summary only |
+| Network bench | `bench.yml` | Manual, on a branch off `main` (input `only_split` runs only the TransportSplit stage) | Sender, hostile relay and receiver in network namespaces with netem (clean, wan, lossy), six jobs per profile (topology times two halves of the relay modes); safety invariants, false-alert rates, attack outcomes, flood stage, TransportSplit stage with raw gap samples | Branch `bench-results-<run>-<profile>-<part>`, then archived in `assets/tests/` |
+| RTT study | `rtt-study.yml` | Manual, on a branch off `main` | Research Exp. 1: smallest relay delay timing can detect, normal and Pareto jitter | Branch `rtt-study-<run>-...`, then `assets/research-runs/` |
+| Independence study | `independence-study.yml` | Manual, on a branch off `main` | Research Exp. 2: can delay correlation show two paths are independent | Branch `independence-<run>`, then `assets/research-runs/` |
+| Cross-layer study | `crosslayer-study.yml` | Manual, on a branch off `main` | Research Exp. 3: TCP connect time against request/reply time, and a relay that hides the gap | Branch `crosslayer-<run>-...`, then `assets/research-runs/` |
+| WAN probe | `wan-probe.yml` | Manual, on a branch off `main` | Two runners on different machines: direct reachability and public TCP tunnels (Pinggy works) | Job log and step summary only |
 | Dependabot | `.github/dependabot.yml` | Weekly | Dependency update PRs (cryptography crates grouped) | Pull requests |
 
-Bench and study runs take 10 minutes (studies) to about 3 hours (bench, lossy profile). A new push to `dev` that matches a
-workflow's paths cancels that workflow's run in progress, so avoid pushing code to `dev` while a bench is running.
+Bench and study runs take 10 minutes (studies) to about 1 hour (bench, lossy profile, 18 parallel jobs). Starting a second
+bench run on the same branch cancels the first (an `only_split` run has its own group and does not).
 
 ## How work moves
 
-1. Work on `dev` (or a short branch off `main` for docs and small fixes).
-2. Bench and study workflows run on `dev`; their result branches are reviewed, copied into `assets/` with a README, checked
-   file by file, and then deleted by the owner (the agent session cannot delete branches).
+1. `main` is the only long-lived branch. Work happens on a short branch off `main`, one per change.
+2. Bench and study workflows are started by hand (`workflow_dispatch`) on that branch; their result branches are reviewed,
+   copied into `assets/` with a README, checked file by file, and then deleted by the owner (the agent session cannot delete
+   branches).
 3. A pull request to `main` must pass `ci-success`; the owner merges or names the PR for the agent to merge.
 4. Issues close only when the work is done; each open issue carries a status comment.
 
@@ -85,6 +86,7 @@ workflow's paths cancels that workflow's run in progress, so avoid pushing code 
   "via relay". Oracle Cloud's free VMs were declined because signup needs a card.
 - Post-quantum hybrid before the wire-format freeze, not as a later migration.
 - Loss and delay must never produce alerts.
+- `main` is the only long-lived branch (`dev` and `operational-prototype` retired 2026-12-04).
 - TransportSplit diagnostic off by default, on in `paranoid` (latency cost; 2026-12-04).
 - Claims stay as narrow as the evidence; no novelty claims without a documented prior-art comparison.
 - The maturity label changes only by the owner's decision.
