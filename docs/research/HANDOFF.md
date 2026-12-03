@@ -97,6 +97,18 @@ Next research steps:
 4. Strengthen the experiments: heavy-tailed cross traffic for Experiment 1; a shared single link (not whole path) for Experiment 2 case B;
    an adaptive adversary. Later, real separate hosts: needs a decision from the owner (free cloud VMs or his own machines).
 
+## Session 2, part 3 (2026-12-03, about 22:00 IST)
+
+- Owner decisions: post-quantum hybrid before the wire-format freeze (plan in `docs/PQ_PLAN.md`); look into NLnet NGI Zero
+  (next deadline shown as 3 January 2027) for a free audit route; WAN testing must be zero cost and run without the owner's computer.
+- Issues: #18 and #27 fixed on `main` (#32); #20 closed as done; status comments on #19, #21 to #26.
+- PR #31 merge was blocked twice by the session's safety check; the owner merges it himself or says "merge PR 31".
+- WAN probe (`.github/workflows/wan-probe.yml`): GitHub-hosted runners can land in different clouds and regions (Azure Texas and
+  AWS Oregon in run 47146636459; Azure in run 47148112256). Direct inbound connections time out. bore.pub was unreachable and
+  Serveo printed no address. **Pinggy's free TCP tunnel worked**: median echo RTT 70 ms over 60 samples (run 47148112256). The
+  tunnel server terminates TCP, so every WAN test through it has a relay in the path; label results accordingly. Next: run the
+  bench's honest and attack cells over Pinggy, and check its free-tier time limit.
+
 ## Session 2, part 2 (2026-12-03 evening): consolidation and dev work
 
 - Owner decisions: consolidate onto `main` (done, PR #30; PR #29 closed as superseded); ship the cross-layer check as a
