@@ -1,0 +1,52 @@
+1796310813 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=tamper-payload (TEST TOOL)
+1796310814 relay-event action=tamper kind=Payload
+1796310815 relay-event action=tamper kind=Payload
+1796310817 relay-event action=tamper kind=Payload
+1796310818 relay-stats requests=20 forwarded=20 altered=3
+1796310821 relay-event action=tamper kind=Payload
+1796310822 relay-event action=tamper kind=Payload
+1796310823 relay-stats requests=34 forwarded=33 altered=5
+1796310823 relay-event action=tamper kind=Payload
+1796310823 relay-event action=tamper kind=Payload
+1796310824 relay-event action=tamper kind=Payload
+1796310825 relay-event action=tamper kind=Payload
+1796310827 relay-event action=tamper kind=Payload
+1796310828 relay-stats requests=64 forwarded=63 altered=10
+1796310828 relay-event action=tamper kind=Payload
+1796310829 relay-event action=tamper kind=Payload
+1796310831 relay-event action=tamper kind=Payload
+1796310832 relay-event action=tamper kind=Payload
+1796310833 relay-stats requests=85 forwarded=85 altered=14
+1796310833 relay-event action=tamper kind=Payload
+1796310835 relay-event action=tamper kind=Payload
+1796310835 relay-event action=tamper kind=Payload
+1796310838 relay-stats requests=109 forwarded=108 altered=17
+1796310838 relay-event action=tamper kind=Payload
+1796310841 relay-event action=tamper kind=Payload
+1796310841 relay-event action=tamper kind=Payload
+1796310843 relay-stats requests=124 forwarded=123 altered=20
+1796310843 relay-event action=tamper kind=Payload
+1796310843 relay-event action=tamper kind=Payload
+1796310844 relay-event action=tamper kind=Payload
+1796310846 relay-event action=tamper kind=Payload
+1796310848 relay-stats requests=148 forwarded=146 altered=24
+1796310848 relay-event action=tamper kind=Payload
+1796310850 relay-event action=tamper kind=Payload
+1796310851 relay-event action=tamper kind=Payload
+1796310852 relay-event action=tamper kind=Payload
+1796310853 relay-stats requests=170 forwarded=170 altered=28
+1796310854 relay-event action=tamper kind=Payload
+1796310854 relay-event action=tamper kind=Payload
+1796310856 relay-event action=tamper kind=Payload
+1796310857 relay-event action=tamper kind=Payload
+1796310857 relay-event action=tamper kind=Payload
+1796310858 relay-stats requests=196 forwarded=196 altered=33
+1796310860 relay-event action=tamper kind=Payload
+1796310861 relay-event action=tamper kind=Payload
+1796310863 relay-stats requests=215 forwarded=215 altered=35
+1796310863 relay-event action=tamper kind=Payload
+1796310864 relay-event action=tamper kind=Payload
+1796310865 relay-event action=tamper kind=Payload
+1796310867 relay-event action=tamper kind=Payload
+1796310867 relay-event action=tamper kind=Payload
+1796310868 relay-stats requests=239 forwarded=239 altered=40

@@ -1,0 +1,39 @@
+1796311651 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=drop-probes:30 (TEST TOOL)
+1796311652 relay-event action=drop kind=Probe
+1796311652 relay-event action=drop kind=Probe
+1796311653 relay-event action=drop kind=Probe
+1796311653 relay-event action=drop kind=Probe
+1796311654 relay-event action=drop kind=Probe
+1796311655 relay-event action=drop kind=Probe
+1796311655 relay-event action=drop kind=Probe
+1796311656 relay-event action=drop kind=Probe
+1796311656 relay-event action=drop kind=Probe
+1796311656 relay-stats requests=54 forwarded=44 altered=9
+1796311656 relay-event action=drop kind=Probe
+1796311657 relay-event action=drop kind=Probe
+1796311657 relay-event action=drop kind=Probe
+1796311658 relay-event action=drop kind=Probe
+1796311659 relay-event action=drop kind=Probe
+1796311659 relay-event action=drop kind=Probe
+1796311659 relay-event action=drop kind=Probe
+1796311660 relay-event action=drop kind=Probe
+1796311661 relay-stats requests=107 forwarded=89 altered=17
+1796311661 relay-event action=drop kind=Probe
+1796311662 relay-event action=drop kind=Probe
+1796311662 relay-event action=drop kind=Probe
+1796311664 relay-event action=drop kind=Probe
+1796311665 relay-event action=drop kind=Probe
+1796311665 relay-event action=drop kind=Probe
+1796311666 relay-stats requests=153 forwarded=130 altered=23
+1796311666 relay-event action=drop kind=Probe
+1796311668 relay-event action=drop kind=Probe
+1796311669 relay-event action=drop kind=Probe
+1796311669 relay-event action=drop kind=Probe
+1796311671 relay-event action=drop kind=Probe
+1796311671 relay-stats requests=203 forwarded=175 altered=28
+1796311672 relay-event action=drop kind=Probe
+1796311672 relay-event action=drop kind=Probe
+1796311673 relay-event action=drop kind=Probe
+1796311673 relay-event action=drop kind=Probe
+1796311673 relay-event action=drop kind=Probe
+1796311674 relay-event action=drop kind=Probe

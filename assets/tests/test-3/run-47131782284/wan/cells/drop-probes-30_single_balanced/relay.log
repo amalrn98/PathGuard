@@ -1,0 +1,42 @@
+1796311544 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=drop-probes:30 (TEST TOOL)
+1796311546 relay-event action=drop kind=Probe
+1796311548 relay-event action=drop kind=Probe
+1796311549 relay-event action=drop kind=Probe
+1796311549 relay-event action=drop kind=Probe
+1796311549 relay-event action=drop kind=Probe
+1796311549 relay-stats requests=42 forwarded=37 altered=5
+1796311550 relay-event action=drop kind=Probe
+1796311550 relay-event action=drop kind=Probe
+1796311550 relay-event action=drop kind=Probe
+1796311550 relay-event action=drop kind=Probe
+1796311551 relay-event action=drop kind=Probe
+1796311552 relay-event action=drop kind=Probe
+1796311552 relay-event action=drop kind=Probe
+1796311553 relay-event action=drop kind=Probe
+1796311554 relay-event action=drop kind=Probe
+1796311554 relay-stats requests=103 forwarded=89 altered=14
+1796311554 relay-event action=drop kind=Probe
+1796311555 relay-event action=drop kind=Probe
+1796311556 relay-event action=drop kind=Probe
+1796311558 relay-event action=drop kind=Probe
+1796311559 relay-event action=drop kind=Probe
+1796311559 relay-stats requests=153 forwarded=133 altered=19
+1796311560 relay-event action=drop kind=Probe
+1796311560 relay-event action=drop kind=Probe
+1796311561 relay-event action=drop kind=Probe
+1796311561 relay-event action=drop kind=Probe
+1796311562 relay-event action=drop kind=Probe
+1796311563 relay-event action=drop kind=Probe
+1796311563 relay-event action=drop kind=Probe
+1796311563 relay-event action=drop kind=Probe
+1796311564 relay-event action=drop kind=Probe
+1796311564 relay-stats requests=203 forwarded=174 altered=28
+1796311565 relay-event action=drop kind=Probe
+1796311565 relay-event action=drop kind=Probe
+1796311566 relay-event action=drop kind=Probe
+1796311568 relay-event action=drop kind=Probe
+1796311568 relay-event action=drop kind=Probe
+1796311568 relay-event action=drop kind=Probe
+1796311569 relay-event action=drop kind=Probe
+1796311569 relay-stats requests=246 forwarded=210 altered=35
+1796311570 relay-event action=drop kind=Probe

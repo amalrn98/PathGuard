@@ -1,0 +1,15 @@
+filter protocol ip pref 1 u32 chain 0 
+filter protocol ip pref 1 u32 chain 0 fh 800: ht divisor 1 
+filter protocol ip pref 1 u32 chain 0 fh 800::800 order 2048 key ht 800 bkt 0 flowid 1:1 not_in_hw 
+  match 00060000/00ff0000 at 8
+  match 23f00000/ffff0000 at 20
+  match 00120000/00ff0000 at 32
+qdisc prio 1: root refcnt 5 bands 3 priomap 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+ Sent 22966 bytes 333 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 132b 2p requeues 0
+qdisc netem 10: parent 1:1 limit 10000 delay 14.4ms  500us seed 7795588143679499653
+ Sent 3700 bytes 50 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 20: parent 1:2 limit 10000 delay 8ms  500us seed 10650471643780133545
+ Sent 19266 bytes 283 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 132b 2p requeues 0
