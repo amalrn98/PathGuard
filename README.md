@@ -238,6 +238,7 @@ policies/        example policies
 * [Evaluation plan and current results](docs/EVALUATION.md)
 * [Testing and fuzzing](docs/TESTING.md)
 * [Network bench](docs/NETWORK_BENCH.md)
+* [Deployment checkpoint](docs/DEPLOYMENT_CHECKPOINT.md): where the project stands, engineering work left, all workflows
 * [Evidence archive](assets/README.md): validation runs (test 1, live network; test 2, network bench), research experiment data, branch archive
 * [Research: what endpoints can and cannot establish about a path](docs/research/07-c1-outline.md) (outline, experiments 1 to 3, prior art)
 * [CI and branch protection](docs/CI.md)

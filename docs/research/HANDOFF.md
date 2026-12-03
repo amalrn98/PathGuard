@@ -1,7 +1,8 @@
 # PathGuard handoff (end of session 2, 2026-12-03 23:30 IST)
 
-Written so a fresh session can continue without the earlier conversation. Read **Start here** first; everything
-below it is the detailed record. For research context, read `07-c1-outline.md` next.
+Written so a fresh session can continue without the earlier conversation. For the big picture (status, engineering
+work to deployment-ready, every workflow), read `docs/DEPLOYMENT_CHECKPOINT.md`. Then read **Start here** below;
+everything after it is the detailed record. For research context, read `07-c1-outline.md` next.
 
 ## Start here: state at the end of session 2
 
@@ -25,6 +26,8 @@ Merging a PR may be stopped by the session's safety check unless the owner names
 - Loss and delay must never raise alerts (alert-fatigue attack surface): done in #31.
 - Free audit route: draft an NLnet NGI Zero proposal (deadline shown on their site: 3 January 2027) for the owner to submit.
 - Keep the "research prototype" label until the evidence supports more; the owner decides label changes.
+- Oracle Cloud free VMs declined (signup needs a card); WAN tests use the Pinggy tunnel and are labelled "via relay".
+- Keep `docs/DEPLOYMENT_CHECKPOINT.md` current: tick items as their PRs merge and update the "Where we are" table.
 
 **In flight at handoff (check first).**
 1. Bench run 47131782284: **done**, archived as `assets/tests/test-3/` (flood stage: per-IP limit gives 100% honest

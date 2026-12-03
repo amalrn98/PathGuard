@@ -1,0 +1,89 @@
+# Deployment checkpoint
+
+The big picture for anyone picking up PathGuard: where it stands, the engineering work between here and
+deployment-ready, and every automated workflow. Updated at each milestone. For session-level detail (runs in
+flight, exact next steps) see `docs/research/HANDOFF.md`.
+
+**Checkpoint: 2026-12-03.** Version 0.1.0, labelled **research prototype**. The independent security review
+(issue #21) is a separate, external gate and is left out of this page on purpose.
+
+## What PathGuard is, on current evidence
+
+A fail-closed data transfer tool with a pinned receiver key, authenticated encryption, and detection of active
+tampering before release. It is **not** an interception detector: a relay that only forwards is invisible to the
+endpoints, and timing can only catch relays that add delay above the path's jitter (`docs/research/02`, `03`).
+
+## Where we are
+
+| Area | State | Evidence |
+|---|---|---|
+| Protocol core: pinned-identity handshake, X25519, HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 128 tests |
+| TCP transport, `pathguard recv` / `send` | Done | `tests/tcp_transport.rs`, issue #20 closed |
+| Safety invariants under clean, 0.5% and 5% loss (no altered payload delivered, no plaintext on the wire) | Passing | `assets/tests/test-2/`, `test-3/` |
+| Active-tampering detection (tampered, forged, replayed, duplicated replies; payload tampering) | Done, measured | `assets/tests/test-2/` |
+| Loss and delay never raise alerts (alert-fatigue resistance) | Done; wan profile 0% false alerts, lossy pending | PR #31; test-4 in progress |
+| Single-source hello flood | Mitigated: per-IP limit, 100% honest delivery under flood | `assets/tests/test-3/` |
+| TransportSplit diagnostic (TCP-terminating relay) | Shipped as a note; **too noisy on jittery paths**, fix next | `docs/research/08`, HANDOFF |
+| Canary service | Works, single instance, in memory | `docs/CANARY_SERVICE.md` |
+| CI: tests on MSRV and stable, lint, audit, fuzz build, pinned actions; `main` protected | Done | `docs/CI.md`, issue #19 closed |
+| Real-network testing | Free WAN path found (Pinggy tunnel, via relay); runs not yet done | `.github/workflows/wan-probe.yml` |
+
+## Engineering work to deployment-ready (excluding the external review)
+
+Each item closes when its PR merges with evidence in `assets/`. Order matters where noted.
+
+### Stage 1: alpha
+
+- [ ] **TransportSplit noise fix.** Scale the threshold to measured jitter, use more probes; bench shows a low false-positive rate on direct links.
+- [ ] **Post-quantum hybrid (#24).** Version field and negotiation, then X25519 + ML-KEM-768, then Ed25519 + ML-DSA-65 (`docs/PQ_PLAN.md`). Must land before the wire-format freeze.
+- [ ] **DoS hardening (#26).** Distributed floods, IPv6 prefix grouping, stateless cookies before signature work, load tests. Re-check budgets after the post-quantum handshake grows to 4 to 7 KB per message.
+- [ ] **Real-network measurements (#22).** Honest and attack cells over the WAN path, route changes, canary access, time to detection, with confidence intervals.
+- [ ] **Long fuzzing.** Hours per target instead of 60 seconds; triage and fix findings.
+- [ ] **Formal model of the handshake.** Tamarin or ProVerif, including the hybrid key exchange.
+- [ ] **Canary service (#25).** Persistent, bounded event storage across restarts, or documented as optional and single-instance.
+
+Exit: all of the above merged, bench and WAN results archived, no open critical findings. The owner decides the label change.
+
+### Stage 2: deployment-ready
+
+- [ ] **Wire-format freeze** with versioning, after post-quantum. Compatibility tests between versions.
+- [ ] **Key management.** Identity generation, storage, rotation, revocation and pin updates, documented and tested.
+- [ ] **Traffic-analysis options (#23).** Padding and timing options, with the residual limits documented.
+- [ ] **Deployment packaging.** A configurable receiver service (config file, service unit or container), structured logs (JSON), metrics, health checks, and a deployment guide with required environment protections.
+- [ ] **Release process.** Versioned releases with changelog and reproducible builds; the security policy exists (`SECURITY.md`), so add a tested response process (advisories, fix releases).
+- [ ] **Operational limits documented.** Resource ceilings, supported platforms, what the deployment must provide (firewalling, rate limiting upstream).
+
+Exit: a deployment guide someone outside the project can follow, every claim in the README backed by evidence in `assets/`.
+
+## Workflows
+
+| Workflow | File | Runs on | Purpose | Output |
+|---|---|---|---|---|
+| CI | `ci.yml` | Push to `main`, every pull request, manual | Tests (MSRV 1.88 and stable), lint (fmt, clippy), dependency audit, fuzz-target build, pinned-action check; aggregate `ci-success` is required to merge | Pass or fail on the PR |
+| Fuzz | `fuzz.yml` | Weekly (Monday 03:17 UTC), manual with `seconds` (1 to 3600) | Coverage-guided fuzzing of the decoder, receiver, policy parser, canary service and scanner | Crashing inputs as artifacts |
+| Network bench | `bench.yml` | Push to `dev` touching `src/`, `testing/bench/`, Cargo files or the workflow; manual | Sender, hostile relay and receiver in network namespaces with netem (clean, wan, lossy); safety invariants, false-alert rates, attack outcomes, flood stage | Branch `bench-results-<run>-<profile>`, then archived in `assets/tests/` |
+| RTT study | `rtt-study.yml` | Push to `dev` touching its scripts, `src/relay.rs` or `src/main.rs`; manual | Research Exp. 1: smallest relay delay timing can detect, normal and Pareto jitter | Branch `rtt-study-<run>-...`, then `assets/research-runs/` |
+| Independence study | `independence-study.yml` | Push to `dev` touching its scripts; manual | Research Exp. 2: can delay correlation show two paths are independent | Branch `independence-<run>`, then `assets/research-runs/` |
+| Cross-layer study | `crosslayer-study.yml` | Push to `dev` touching its scripts, `src/relay.rs` or `src/main.rs`; manual | Research Exp. 3: TCP connect time against request/reply time, and a relay that hides the gap | Branch `crosslayer-<run>-...`, then `assets/research-runs/` |
+| WAN probe | `wan-probe.yml` | Push to `dev` touching the workflow; manual | Two runners on different machines: direct reachability and public TCP tunnels (Pinggy works) | Job log and step summary only |
+| Dependabot | `.github/dependabot.yml` | Weekly | Dependency update PRs (cryptography crates grouped) | Pull requests |
+
+Bench and study runs take 10 minutes (studies) to about 3 hours (bench, lossy profile). A new push to `dev` that matches a
+workflow's paths cancels that workflow's run in progress, so avoid pushing code to `dev` while a bench is running.
+
+## How work moves
+
+1. Work on `dev` (or a short branch off `main` for docs and small fixes).
+2. Bench and study workflows run on `dev`; their result branches are reviewed, copied into `assets/` with a README, checked
+   file by file, and then deleted by the owner (the agent session cannot delete branches).
+3. A pull request to `main` must pass `ci-success`; the owner merges or names the PR for the agent to merge.
+4. Issues close only when the work is done; each open issue carries a status comment.
+
+## Standing decisions (owner)
+
+- Zero cost: no payment cards on any service. GitHub Actions is the test bed; WAN tests use free tunnels and are labelled
+  "via relay". Oracle Cloud's free VMs were declined because signup needs a card.
+- Post-quantum hybrid before the wire-format freeze, not as a later migration.
+- Loss and delay must never produce alerts.
+- Claims stay as narrow as the evidence; no novelty claims without a documented prior-art comparison.
+- The maturity label changes only by the owner's decision.
