@@ -1,4 +1,4 @@
-# PathGuard handoff (end of session 2, 2026-12-03 22:00 IST)
+# PathGuard handoff (end of session 2, 2026-12-03 23:30 IST)
 
 Written so a fresh session can continue without the earlier conversation. Read **Start here** first; everything
 below it is the detailed record. For research context, read `07-c1-outline.md` next.
@@ -27,18 +27,24 @@ Merging a PR may be stopped by the session's safety check unless the owner names
 - Keep the "research prototype" label until the evidence supports more; the owner decides label changes.
 
 **In flight at handoff (check first).**
-1. Bench run **47131782284** (on `operational-prototype`, before the alert-class fix, includes the flood stage). Archive as
-   `assets/tests/test-3/`. Its clean profile shows a V3 failure that is a harness artefact (two receivers shared
-   `receiver.log`; the receiver's own counter shows the delivery happened); say so in the README.
-2. Bench run **47136952750** (on `dev`, after the alert-class fix). Archive as `assets/tests/test-4/`. Compare honest
-   false-alert rates at 5% loss with test-2 (balanced was 12 to 25%, paranoid multi-path about 50%) and record the
-   TransportSplit rates (honest cells go through a TCP-terminating relay, so notes are expected there; the flood stage's
-   direct link gives the false-positive rate).
-3. Result branches from tonight still on GitHub: `bench-results-47131782284-*`, `bench-results-47136952750-*`,
-   `crosslayer-47136952637-*`, `rtt-study-47136952797-*` (the last two are replicate runs triggered by the #31 code;
-   archive them under `assets/research-runs/` as replicates). After archiving and verifying file by file, give the owner one
-   list of branches to delete, then `operational-prototype` too if he agrees (its content is in `main`).
-4. The owner was deleting 31 older branches himself (list in the session-2 chat; all are recorded in `assets/branch-archive.md`).
+1. Bench run 47131782284: **done**, archived as `assets/tests/test-3/` (flood stage: per-IP limit gives 100% honest
+   delivery under a single-source flood; V3 failures traced to the shared-log harness bug). Replicates
+   `crosslayer-47136952637` and `rtt-study-47136952797` archived under `assets/research-runs/`.
+2. Bench run **47136952750** (on `dev`, after the alert-class fix): clean and wan profiles done at 23:25 IST, lossy still running.
+   Archive as `assets/tests/test-4/` when it finishes. Results so far: all invariants pass (V3 included, so the log fix works);
+   honest false alerts at 0.5% loss fell from 3.7% (balanced) and 10% (paranoid multi-path) in test-3 to **0%**. The lossy
+   profile is the key number (test-2 and test-3: 12 to 28% balanced, about 50% paranoid).
+3. **New finding to act on: TransportSplit false positives on jittery paths.** On the flood stage's direct link (no relay),
+   the diagnostic fired on 7.5% (flood-nolimit) and 35% (flood-perip) of wan sends, 0% on clean. Causes: a fixed 5 ms threshold
+   is below the gap noise of a path with 5 ms jitter per direction (connect and request/reply each cross two jittered queues),
+   and a receiver busy with a flood answers more slowly. It is a note, not an alert, but it should not be noisy. Fix idea:
+   threshold relative to the observed connect-time spread (for example max(5 ms, 3 times the median absolute deviation of the
+   connect times)), more probes before noting, or both; then re-run the bench. Do this before or with #24.
+4. Also expected and by design: `drop-probes` no longer raises alerts (dropping looks exactly like loss); it still prevents
+   release when most probes fail.
+5. Result branches still on GitHub after archiving: `bench-results-47131782284-*`, `crosslayer-47136952637-*`,
+   `rtt-study-47136952797-*` (archived, can be deleted) and `bench-results-47136952750-*` (archive first). Give the owner one
+   list including the older 31 plus `fix/issues-18-27`, `handoff-session-2` and `assets-test-3` (merged PR branches).
 
 **Open issues and order of work** (status comment on each):
 1. #24 post-quantum: version field and negotiation first, then hybrid KEM, then hybrid signatures; check crate status

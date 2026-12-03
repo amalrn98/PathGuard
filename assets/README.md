@@ -22,6 +22,7 @@ Research runs:
 | independence-47124448494 | Exp. 2 with shared-link and faked-dependence cases | Reported in `04-independence-study.md` (session 2 section) |
 | crosslayer-47124448792 | Exp. 3, first run | K and T valid; adaptive case void (filter bug) |
 | crosslayer-47125694776 | Exp. 3 | Reported in `08-cross-layer-study.md` |
+| crosslayer-47136952637, rtt-study-47136952797 | Exp. 3 and Exp. 1 replicates (triggered by the alert-class code) | Kept; Exp. 3 replicate agrees |
 
 ## How new evidence gets here
 

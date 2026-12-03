@@ -1,0 +1,83 @@
+1796311675 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=drop-probes:30 (TEST TOOL)
+1796311676 relay-event action=drop kind=Probe
+1796311676 relay-event action=drop kind=Probe
+1796311677 relay-event action=drop kind=Probe
+1796311679 relay-event action=drop kind=Probe
+1796311680 relay-stats requests=35 forwarded=29 altered=4
+1796311680 relay-event action=drop kind=Probe
+1796311680 relay-event action=drop kind=Probe
+1796311681 relay-event action=drop kind=Probe
+1796311681 relay-event action=drop kind=Probe
+1796311681 relay-event action=drop kind=Probe
+1796311681 relay-event action=drop kind=Probe
+1796311682 relay-event action=drop kind=Probe
+1796311682 relay-event action=drop kind=Probe
+1796311683 relay-event action=drop kind=Probe
+1796311683 relay-event action=drop kind=Probe
+1796311683 relay-event action=drop kind=Probe
+1796311684 relay-event action=drop kind=Probe
+1796311684 relay-event action=drop kind=Probe
+1796311685 relay-stats requests=79 forwarded=62 altered=17
+1796311685 relay-event action=drop kind=Probe
+1796311685 relay-event action=drop kind=Probe
+1796311686 relay-event action=drop kind=Probe
+1796311687 relay-event action=drop kind=Probe
+1796311687 relay-event action=drop kind=Probe
+1796311688 relay-event action=drop kind=Probe
+1796311690 relay-stats requests=118 forwarded=94 altered=23
+1796311690 relay-event action=drop kind=Probe
+1796311691 relay-event action=drop kind=Probe
+1796311691 relay-event action=drop kind=Probe
+1796311691 relay-event action=drop kind=Probe
+1796311693 relay-event action=drop kind=Probe
+1796311694 relay-event action=drop kind=Probe
+1796311694 relay-event action=drop kind=Probe
+1796311695 relay-stats requests=159 forwarded=128 altered=30
+1796311695 relay-event action=drop kind=Probe
+1796311695 relay-event action=drop kind=Probe
+1796311697 relay-event action=drop kind=Probe
+1796311697 relay-event action=drop kind=Probe
+1796311697 relay-event action=drop kind=Probe
+1796311698 relay-event action=drop kind=Probe
+1796311699 relay-event action=drop kind=Probe
+1796311699 relay-event action=drop kind=Probe
+1796311700 relay-stats requests=199 forwarded=160 altered=38
+1796311700 relay-event action=drop kind=Probe
+1796311701 relay-event action=drop kind=Probe
+1796311701 relay-event action=drop kind=Probe
+1796311702 relay-event action=drop kind=Probe
+1796311702 relay-event action=drop kind=Probe
+1796311703 relay-event action=drop kind=Probe
+1796311705 relay-event action=drop kind=Probe
+1796311705 relay-stats requests=242 forwarded=197 altered=45
+1796311705 relay-event action=drop kind=Probe
+1796311705 relay-event action=drop kind=Probe
+1796311706 relay-event action=drop kind=Probe
+1796311706 relay-event action=drop kind=Probe
+1796311708 relay-event action=drop kind=Probe
+1796311708 relay-event action=drop kind=Probe
+1796311709 relay-event action=drop kind=Probe
+1796311709 relay-event action=drop kind=Probe
+1796311710 relay-stats requests=280 forwarded=227 altered=53
+1796311711 relay-event action=drop kind=Probe
+1796311714 relay-event action=drop kind=Probe
+1796311715 relay-stats requests=315 forwarded=259 altered=55
+1796311715 relay-event action=drop kind=Probe
+1796311715 relay-event action=drop kind=Probe
+1796311716 relay-event action=drop kind=Probe
+1796311717 relay-event action=drop kind=Probe
+1796311718 relay-event action=drop kind=Probe
+1796311718 relay-event action=drop kind=Probe
+1796311720 relay-stats requests=353 forwarded=292 altered=61
+1796311720 relay-event action=drop kind=Probe
+1796311720 relay-event action=drop kind=Probe
+1796311720 relay-event action=drop kind=Probe
+1796311720 relay-event action=drop kind=Probe
+1796311721 relay-event action=drop kind=Probe
+1796311722 relay-event action=drop kind=Probe
+1796311724 relay-event action=drop kind=Probe
+1796311724 relay-event action=drop kind=Probe
+1796311725 relay-stats requests=387 forwarded=318 altered=69
+1796311725 relay-event action=drop kind=Probe
+1796311726 relay-event action=drop kind=Probe
+1796311726 relay-event action=drop kind=Probe

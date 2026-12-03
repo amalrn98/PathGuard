@@ -1,0 +1,2 @@
+1796313886 flood target=10.10.2.2:9301 rate=400/s secs=30 (TEST TOOL)
+1796313917 flood-result sent=3562 busy=3368 other_reject=194 no_answer=0

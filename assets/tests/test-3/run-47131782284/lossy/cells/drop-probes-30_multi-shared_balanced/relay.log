@@ -1,0 +1,40 @@
+1796314646 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=drop-probes:30 (TEST TOOL)
+1796314647 relay-event action=drop kind=Probe
+1796314650 relay-event action=drop kind=Probe
+1796314650 relay-event action=drop kind=Probe
+1796314651 relay-stats requests=17 forwarded=14 altered=3
+1796314653 relay-event action=drop kind=Probe
+1796314653 relay-event action=drop kind=Probe
+1796314656 relay-stats requests=31 forwarded=24 altered=5
+1796314657 relay-event action=drop kind=Probe
+1796314659 relay-event action=drop kind=Probe
+1796314660 relay-event action=drop kind=Probe
+1796314661 relay-event action=drop kind=Probe
+1796314661 relay-stats requests=47 forwarded=38 altered=9
+1796314663 relay-event action=drop kind=Probe
+1796314666 relay-stats requests=62 forwarded=51 altered=10
+1796314667 relay-event action=drop kind=Probe
+1796314668 relay-event action=drop kind=Probe
+1796314670 relay-event action=drop kind=Probe
+1796314671 relay-stats requests=84 forwarded=71 altered=13
+1796314673 relay-event action=drop kind=Probe
+1796314675 relay-event action=drop kind=Probe
+1796314675 relay-event action=drop kind=Probe
+1796314676 relay-stats requests=108 forwarded=92 altered=16
+1796314681 relay-event action=drop kind=Probe
+1796314681 relay-stats requests=130 forwarded=111 altered=17
+1796314683 relay-event action=drop kind=Probe
+1796314686 relay-stats requests=145 forwarded=127 altered=18
+1796314688 relay-event action=drop kind=Probe
+1796314689 relay-event action=drop kind=Probe
+1796314689 relay-event action=drop kind=Probe
+1796314690 relay-event action=drop kind=Probe
+1796314691 relay-stats requests=177 forwarded=155 altered=22
+1796314692 relay-event action=drop kind=Probe
+1796314694 relay-event action=drop kind=Probe
+1796314696 relay-event action=drop kind=Probe
+1796314696 relay-stats requests=207 forwarded=182 altered=25
+1796314699 relay-event action=drop kind=Probe
+1796314699 relay-event action=drop kind=Probe
+1796314700 relay-event action=drop kind=Probe
+1796314701 relay-stats requests=230 forwarded=202 altered=28
