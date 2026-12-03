@@ -1,0 +1,5 @@
+jitter_ms=0.5 block=50 rounds=6 placements='1,8 4.5,4.5 8,1'
+date_utc=2026-12-03T14:15:17Z
+Linux runnervm3lb7s 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+rustc=rustc 1.97.0 (2d8144b78 2026-07-07)
+pathguard 0.1.0

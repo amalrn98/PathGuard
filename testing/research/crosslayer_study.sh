@@ -58,9 +58,11 @@ synack_delay() { # extra_ms base_ms : on pg-m's sender-facing queue, delay TCP S
   ip netns exec pg-m tc qdisc add dev m0 root handle 1: prio bands 3 priomap 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
   ip netns exec pg-m tc qdisc add dev m0 parent 1:1 handle 10: netem delay "${tot}ms" "${JIT}ms" distribution normal limit 10000
   ip netns exec pg-m tc qdisc add dev m0 parent 1:2 handle 20: netem delay "${base}ms" "${JIT}ms" distribution normal limit 10000
-  # IPv4, TCP, source port 9200, flags byte == SYN|ACK (0x12)
+  # IPv4 without options (20-byte header), TCP, source port 9200, flags byte (offset 20+13) == SYN|ACK (0x12).
+  # Absolute offsets: u32 'nexthdr' offsets are 0 unless a header-length offset is declared, which made the
+  # first run (47124448792) match nothing. That run is kept as a negative control for case TA.
   ip netns exec pg-m tc filter add dev m0 parent 1: protocol ip prio 1 u32 \
-    match ip protocol 6 0xff match ip sport 9200 0xffff match u8 0x12 0xff at nexthdr+13 flowid 1:1
+    match ip protocol 6 0xff match ip sport 9200 0xffff match u8 0x12 0xff at 33 flowid 1:1
 }
 place() { # a b
   nm pg-s s0 "$1"; nm pg-m m0 "$1"; nm pg-m m1 "$2"; nm pg-r r0 "$2"
@@ -102,6 +104,9 @@ for p in $PLACEMENTS; do
     echo "$r $G" >> "$OUT/samples/TA_${tag}.synack_delay_us"
     synack_delay "$G" "$a"
     probe 10.30.1.2:9200 "$OUT/samples/TA_${tag}.txt"
+    hit=$(ip netns exec pg-m tc -s qdisc show dev m0 | awk '/netem 10:/ {getline; print $4}')
+    echo "$r $hit" >> "$OUT/samples/TA_${tag}.synack_packets_delayed"
+    [ "${hit:-0}" -gt 0 ] || echo "WARNING: SYN-ACK filter matched no packets in placement $tag round $r" | tee -a "$OUT/warnings.txt"
     echo "placement $tag round $r/$ROUNDS done (adversary SYN-ACK delay ${G} us)"
   done
 done
