@@ -1,0 +1,15 @@
+public identity: 3a2eb459c30ccfe280d947198f66a60ed7dd0627191cd26901f1e711e17ce469
+fingerprint:     c201db2cb66c887a
+1796328451 listening 0.0.0.0:9300
+1796328461 stats sessions=0 delivered_waiting=0 ReceiverStats { rejected_unauthorized: 0, rejected_stale: 0, rejected_replayed_hello: 0, rejected_rate_limited: 1485, rejected_capacity: 0, sessions_expired: 0 }
+1796328462 delivered n=1 bytes=70 sha256=22b1797606d3162175bd97b39b6ec00ff20370bb1b32f7188ae61e062dea2fc5
+1796328471 stats sessions=1 delivered_waiting=0 ReceiverStats { rejected_unauthorized: 0, rejected_stale: 0, rejected_replayed_hello: 0, rejected_rate_limited: 3015, rejected_capacity: 0, sessions_expired: 0 }
+1796328471 delivered n=2 bytes=70 sha256=812b2554a56d5e94c696ec91f59323c11ceb6020435b371c40c9c88172f3e70c
+1796328473 delivered n=3 bytes=70 sha256=3662b0c515ca94abd6606bcc365d94f38e5078ab4c68c8ccf854b2e9ea84ed6a
+1796328481 stats sessions=1 delivered_waiting=0 ReceiverStats { rejected_unauthorized: 0, rejected_stale: 0, rejected_replayed_hello: 0, rejected_rate_limited: 4453, rejected_capacity: 0, sessions_expired: 0 }
+1796328481 delivered n=4 bytes=70 sha256=c0abdca2ba02ea87f7b37b7299a9e15710e143b0e5f49af026ec5f75a2174098
+1796328483 delivered n=5 bytes=70 sha256=07bf037595c6f9b0fa3efcfb876c90c0d354fe38aadc224ac006763f50b1b2d8
+1796328484 delivered n=6 bytes=70 sha256=1ace5fb4536295bb1261158089b92bd8f43b09604774da122d4e867edaa51e34
+1796328486 delivered n=7 bytes=70 sha256=7497b992705eb8be17f93a87f32277d4a59fb7bf0eed1711e8fd71fada3a90cd
+1796328488 delivered n=8 bytes=70 sha256=24b58af3920a6d89966b7a3f8fd64289e5751adb8699f8967c99f68d8b4db935
+1796328489 delivered n=9 bytes=70 sha256=a44f25f303aceeeb5bca2a27a88eaa922850cd179cffb0f8f43147b22f2270dc

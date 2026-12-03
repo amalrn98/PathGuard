@@ -1,10 +1,58 @@
-# PathGuard handoff (end of session 2, 2026-12-03 23:30 IST)
+# PathGuard handoff (end of session 3, 2026-12-04)
 
 Written so a fresh session can continue without the earlier conversation. For the big picture (status, engineering
 work to deployment-ready, every workflow), read `docs/DEPLOYMENT_CHECKPOINT.md`. Then read **Start here** below;
 everything after it is the detailed record. For research context, read `07-c1-outline.md` next.
 
-## Start here: state at the end of session 2
+## Start here: state at the end of session 3 (2026-12-04)
+
+**Repository.** `main` is protected (PR required, `ci-success`, up to date, admins included, no force push or deletion).
+Session 3's work is in **PR #37** (`fix/transport-split-noise`): TransportSplit fix, two endpoint timing bugs, bench
+changes, test-5 evidence, C1 comparison table. The owner merges it or says "merge PR 37". `dev` was left untouched this
+session (the owner asked that `main`, `dev` and `operational-prototype` not be touched during branch cleanup, and a push to
+`dev` was refused by the session's safety check); `dev` is 0 commits ahead of `main`, so after #37 merges it can simply be
+reset to `main` by the owner, or a new working branch taken off `main`. Benches were started by `workflow_dispatch` on the PR
+branch instead of pushes to `dev`.
+
+**What this session cannot do** (HTTP 403 from the session's GitHub proxy): delete branches, push or create tags, change
+settings. Do not work around this. Branch deletion: the agent checks, the owner runs one `git push origin --delete ...`.
+The 48 branches checked in session 3 (all passed: result branches blob-identical to `assets/`, other tips in main's history)
+were sent to the owner as one command. Result branches created in session 3, all archived in `assets/` and safe to delete
+once PR #37 merges: `bench-results-47180138931-clean-*`, `bench-results-47183850741-{clean,wan}-single`,
+`bench-results-47186394300-*`, `bench-results-47186479291-*`, `crosslayer-47180144274-*`, and the branch
+`fix/transport-split-noise` (deleted automatically on merge).
+
+**Owner decisions** (unchanged from session 2): two tracks, research first; zero cost, GitHub Actions only, owner on a
+phone; post-quantum hybrid before the wire freeze (`docs/PQ_PLAN.md`); TransportSplit is a diagnostic, never an alert;
+loss and delay never alert; NLnet NGI Zero proposal to draft (deadline 3 January 2027); label stays "research prototype";
+WAN tests via Pinggy, labelled "via relay"; keep `docs/DEPLOYMENT_CHECKPOINT.md` current.
+
+**Session 3 results.**
+1. TransportSplit: threshold `max(cross_layer_gap_ms, cross_layer_z * 1.2533 * spread / sqrt(n))`, spread = 1.4826 MAD,
+   at least `cross_layer_min_probes` samples (defaults 5 ms, z 4, 10). Timing probes top up samples, look like ordinary
+   probes, do not count toward verification. Function `sender::transport_split_test`.
+2. Bug: receiver and relay polled `accept` every 2 ms (up to 2 ms added per request). Now `transport::accept_until`.
+3. Bug: `write_frame` sent length and body as two TCP segments; on jittered links each exchange waited for the later of
+   two packets per direction (+3.5 ms median gap on a direct wan link, run 47183850741). Now one write. Wire bytes unchanged.
+4. Bench run 47186394300 (three jobs per profile) and split-stage run 47186479291 archived as `assets/tests/test-5/`;
+   superseded runs 47180138931 (old framing, partial) and 47183850741 (shows the framing bias) kept under `superseded/`.
+5. Exp. 3 replicate 47180144274 (`assets/research-runs/`): conclusions hold; dated notes in `03`, `07`, `08` record what
+   the two bugs did to earlier absolute numbers.
+6. C1 outline section 6 (comparison table) filled from `01-prior-art.md`.
+
+**Next, in order.**
+1. Owner reviews PR #37. Then #24 post-quantum (report to the owner was required before starting it): version field and
+   negotiation, hybrid KEM, hybrid signatures; crate choice per `docs/PQ_PLAN.md`.
+2. #26 DoS, #22 real-WAN runs over Pinggy, #25 canary persistence, #23 padding. #21 stays open until an audit.
+3. Research: proofs for S1, S3b, S6; draft paper sections 1 to 3; manual proceedings search before any novelty claim.
+   Exp. 1 could be re-run with single-segment frames for clean absolute numbers (not needed for its conclusions).
+
+**Working agreement.** The assistant handles implementation and asks only for strategic decisions. Copy logs and results into
+`assets/` as public evidence, including negative and void runs. No novelty claims without a documented prior-art comparison.
+Use Firecrawl alongside native search for papers and prior art. Commits end with the Co-Authored-By and session lines.
+
+## Session 2 start-here (kept for the record)
+
 
 **Repository.** Everything is on `main` (PRs #30, #31, #32). `main` is protected: pull request required, `ci-success`
 must pass, branch up to date, rules apply to admins, no force push or deletion. So every change goes through a branch

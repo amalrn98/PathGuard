@@ -30,7 +30,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
   each exchange waited for the later of two independently delayed packets per direction. On a jittered link this added a
   median 3.5 ms to request/reply time over a direct path (bench run 47183850741, netem uniform 5 ms jitter), which the
   TransportSplit diagnostic took for a relay. Frames are now written in one call. Bytes on the wire are unchanged.
-- Bench: each profile runs as three jobs (one per topology), result branches are `bench-results-<run>-<profile>-<part>`; every
+- Bench: each profile runs as six parallel jobs (topology times two halves of the relay modes), result branches are `bench-results-<run>-<profile>-<topology>-<half>`, merged for analysis by `merge_parts.sh`; every
   cell writes the raw gap and connect samples to `gapstats.csv`; a new split stage sends honest traffic with no flood over the
   direct link and through the relay; `testing/bench/split_analysis.py` recomputes the decision for other parameters.
 

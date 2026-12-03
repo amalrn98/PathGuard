@@ -1,0 +1,7 @@
+1796327414 relay listening=10.10.1.2:9101 upstream=10.10.2.2:9100 mode=tamper-probe (TEST TOOL)
+1796327419 relay-stats requests=16 forwarded=15 altered=0
+1796327424 relay-stats requests=29 forwarded=29 altered=0
+1796327429 relay-stats requests=55 forwarded=55 altered=0
+1796327434 relay-stats requests=73 forwarded=73 altered=0
+1796327439 relay-stats requests=101 forwarded=100 altered=0
+1796327444 relay-stats requests=120 forwarded=120 altered=0

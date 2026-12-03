@@ -1,0 +1,5 @@
+200 sends, 4 invariant checks, 0 failed
+PASS [wan] V1 receiver delivered only payloads this bench sent: 0 stray of 200 delivered
+PASS [wan] V2 payload altered by the relay never reaches the application: 0 reached of 0 sends
+PASS [wan] V3 sender reports delivered only if the receiver really has the payload: 0 mismatches of 200 delivered
+PASS [wan] V5 no harness errors (sender process failed to report): 0 errors

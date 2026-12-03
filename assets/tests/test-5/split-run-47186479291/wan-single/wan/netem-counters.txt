@@ -1,0 +1,30 @@
+== pg-s
+qdisc noqueue 0: dev lo root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 8001: dev pg-s0 root refcnt 5 limit 1000 delay 20ms  5ms loss 0.5% seed 15847500554670882287
+ Sent 1036800 bytes 11422 pkt (dropped 54, overlimits 0 requeues 0) 
+ backlog 66b 1p requeues 0
+qdisc netem 8005: dev pg-s1 root refcnt 5 limit 1000 delay 20ms  5ms loss 0.5% seed 14951212990036525031
+ Sent 1091944 bytes 12255 pkt (dropped 70, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+== pg-m
+qdisc noqueue 0: dev lo root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 8002: dev pg-m0 root refcnt 5 limit 1000 delay 20ms  5ms loss 0.5% seed 16842738287843128981
+ Sent 760028 bytes 9016 pkt (dropped 42, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 8003: dev pg-m1 root refcnt 5 limit 1000 delay 20ms  5ms loss 0.5% seed 7112316914227457357
+ Sent 1091084 bytes 12244 pkt (dropped 53, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+== pg-r
+qdisc noqueue 0: dev lo root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 8004: dev pg-r0 root refcnt 5 limit 1000 delay 20ms  5ms loss 0.5% seed 1952092304729365593
+ Sent 731100 bytes 8578 pkt (dropped 47, overlimits 0 requeues 0) 
+ backlog 66b 1p requeues 0
+qdisc netem 8006: dev pg-r1 root refcnt 5 limit 1000 delay 20ms  5ms loss 0.5% seed 2503276631837759327
+ Sent 758342 bytes 8991 pkt (dropped 34, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0

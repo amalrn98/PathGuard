@@ -1,0 +1,9 @@
+public identity: fc8563c42d1774b9e0213bf74e8c962a02614f091244efc71d5c5c5bcf509645
+fingerprint:     e138cfa1c33e20b8
+1796326967 listening 0.0.0.0:9300
+1796326977 delivered n=1 bytes=72 sha256=a629249498da16be0dca0e30d17d576642bab581f3d4035095047199eb436119
+1796326977 stats sessions=0 delivered_waiting=0 ReceiverStats { rejected_unauthorized: 0, rejected_stale: 0, rejected_replayed_hello: 0, rejected_rate_limited: 3534, rejected_capacity: 0, sessions_expired: 0 }
+1796326987 delivered n=2 bytes=72 sha256=a1deadfbbda7fbe44e51ebdf8b89e6953fa75d87b443c374f2d41959fe446b6d
+1796326987 delivered n=3 bytes=72 sha256=1edaa69fe1774bd9bd3d76506de61b73abd1c3d6038a1825468731cdacacaf99
+1796326987 stats sessions=0 delivered_waiting=0 ReceiverStats { rejected_unauthorized: 0, rejected_stale: 0, rejected_replayed_hello: 0, rejected_rate_limited: 7343, rejected_capacity: 0, sessions_expired: 0 }
+1796326997 stats sessions=0 delivered_waiting=0 ReceiverStats { rejected_unauthorized: 0, rejected_stale: 0, rejected_replayed_hello: 0, rejected_rate_limited: 11090, rejected_capacity: 0, sessions_expired: 0 }

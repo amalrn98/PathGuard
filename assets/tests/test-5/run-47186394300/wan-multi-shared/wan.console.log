@@ -1,0 +1,40 @@
+profile=wan netem='delay 20ms 5ms loss 0.5%' N=40 parallel=2 no_netns=0
+date_utc=2026-12-03T19:34:56Z
+Linux ip-10-0-135-23 7.0.0-1018-aws #19-Ubuntu SMP PREEMPT Tue Nov 10 20:30:58 UTC 2026 x86_64 GNU/Linux
+rustc=rustc 1.97.0 (2d8144b78 2026-07-07)
+pathguard 0.1.0
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+pg-s0@if4        UP             10.10.1.1/24 fe80::943e:5aff:fe47:6e96/64 
+pg-s1@if8        UP             10.10.3.1/24 fe80::e051:ffff:fe88:7973/64 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+pg-m0@if5        UP             10.10.1.2/24 fe80::c06c:ebff:feb3:42af/64 
+pg-m1@if6        UP             10.10.2.1/24 fe80::94d1:ddff:fe2c:2ff3/64 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+pg-r0@if7        UP             10.10.2.2/24 fe80::6c66:f0ff:fef6:9b26/64 
+pg-r1@if9        UP             10.10.3.2/24 fe80::46f:3dff:fe63:26d5/64 
+control_marker_hits=1
+cell transparent_multi-shared_baseline done: 40 sends
+cell transparent_multi-shared_balanced done: 40 sends
+cell transparent_multi-shared_paranoid done: 40 sends
+cell tamper-payload_multi-shared_baseline done: 40 sends
+cell tamper-payload_multi-shared_balanced done: 40 sends
+cell tamper-payload_multi-shared_paranoid done: 40 sends
+cell tamper-probe_multi-shared_baseline done: 40 sends
+cell tamper-probe_multi-shared_balanced done: 40 sends
+cell tamper-probe_multi-shared_paranoid done: 40 sends
+cell forge-reply_multi-shared_baseline done: 40 sends
+cell forge-reply_multi-shared_balanced done: 40 sends
+cell forge-reply_multi-shared_paranoid done: 40 sends
+cell replay-probe-reply_multi-shared_baseline done: 40 sends
+cell replay-probe-reply_multi-shared_balanced done: 40 sends
+cell replay-probe-reply_multi-shared_paranoid done: 40 sends
+cell drop-probes-30_multi-shared_baseline done: 40 sends
+cell drop-probes-30_multi-shared_balanced done: 40 sends
+cell drop-probes-30_multi-shared_paranoid done: 40 sends
+cell duplicate-reply_multi-shared_baseline done: 40 sends
+cell duplicate-reply_multi-shared_balanced done: 40 sends
+cell duplicate-reply_multi-shared_paranoid done: 40 sends
+cell delay-200_multi-shared_baseline done: 40 sends
+cell delay-200_multi-shared_balanced done: 40 sends
+cell delay-200_multi-shared_paranoid done: 40 sends
+bench done profile=wan
