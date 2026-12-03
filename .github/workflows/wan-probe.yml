@@ -55,8 +55,8 @@ jobs:
           nohup ssh $ssh_opts -R 0:localhost:9500 serveo.net > out/serveo.log 2>&1 &
           sleep 25
           bport=$(sed -n 's/.*listening at bore.pub:\([0-9]*\).*/\1/p' out/bore.log 2>/dev/null | head -1)
-          pinggy=$(grep -oE 'tcp://[A-Za-z0-9.-]+:[0-9]+' out/pinggy.log | head -1 | sed 's#tcp://##')
-          serveo=$(grep -oE 'serveo\.net:[0-9]+' out/serveo.log | head -1)
+          pinggy=$(grep -oE 'tcp://[A-Za-z0-9.-]+:[0-9]+' out/pinggy.log | head -1 | sed 's#tcp://##' || true)
+          serveo=$(grep -oE 'serveo\.net:[0-9]+' out/serveo.log | head -1 || true)
           for f in bore pinggy serveo; do echo "--- $f"; head -c 1500 out/$f.log 2>/dev/null; echo; done
           printf 'ip4=%s\nip6=%s\nbore_port=%s\npinggy=%s\nserveo=%s\n' "$ip4" "$ip6" "${bport:-none}" "${pinggy:-none}" "${serveo:-none}" | tee out/rendezvous.txt
           curl -s --max-time 10 "https://ipinfo.io/json" | tee out/ipinfo.json || true
