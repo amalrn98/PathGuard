@@ -1,6 +1,6 @@
 # Gap analysis and candidate directions (decision point)
 
-Status: 2026-12-03. Based on `02-assumption-map.md` and Experiments 1 and 2. Prior-art coverage is still partial
+Status: 2026-12-03, rows added in session 2. Based on `02-assumption-map.md` and Experiments 1 and 2. Prior-art coverage is still partial
 (see `01-prior-art.md`); every "open" below is provisional until the full-text reading is done.
 
 ## What the evidence now says
@@ -9,7 +9,9 @@ Status: 2026-12-03. Based on `02-assumption-map.md` and Experiments 1 and 2. Pri
 |---|---|---|
 | Can endpoints alone detect a relay that only forwards? | No, with no added delay; the endpoints' views are identical | S1 (argument) |
 | Can timing detect a relay that adds little delay? | Only above roughly the path's jitter, and only with tens to hundreds of probes and a trusted baseline | Experiment 1; ICRP for large detours |
-| Can measured delay correlation show that paths have no common controller? | No. It finds shared queues, not shared nodes | Experiment 2 |
+| Can measured delay correlation show that paths have no common controller? | No. It finds shared queues, not shared nodes, and an adversary on both paths can also fake dependence | Experiment 2 (three runs, plus cases L and F in session 2) |
+| Can an endpoint detect a relay with no stored baseline? | Only a relay that terminates a layer the endpoint can time, and only if the relay does not shape that layer's timing | Experiment 3 (session 2); Xue et al. NDSS 2025 |
+| Does heavy-tailed jitter change the timing limit? | Not the order of magnitude; it makes the minimum statistic competitive | Experiment 1 extension (session 2) |
 | Does a pinned-key authenticated exchange already stop reading and tampering by A0 to A2? | Yes | S5; bench V1 to V5 on clean and wan |
 | What does PathGuard's probe layer add on top? | Detection of active manipulation (tamper, replay, forge, duplicate) before release, and fail-closed release | Bench |
 
