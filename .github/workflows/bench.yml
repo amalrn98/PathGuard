@@ -52,7 +52,7 @@ jobs:
           set -euo pipefail
           source testing/bench/bench.conf
           mkdir -p bench-out
-          sudo -E env "PATH=$PATH" PG="$PWD/target/release/pathguard" \
+          sudo env "PATH=$PATH" PG="$PWD/target/release/pathguard" RUSTC_VERSION="$(rustc --version)" \
             bash testing/bench/netbench.sh "${{ matrix.profile }}" "bench-out/${{ matrix.profile }}" "$N" "$PAR" \
             2>&1 | tee "bench-out/${{ matrix.profile }}.console.log"
       - name: Analyze this profile

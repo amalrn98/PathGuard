@@ -9,7 +9,7 @@
 #
 # usage: netbench.sh PROFILE OUTDIR [N_PER_CELL] [PARALLEL]
 #   PROFILE: clean | wan | lossy
-# env:  PG (binary), MODES, POLICIES, TOPOS (space separated), NO_NETNS=1 (loopback smoke run,
+# env:  PG (binary), RUSTC_VERSION (recorded in environment.txt), MODES, POLICIES, TOPOS (space separated), NO_NETNS=1 (loopback smoke run,
 #       no namespaces, no netem, no packet capture), KEEP_PCAP_CELL (cell name whose pcap is kept)
 set -euo pipefail
 PROFILE=${1:?profile}; OUT=${2:?outdir}; N=${3:-30}; PAR=${4:-2}
@@ -76,7 +76,7 @@ wait_port() { # ns-prefix host port
 {
   echo "profile=$PROFILE netem='${NETEM}' N=$N parallel=$PAR no_netns=$NO_NETNS"
   echo "date_utc=$(date -u +%FT%TZ)"; uname -a
-  command -v rustc >/dev/null && rustc --version; "$PG" version
+  echo "rustc=${RUSTC_VERSION:-unknown}"; "$PG" version
 } | tee "$OUT/environment.txt"
 
 [ "$NO_NETNS" = 1 ] || { setup_net; for ns in pg-s pg-m pg-r; do ip netns exec $ns ip -brief addr; done | tee "$OUT/network.txt"; }
