@@ -1,0 +1,107 @@
+name: WAN probe
+
+# Can two GitHub-hosted runners reach each other over the internet, directly or through a public TCP tunnel
+# (bore.pub)? Feasibility check for real-network testing at zero cost (docs/research/HANDOFF.md). Each job
+# runs on its own VM. The listener publishes its address as an artifact of this run; the prober polls for it.
+# Results are printed in the prober's log and step summary; nothing is pushed to the repository.
+on:
+  push:
+    branches: [dev]
+    paths:
+      - ".github/workflows/wan-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: wan-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  listener:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Start echo server and tunnel, publish address
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          cat > echo.py <<'PY'
+          import socket, threading
+          s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+          s.bind(("0.0.0.0", 9500)); s.listen(64)
+          def h(c):
+              with c:
+                  while True:
+                      d = c.recv(4096)
+                      if not d: return
+                      c.sendall(d)
+          while True:
+              c, _ = s.accept(); threading.Thread(target=h, args=(c,), daemon=True).start()
+          PY
+          nohup python3 echo.py > out/echo.log 2>&1 &
+          sudo ufw disable >/dev/null 2>&1 || true
+          ip4=$(curl -4 -s --max-time 10 https://api.ipify.org || echo none)
+          ip6=$(curl -6 -s --max-time 10 https://api64.ipify.org || echo none)
+          gh release download -R ekzhang/bore --pattern '*x86_64-unknown-linux-musl.tar.gz' -O bore.tgz
+          tar xzf bore.tgz
+          nohup ./bore local 9500 --to bore.pub > out/bore.log 2>&1 &
+          for _ in $(seq 1 30); do grep -q "listening at" out/bore.log && break; sleep 1; done
+          bport=$(sed -n 's/.*listening at bore.pub:\([0-9]*\).*/\1/p' out/bore.log | head -1)
+          printf 'ip4=%s\nip6=%s\nbore_port=%s\n' "$ip4" "$ip6" "${bport:-none}" | tee out/rendezvous.txt
+          curl -s --max-time 10 "https://ipinfo.io/json" | tee out/ipinfo.json || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rendezvous
+          path: out/rendezvous.txt
+      - name: Stay up for the prober
+        run: sleep 360; cat out/echo.log out/bore.log || true
+
+  prober:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Wait for the listener's address
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 60); do
+            if gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq '.artifacts[].name' | grep -qx rendezvous; then
+              gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n rendezvous -D rv && break
+            fi
+            sleep 5
+          done
+          cat rv/rendezvous.txt
+      - name: Probe
+        run: |
+          set -uo pipefail
+          . <(sed 's/^/export /' rv/rendezvous.txt)
+          cat > probe.py <<'PY'
+          import socket, statistics as st, sys, time
+          host, port, n = sys.argv[1], int(sys.argv[2]), 60
+          try:
+              t0 = time.perf_counter(); s = socket.create_connection((host, port), timeout=8); c = (time.perf_counter() - t0) * 1000
+          except Exception as e:
+              print(f"RESULT {host}:{port} connect FAILED: {e}"); sys.exit(0)
+          rtts = []
+          for i in range(n):
+              m = f"ping {i:04d}".encode(); t = time.perf_counter(); s.sendall(m); got = b""
+              while len(got) < len(m): got += s.recv(64)
+              rtts.append((time.perf_counter() - t) * 1000); time.sleep(0.05)
+          r = sorted(rtts)
+          print(f"RESULT {host}:{port} connect {c:.2f} ms; echo RTT ms min {r[0]:.2f} median {st.median(r):.2f} p95 {r[int(0.95*len(r))-1]:.2f} max {r[-1]:.2f} (n={n})")
+          PY
+          me4=$(curl -4 -s --max-time 10 https://api.ipify.org || echo none)
+          echo "prober ip4=$me4"; curl -s --max-time 10 https://ipinfo.io/json || true; echo
+          {
+            echo "## WAN probe"; echo
+            echo "listener ip4=$ip4 ip6=$ip6 bore_port=$bore_port; prober ip4=$me4"; echo
+            [ "$ip4" != none ] && python3 probe.py "$ip4" 9500
+            [ "$ip6" != none ] && python3 probe.py "$ip6" 9500
+            [ "$bore_port" != none ] && python3 probe.py bore.pub "$bore_port"
+          } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
