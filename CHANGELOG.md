@@ -4,6 +4,21 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Receiver service: config file, JSON logs, metrics and health (2026-12-04, session 8)
+
+- `recv --config FILE`: a TOML file with every `recv` option and every receiver and transport limit (`[limits]`),
+  checked against the same ceilings as the library; unknown keys are refused; relative paths are taken from the
+  file's directory. Only `--passphrase-file` may be given next to `--config`. `service::RecvFile`.
+- `recv --log-format json` (or `log_format = "json"`): one JSON object per line (`ts`, `event`, `msg`, fields). The
+  text format is unchanged, including the `delivered n= bytes= sha256=` line the bench scripts parse.
+- `recv --admin ADDR` (or `[admin] listen`): `GET /metrics` in the Prometheus text format (sessions, deliveries,
+  connections, hello rejections by reason) and `GET /healthz` (503 if the receiver lock is not free within 1 s);
+  8 connections, 2 s per request, no authentication, so keep it on loopback. `transport::serve_counted` and
+  `ServeCounters` add transport counters. New command `pathguard health [ADDR]` for container health checks.
+- `tests/service.rs` (6 tests, including the real binary with an encrypted identity and JSON logs). 261 tests.
+- `assets/branch-archive.md`: `docs/session8-decisions` (PR #75). Session 8 decisions (PR #75): image on GHCR, a
+  GitHub release with binaries for beta.
+
 ### Operational limits (2026-12-04, session 7)
 
 - `docs/OPERATIONS.md`: supported platforms (Linux x86_64 and aarch64; aarch64 not yet built in CI), TCP only, size

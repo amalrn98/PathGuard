@@ -48,6 +48,7 @@ pub mod policy;
 pub mod receiver;
 pub mod relay;
 pub mod sender;
+pub mod service;
 pub mod sim;
 pub mod source;
 pub mod transport;

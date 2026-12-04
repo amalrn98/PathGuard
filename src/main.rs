@@ -9,10 +9,11 @@ use pathguard::pinning::{PinSet, Revocation, RevocationReason};
 use pathguard::receiver::SenderPolicy;
 use pathguard::relay::{self, RelayMode, RelayStats};
 use pathguard::sender::SendError;
+use pathguard::service::{self, LogFormat, Logger, RecvFile};
 use pathguard::sim;
-use pathguard::transport::{self, ServeConfig, TcpPath};
+use pathguard::transport::{self, ServeCounters, TcpPath};
 use pathguard::util;
-use pathguard::{Identity, Path, Policy, PublicIdentity, Receiver, ReceiverConfig, Sender};
+use pathguard::{Identity, Path, Policy, PublicIdentity, Receiver, Sender};
 use sha2::{Digest, Sha256};
 use std::io::Write;
 use std::process::ExitCode;
@@ -45,11 +46,17 @@ COMMANDS:
                  [--log-source] [--ttl SECS]
                                                   Run the canary listener (bait URLs at /c/<token>)
     recv --identity FILE [--passphrase-file FILE] --listen ADDR (--allow-sender HEX ... | --allow-file FILE | --allow-any)
-         [--save-dir DIR] [--stats-secs N]
+         [--save-dir DIR] [--stats-secs N] [--log-format text|json] [--admin ADDR]
          [--max-handshakes N] [--handshake-window-secs S] [--per-ip-hellos N]
          [--max-handshakes-per-pair N] [--known-good-ttl-secs S]
+    recv --config FILE [--passphrase-file FILE]
                                                   Run a receiver on TCP. Prints its public identity at startup.
-                                                  --allow-file is re-read on SIGHUP; removed senders lose their sessions
+                                                  --allow-file is re-read on SIGHUP; removed senders lose their sessions.
+                                                  --config reads every option and limit from a TOML file
+                                                  (docs/DEPLOYMENT.md); --admin serves GET /metrics (Prometheus)
+                                                  and GET /healthz on ADDR (keep it on loopback)
+    health [ADDR] [--timeout-secs N]              GET /healthz on a receiver's admin address (default
+                                                  127.0.0.1:9101). Exit 0 healthy, 2 otherwise
     send --receiver HEX [--receiver-backup HEX ...] [--revocation FILE ...] --path NAME=ADDR[@HOP,HOP] ...
          (--message TEXT | --file FILE) [--identity FILE [--passphrase-file FILE]] [--policy NAME|FILE]
          [--reply-window-ms N] [--bind ADDR]
@@ -146,11 +153,15 @@ fn create_secret_file(file: &str, text: &str) -> Result<(), String> {
 }
 
 fn read_passphrase(args: &[String]) -> Result<Option<Zeroizing<Vec<u8>>>, String> {
-    let Some(file) = flag(args, "--passphrase-file") else {
-        return Ok(None);
-    };
-    let bytes = std::fs::read(&file).map_err(|e| format!("cannot read passphrase file '{file}': {e}"))?;
-    identity_file::passphrase_from_file_bytes(bytes).map(Some).map_err(|e| format!("'{file}': {e}"))
+    match flag(args, "--passphrase-file") {
+        Some(file) => read_passphrase_file(&file).map(Some),
+        None => Ok(None),
+    }
+}
+
+fn read_passphrase_file(file: &str) -> Result<Zeroizing<Vec<u8>>, String> {
+    let bytes = std::fs::read(file).map_err(|e| format!("cannot read passphrase file '{file}': {e}"))?;
+    identity_file::passphrase_from_file_bytes(bytes).map_err(|e| format!("'{file}': {e}"))
 }
 
 fn cmd_keygen(args: &[String]) -> Result<(), String> {
@@ -328,83 +339,198 @@ fn log_line(kind: &str, msg: &str) {
     let _ = std::io::stdout().flush();
 }
 
+/// `recv` flags other than `--config`. With `--config` only `--passphrase-file` may also be given.
+const RECV_FLAGS: &[&str] = &[
+    "--identity",
+    "--listen",
+    "--allow-sender",
+    "--allow-file",
+    "--allow-any",
+    "--save-dir",
+    "--stats-secs",
+    "--max-handshakes",
+    "--handshake-window-secs",
+    "--per-ip-hellos",
+    "--max-handshakes-per-pair",
+    "--known-good-ttl-secs",
+    "--log-format",
+    "--admin",
+];
+
+/// The `recv` command line as a configuration file would hold it.
+fn recv_file_from_flags(args: &[String]) -> Result<RecvFile, String> {
+    let num = |name: &str, what: &str| -> Result<Option<u64>, String> {
+        flag(args, name).map(|n| n.parse::<u64>().map_err(|_| format!("{name} must be {what}"))).transpose()
+    };
+    let mut f = RecvFile {
+        identity: Some(
+            flag(args, "--identity").ok_or("--identity is required (create one with `pathguard keygen FILE`)")?.into(),
+        ),
+        listen: flag(args, "--listen"),
+        allow_file: flag(args, "--allow-file").map(Into::into),
+        allow_senders: flags(args, "--allow-sender"),
+        allow_any: args.iter().any(|a| a == "--allow-any"),
+        save_dir: flag(args, "--save-dir").map(Into::into),
+        log_format: flag(args, "--log-format"),
+        stats_secs: flag(args, "--stats-secs").and_then(|s| s.parse::<u64>().ok()).unwrap_or(0),
+        ..RecvFile::default()
+    };
+    f.admin.listen = flag(args, "--admin");
+    let narrow = |v: Option<u64>, name: &str| -> Result<Option<u32>, String> {
+        v.map(|n| u32::try_from(n).map_err(|_| format!("{name} is too large"))).transpose()
+    };
+    f.limits.max_handshakes_per_window = narrow(num("--max-handshakes", "a number")?, "--max-handshakes")?;
+    f.limits.max_handshakes_per_pair =
+        narrow(num("--max-handshakes-per-pair", "a number")?, "--max-handshakes-per-pair")?;
+    f.limits.known_good_ttl_secs = num("--known-good-ttl-secs", "a number (0 disables)")?;
+    f.limits.handshake_window_secs = num("--handshake-window-secs", "a number")?;
+    f.limits.per_ip_hellos = narrow(num("--per-ip-hellos", "a number (0 disables)")?, "--per-ip-hellos")?;
+    let modes =
+        usize::from(f.allow_file.is_some()) + usize::from(!f.allow_senders.is_empty()) + usize::from(f.allow_any);
+    if modes != 1 {
+        return Err("choose exactly one of: --allow-sender HEX (repeatable), --allow-file FILE, --allow-any".into());
+    }
+    if let Some(fmt) = &f.log_format {
+        LogFormat::parse(fmt)?;
+    }
+    Ok(f)
+}
+
 fn cmd_recv(args: &[String]) -> Result<(), String> {
-    let id_file = flag(args, "--identity").ok_or("--identity is required (create one with `pathguard keygen FILE`)")?;
-    let listen = flag(args, "--listen").unwrap_or_else(|| "127.0.0.1:9100".into());
-    let mut cfg = ReceiverConfig::default();
-    if let Some(n) = flag(args, "--max-handshakes") {
-        cfg.max_handshakes_per_window = n.parse().map_err(|_| "--max-handshakes must be a number")?;
+    let mut conf = match flag(args, "--config") {
+        Some(path) => {
+            if let Some(extra) = RECV_FLAGS.iter().find(|f| args.iter().any(|a| a == *f)) {
+                return Err(format!("{extra} cannot be combined with --config; put it in the file"));
+            }
+            RecvFile::load(std::path::Path::new(&path))?
+        }
+        None => recv_file_from_flags(args)?,
+    };
+    if let Some(p) = flag(args, "--passphrase-file") {
+        conf.passphrase_file = Some(p.into());
     }
-    if let Some(n) = flag(args, "--max-handshakes-per-pair") {
-        cfg.max_handshakes_per_pair = n.parse().map_err(|_| "--max-handshakes-per-pair must be a number")?;
-    }
-    if let Some(n) = flag(args, "--known-good-ttl-secs") {
-        cfg.known_good_ttl_secs = n.parse().map_err(|_| "--known-good-ttl-secs must be a number (0 disables)")?;
-    }
-    if let Some(n) = flag(args, "--handshake-window-secs") {
-        cfg.handshake_window_secs = n.parse().map_err(|_| "--handshake-window-secs must be a number")?;
-    }
-    let mut serve_cfg = ServeConfig::default();
-    if let Some(n) = flag(args, "--per-ip-hellos") {
-        serve_cfg.per_ip_hellos_per_window = n.parse().map_err(|_| "--per-ip-hellos must be a number (0 disables)")?;
-    }
-    let pass = read_passphrase(args)?;
+    let log = Logger { format: LogFormat::parse(conf.log_format.as_deref().unwrap_or("text"))? };
+    let (cfg, serve_cfg) = conf.limits.apply()?;
+    let listen = conf.listen.clone().unwrap_or_else(|| "127.0.0.1:9100".into());
+    let id_file = conf.identity.clone().ok_or("`identity` is required")?.display().to_string();
+    let pass = match &conf.passphrase_file {
+        Some(p) => Some(read_passphrase_file(&p.display().to_string())?),
+        None => None,
+    };
     let identity = load_identity(&id_file, pass.as_deref().map(|v| &v[..]))?;
     drop(pass);
     let mut receiver = Receiver::new(identity).with_config(cfg).map_err(|e| e.to_string())?;
-    let allowed = flags(args, "--allow-sender");
-    let allow_file = flag(args, "--allow-file");
-    let allow_any = args.iter().any(|a| a == "--allow-any");
-    match (allowed.is_empty(), &allow_file, allow_any) {
-        (true, None, true) => receiver.allow_any_authenticated_sender(),
-        (false, None, false) => {
-            for hex in &allowed {
-                receiver.allow_sender(PublicIdentity::from_hex(hex).ok_or_else(|| format!("bad sender key '{hex}'"))?);
-            }
-        }
-        (true, Some(f), false) => {
-            let set = read_allow_file(f)?;
-            log_line("allow-list", &format!("loaded {} senders from {f}", set.len()));
-            receiver.set_sender_policy(SenderPolicy::AllowList(set));
-        }
-        _ => {
-            return Err("choose exactly one of: --allow-sender HEX (repeatable), --allow-file FILE, --allow-any".into())
+    if conf.allow_any {
+        receiver.allow_any_authenticated_sender();
+    } else if let Some(f) = &conf.allow_file {
+        let f = f.display().to_string();
+        let set = read_allow_file(&f)?;
+        log.event(
+            "allow-list",
+            &format!("loaded {} senders from {f}", set.len()),
+            &[("loaded", set.len().into()), ("file", f.as_str().into())],
+        );
+        receiver.set_sender_policy(SenderPolicy::AllowList(set));
+    } else {
+        for hex in &conf.allow_senders {
+            receiver.allow_sender(PublicIdentity::from_hex(hex).ok_or_else(|| format!("bad sender key '{hex}'"))?);
         }
     }
     let public = receiver.public();
-    let save_dir = flag(args, "--save-dir");
+    let save_dir = conf.save_dir.as_ref().map(|d| d.display().to_string());
     if let Some(d) = &save_dir {
         std::fs::create_dir_all(d).map_err(|e| format!("cannot create '{d}': {e}"))?;
     }
     let listener = std::net::TcpListener::bind(&listen).map_err(|e| format!("cannot listen on {listen}: {e}"))?;
-    println!("public identity: {} (hash of the Ed25519 and ML-DSA-65 public keys)", public.to_hex());
-    println!("fingerprint:     {}", public.fingerprint());
-    log_line("listening", &listen);
-    let receiver = Arc::new(Mutex::new(receiver));
-    if let Some(f) = allow_file {
-        watch_allow_file(receiver.clone(), f)?;
+    let admin = match &conf.admin.listen {
+        Some(a) => Some((a.clone(), std::net::TcpListener::bind(a).map_err(|e| format!("cannot listen on {a}: {e}"))?)),
+        None => None,
+    };
+    if log.format == LogFormat::Text {
+        println!("public identity: {} (hash of the Ed25519 and ML-DSA-65 public keys)", public.to_hex());
+        println!("fingerprint:     {}", public.fingerprint());
     }
-    if let Some(secs) = flag(args, "--stats-secs").and_then(|s| s.parse::<u64>().ok()).filter(|s| *s > 0) {
-        let r = receiver.clone();
+    log.event(
+        "identity",
+        &public.to_hex(),
+        &[("public_identity", public.to_hex().into()), ("fingerprint", public.fingerprint().into())],
+    );
+    log.event("listening", &listen, &[("addr", listen.as_str().into())]);
+    let receiver = Arc::new(Mutex::new(receiver));
+    let counters = Arc::new(ServeCounters::default());
+    if let Some((addr, l)) = admin {
+        let ip_private = l.local_addr().map(|a| a.ip().is_loopback()).unwrap_or(false);
+        log.event("admin", &format!("metrics and health on {addr}"), &[("addr", addr.as_str().into())]);
+        if !ip_private {
+            log.event(
+                "admin",
+                "warning: the admin listener is not on a loopback address; it has no authentication",
+                &[("warning", "admin listener not on loopback".into())],
+            );
+        }
+        let (r, c) = (receiver.clone(), counters.clone());
+        std::thread::spawn(move || {
+            if let Err(e) = service::serve_admin(l, r, c, Arc::new(AtomicBool::new(false))) {
+                Logger::default().event("admin", &format!("admin listener stopped: {e}"), &[]);
+            }
+        });
+    }
+    if let Some(f) = &conf.allow_file {
+        watch_allow_file(receiver.clone(), f.display().to_string(), log)?;
+    }
+    if conf.stats_secs > 0 {
+        let (r, secs) = (receiver.clone(), conf.stats_secs);
         std::thread::spawn(move || loop {
             std::thread::sleep(std::time::Duration::from_secs(secs));
             let g = r.lock().unwrap_or_else(|e| e.into_inner());
-            log_line(
+            let (sessions, waiting, st) = (g.session_count(), g.delivered_len(), g.stats().clone());
+            drop(g);
+            log.event(
                 "stats",
-                &format!("sessions={} delivered_waiting={} {:?}", g.session_count(), g.delivered_len(), g.stats()),
+                &format!("sessions={sessions} delivered_waiting={waiting} {st:?}"),
+                &[
+                    ("sessions", sessions.into()),
+                    ("delivered_waiting", waiting.into()),
+                    ("rejected_unauthorized", st.rejected_unauthorized.into()),
+                    ("rejected_rate_limited", st.rejected_rate_limited.into()),
+                    ("rejected_capacity", st.rejected_capacity.into()),
+                    ("rejected_bad_signature", st.rejected_bad_signature.into()),
+                ],
             );
         });
     }
     let counter = std::sync::atomic::AtomicU64::new(0);
-    transport::serve(receiver, listener, Arc::new(AtomicBool::new(false)), serve_cfg, move |payload| {
-        let n = counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
-        let digest = util::hex(&Sha256::digest(&payload));
-        log_line("delivered", &format!("n={n} bytes={} sha256={digest}", payload.len()));
-        if let Some(d) = &save_dir {
-            let _ = std::fs::write(format!("{d}/payload-{n}.bin"), &payload);
-        }
-    })
+    transport::serve_counted(
+        receiver,
+        listener,
+        Arc::new(AtomicBool::new(false)),
+        serve_cfg,
+        counters,
+        move |payload| {
+            let n = counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+            let digest = util::hex(&Sha256::digest(&payload));
+            log.event(
+                "delivered",
+                &format!("n={n} bytes={} sha256={digest}", payload.len()),
+                &[("n", n.into()), ("bytes", payload.len().into()), ("sha256", digest.as_str().into())],
+            );
+            if let Some(d) = &save_dir {
+                let _ = std::fs::write(format!("{d}/payload-{n}.bin"), &payload);
+            }
+        },
+    )
     .map_err(|e| e.to_string())
+}
+
+fn cmd_health(args: &[String]) -> Result<(), String> {
+    let addr = args.first().filter(|a| !a.starts_with("--")).cloned().unwrap_or_else(|| "127.0.0.1:9101".into());
+    let secs: u64 = flag(args, "--timeout-secs")
+        .map(|s| s.parse().map_err(|_| "--timeout-secs must be a number"))
+        .transpose()?
+        .unwrap_or(3);
+    service::check_health(&addr, std::time::Duration::from_secs(secs.max(1)))?;
+    println!("healthy");
+    Ok(())
 }
 
 fn read_allow_file(file: &str) -> Result<std::collections::HashSet<[u8; 32]>, String> {
@@ -414,7 +540,7 @@ fn read_allow_file(file: &str) -> Result<std::collections::HashSet<[u8; 32]>, St
 
 /// Re-read the allow-list file on SIGHUP. A file that fails to parse keeps the current list.
 #[cfg(unix)]
-fn watch_allow_file(receiver: Arc<Mutex<Receiver>>, file: String) -> Result<(), String> {
+fn watch_allow_file(receiver: Arc<Mutex<Receiver>>, file: String, log: Logger) -> Result<(), String> {
     let hup = Arc::new(AtomicBool::new(false));
     signal_hook::flag::register(signal_hook::consts::SIGHUP, hup.clone())
         .map_err(|e| format!("cannot install the SIGHUP handler: {e}"))?;
@@ -436,19 +562,29 @@ fn watch_allow_file(receiver: Arc<Mutex<Receiver>>, file: String) -> Result<(), 
                 g.set_sender_policy(SenderPolicy::AllowList(set));
                 let closed = sessions - g.session_count();
                 drop(g);
-                log_line(
+                log.event(
                     "allow-list",
                     &format!("reloaded {file}: {added} added, {removed} removed, {closed} live sessions closed"),
+                    &[
+                        ("added", added.into()),
+                        ("removed", removed.into()),
+                        ("sessions_closed", closed.into()),
+                        ("file", file.as_str().into()),
+                    ],
                 );
             }
-            Err(e) => log_line("allow-list", &format!("reload failed, keeping the current list: {e}")),
+            Err(e) => log.event(
+                "allow-list",
+                &format!("reload failed, keeping the current list: {e}"),
+                &[("error", e.into())],
+            ),
         }
     });
     Ok(())
 }
 
 #[cfg(not(unix))]
-fn watch_allow_file(_receiver: Arc<Mutex<Receiver>>, _file: String) -> Result<(), String> {
+fn watch_allow_file(_receiver: Arc<Mutex<Receiver>>, _file: String, _log: Logger) -> Result<(), String> {
     Err("--allow-file reload needs SIGHUP (Unix only)".into())
 }
 
@@ -734,6 +870,7 @@ fn main() -> ExitCode {
         "canary-keygen" => cmd_canary_keygen(rest),
         "canary-serve" => cmd_canary_serve(rest),
         "recv" => cmd_recv(rest),
+        "health" => cmd_health(rest),
         "relay" => cmd_relay(rest),
         "flood" => cmd_flood(rest),
         "rtt" => cmd_rtt(rest),

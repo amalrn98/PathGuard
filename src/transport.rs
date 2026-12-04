@@ -18,7 +18,7 @@ use crate::source::SourceGroup;
 use std::collections::HashMap;
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -171,6 +171,21 @@ impl Default for ServeConfig {
     }
 }
 
+/// Transport-level counters of [`serve_counted`], read by the metrics endpoint (`service`).
+#[derive(Debug, Default)]
+pub struct ServeCounters {
+    /// Connections accepted and handed to a worker.
+    pub connections_accepted: AtomicU64,
+    /// Connections dropped because `max_connections` were already open.
+    pub connections_refused: AtomicU64,
+    /// Hellos answered `Busy` by the per-source limit, before the receiver saw them.
+    pub hellos_busy_per_source: AtomicU64,
+    /// Payloads delivered.
+    pub payloads_delivered: AtomicU64,
+    /// Plaintext bytes delivered.
+    pub payload_bytes_delivered: AtomicU64,
+}
+
 /// Most source addresses tracked at once. Beyond this, new addresses are not tracked and only
 /// the receiver's global limit applies to them (bounded memory beats a perfect limiter).
 const MAX_TRACKED_IPS: usize = 65_536;
@@ -291,22 +306,40 @@ pub fn serve<F>(
 where
     F: Fn(Vec<u8>) + Send + Sync + 'static,
 {
+    serve_counted(receiver, listener, stop, cfg, Arc::new(ServeCounters::default()), on_delivery)
+}
+
+/// [`serve`], counting connections, per-source refusals and deliveries in `counters`.
+pub fn serve_counted<F>(
+    receiver: Arc<Mutex<Receiver>>,
+    listener: TcpListener,
+    stop: Arc<AtomicBool>,
+    cfg: ServeConfig,
+    counters: Arc<ServeCounters>,
+    on_delivery: F,
+) -> io::Result<()>
+where
+    F: Fn(Vec<u8>) + Send + Sync + 'static,
+{
     let on_delivery = Arc::new(on_delivery);
     let active = Arc::new(AtomicUsize::new(0));
     let limiter = Arc::new(IpLimiter::new(cfg.per_ip_hellos_per_window, cfg.per_ip_window));
     accept_until(&listener, &stop, |stream, peer| {
         if active.load(Ordering::Relaxed) >= cfg.max_connections {
+            counters.connections_refused.fetch_add(1, Ordering::Relaxed);
             drop(stream);
             return;
         }
+        counters.connections_accepted.fetch_add(1, Ordering::Relaxed);
         active.fetch_add(1, Ordering::Relaxed);
+        let counters = counters.clone();
         let receiver = receiver.clone();
         let on_delivery = on_delivery.clone();
         let active = active.clone();
         let limiter = limiter.clone();
         let read_timeout = cfg.read_timeout;
         thread::spawn(move || {
-            handle_connection(stream, peer.ip(), &receiver, &limiter, read_timeout, &*on_delivery);
+            handle_connection(stream, peer.ip(), &receiver, &limiter, &counters, read_timeout, &*on_delivery);
             active.fetch_sub(1, Ordering::Relaxed);
         });
     })
@@ -317,6 +350,7 @@ fn handle_connection(
     peer: IpAddr,
     receiver: &Mutex<Receiver>,
     limiter: &IpLimiter,
+    counters: &ServeCounters,
     read_timeout: Duration,
     on_delivery: &(dyn Fn(Vec<u8>) + Send + Sync),
 ) {
@@ -326,6 +360,7 @@ fn handle_connection(
     let _ = stream.set_write_timeout(Some(read_timeout));
     while let Ok(request) = read_frame(&mut stream) {
         if request.first() == Some(&TAG_HELLO) && !limiter.allow(peer) {
+            counters.hellos_busy_per_source.fetch_add(1, Ordering::Relaxed);
             let busy = Message::Reject { code: RejectCode::Busy }.encode();
             if write_frame(&mut stream, &busy).is_err() {
                 break;
@@ -338,6 +373,8 @@ fn handle_connection(
             (response, r.take_delivered())
         };
         for payload in delivered {
+            counters.payloads_delivered.fetch_add(1, Ordering::Relaxed);
+            counters.payload_bytes_delivered.fetch_add(payload.len() as u64, Ordering::Relaxed);
             on_delivery(payload);
         }
         if write_frame(&mut stream, &response).is_err() {
