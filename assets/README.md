@@ -17,6 +17,9 @@ reports and the record of past branches. Code that produced the data lives in `t
 | [`tests/traffic-shape-47406656326/`](tests/traffic-shape-47406656326/README.md) | Traffic shape (#23) on a GitHub-hosted runner, loopback: frame sizes per message, payload padding off and on, bandwidth and latency; 1,800 sends | Its README; `docs/TRAFFIC_ANALYSIS.md` |
 | [`tests/traffic-shape-container-1/`](tests/traffic-shape-container-1/README.md) | Traffic shape (#23): what a passive observer sees per message, payload padding off and on, 1,800 sends on loopback in the session container | Its README; `docs/TRAFFIC_ANALYSIS.md` |
 | [`tests/packaging-47422001019/`](tests/packaging-47422001019/README.md) | Packaging test on GitHub-hosted runners (loopback): systemd unit with an encrypted identity (exposure 1.1), container image on amd64 and arm64; all pass | Its README; `docs/DEPLOYMENT.md` |
+| [`tests/release-47422764352/`](tests/release-47422764352/README.md) | Release build check: each target built twice on separate runners in a pinned image, identical (run triggered by a mistake in PR #77, kept and labelled) | Its README; `docs/RELEASE.md` |
+| [`tests/ghcr-47424054391/`](tests/ghcr-47424054391/README.md) | First push of the image to GHCR: attempt 1 denied for amd64 (first-push race, kept), attempt 2 published `main` for amd64 and arm64 | Its README; `docs/DEPLOYMENT.md` |
+| [`CLAIMS.md`](CLAIMS.md) | Every factual claim in the top-level README, with its evidence and test bed (stage 2 exit check) | |
 | [`branch-archive.md`](branch-archive.md) | Every branch that existed before consolidation, its tip commit and message, and where its contents went | |
 
 Research runs:

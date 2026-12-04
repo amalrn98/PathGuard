@@ -1,0 +1,82 @@
+﻿2026-12-04T21:02:20.8890355Z Current runner version: '2.338.2'
+2026-12-04T21:02:20.8917389Z ##[group]Runner Image Provisioner
+2026-12-04T21:02:20.8918285Z Hosted Compute Agent
+2026-12-04T21:02:20.8919323Z Version: 20261111.635
+2026-12-04T21:02:20.8920021Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T21:02:20.8920885Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T21:02:20.8921626Z Worker ID: {505a86af-e870-4595-993f-f9daf2c6baff}
+2026-12-04T21:02:20.8922369Z Region: northcentralus
+2026-12-04T21:02:20.8923088Z Cloud: Azure
+2026-12-04T21:02:20.8923666Z ##[endgroup]
+2026-12-04T21:02:20.8925157Z ##[group]Operating System
+2026-12-04T21:02:20.8925893Z Ubuntu
+2026-12-04T21:02:20.8926459Z 26.04.1
+2026-12-04T21:02:20.8927493Z LTS
+2026-12-04T21:02:20.8928072Z ##[endgroup]
+2026-12-04T21:02:20.8928665Z ##[group]Runner Image
+2026-12-04T21:02:20.8929604Z Image: ubuntu-26.04
+2026-12-04T21:02:20.8930210Z Version: 20261129.15.1
+2026-12-04T21:02:20.8931641Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T21:02:20.8933195Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-04T21:02:20.8934256Z ##[endgroup]
+2026-12-04T21:02:20.8935527Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T21:02:20.8937876Z Contents: read
+2026-12-04T21:02:20.8938516Z Metadata: read
+2026-12-04T21:02:20.8939363Z Packages: write
+2026-12-04T21:02:20.8939992Z ##[endgroup]
+2026-12-04T21:02:20.8942266Z Secret source: Actions
+2026-12-04T21:02:20.8943394Z Cache mode: write
+2026-12-04T21:02:20.8944328Z Prepare workflow directory
+2026-12-04T21:02:20.9500580Z Prepare all required actions
+2026-12-04T21:02:20.9610424Z Complete job name: multi-architecture tag
+2026-12-04T21:02:21.0685623Z ##[group]Run echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+2026-12-04T21:02:21.0687155Z echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+2026-12-04T21:02:21.0688271Z tags=(-t "$IMAGE:sha-$GITHUB_SHA")
+2026-12-04T21:02:21.0689441Z case "$GITHUB_REF" in
+2026-12-04T21:02:21.0690358Z   refs/heads/main) tags+=(-t "$IMAGE:main") ;;
+2026-12-04T21:02:21.0691405Z   refs/tags/v*) tags+=(-t "$IMAGE:${GITHUB_REF#refs/tags/v}") ;;
+2026-12-04T21:02:21.0692661Z esac
+2026-12-04T21:02:21.0694113Z docker buildx imagetools create "${tags[@]}" "$IMAGE:sha-$GITHUB_SHA-amd64" "$IMAGE:sha-$GITHUB_SHA-arm64"
+2026-12-04T21:02:21.0696040Z docker buildx imagetools inspect "$IMAGE:sha-$GITHUB_SHA" | tee manifest.txt
+2026-12-04T21:02:21.0697292Z { echo '### Image'; echo '```'; cat manifest.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+2026-12-04T21:02:21.0698426Z docker logout ghcr.io
+2026-12-04T21:02:21.1054969Z shell: /usr/bin/bash -e {0}
+2026-12-04T21:02:21.1056083Z env:
+2026-12-04T21:02:21.1056694Z   CARGO_TERM_COLOR: always
+2026-12-04T21:02:21.1057437Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T21:02:21.1062615Z   GH_TOKEN: ***
+2026-12-04T21:02:21.1063258Z ##[endgroup]
+2026-12-04T21:02:21.7484893Z 
+2026-12-04T21:02:21.7486446Z WARNING! Your credentials are stored unencrypted in '/home/runner/.docker/config.json'.
+2026-12-04T21:02:21.7487845Z Configure a credential helper to remove this warning. See
+2026-12-04T21:02:21.7488759Z https://docs.docker.com/go/credential-store/
+2026-12-04T21:02:21.7490051Z 
+2026-12-04T21:02:21.7490420Z Login Succeeded
+2026-12-04T21:02:23.8573386Z #1 [internal] pushing ghcr.io/amalrn98/pathguard
+2026-12-04T21:02:24.0082944Z #1 0.000 copying sha256:d8386852f384138e220d9a56279562ac1f4c19d443f7457cf60a625f8ce54908 from ghcr.io/amalrn98/pathguard:sha-6b755bd33cfa9127e8f744ee425909000b4e0ded-arm64 to ghcr.io/amalrn98/pathguard
+2026-12-04T21:02:24.0086864Z #1 0.000 copying sha256:ba7618cb093b4e6b82473f99741414bad3092a3681c727efbb4464f89673d967 from ghcr.io/amalrn98/pathguard:sha-6b755bd33cfa9127e8f744ee425909000b4e0ded-amd64 to ghcr.io/amalrn98/pathguard
+2026-12-04T21:02:24.0092493Z #1 0.000 copying sha256:77afd903fb3c0089c13aa25a5c24fae07337af7c1964909c97cd59f73adf6907 from ghcr.io/amalrn98/pathguard:sha-6b755bd33cfa9127e8f744ee425909000b4e0ded-amd64 to ghcr.io/amalrn98/pathguard
+2026-12-04T21:02:25.4554452Z #1 1.598 pushing sha256:e6a81c366bb40fa51260e2a83cfa595c66277ca9fe13f6f7436905c0c7dda027 to ghcr.io/amalrn98/pathguard:sha-6b755bd33cfa9127e8f744ee425909000b4e0ded
+2026-12-04T21:02:25.9607647Z #1 2.104 pushing sha256:e6a81c366bb40fa51260e2a83cfa595c66277ca9fe13f6f7436905c0c7dda027 to ghcr.io/amalrn98/pathguard:main
+2026-12-04T21:02:26.5140466Z #1 DONE 2.7s
+2026-12-04T21:02:27.2062987Z Name:      ghcr.io/amalrn98/pathguard:sha-6b755bd33cfa9127e8f744ee425909000b4e0ded
+2026-12-04T21:02:27.2063800Z MediaType: application/vnd.oci.image.index.v1+json
+2026-12-04T21:02:27.2064358Z Digest:    sha256:e6a81c366bb40fa51260e2a83cfa595c66277ca9fe13f6f7436905c0c7dda027
+2026-12-04T21:02:27.2064925Z            
+2026-12-04T21:02:27.2065173Z Manifests: 
+2026-12-04T21:02:27.2066328Z   Name:        ghcr.io/amalrn98/pathguard:sha-6b755bd33cfa9127e8f744ee425909000b4e0ded@sha256:77afd903fb3c0089c13aa25a5c24fae07337af7c1964909c97cd59f73adf6907
+2026-12-04T21:02:27.2067503Z   MediaType:   application/vnd.oci.image.manifest.v1+json
+2026-12-04T21:02:27.2070443Z   Platform:    linux/amd64
+2026-12-04T21:02:27.2071065Z                
+2026-12-04T21:02:27.2072184Z   Name:        ghcr.io/amalrn98/pathguard:sha-6b755bd33cfa9127e8f744ee425909000b4e0ded@sha256:ba7618cb093b4e6b82473f99741414bad3092a3681c727efbb4464f89673d967
+2026-12-04T21:02:27.2073570Z   MediaType:   application/vnd.oci.image.manifest.v1+json
+2026-12-04T21:02:27.2074247Z   Platform:    unknown/unknown
+2026-12-04T21:02:27.2074704Z   Annotations: 
+2026-12-04T21:02:27.2076049Z     vnd.docker.reference.digest: sha256:77afd903fb3c0089c13aa25a5c24fae07337af7c1964909c97cd59f73adf6907
+2026-12-04T21:02:27.2077081Z     vnd.docker.reference.type:   attestation-manifest
+2026-12-04T21:02:27.2077667Z              
+2026-12-04T21:02:27.2079272Z   Name:      ghcr.io/amalrn98/pathguard:sha-6b755bd33cfa9127e8f744ee425909000b4e0ded@sha256:d8386852f384138e220d9a56279562ac1f4c19d443f7457cf60a625f8ce54908
+2026-12-04T21:02:27.2080845Z   MediaType: application/vnd.docker.distribution.manifest.v2+json
+2026-12-04T21:02:27.2081587Z   Platform:  linux/arm64
+2026-12-04T21:02:27.2312367Z Removing login credentials for ghcr.io
+2026-12-04T21:02:27.2508372Z Cleaning up orphan processes

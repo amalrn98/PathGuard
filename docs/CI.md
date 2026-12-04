@@ -18,6 +18,8 @@
 
 `.github/workflows/package.yml` tests the deployment packaging (`docs/DEPLOYMENT.md`): the systemd unit on an Ubuntu runner and the container image on amd64 and arm64 runners, with the scripts in `packaging/test/`. It runs on pull requests that touch the packaging, the source or the lock file, on pushes to `main`, on `v*` tags and on demand. On a push to `main` or a tag it pushes the tested images to `ghcr.io/amalrn98/pathguard` (owner decision, session 8). It is not a required check. Base images in the `Dockerfile` are pinned by digest; Dependabot (ecosystem `docker`) proposes updates.
 
+`.github/workflows/release.yml` builds and publishes releases (`docs/RELEASE.md`). It is dispatched by hand on `main` with the version; each target is built twice on separate runners in a digest-pinned Rust image and must come out identical. With `publish=true` it creates the tag and the GitHub release and tags the tested image. Pull requests that touch it run the build and comparison only.
+
 `.github/workflows/proverif.yml` runs the ProVerif model of the handshake (`formal/`, `docs/FORMAL.md`) on pushes to `main` and pull requests that touch `formal/` or the workflow, and on demand. It installs ProVerif 2.05 with opam (about 4 minutes) and fails if any query result differs from `formal/expected.txt`. It is not a required check.
 
 ### Supported Rust versions
