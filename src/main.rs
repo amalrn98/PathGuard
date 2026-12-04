@@ -351,7 +351,7 @@ fn cmd_send(args: &[String]) -> Result<ExitCode, String> {
         }
         let count = |k: FindingKind| r.findings.iter().filter(|f| f.kind == k).count();
         println!(
-            "RESULT status={status} attempts={} released={} delivered={} findings={} score={:.2} alerts={} quality={} canary={:?} canary_hits={} canary_fail={}",
+            "RESULT status={status} attempts={} released={} delivered={} findings={} score={:.2} alerts={} quality={} canary={:?} canary_hits={} canary_fail={} tainted={} via={}",
             r.attempts,
             r.released,
             r.delivered,
@@ -361,7 +361,9 @@ fn cmd_send(args: &[String]) -> Result<ExitCode, String> {
             r.quality_notes(),
             r.canary_status,
             count(FindingKind::CanaryTriggered),
-            count(FindingKind::CanarySourceFailure)
+            count(FindingKind::CanarySourceFailure),
+            if r.tainted_paths.is_empty() { "-".to_string() } else { r.tainted_paths.join(",") },
+            r.released_via.as_deref().unwrap_or("-")
         );
     } else {
         println!("RESULT status={status}");
@@ -377,7 +379,14 @@ fn cmd_send(args: &[String]) -> Result<ExitCode, String> {
             Ok(events) => {
                 let seen = !events.is_empty();
                 for e in events {
-                    println!("LATE unix_ms={} token={} label={} source={}", now_ms(), e.token, e.label, e.source);
+                    println!(
+                        "LATE unix_ms={} token={} label={} path={} source={}",
+                        now_ms(),
+                        e.token,
+                        e.label,
+                        e.path,
+                        e.source
+                    );
                 }
                 if seen {
                     break;

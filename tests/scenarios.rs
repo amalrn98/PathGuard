@@ -33,8 +33,8 @@ fn matrix_expectations() {
         ("rewritten-reply-ids", true, true, true),
         ("payload-only-tamper", false, false, false),
         ("duplicate-replies", true, true, true),
-        ("snooping-primary", true, true, false),
-        ("snooping-secondary", true, true, false),
+        ("snooping-primary", true, true, true),
+        ("snooping-secondary", true, true, true),
         ("passive-relay", true, true, true),
         ("shared-infrastructure", true, true, false),
     ];

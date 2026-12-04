@@ -97,6 +97,11 @@ pub struct SendReport {
     pub reasons: Vec<String>,
     /// Whether canary events could actually be observed.
     pub canary_status: CanaryStatus,
+    /// Paths that carried a canary token that was touched during this send, in the order they were found. Attempts
+    /// after the touch do not use them for the handshake, probing or release (issue #54).
+    pub tainted_paths: Vec<String>,
+    /// Path the payload was released on, when it was released.
+    pub released_via: Option<String>,
     /// Chronological audit log.
     pub audit: Vec<String>,
 }
@@ -115,6 +120,8 @@ impl SendReport {
             diversity: None,
             reasons: Vec::new(),
             canary_status: CanaryStatus::NotUsed,
+            tainted_paths: Vec::new(),
+            released_via: None,
             audit: Vec::new(),
         }
     }
@@ -155,6 +162,12 @@ impl SendReport {
             s.push_str(&format!("  min pairwise path diversity: {d:.2}\n"));
         }
         s.push_str(&format!("  canary source: {:?}\n", self.canary_status));
+        if !self.tainted_paths.is_empty() {
+            s.push_str(&format!(
+                "  tainted paths (carried touched canary tokens): {}\n",
+                self.tainted_paths.join(", ")
+            ));
+        }
         for (f, n) in summarize(&self.findings) {
             let label = if f.is_alert() { "ALERT" } else { "note " };
             if n > 1 {
@@ -264,8 +277,40 @@ pub struct LateCanaryEvent {
     pub token: String,
     /// What the token was attached to (`probe` or `bait`).
     pub label: String,
+    /// Id of the path that carried the token.
+    pub path: String,
     /// Where the touch came from, as reported by the source.
     pub source: String,
+}
+
+/// What a canary token was attached to, and the path that carried it.
+#[derive(Debug, Clone)]
+struct TokenInfo {
+    label: String,
+    path: String,
+}
+
+/// Canary state of one `send`, kept across its attempts (issue #54). A touch of any token issued in this send
+/// taints the path that carried it; later attempts leave tainted paths out.
+#[derive(Default)]
+struct SendCanaries {
+    /// Every token issued in this send.
+    tokens: HashMap<String, TokenInfo>,
+    /// Paths that carried a touched token, in the order found.
+    tainted: Vec<String>,
+}
+
+impl SendCanaries {
+    fn taint(&mut self, path: &str) -> bool {
+        if self.tainted.iter().any(|p| p == path) {
+            return false;
+        }
+        self.tainted.push(path.to_string());
+        true
+    }
+    fn is_tainted(&self, path: &str) -> bool {
+        self.tainted.iter().any(|p| p == path)
+    }
 }
 
 const REGISTRY_SESSIONS: usize = 256;
@@ -273,13 +318,13 @@ const REGISTRY_SESSIONS: usize = 256;
 #[derive(Default)]
 struct Registry {
     order: VecDeque<SessionId>,
-    tokens: HashMap<SessionId, HashMap<String, String>>,
+    tokens: HashMap<SessionId, HashMap<String, TokenInfo>>,
     reported: HashSet<String>,
     compromised: Vec<SessionId>,
 }
 
 impl Registry {
-    fn remember(&mut self, id: SessionId, tokens: HashMap<String, String>) {
+    fn remember(&mut self, id: SessionId, tokens: HashMap<String, TokenInfo>) {
         if tokens.is_empty() {
             return;
         }
@@ -377,13 +422,19 @@ impl Sender {
             if reg.reported.contains(&hit.token) {
                 continue;
             }
-            let found = reg.tokens.iter().find_map(|(sid, t)| t.get(&hit.token).map(|label| (*sid, label.clone())));
-            if let Some((session_id, label)) = found {
+            let found = reg.tokens.iter().find_map(|(sid, t)| t.get(&hit.token).map(|info| (*sid, info.clone())));
+            if let Some((session_id, info)) = found {
                 reg.reported.insert(hit.token.clone());
                 if !reg.compromised.contains(&session_id) {
                     reg.compromised.push(session_id);
                 }
-                out.push(LateCanaryEvent { session_id, token: hit.token, label, source: hit.source });
+                out.push(LateCanaryEvent {
+                    session_id,
+                    token: hit.token,
+                    label: info.label,
+                    path: info.path,
+                    source: hit.source,
+                });
             }
         }
         Ok(out)
@@ -413,16 +464,39 @@ impl Sender {
         if payload.len() > MAX_PAYLOAD {
             return Err(SendError::Policy(format!("payload exceeds the {MAX_PAYLOAD} byte protocol limit")));
         }
+        let mut ids = HashSet::new();
+        if let Some(dup) = paths.iter().map(|p| p.id()).find(|id| !ids.insert(*id)) {
+            return Err(SendError::Policy(format!("path ids must be unique ('{dup}' is used twice)")));
+        }
         let mut rep = SendReport::new(&self.policy.name);
         let mut det = Detector::new(self.policy.verification.max_rtt_zscore);
+        let mut sc = SendCanaries::default();
         let n = paths.len();
+        // Clean paths an attempt needs: the policy's verified-path minimum with multipath, otherwise one.
+        let needed = if self.policy.mechanisms.multipath { self.policy.verification.min_verified_paths } else { 1 };
         let mut reached_decision = false;
         let mut busy_attempts = 0u32;
         for attempt in 0..=self.policy.failure.max_retries {
+            // Rotate the start path per attempt; leave out every path that carried a touched canary token (#54).
+            let order: Vec<usize> =
+                (0..n).map(|k| (attempt as usize + k) % n).filter(|&i| !sc.is_tainted(paths[i].id())).collect();
+            if (order.len() as u32) < needed {
+                let reason = format!(
+                    "{} clean path(s) left after canary tokens carried on {} were touched; policy requires {needed}",
+                    order.len(),
+                    sc.tainted.iter().map(|p| format!("'{p}'")).collect::<Vec<_>>().join(", ")
+                );
+                rep.log(format!("WITHHELD, no attempt {}: {reason}", attempt + 1));
+                rep.reasons.push(reason);
+                rep.released = false;
+                reached_decision = true;
+                break;
+            }
             rep.attempts = attempt + 1;
             rep.released = false;
-            let order: Vec<usize> = (0..n).map(|k| (attempt as usize + k) % n).collect();
-            match self.attempt(payload, paths, &order, &mut det, &mut rep) {
+            let result = self.attempt(payload, paths, &order, &mut det, &mut sc, &mut rep);
+            rep.tainted_paths = sc.tainted.clone();
+            match result {
                 AttemptResult::Delivered => {
                     rep.delivered = true;
                     return Ok(rep);
@@ -563,19 +637,20 @@ impl Sender {
         session: &Session,
         probe_id: &ProbeId,
         issuer: &mut CanaryIssuer,
+        pid: &str,
     ) -> (Vec<u8>, Vec<u8>) {
         match kind {
             ProbeKind::Interception => {
                 let mut s = format!("pgprobe:{}", util::hex(&util::random::<8>()));
                 if self.policy.mechanisms.canary {
                     s.push(' ');
-                    s.push_str(&issuer.issue("probe"));
+                    s.push_str(&issuer.issue_on("probe", pid));
                 }
                 let b = s.into_bytes();
                 (b.clone(), b)
             }
             ProbeKind::Bait => {
-                let t = issuer.issue("bait");
+                let t = issuer.issue_on("bait", pid);
                 let b =
                     format!("svc-backup credentials: user=backup token={t} url={}/c/{t}", self.bait_base).into_bytes();
                 (b.clone(), b)
@@ -667,7 +742,7 @@ impl Sender {
             session.probe_seq += 1;
             let seq = session.probe_seq;
             let probe_id = util::random::<16>();
-            let (body, content) = self.build_body(kind, session, &probe_id, issuer);
+            let (body, content) = self.build_body(kind, session, &probe_id, issuer, &pid);
             let tag = crypto::mac(
                 &session.keys.probe,
                 &[b"probe", &session.id, &probe_id, &[kind as u8], &seq.to_be_bytes(), &body],
@@ -848,28 +923,48 @@ impl Sender {
         m.canary || m.active_decoys
     }
 
-    /// Ask the canary source about this session's tokens only. Returns findings and
-    /// whether the answer can be trusted.
-    fn poll_canaries(&self, issuer: &CanaryIssuer) -> (Vec<Finding>, bool) {
-        if !self.canary_enabled() {
+    /// Ask the canary source about every token issued so far in this send (this attempt's and earlier ones'),
+    /// nothing else. Each touch taints the path that carried the token. Returns the findings that bear on an attempt
+    /// using the paths in `used`, and whether the answer can be trusted. Touches of tokens carried on paths outside
+    /// `used` (earlier attempts) are recorded in the report directly.
+    fn poll_canaries(
+        &self,
+        sc: &mut SendCanaries,
+        used: &HashSet<String>,
+        n: u32,
+        rep: &mut SendReport,
+    ) -> (Vec<Finding>, bool) {
+        if !self.canary_enabled() || sc.tokens.is_empty() {
             return (Vec::new(), true);
         }
-        let mine: HashSet<String> = issuer.issued().keys().cloned().collect();
+        let mine: HashSet<String> = sc.tokens.keys().cloned().collect();
         match self.canary.poll(&mine) {
             Ok(hits) => {
-                let findings = hits
-                    .into_iter()
-                    .filter_map(|hit| {
-                        issuer.label_of(&hit.token).map(|label| {
-                            Finding::new(
-                                FindingKind::CanaryTriggered,
-                                Severity::Critical,
-                                "session",
-                                format!("{label} token {} touched by {}", hit.token, hit.source),
-                            )
-                        })
-                    })
-                    .collect();
+                let mut findings = Vec::new();
+                for hit in hits {
+                    let Some(info) = sc.tokens.get(&hit.token).cloned() else { continue };
+                    let f = Finding::new(
+                        FindingKind::CanaryTriggered,
+                        Severity::Critical,
+                        "session",
+                        format!(
+                            "{} token {} carried on path '{}' touched by {}",
+                            info.label, hit.token, info.path, hit.source
+                        ),
+                    );
+                    if sc.taint(&info.path) {
+                        rep.log(format!(
+                            "attempt {n}: path '{}' tainted (carried a touched canary token); later attempts leave it out",
+                            info.path
+                        ));
+                    }
+                    if used.contains(&info.path) {
+                        findings.push(f);
+                    } else {
+                        rep.log(format!("attempt {n}: touch of an earlier attempt's token on a path not in use: {f}"));
+                        rep.findings.push(f);
+                    }
+                }
                 (findings, true)
             }
             Err(e) => (vec![self.canary_failure(&e)], false),
@@ -893,6 +988,7 @@ impl Sender {
         paths: &mut [Box<dyn Path>],
         order: &[usize],
         det: &mut Detector,
+        sc: &mut SendCanaries,
         rep: &mut SendReport,
     ) -> AttemptResult {
         let n = rep.attempts;
@@ -940,8 +1036,9 @@ impl Sender {
         let mut findings: Vec<Finding> = Vec::new();
         let mut canary_ok = true;
         let mut register_error: Option<CanaryError> = None;
+        let targets: Vec<usize> = if self.policy.mechanisms.multipath { order.to_vec() } else { vec![primary] };
+        let used: HashSet<String> = targets.iter().map(|&i| paths[i].id().to_string()).collect();
         if !kinds.is_empty() {
-            let targets: Vec<usize> = if self.policy.mechanisms.multipath { order.to_vec() } else { vec![primary] };
             if self.canary_enabled() {
                 // Register before any bait leaves, so an external service can ignore
                 // tokens nobody asked it to watch.
@@ -952,7 +1049,7 @@ impl Sender {
                     register_error = Some(e);
                 }
             }
-            for pi in targets {
+            for &pi in &targets {
                 let (pr, fs) = self.probe_path(&mut *paths[pi], &mut session, &kinds, &mut issuer, det);
                 rep.log(format!(
                     "attempt {n}: probed '{}': {}/{} valid, {} finding(s)",
@@ -968,10 +1065,19 @@ impl Sender {
         } else {
             rep.log(format!("attempt {n}: no verification mechanisms enabled"));
         }
+        let issued: HashMap<String, TokenInfo> = issuer
+            .issued()
+            .iter()
+            .map(|(t, label)| {
+                let path = issuer.path_of(t).unwrap_or(&primary_id).to_string();
+                (t.clone(), TokenInfo { label: label.clone(), path })
+            })
+            .collect();
+        sc.tokens.extend(issued.iter().map(|(t, i)| (t.clone(), i.clone())));
         if let Ok(mut reg) = self.registry.lock() {
-            reg.remember(session.id, issuer.issued().clone());
+            reg.remember(session.id, issued);
         }
-        let (cf, polled_ok) = self.poll_canaries(&issuer);
+        let (cf, polled_ok) = self.poll_canaries(sc, &used, n, rep);
         // One outage is one finding: a failed registration is only recorded separately
         // when the later poll worked (otherwise the poll failure already says it).
         if let (Some(e), true) = (&register_error, polled_ok) {
@@ -1002,6 +1108,7 @@ impl Sender {
         }
         rep.reasons.clear();
         rep.released = true;
+        rep.released_via = Some(primary_id.clone());
         rep.log(format!("attempt {n}: policy satisfied, releasing payload via '{primary_id}'"));
 
         let seq = 1u64;
@@ -1061,10 +1168,19 @@ impl Sender {
             },
         };
         let acked = ack.is_ok();
-        let (late, _) = self.poll_canaries(&issuer);
+        let (late, _) = self.poll_canaries(sc, &used, n, rep);
+        let mut exposed = false;
         for f in late.into_iter().filter(|f| f.kind == FindingKind::CanaryTriggered) {
             rep.log(format!("attempt {n}: canary triggered after release (session may be exposed): {f}"));
             rep.findings.push(f);
+            exposed = true;
+        }
+        if exposed {
+            if let Ok(mut reg) = self.registry.lock() {
+                if !reg.compromised.contains(&session.id) {
+                    reg.compromised.push(session.id);
+                }
+            }
         }
         if acked {
             rep.log(format!("attempt {n}: payload acknowledged by authenticated receiver"));
