@@ -4,9 +4,10 @@ The big picture for anyone picking up PathGuard: where it stands, the engineerin
 deployment-ready, and every automated workflow. Updated at each milestone. For session-level detail (runs in
 flight, exact next steps) see `docs/research/HANDOFF.md`.
 
-**Checkpoint: 2026-12-04, end of session 5** (PRs up to #56). Version 0.1.0, labelled **research prototype**.
-Stage 1 progress: 4 of 7 items done (TransportSplit fix, post-quantum hybrid, DoS hardening, real-network measurements);
-#22 closed. Next: #54 (owner chose option 2: retries avoid paths that carried touched bait), then fuzzing, formal model, #25. The independent security review
+**Checkpoint: 2026-12-04, session 6** (PRs up to #63). Version 0.1.0, labelled **research prototype**.
+Stage 1 progress: 6 of 7 items done (TransportSplit fix, post-quantum hybrid, DoS hardening, real-network measurements,
+formal model, canary persistence); #54 fixed and confirmed over the WAN. Remaining in stage 1: long fuzzing (run
+47335213266 in progress, about 5.5 h per target; archive and triage pending). The independent security review
 (issue #21) is a separate, external gate and is left out of this page on purpose.
 
 ## What PathGuard is, on current evidence
@@ -19,7 +20,7 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 
 | Area | State | Evidence |
 |---|---|---|
-| Protocol core: pinned-identity handshake (hybrid, protocol version 2), HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 199 tests |
+| Protocol core: pinned-identity handshake (hybrid, protocol version 2), HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 209 tests |
 | TCP transport, `pathguard recv` / `send` | Done | `tests/tcp_transport.rs`, issue #20 closed |
 | Safety invariants under clean, 0.5% and 5% loss (no altered payload delivered, no plaintext on the wire) | Passing | `assets/tests/test-2/`, `test-3/` |
 | Active-tampering detection (tampered, forged, replayed, duplicated replies; payload tampering) | Done, measured | `assets/tests/test-2/` |
@@ -28,8 +29,9 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 | Distributed hello flood (200 sources) | Mitigated: returning senders 180/180 delivered; first contact 100% with an allow-list against strangers, 33 to 87% with copied keys or `--allow-any` (documented residual) | `assets/tests/dflood-README.md` |
 | TransportSplit diagnostic (TCP-terminating relay) | Fixed (PR #37): threshold scaled to measured jitter, 10 samples; two endpoint timing bugs fixed (2 ms polling accept, two-segment frames). Direct-link false notes 0% on wan (were 7.5 to 35%), 0 to 2.5% on lossy (were 20 to 60%); relay noted 100% on wan, 81 to 92% on lossy; costs about 2x send latency while on, so it is off by default and on in `paranoid` (owner decision 2026-12-04); a relay adding under the 5 ms floor (clean) is not noted | `assets/tests/test-5/`, `docs/research/08` |
 | Canary alert stops retries over the snooping path (#54, option 2) | Done in code (session 6): touched tokens taint their path for the rest of the send; retries avoid it; withheld when too few clean paths remain. WAN re-run 47333799602 (via relay): 48 of 48 immediately snooped sends withheld on attempt 1, 0 delivered over a tainted path | `tests/canary_taint.rs`, `docs/PROTOCOL.md` section 8, `assets/tests/wan-README.md` |
-| Canary service | Works, single instance, in memory; load limits (5 s request deadline, 8 connections per source, 8 events per token) | `docs/CANARY_SERVICE.md`, `tests/canary_load.rs` |
+| Canary service | Works, single instance; with `--state-dir` registrations and events survive restarts (checksummed journal, lock file, #25); key rotation with `--previous-key-file`; load limits (5 s request deadline, 8 connections per source, 8 events per token) | `docs/CANARY_SERVICE.md`, `tests/canary_persistence.rs`, `tests/canary_load.rs` |
 | Handshake cost after post-quantum | Measured: unauthenticated hello at most about 60 us, accepted hello about 1.5 ms (p90 about 3 ms) | `assets/tests/handshake-cost-47277848506/` |
+| Formal model of the version 2 handshake (ProVerif, symbolic) | Done: 8 scenarios, 32 queries as expected; authentication, payload secrecy and forward secrecy hold while at least one scheme of each pair holds; no flaw found | `docs/FORMAL.md`, `assets/tests/proverif-47342646320/` |
 | Hybrid identities Ed25519 + ML-DSA-65 (both signatures required; pin = hash of both keys) | Done (issue #24 step 3) | `tests/identity.rs`, NIST ACVP and Wycheproof vectors |
 | Hybrid key agreement X25519 + ML-KEM-768 (protocol version 2, default; classical hello refused) | Done (issue #24 step 2) | `tests/hybrid.rs`, NIST ACVP vectors |
 | Protocol versioning: signed version bytes, `VersionReject`, downgrade check, `min_version` on both sides | Done (issue #24 step 1) | `docs/PROTOCOL.md` 3.1, `tests/version.rs` |
@@ -63,28 +65,27 @@ Exit: all of the above merged, bench and WAN results archived, no open critical 
 
 Exit: a deployment guide someone outside the project can follow, every claim in the README backed by evidence in `assets/`.
 
-## Progress and estimate (2026-12-04, end of session 5)
+## Progress and estimate (2026-12-04, session 6)
 
 These are estimates by the agent session, not measurements; revisit them at each checkpoint.
 
-* **By item count:** 4 of 13 engineering items done (31%). Stage 1: 4 of 7. Stage 2: 0 of 6. The external review (#21)
+* **By item count:** 6 of 13 engineering items done (46%). Stage 1: 6 of 7. Stage 2: 0 of 6. The external review (#21)
   and the research track are not counted.
-* **By effort (rough):** about 40%. Two of the four finished items (post-quantum hybrid, DoS hardening) were among
-  the largest; #22 took one session.
+* **By effort (rough):** about 55%. Session 6 closed #54 (with a WAN re-run and a geographic run), the formal model and
+  #25. The formal model, the biggest unknown, found no flaw, so no protocol change is pending before the freeze.
 
 | Remaining | Size | Sessions (rough) |
 |---|---|---|
-| Canary retry fix (#54, option 2: retries avoid tainted paths) plus a re-run of the snoop cells | Small | under 1 |
-| Long fuzzing and triage | Small to medium | 1, can overlap with other work (mostly runner time) |
-| Formal model of the handshake: done (PR #61), no flaw found | | |
-| Canary persistence (#25): done (this PR) | | |
-| Stage 2 (freeze, key management, padding, packaging, release process, limits) | Mostly medium, ordinary engineering | 3 to 4 |
+| Long fuzzing: archive run 47335213266, triage and fix any crashes | Small | under 1 (runner time is already spent) |
+| Wire-format freeze with compatibility tests | Medium | about 1 |
+| Key management (generation, storage, rotation, revocation, pin updates) | Medium | about 1 |
+| Traffic-analysis options (#23) | Medium | under 1 to 1 |
+| Deployment packaging, release process, operational limits | Medium, ordinary engineering | 1 to 2 |
 
-* **Total:** about 6 to 9 sessions like session 5; 9 to 10 is a safe planning figure, 6 to 7 if the formal model finds
-  nothing.
-* **What could push it past that:** the formal model finding a handshake flaw (protocol change and re-test before the
-  freeze); real-network runs showing false alerts the bench did not (another tuning round). Not included: the external
-  review and its waiting time, and the research track.
+* **Total:** about 4 to 6 sessions like session 6; 6 is a safe planning figure.
+* **What could push it past that:** fuzzing finding a crash in the decoder or receiver (fix plus regression tests);
+  stage 2 decisions that change the protocol (padding, key revocation). Not included: the external review and its
+  waiting time, and the research track.
 
 ## Workflows
 

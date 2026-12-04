@@ -4,10 +4,41 @@ Written so a fresh session can continue without the earlier conversation. For th
 work to deployment-ready, every workflow), read `docs/DEPLOYMENT_CHECKPOINT.md`. Then read **Start here** below;
 everything after it is the detailed record. For research context, read `07-c1-outline.md` next.
 
-## Start here: state at the end of session 5 (2026-12-04)
+## Start here: state in session 6 (2026-12-04)
 
-**Session 6 progress (interim, rewritten at the end of the session).** #54 option 2 implemented on
-`fix/canary-taint-54` (see `CHANGELOG.md`); owner decided taint lasts one send. Next: PR, WAN re-run of the snoop cells.
+**Repository.** `main` at the merge of PR #63 or later is the only long-lived branch; protected (PR, `ci-success`, up to
+date). Result branches `geo-geo1` and `wan-47333799602` are archived and recorded in `assets/branch-archive.md`; the
+session's delete was refused (HTTP 403), so the owner deletes them. Fuzz branches `fuzz-47335213266-<target>` will appear
+when the fuzz run ends.
+
+**Done in session 6.**
+1. **#54 fixed (PR #57), confirmed (PR #60), issue closed.** Option 2: a touched canary token taints the path that carried
+   it for the rest of the send; retries avoid tainted paths; withheld when too few clean paths remain (owner: taint lasts
+   one send). WAN run 47333799602 (via relay): 48 of 48 immediately snooped sends withheld on attempt 1, 0 delivered over a
+   tainted path, honest canary sends 0 of 60 false alerts.
+2. **Geographic test bed (PRs #59, #62)** on Vercel Sandbox (owner-approved, Hobby plan, budget 80%, ceiling 90%, ledger
+   `assets/vercel-usage.md`): receiver and canary in iad1, senders in fra1, sin1, gru1, syd1. Run geo1 (via relay): 312
+   sends, invariants pass, honest security alerts 0 of 140, attacks withheld 100%, snooped 16 of 16 withheld, late
+   detection median 1,079 ms. Used 0.7% CPU, 0.96% memory, 1.44% transfer of the month.
+3. **Formal model (PR #61, owner chose ProVerif).** `formal/`, `docs/FORMAL.md`, workflow `proverif.yml` (runs on PRs
+   touching `formal/`). 8 scenarios, 32 queries, all as expected; no flaw found. Symbolic only. Prior art compared:
+   PQXDH, iMessage PQ3, KEMTLS.
+4. **#25 canary persistence (PR #63, owner chose single instance with an on-disk journal), issue closed.**
+   `canary-serve --state-dir`, checksummed journal synced per record, compaction, lock file, `503` on a failed
+   registration write, key rotation with `--previous-key-file`. 9 tests in `tests/canary_persistence.rs`.
+5. **Long fuzzing (PR #58)**: `fuzz.yml` takes up to 19,800 s per target and publishes `fuzz-<run>-<target>` branches.
+   Run 47335213266 started 12:32Z with 19,800 s for all five targets; expected end about 18:05Z.
+
+**Next steps.**
+1. When run 47335213266 ends: archive each `fuzz-47335213266-<target>` branch into `assets/tests/fuzz-47335213266/`
+   (`git archive FETCH_HEAD | tar -x`, compare `git ls-tree -r` blob hashes), write a README with per-target executions,
+   coverage, corpus size and crashes, record the branches in `assets/branch-archive.md`. Triage every crash: minimise,
+   add a regression test, fix, and re-run that target. Then tick "Long fuzzing" in the checkpoint; stage 1 is then done
+   and the owner decides the label change.
+2. Stage 2, in the checkpoint's order. Strategic questions for the owner before starting: wire-format freeze scope
+   (what is frozen, how versions coexist) and key-management model (revocation and pin updates).
+
+## Session 5 start-here (kept for the record)
 
 **Repository.** `main` (at the merge of PR #56 or later) is the only long-lived branch; protected (PR, `ci-success`, up
 to date). Result branches still on the remote, already archived and recorded in `assets/branch-archive.md` (safe to
@@ -408,8 +439,15 @@ Next research steps after session 2:
 
 ## Practical notes for the next session
 
+- (Session 6) The container cannot download workflow artifacts (blob storage blocked) or install ProVerif (opam and
+  inria blocked); print results to the job log and read them with `gh api .../actions/jobs/<id>/logs`, or publish a
+  result branch. Foreground `sleep` is blocked; wait with background until-loops.
+- (Session 6) Merge with `gh api -X PUT repos/amalrn98/PathGuard/pulls/<n>/merge -f merge_method=merge`. Branch deletes
+  by the session are refused (403); PR branches are deleted by GitHub on merge.
+- (Session 6) Vercel Sandbox: team `team_VQ0YOfHQsnfktZq5dQNJrWEN`, project `prj_5gXo6mLLxFm9mVs2gq2t7VOcA8rD`;
+  stop every sandbox after a run and log usage in `assets/vercel-usage.md`. Runbook in `docs/GEO.md`.
 - Clone with push access through the session's repo tool (`add_repo` with push access), shallow clone, then fetch the branches you need.
-- Build: `cargo build --release --locked`; tests: `cargo test --release --locked` (187 pass); lint: `cargo clippy --all-targets --locked -- -D warnings`;
+- Build: `cargo build --release --locked`; tests: `cargo test --release --locked` (209 pass); lint: `cargo clippy --all-targets --locked -- -D warnings`;
   `bash scripts/check-pinned-actions.sh` must pass (all actions pinned to SHAs). MSRV 1.97 is tested in `ci.yml` (raised from 1.88 for libcrux, 2026-12-04); benches pin 1.97.0.
 - The sandbox has no `ip`, `tc` or Docker: namespace experiments only run in GitHub Actions (`sudo` in the workflow).
 - All bench and research workflows are `workflow_dispatch` only (PR #38): start them on the working branch with

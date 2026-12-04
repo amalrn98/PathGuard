@@ -4,6 +4,12 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Documentation (2026-12-04, session 6 wrap-up)
+
+- Checkpoint header and progress estimate updated (stage 1: 6 of 7; about 55% by effort; 4 to 6 sessions left),
+  README limitations updated (wide-area runs via relay, canary state directory, formal model), handoff "Start here"
+  rewritten for session 6.
+
 ### Canary service restarts (2026-12-04, session 6, issue #25)
 
 - `canary-serve --state-dir DIR`: registrations and stored events go to an append-only journal (`canary.journal`,
