@@ -4,10 +4,11 @@ The big picture for anyone picking up PathGuard: where it stands, the engineerin
 deployment-ready, and every automated workflow. Updated at each milestone. For session-level detail (runs in
 flight, exact next steps) see `docs/research/HANDOFF.md`.
 
-**Checkpoint: 2026-12-04, session 6** (PRs up to #65). Version 0.1.0, labelled **research prototype**.
+**Checkpoint: 2026-12-04, end of session 6** (PRs up to #66). Version 0.1.0, labelled **alpha** (owner, 2026-12-04).
 Stage 1 progress: 7 of 7 items done (TransportSplit fix, post-quantum hybrid, DoS hardening, real-network measurements,
-long fuzzing, formal model, canary persistence); #54 fixed and confirmed over the WAN. Stage 1's engineering items are
-complete; the owner decides the label change. The independent security review
+long fuzzing, formal model, canary persistence); #54 fixed and confirmed over the WAN. Stage 1 is complete and the
+label moved to alpha. Issues #24 and #26 were audited against their acceptance criteria and closed. Next: stage 2, which
+starts with the owner's decisions listed under "Open questions for stage 2". The independent security review
 (issue #21) is a separate, external gate and is left out of this page on purpose.
 
 ## What PathGuard is, on current evidence
@@ -53,8 +54,9 @@ Each item closes when its PR merges with evidence in `assets/`. Order matters wh
 - [x] **Canary service (#25).** Done 2026-12-04: `canary-serve --state-dir` keeps registrations and events in a checksummed, synced, compacted journal and restores them on start; one process per directory (lock); key rotation with `--previous-key-file`. Single instance by design (owner decision). Tests: `tests/canary_persistence.rs`; operations in `docs/CANARY_SERVICE.md`.
 
 Exit: all of the above merged, bench and WAN results archived, no open critical findings. The owner decides the label change.
+**Met 2026-12-04; label moved to alpha.**
 
-### Stage 2: deployment-ready
+### Stage 2: deployment-ready (exit: beta)
 
 - [ ] **Wire-format freeze** with versioning, after post-quantum. Compatibility tests between versions.
 - [ ] **Key management.** Identity generation, storage, rotation, revocation and pin updates, documented and tested.
@@ -64,6 +66,25 @@ Exit: all of the above merged, bench and WAN results archived, no open critical 
 - [ ] **Operational limits documented.** Resource ceilings, supported platforms, what the deployment must provide (firewalling, rate limiting upstream).
 
 Exit: a deployment guide someone outside the project can follow, every claim in the README backed by evidence in `assets/`.
+The owner then moves the label to beta.
+
+### After stage 2: stable
+
+Final checks, then stable. The independent review (#21) is the working gate (to confirm with the owner). Whether and how
+to publish a release or package is discussed at the end, not before.
+
+### Open questions for stage 2 (ask the owner at the start of session 7)
+
+1. Order of stage 2 items. #23 (traffic analysis) can change the wire format, so it is decided before the freeze.
+2. Traffic analysis (#23): document only; opt-in size padding; padding plus timing jitter or cover traffic; whether the
+   plaintext probe marker stays.
+3. Wire-format freeze: what is frozen (handshake only, or every message); extension room (reserved fields or TLV
+   extensions); how many protocol versions a receiver accepts at once.
+4. Key management: identity storage at rest; how senders learn a rotated receiver key; revocation; allow-list reload.
+5. Packaging and operations: service form (systemd unit, container, both); metrics; supported platforms.
+6. Scope checks: UDP or QUIC transports (not in stage 1 or 2); where the independent review (#21) sits.
+
+The session 7 prompt in `docs/research/HANDOFF.md` lists the options for each question.
 
 ## Progress and estimate (2026-12-04, session 6)
 
@@ -132,7 +153,8 @@ bench run on the same branch cancels the first (an `only_split` run has its own 
 - Post-quantum crates: `libcrux-ml-kem` for ML-KEM-768, RustCrypto `ml-dsa` for ML-DSA-65, pinned exactly; minimum Rust
   version raised to 1.97 (2026-12-04; evidence in `docs/PQ_PLAN.md`).
 - Claims stay as narrow as the evidence; no novelty claims without a documented prior-art comparison.
-- The maturity label changes only by the owner's decision.
+- The maturity label changes only by the owner's decision. Levels (2026-12-04): alpha after stage 1 (now), beta after
+  stage 2, stable after final checks; release or package publication discussed at the end.
 - #54 (2026-12-04): a canary alert taints the paths that carried the touched bait; retries avoid them, and the send is
   withheld when too few clean paths remain (option 2).
 - #54 follow-up (2026-12-04, session 6): taint lasts one send. A touch after release marks the session compromised and

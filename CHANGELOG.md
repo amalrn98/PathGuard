@@ -4,6 +4,18 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Alpha label, issue audit and session 7 handoff (2026-12-04, end of session 6)
+
+- Status label moved from research prototype to **alpha** (owner decision). Maturity levels redefined to follow the
+  deployment checkpoint: alpha after stage 1, beta after stage 2, stable after final checks; release or package
+  publication decided at the end. README badge and status table, `docs/ROADMAP.md`, `SECURITY.md`, crate docs and CLI
+  help updated. UDP or QUIC transports and the place of the independent review (#21) are recorded as open questions.
+- Issues #24 (post-quantum) and #26 (DoS) audited against their acceptance criteria and closed. Fixes found by the audit:
+  `docs/PQ_PLAN.md` status brought up to date and now states the hybrid handshake is supported and mandatory;
+  `docs/THREAT_MODEL.md` no longer cites the old global cap of 256 and records the stateless-cookie decision.
+- Checkpoint gains "Open questions for stage 2"; the handoff's "Start here" is rewritten for session 7, with a prompt
+  to paste into the next session and the options for each stage 2 question.
+
 ### Long fuzzing (2026-12-04, session 6)
 
 - Fuzz run 47335213266 archived in `assets/tests/fuzz-47335213266/` (blob-hash checked): all five targets ran 5.5 h

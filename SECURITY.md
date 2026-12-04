@@ -1,6 +1,6 @@
 # Security policy
 
-PathGuard is an **unaudited research prototype**. It is not suitable for protecting real secrets. That said, flaws in its protocol design or code are exactly what this project wants to find.
+PathGuard is **unaudited alpha software**. It is not suitable for protecting real secrets. That said, flaws in its protocol design or code are exactly what this project wants to find.
 
 ## Reporting a vulnerability
 

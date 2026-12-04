@@ -16,7 +16,7 @@ use std::process::ExitCode;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
-const HELP: &str = "pathguard: decoy-assisted authenticated transmission (research prototype)
+const HELP: &str = "pathguard: decoy-assisted authenticated transmission (alpha)
 
 USAGE:
     pathguard <COMMAND> [OPTIONS]
@@ -53,7 +53,7 @@ COMMANDS:
     version                                       Print the version
     help                                          Print this help
 
-This is an unaudited research prototype. Do not use it to protect real secrets.
+This is unaudited alpha software. Do not use it to protect real secrets.
 ";
 
 fn load_policy(spec: &str) -> Result<Policy, String> {

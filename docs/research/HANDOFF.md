@@ -4,7 +4,137 @@ Written so a fresh session can continue without the earlier conversation. For th
 work to deployment-ready, every workflow), read `docs/DEPLOYMENT_CHECKPOINT.md`. Then read **Start here** below;
 everything after it is the detailed record. For research context, read `07-c1-outline.md` next.
 
-## Start here: state in session 6 (2026-12-04)
+## Start here: end of session 6, for session 7 (2026-12-04)
+
+**Repository.** `main` (PR #66 or later) is the only branch; protected (PR, `ci-success`, up to date). No result
+branches remain. Open issues: #21 (independent review, external gate) and #23 (traffic analysis, stage 2).
+Label: **alpha**. Tests: 209, all passing.
+
+**Done in session 6.**
+1. **#54 fixed (PR #57), confirmed (PR #60), issue closed.** Option 2: a touched canary token taints the path that carried
+   it for the rest of the send; retries avoid tainted paths; withheld when too few clean paths remain (owner: taint lasts
+   one send). WAN run 47333799602 (via relay): 48 of 48 immediately snooped sends withheld on attempt 1, 0 delivered over a
+   tainted path, honest canary sends 0 of 60 false alerts.
+2. **Geographic test bed (PRs #59, #62)** on Vercel Sandbox (owner-approved, Hobby plan, budget 80%, ceiling 90%, ledger
+   `assets/vercel-usage.md`): receiver and canary in iad1, senders in fra1, sin1, gru1, syd1. Run geo1 (via relay): 312
+   sends, invariants pass, honest security alerts 0 of 140, attacks withheld 100%, snooped 16 of 16 withheld, late
+   detection median 1,079 ms. Used 0.7% CPU, 0.96% memory, 1.44% transfer of the month.
+3. **Formal model (PR #61, owner chose ProVerif).** `formal/`, `docs/FORMAL.md`, workflow `proverif.yml` (runs on PRs
+   touching `formal/`). 8 scenarios, 32 queries, all as expected; no flaw found. Symbolic only. Prior art compared:
+   PQXDH, iMessage PQ3, KEMTLS.
+4. **#25 canary persistence (PR #63, owner chose single instance with an on-disk journal), issue closed.**
+   `canary-serve --state-dir`, checksummed journal synced per record, compaction, lock file, `503` on a failed
+   registration write, key rotation with `--previous-key-file`. 9 tests in `tests/canary_persistence.rs`.
+5. **Long fuzzing (PRs #58, #65).** `fuzz.yml` takes up to 19,800 s per target and publishes `fuzz-<run>-<target>`
+   branches. Run 47335213266: all five targets 5.5 h each, 4.1 million to 4.1 billion executions, no crashes, leaks,
+   timeouts or OOMs (`assets/tests/fuzz-47335213266/`). Stage 1 is 7 of 7.
+
+6. **Label moved to alpha (owner, 2026-12-04).** Levels: alpha after stage 1 (now), beta after stage 2, stable after
+   final checks; release or package publication discussed at the end. README, ROADMAP, SECURITY.md, crate docs and CLI
+   help updated (PR #66). The old README criteria put UDP or QUIC under alpha and the review under beta; both are now
+   listed as open scope questions.
+7. **#24 and #26 audited and closed (PR #66).** Every acceptance criterion checked against code, tests and docs.
+   Stale lines fixed: `docs/PQ_PLAN.md` status (now states the hybrid is supported and mandatory), `docs/THREAT_MODEL.md`
+   (global cap 2048, not 256; the stateless-cookie decision written down where it belongs).
+
+**Next steps.**
+1. Session 7 starts by asking the owner the stage 2 questions below (with `AskUserQuestion`, at most 4 questions per
+   call, 4 options each; the owner can always answer "Other"). Record every answer under "Standing decisions" in
+   `docs/DEPLOYMENT_CHECKPOINT.md` before starting work.
+2. Then stage 2 in the order the owner picks. Each item: plan, PR, evidence in `assets/`, docs, checkpoint estimate.
+
+### Session 7 prompt (the owner pastes this into a fresh session)
+
+```text
+PathGuard session 7. Repository amalrn98/PathGuard. Follow CLAUDE.md. Read, in order:
+docs/DEPLOYMENT_CHECKPOINT.md (whole file), docs/research/HANDOFF.md from "Start here" to the next "##" heading and
+"Practical notes for the next session", then the open issues #21 and #23 with their comments.
+
+State: alpha since 2026-12-04. Stage 1 is complete (7 of 7). Stage 2 (exit: beta) has six items: wire-format freeze,
+key management, traffic-analysis options (#23), deployment packaging, release process, operational limits.
+
+Before any code, ask me the stage 2 questions listed in the handoff section "Stage 2 questions and options", using
+AskUserQuestion (batches of up to 4). Put your recommended option first in each question and say why in one line.
+Record my answers under "Standing decisions" in docs/DEPLOYMENT_CHECKPOINT.md in your first PR. Do not ask about
+publishing releases or packages; that is decided at the end of stage 2.
+
+Working agreement, unchanged: you decide implementation details; I decide strategy. Zero cost, ask before any signup.
+Short branch off freshly fetched origin/main per change, PR opened as ready, CI must pass. Before merging, post the PR
+number and link, what changed, every check and its result, workflow runs and their status, anything left open; then
+merge. Branch hygiene after each merge (archive, record in assets/branch-archive.md, delete; if refused, give me the
+one-line delete command). Evidence in assets/ with a README, blob-hash checked, negative and void runs kept. Label
+every result by test bed. No novelty claims without a prior-art comparison; use Firecrawl alongside native search.
+Keep the checkpoint (with the progress estimate), the handoff and CHANGELOG current, and rewrite the handoff's
+"Start here" and the next session's prompt at the end of the session.
+```
+
+### Stage 2 questions and options
+
+Recommendations are the session 6 agent's; the owner decides.
+
+1. **Order of stage 2 work.**
+   * A (recommended): #23 decision, then wire-format freeze, key management, operational limits, packaging, release
+     process. #23 may add a padding field, so it must be settled before the freeze.
+   * B: freeze the format now; if #23 needs wire changes later, they become protocol version 3.
+   * C: packaging and operations first (usable sooner), protocol work after.
+2. **Traffic analysis (#23).**
+   * A: document the residual only; no wire change. Cheapest; observers still see sizes, timing and probe shape.
+   * B (recommended): opt-in length padding to fixed buckets (for example 256 B, 1 KiB, 4 KiB, 16 KiB, then the maximum),
+     padding inside the encryption; a padding field reserved in the frozen format. Costs bandwidth only.
+   * C: B plus timing options (send jitter, a constant-rate mode). Adds latency and test work.
+   * D: B or C, and also make probes look like payload (drop the plaintext `pgprobe:` marker). Changes the decoy design
+     that the WAN results measured, so those measurements would need re-running.
+3. **Wire-format freeze: scope.**
+   * A: freeze every version 2 message exactly as it is; any change becomes version 3.
+   * B (recommended): first add a small extension mechanism (optional, signed, length-prefixed fields) and the padding
+     field from question 2, then freeze every message. Byte-exact golden vectors and compatibility tests either way.
+   * C: freeze only the handshake (hello, ack); data and probe messages may change until beta.
+4. **Wire-format freeze: versions at once.**
+   * A: one version at a time (today: version 2 only).
+   * B (recommended): a receiver accepts the current and the previous version during a deprecation window set by
+     `min_version`; the downgrade check stays.
+   * C: the operator configures any set of versions.
+5. **Identity storage at rest.**
+   * A: plain hex seed file, mode 0600 (today), with hardening documented.
+   * B (recommended): optional passphrase-encrypted identity file (Argon2id key derivation, ChaCha20-Poly1305); the plain
+     file stays available for automation.
+   * C: B plus OS keystore or hardware key hooks (more platform work).
+6. **Receiver key rotation: how senders learn the new key.**
+   * A: manual re-pin out of band (today), with a documented overlap procedure.
+   * B: a rotation statement signed by the old key; senders follow it automatically. Risk: whoever steals the old key
+     can rotate senders to their own key.
+   * C (recommended): pin sets. Senders pin a primary and a backup key (backup kept offline); switching to the backup
+     needs no new distribution. Similar to SSH host key lists and backup pins.
+   * D: B and C together.
+7. **Revocation.**
+   * A: local only (today): receivers drop senders; after a receiver compromise, senders re-pin by hand. Documented.
+   * B (recommended): a signed revocation statement for a receiver key, handed to senders as a file; senders refuse a
+     revoked pin. No online service.
+   * C: an online revocation or status service. Needs hosting and becomes an availability dependency.
+8. **Allow-list management.**
+   * A: CLI flags only, restart to change (today).
+   * B (recommended): an allow-list file reloaded on SIGHUP; removals close live sessions, as `revoke_sender` does.
+   * C: B plus a local admin socket.
+9. **Service form.**
+   * A: systemd unit and config file.
+   * B: container image (GitHub Container Registry, free for this public repository).
+   * C (recommended): both.
+10. **Observability.**
+    * A: JSON logs only.
+    * B (recommended): JSON logs and a Prometheus text metrics endpoint (counters already exist in `Receiver::stats`).
+    * C: B plus OpenTelemetry export.
+11. **Supported platforms.**
+    * A: Linux x86_64 only.
+    * B (recommended): Linux x86_64 and aarch64 (both testable free on GitHub Actions).
+    * C: B plus macOS. D: C plus Windows.
+12. **Scope checks.**
+    * UDP or QUIC transports: A (recommended) not planned, TCP only and documented; B after beta; C before beta (reopens
+      stateless cookies and the freeze).
+    * Independent review (#21): A (recommended) gate to stable; B gate to beta; C not planned, with the unaudited label
+      kept.
+
+## Session 6 start-here (kept for the record)
+
 
 **Repository.** `main` at the merge of PR #65 or later is the only long-lived branch; protected (PR, `ci-success`, up to
 date). The five `fuzz-47335213266-<target>` result branches are archived (blob-hash checked) and recorded in

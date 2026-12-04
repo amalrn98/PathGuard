@@ -8,7 +8,7 @@
 //! the security guarantees. Decoys, canaries and multi-path checks add
 //! detection signals on top of them. They are not a substitute.
 //!
-//! **Status: research prototype. Not audited. Do not use to protect real secrets.**
+//! **Status: alpha. Not audited. Do not use to protect real secrets.**
 //! See "Status and maturity" in the README for what that means and what would change it.
 //!
 //! ```
