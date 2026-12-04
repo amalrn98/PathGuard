@@ -1,0 +1,36 @@
+policy=paranoid attempts=3 released=false delivered=false score=400.00
+  path A          probes 0/4 verified=false excluded=false mean_rtt=0.0ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=683.3ms connect=172.6ms gap=555.5ms gap_n=10 spread=61.5ms split_threshold=97.5ms
+  canary source: Checked
+  ALERT (x12) [Critical] ReplyAuthFailure on A: reply MAC invalid: responder lacks the session keys or the reply was altered
+  note  (x3) [Low] TransportSplit on B: TCP handshake answered in 173.7 ms but replies take 590.3 ms longer (threshold 63.3 ms from 10 samples, gap spread 39.9 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  withheld because: critical finding (x4): [Critical] ReplyAuthFailure on A: reply MAC invalid: responder lacks the session keys or the reply was altered
+  withheld because: primary path 'A' failed verification
+  withheld because: 1 verified path(s), policy requires 2
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 0/4 valid, 4 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: WITHHELD: critical finding (x4): [Critical] ReplyAuthFailure on A: reply MAC invalid: responder lacks the session keys or the reply was altered
+     6. attempt 1: WITHHELD: primary path 'A' failed verification
+     7. attempt 1: WITHHELD: 1 verified path(s), policy requires 2
+     8. attempt 1: session closed, keys discarded
+     9. attempt 2: handshake via 'B'
+    10. attempt 2: receiver authenticated, fresh session keys derived (protocol version 2)
+    11. attempt 2: probed 'B': 4/4 valid, 1 finding(s)
+    12. attempt 2: probed 'A': 0/4 valid, 4 finding(s)
+    13. attempt 2: WITHHELD: 1 verified path(s), policy requires 2
+    14. attempt 2: session closed, keys discarded
+    15. attempt 3: handshake via 'A'
+    16. attempt 3: receiver authenticated, fresh session keys derived (protocol version 2)
+    17. attempt 3: probed 'A': 0/4 valid, 4 finding(s)
+    18. attempt 3: probed 'B': 4/4 valid, 1 finding(s)
+    19. attempt 3: WITHHELD: critical finding (x4): [Critical] ReplyAuthFailure on A: reply MAC invalid: responder lacks the session keys or the reply was altered
+    20. attempt 3: WITHHELD: primary path 'A' failed verification
+    21. attempt 3: WITHHELD: 1 verified path(s), policy requires 2
+    22. attempt 3: session closed, keys discarded
+
+PATHSTAT path=A ok=0 sent=4 n=0 connect=- gap=- spread=- threshold=- split=0 gaps= connects=
+PATHSTAT path=B ok=4 sent=4 n=10 connect=172.635 gap=555.453 spread=61.478 threshold=97.461 split=1 gaps=472.891;378.805;581.477;611.730;533.405;553.743;481.243;557.162;593.484;600.353 connects=173.217;171.589;171.511;172.016;184.310;172.054;174.171;171.969;183.858;186.058
+RESULT status=withheld attempts=3 released=false delivered=false findings=15 score=400.00 alerts=12 quality=3 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=-

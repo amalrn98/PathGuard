@@ -1,0 +1,9 @@
+role=sender label=sin1 date_utc=2026-12-04T12:52:02Z testbed=vercel-sandbox
+Linux b4dbd80b-836 6.18.56 #1 SMP Tue Dec  1 22:54:44 UTC 2026 x86_64 GNU/Linux
+pathguard 0.1.0
+binary_sha256=9aa00ade2dd73591c51497fef957be54174e79e9d475b0be4d469a45e11c3f60 commit_short=73f5fc4
+  "city": "Singapore",
+  "region": "Singapore",
+  "country": "SG",
+  "org": "AS16509 Amazon.com, Inc.",
+sender start 2026-12-04T12:53:30Z recv=kdnef-34-237-0-147.run.pinggy-free.link:40387 canary=sidym-32-198-2-196.run.pinggy-free.link:40479

@@ -1,0 +1,6 @@
+1796388948 relay listening=127.0.0.1:9101 upstream=kdnef-34-237-0-147.run.pinggy-free.link:40387 mode=tamper-payload (TEST TOOL)
+1796388953 relay-stats requests=12 forwarded=12 altered=0
+1796388958 relay-stats requests=22 forwarded=22 altered=0
+1796388963 relay-stats requests=22 forwarded=22 altered=0
+1796388964 relay-event action=tamper kind=Payload
+1796388964 relay-event action=tamper kind=Payload

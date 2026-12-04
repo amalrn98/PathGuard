@@ -1,0 +1,5 @@
+1796388937 relay listening=127.0.0.1:9101 upstream=kdnef-34-237-0-147.run.pinggy-free.link:40387 mode=transparent (TEST TOOL)
+1796388942 relay-stats requests=12 forwarded=10 altered=0
+1796388947 relay-stats requests=22 forwarded=22 altered=0
+1796388952 relay-stats requests=22 forwarded=22 altered=0
+1796388957 relay-stats requests=25 forwarded=25 altered=0

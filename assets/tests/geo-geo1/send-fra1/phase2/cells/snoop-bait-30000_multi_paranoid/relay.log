@@ -1,0 +1,22 @@
+1796389365 relay listening=127.0.0.1:9101 upstream=kdnef-34-237-0-147.run.pinggy-free.link:40387 mode=snoop-bait:30000 (TEST TOOL)
+1796389370 relay-stats requests=16 forwarded=16 altered=0
+1796389375 relay-stats requests=22 forwarded=22 altered=0
+1796389380 relay-stats requests=22 forwarded=22 altered=0
+1796389385 relay-stats requests=26 forwarded=26 altered=0
+1796389390 relay-stats requests=26 forwarded=26 altered=0
+1796389395 relay-stats requests=26 forwarded=26 altered=0
+1796389397 relay-event action=touch token=pg-canary-96ddb63720099ec15a5f3b43 unix_ms=1796389396821 status=200
+1796389397 relay-event action=touch token=pg-canary-424aea3a8d5101da85ce952d unix_ms=1796389396890 status=200
+1796389399 relay-event action=touch token=pg-canary-9b06b9c931e4e3a7e82fa02e unix_ms=1796389398669 status=200
+1796389399 relay-event action=touch token=pg-canary-65e3362c3b2f74dee651327c unix_ms=1796389398670 status=200
+1796389400 relay-stats requests=32 forwarded=32 altered=0
+1796389401 relay-event action=touch token=pg-canary-ce7ed32f0218a0a5ec35b5d4 unix_ms=1796389400752 status=200
+1796389401 relay-event action=touch token=pg-canary-d9c3157df6161bb1ecf5bdc0 unix_ms=1796389400751 status=200
+1796389405 relay-stats requests=46 forwarded=45 altered=0
+1796389410 relay-stats requests=48 forwarded=48 altered=0
+1796389415 relay-stats requests=52 forwarded=52 altered=0
+1796389420 relay-stats requests=52 forwarded=52 altered=0
+1796389425 relay-stats requests=52 forwarded=52 altered=0
+1796389430 relay-stats requests=52 forwarded=52 altered=0
+1796389430 relay-event action=touch token=pg-canary-28a8af822592e92fe6c031f2 unix_ms=1796389429918 status=200
+1796389430 relay-event action=touch token=pg-canary-ed38038cf22b4ed169a1788e unix_ms=1796389429918 status=200

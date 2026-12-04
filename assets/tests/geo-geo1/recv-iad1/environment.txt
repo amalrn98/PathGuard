@@ -1,0 +1,9 @@
+role=receiver label=iad1 date_utc=2026-12-04T12:51:38Z testbed=vercel-sandbox
+Linux 8b33e3c2-e3b 6.18.56 #1 SMP Tue Dec  1 22:54:44 UTC 2026 x86_64 GNU/Linux
+pathguard 0.1.0
+binary_sha256=9aa00ade2dd73591c51497fef957be54174e79e9d475b0be4d469a45e11c3f60 commit_short=73f5fc4
+  "city": "Ashburn",
+  "region": "Virginia",
+  "country": "US",
+  "org": "AS14618 Amazon.com, Inc.",
+kind=pinggy addr=kdnef-34-237-0-147.run.pinggy-free.link:40387 pub=5a339bf740e0ea326cbf71019b222ba333bd1a0e3a72d860bade0038700033ec

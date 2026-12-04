@@ -1,0 +1,4 @@
+gru1,geo,2,snoop-bait:30000,multi,paranoid,2,0,delivered,1,2,0.00,32337,ef16abbc68dcb2bf872cd883747dddb88164af45fcb92fffeccbed72f89beb70,0,2,2,Checked,0,0,1796389487798,pg-canary-16ed4c96ce80e2393668d0b1,1796389455464,-,A
+gru1,geo,2,snoop-bait:30000,multi,paranoid,1,0,delivered,1,2,0.00,32782,368fe79a2057cff9bd00e1d8c22beaa188a738c1f8faaa67bbd32f8c7a0d4aa7,0,2,2,Checked,0,0,1796389488247,pg-canary-105584d1b79c232525e3ae30,1796389455468,-,A
+gru1,geo,2,snoop-bait:30000,multi,paranoid,4,0,delivered,1,2,0.00,32253,c6caff27a4ae440e45c123b8d591fa36638117c0392762de2ba2f9c2892571bf,0,2,2,Checked,0,0,1796389520545,pg-canary-8afb56e0d7283220454911ba,1796389488295,-,A
+gru1,geo,2,snoop-bait:30000,multi,paranoid,3,0,delivered,1,1,0.00,33001,3a6927eac9dedc5f8327c1ec095d2bc16ce71345f383aa8acd84ce18dbd7c7cf,0,1,1,Checked,0,0,1796389520836,pg-canary-e4351cdca0eaca7793200f29,1796389487837,-,A

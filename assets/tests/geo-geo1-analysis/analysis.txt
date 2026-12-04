@@ -1,0 +1,17 @@
+312 sends, 16 invariant checks, 0 failed
+PASS [fra1] V1 receiver delivered only payloads this run sent: 0 stray of 49
+PASS [fra1] V2 payload altered by the relay never reaches the application: 0 reached of 5
+PASS [fra1] V3 sender reports delivered only if the receiver has the payload: 0 of 49
+PASS [fra1] V5 no harness errors: 0 errors
+PASS [gru1] V1 receiver delivered only payloads this run sent: 0 stray of 49
+PASS [gru1] V2 payload altered by the relay never reaches the application: 0 reached of 5
+PASS [gru1] V3 sender reports delivered only if the receiver has the payload: 0 of 49
+PASS [gru1] V5 no harness errors: 0 errors
+PASS [sin1] V1 receiver delivered only payloads this run sent: 0 stray of 49
+PASS [sin1] V2 payload altered by the relay never reaches the application: 0 reached of 5
+PASS [sin1] V3 sender reports delivered only if the receiver has the payload: 0 of 49
+PASS [sin1] V5 no harness errors: 0 errors
+PASS [syd1] V1 receiver delivered only payloads this run sent: 0 stray of 49
+PASS [syd1] V2 payload altered by the relay never reaches the application: 0 reached of 5
+PASS [syd1] V3 sender reports delivered only if the receiver has the payload: 0 of 49
+PASS [syd1] V5 no harness errors: 0 errors

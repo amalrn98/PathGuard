@@ -1,0 +1,35 @@
+1796389240 relay listening=127.0.0.1:9101 upstream=kdnef-34-237-0-147.run.pinggy-free.link:40387 mode=duplicate-reply (TEST TOOL)
+1796389243 relay-event action=duplicate kind=ProbeReply
+1796389243 relay-event action=duplicate kind=ProbeReply
+1796389244 relay-event action=duplicate kind=ProbeReply
+1796389244 relay-event action=duplicate kind=ProbeReply
+1796389245 relay-event action=duplicate kind=ProbeReply
+1796389245 relay-event action=duplicate kind=ProbeReply
+1796389245 relay-stats requests=8 forwarded=8 altered=6
+1796389250 relay-event action=duplicate kind=ProbeReply
+1796389250 relay-event action=duplicate kind=ProbeReply
+1796389250 relay-stats requests=16 forwarded=16 altered=8
+1796389251 relay-event action=duplicate kind=ProbeReply
+1796389251 relay-event action=duplicate kind=ProbeReply
+1796389252 relay-event action=duplicate kind=ProbeReply
+1796389252 relay-event action=duplicate kind=ProbeReply
+1796389255 relay-stats requests=22 forwarded=22 altered=12
+1796389256 relay-event action=duplicate kind=ProbeReply
+1796389256 relay-event action=duplicate kind=ProbeReply
+1796389258 relay-event action=duplicate kind=ProbeReply
+1796389258 relay-event action=duplicate kind=ProbeReply
+1796389259 relay-event action=duplicate kind=ProbeReply
+1796389259 relay-event action=duplicate kind=ProbeReply
+1796389260 relay-stats requests=30 forwarded=30 altered=18
+1796389263 relay-event action=duplicate kind=ProbeReply
+1796389263 relay-event action=duplicate kind=ProbeReply
+1796389264 relay-event action=duplicate kind=ProbeReply
+1796389265 relay-stats requests=35 forwarded=35 altered=21
+1796389268 relay-event action=duplicate kind=ProbeReply
+1796389268 relay-event action=duplicate kind=ProbeReply
+1796389269 relay-event action=duplicate kind=ProbeReply
+1796389270 relay-stats requests=40 forwarded=40 altered=24
+1796389272 relay-event action=duplicate kind=ProbeReply
+1796389273 relay-event action=duplicate kind=ProbeReply
+1796389274 relay-event action=duplicate kind=ProbeReply
+1796389275 relay-stats requests=45 forwarded=45 altered=27
