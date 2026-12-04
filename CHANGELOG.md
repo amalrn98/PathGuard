@@ -4,6 +4,12 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Formal model (2026-12-04, session 6)
+
+- ProVerif model of the version 2 handshake (`formal/`, `docs/FORMAL.md`, workflow `proverif.yml`): eight scenarios
+  covering each primitive broken alone, both signature schemes or both key agreements broken (sanity checks that must
+  find attacks), and forward secrecy. All 32 query results as expected (run 47342646320). No protocol change.
+
 ### Test bed (2026-12-04, session 6)
 
 - Geographic test bed on Vercel Sandbox (`docs/GEO.md`): `testbed-bin.yml` publishes a checked binary,

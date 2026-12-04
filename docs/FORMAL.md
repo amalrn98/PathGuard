@@ -46,7 +46,23 @@ change that makes a sanity scenario stop finding its attack is caught too.
 
 ## Results
 
-RESULTS_PLACEHOLDER
+Run 47342646320 (ProVerif 2.05, GitHub-hosted runner, 2026-12-04; `assets/tests/proverif-47342646320/`): all 32
+query results match `formal/expected.txt`. Each scenario takes 0 to 4 s.
+
+| Scenario | 1 secrecy | 2 receiver agreement | 3 sender injective agreement | 4 payload authenticity |
+|---|---|---|---|---|
+| s0 nothing broken | proved | proved | proved | proved |
+| s1 Ed25519 broken | proved | proved | proved | proved |
+| s2 ML-DSA-65 broken | proved | proved | proved | proved |
+| s3 both signatures broken (sanity) | attack | attack | attack | attack |
+| s4 X25519 broken | proved | proved | proved | proved |
+| s5 ML-KEM broken | proved | proved | proved | proved |
+| s6 both key agreements broken (sanity) | attack | proved | proved | attack |
+| s7 forward secrecy | proved | proved | proved | proved |
+
+In this model, then: the handshake stays authenticated while either signature scheme holds, the payload stays secret
+and authentic while either key agreement holds, and leaking every long-term key after a session does not expose it.
+These are symbolic results about the specification under the abstractions below, not a proof about the code.
 
 ## Abstractions and what the model does not show
 
