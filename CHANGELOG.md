@@ -4,6 +4,14 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Traffic-shape evidence on GitHub Actions; #23 done (2026-12-04, session 7)
+
+- Run 47406656326 of `traffic-shape.yml` (GitHub-hosted runner, loopback, 1,800 sends) archived in
+  `assets/tests/traffic-shape-47406656326/` (5 files blob-identical). Frame sizes identical to the container run;
+  padding 100,000 B to 262,144 B adds about 1 ms; other latency differences within about 0.8 ms either way.
+  `docs/TRAFFIC_ANALYSIS.md` updated with these figures. Stage 2: 1 of 6.
+- `assets/branch-archive.md`: `feat/payload-padding-23` (PR #69) and the result branch `traffic-shape-47406656326`.
+
 ### Payload padding and traffic analysis (issue #23, 2026-12-04, session 7)
 
 - **Wire change inside protocol version 2 (before the freeze):** the payload plaintext is now

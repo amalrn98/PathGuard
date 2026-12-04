@@ -186,3 +186,5 @@ hash for every file; no key files present). The PR branches of #50 to #53 were d
 |---|---|---|---|
 | `docs/branch-archive-65-66` (PR #67) | merge `4a0a6c1` | Tip in `main`'s history | Deleted by GitHub on merge |
 | `docs/stage2-decisions` (PR #68) | merge `1a2e8a5` | Tip in `main`'s history | Deleted by GitHub on merge |
+| `feat/payload-padding-23` (PR #69) | merge `2b7611b` | Tip in `main`'s history | Deleted by GitHub on merge |
+| `traffic-shape-47406656326` | `f4ed2349bba185103779ec1ebe462fd120d1d708` | 5 files blob-identical; no key files | `assets/tests/traffic-shape-47406656326/` |

@@ -17,8 +17,8 @@ and both endpoints' other traffic is out of scope, as in the threat model; the r
 
 PathGuard frames every message with a 4-byte length prefix and sends it over TCP. Only the payload and the
 payload-like decoys are encrypted; framing, message tags and the other fields are plaintext (`docs/PROTOCOL.md`,
-section 2). Sizes below include the 4-byte prefix and were recorded on loopback (sizes are exact on any test bed;
-`assets/tests/traffic-shape-container-1/`).
+section 2). Sizes below include the 4-byte prefix and were recorded on loopback; they are exact and identical on both
+test beds used (`assets/tests/traffic-shape-47406656326/`, `assets/tests/traffic-shape-container-1/`).
 
 | Message | Frame bytes | What it tells the observer |
 |---|---|---|
@@ -33,8 +33,8 @@ section 2). Sizes below include the 4-byte prefix and were recorded on loopback 
 | Close | 53 | Session ended |
 | Reject, VersionReject | 6, or a few bytes | Why the receiver refused, in plaintext |
 
-Timing (loopback, median over 900 `balanced` sends): hello at 0.8 ms, three probes from 2.8 ms about 0.2 ms apart,
-payload at 3.5 ms, close at 3.9 ms. On a real network the gaps grow with the round-trip time, but the order and the
+Timing (GitHub-hosted runner, loopback, median over 900 `balanced` sends, run 47406656326): hello at 0.80 ms, three
+probes at 2.62, 2.75 and 2.85 ms, payload at 3.09 ms, close at 3.41 ms. On a real network the gaps grow with the round-trip time, but the order and the
 number of messages stay the same. A withheld send shows as probes and a close without a payload; a retry shows as a
 second hello, usually on another path.
 
@@ -56,10 +56,12 @@ Verified in `tests/padding.rs` (every length in a bucket gives the same cipherte
 
 What it costs: bandwidth only. A payload just over a bucket boundary costs up to 4 times its size (4097 bytes become
 16384), and above 64 KiB a payload is padded to 256 KiB. Measured over a whole `balanced` send (handshake, three probes,
-payload, close; both directions): +0.0% to +1.8% for payloads up to 1 KiB, where the 13 KB handshake dominates; +68%
-(4097 B), +134% (20,000 B) and +142% (100,000 B) in the worst cases measured; +0.0% at exact bucket sizes. Latency: in
-the container run the median whole-send time differed by up to about 1.4 ms in either direction between padding off and
-on, with no consistent sign, so the cost of encrypting the extra bytes is below the noise of that test bed.
+payload, close; both directions): +0.0% to +1.9% for payloads up to 1 KiB, where the 13 KB handshake dominates; +68% to
++70% (4097 B), +134% to +137% (20,000 B) and +142% to +143% (100,000 B) in the worst cases measured; +0.0% at exact
+bucket sizes. Latency on a GitHub-hosted runner (loopback, median of 50 whole sends, run 47406656326): padding
+100,000 B to 262,144 B added about 1 ms (3.66 to 4.62 ms in `baseline`, 3.78 to 4.93 ms in `balanced`); in the other
+cells the difference stayed within about 0.8 ms either way with no consistent sign. In the noisier session container
+no cell showed a consistent difference. On a real link the extra bytes also cost transfer time at the link's rate.
 
 ## Residual leakage (not addressed)
 
@@ -108,5 +110,7 @@ Sources: [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446#section-5.4),
   exactly; same size within a bucket; custom buckets; policy parsing and bounds; preset files match the presets;
   plaintext without marker refused.
 * `examples/traffic_shape.rs` and `testing/traffic/analyze_shape.py`; workflow `traffic-shape.yml` for GitHub-hosted runs.
-* `assets/tests/traffic-shape-container-1/`: 1,800 sends on loopback in the Claude Code session container (test bed:
+* `assets/tests/traffic-shape-47406656326/`: 1,800 sends on loopback on a GitHub-hosted runner (test bed: GitHub
+  Actions, loopback; not a network).
+* `assets/tests/traffic-shape-container-1/`: the same 1,800 sends in the Claude Code session container (test bed:
   session container, loopback; not a network).
