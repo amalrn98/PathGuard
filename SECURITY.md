@@ -32,8 +32,11 @@ You will get an acknowledgement within 7 days. This is a volunteer project with 
 
 ## Supported versions
 
-Only the latest commit on `main`. There are no stable releases yet.
+The latest release and the latest commit on `main`. Releases before 1.0.0 are pre-releases; there are no stable
+releases yet, and older pre-releases get no fixes.
 
 ## Handling
 
-Fixes for confirmed issues are developed privately, released with a changelog entry, and disclosed after a fix is available.
+Fixes for confirmed issues are developed privately (a draft GitHub security advisory and its private fork), released
+as a new version with a changelog entry, and disclosed in the advisory once the fix is available. The steps and
+target times are in [the release process](docs/RELEASE.md), section 4.

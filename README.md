@@ -46,7 +46,7 @@ Every mechanism is optional and switchable in a [policy file](policies/).
 | A | Active-tampering detection (config key `interception_detection`) | Authenticated probes; flags bad MACs, rejected probes, duplicate replies, timing outliers | Detects relays that modify, replay, forge or duplicate. Does not detect a relay that only forwards: timing cannot see a forwarder adding under about 1 ms at practical probe counts (`docs/research/03-rtt-study.md`). A relay that terminates TCP can be reported as a `TransportSplit` note (off by default, on in `paranoid`) |
 | B | Active decoy attraction | Plaintext bait with canary tokens, watched through a honeypot | Only fires if an attacker takes the bait |
 | C | Multi-path verification | Probes several paths; requires N verified paths with enough hop diversity | Diversity is computed from the hops you declare, not measured |
-| D | Payload-like decoys | Encrypted decoys shaped like real traffic, keyed independently of the payload | Makes probe traffic hard to tell from payload by size and shape |
+| D | Payload-like decoys | Encrypted decoys of a configurable size, keyed independently of the payload | Hide decoy content only: their probe tag and fixed size tell them apart from the payload ([TRAFFIC_ANALYSIS.md](docs/TRAFFIC_ANALYSIS.md)) |
 | E | Canary session invalidation | A canary trigger withholds the payload and kills the session | Indicator of exposure, not proof of interception |
 
 ## Try it
@@ -242,6 +242,8 @@ policies/        example policies
 * [Testing and fuzzing](docs/TESTING.md)
 * [Network bench](docs/NETWORK_BENCH.md)
 * [Deployment checkpoint](docs/DEPLOYMENT_CHECKPOINT.md): where the project stands, engineering work left, all workflows
+* [README claims and their evidence](assets/CLAIMS.md)
+* [Release process](docs/RELEASE.md): versions, reproducible builds, security response
 * [Evidence archive](assets/README.md): validation runs (test 1 to test 5: simulator, live TCP and network bench), handshake cost, distributed floods, research experiment data, branch archive
 * [Post-quantum plan and crate choice](docs/PQ_PLAN.md)
 * [Research: what endpoints can and cannot establish about a path](docs/research/07-c1-outline.md) (outline, experiments 1 to 3, prior art)

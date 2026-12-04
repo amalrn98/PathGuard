@@ -1,0 +1,647 @@
+﻿2026-12-04T21:01:13.6221212Z Current runner version: '2.338.2'
+2026-12-04T21:01:13.6246125Z ##[group]Runner Image Provisioner
+2026-12-04T21:01:13.6246862Z Hosted Compute Agent
+2026-12-04T21:01:13.6247335Z Version: 20261111.635
+2026-12-04T21:01:13.6247923Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T21:01:13.6248518Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T21:01:13.6249427Z Worker ID: {48b24fc6-3305-424a-bc14-6417075452fd}
+2026-12-04T21:01:13.6250005Z Region: centralus
+2026-12-04T21:01:13.6250451Z Cloud: Azure
+2026-12-04T21:01:13.6251201Z ##[endgroup]
+2026-12-04T21:01:13.6252478Z ##[group]Operating System
+2026-12-04T21:01:13.6253047Z Ubuntu
+2026-12-04T21:01:13.6253524Z 26.04.1
+2026-12-04T21:01:13.6253947Z LTS
+2026-12-04T21:01:13.6254410Z ##[endgroup]
+2026-12-04T21:01:13.6254868Z ##[group]Runner Image
+2026-12-04T21:01:13.6255414Z Image: ubuntu-26.04
+2026-12-04T21:01:13.6255925Z Version: 20261129.15.1
+2026-12-04T21:01:13.6256957Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T21:01:13.6258208Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-04T21:01:13.6259026Z ##[endgroup]
+2026-12-04T21:01:13.6260017Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T21:01:13.6262047Z Contents: read
+2026-12-04T21:01:13.6262556Z Metadata: read
+2026-12-04T21:01:13.6263007Z Packages: write
+2026-12-04T21:01:13.6263555Z ##[endgroup]
+2026-12-04T21:01:13.6265191Z Secret source: Actions
+2026-12-04T21:01:13.6266033Z Cache mode: write
+2026-12-04T21:01:13.6266768Z Prepare workflow directory
+2026-12-04T21:01:13.6573435Z Prepare all required actions
+2026-12-04T21:01:13.6629859Z Getting action download info
+2026-12-04T21:01:13.8720009Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T21:01:14.0945666Z Complete job name: image (amd64)
+2026-12-04T21:01:14.1746297Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T21:01:14.1747108Z with:
+2026-12-04T21:01:14.1747484Z   persist-credentials: false
+2026-12-04T21:01:14.1747926Z   repository: amalrn98/PathGuard
+2026-12-04T21:01:14.1750836Z   token: ***
+2026-12-04T21:01:14.1751336Z   ssh-strict: true
+2026-12-04T21:01:14.1751698Z   ssh-user: git
+2026-12-04T21:01:14.1752046Z   clean: true
+2026-12-04T21:01:14.1752412Z   sparse-checkout-cone-mode: true
+2026-12-04T21:01:14.1752842Z   fetch-depth: 1
+2026-12-04T21:01:14.1753207Z   fetch-tags: false
+2026-12-04T21:01:14.1753570Z   show-progress: true
+2026-12-04T21:01:14.1753933Z   lfs: false
+2026-12-04T21:01:14.1754269Z   submodules: false
+2026-12-04T21:01:14.1754638Z   set-safe-directory: true
+2026-12-04T21:01:14.1755049Z   allow-unsafe-pr-checkout: false
+2026-12-04T21:01:14.1755624Z env:
+2026-12-04T21:01:14.1755962Z   CARGO_TERM_COLOR: always
+2026-12-04T21:01:14.1756374Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T21:01:14.1756826Z ##[endgroup]
+2026-12-04T21:01:14.3638907Z Syncing repository: amalrn98/PathGuard
+2026-12-04T21:01:14.3641070Z ##[group]Getting Git version info
+2026-12-04T21:01:14.3641832Z Working directory is '/home/runner/work/PathGuard/PathGuard'
+2026-12-04T21:01:14.3642727Z [command]/usr/bin/git version
+2026-12-04T21:01:14.3645036Z git version 2.56.1
+2026-12-04T21:01:14.3660998Z ##[endgroup]
+2026-12-04T21:01:14.3669347Z Temporarily overriding HOME='/home/runner/work/_temp/276003c5-5170-43a4-bed1-4dfb4f78e656' before making global git config changes
+2026-12-04T21:01:14.3671329Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T21:01:14.3673607Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PathGuard/PathGuard
+2026-12-04T21:01:14.3725007Z Deleting the contents of '/home/runner/work/PathGuard/PathGuard'
+2026-12-04T21:01:14.3727569Z ##[group]Determining repository object format
+2026-12-04T21:01:14.3728774Z ##[endgroup]
+2026-12-04T21:01:14.3729685Z ##[group]Initializing the repository
+2026-12-04T21:01:14.3732046Z [command]/usr/bin/git init /home/runner/work/PathGuard/PathGuard
+2026-12-04T21:01:14.3802176Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T21:01:14.3803600Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T21:01:14.3804880Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T21:01:14.3805956Z hint: call:
+2026-12-04T21:01:14.3806779Z hint:
+2026-12-04T21:01:14.3807352Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T21:01:14.3808012Z hint:
+2026-12-04T21:01:14.3808787Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T21:01:14.3809993Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T21:01:14.3811198Z hint:
+2026-12-04T21:01:14.3811703Z hint: 	git branch -m <name>
+2026-12-04T21:01:14.3812338Z hint:
+2026-12-04T21:01:14.3813071Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T21:01:14.3814305Z Initialized empty Git repository in /home/runner/work/PathGuard/PathGuard/.git/
+2026-12-04T21:01:14.3819584Z [command]/usr/bin/git remote add origin https://github.com/amalrn98/PathGuard
+2026-12-04T21:01:14.3861734Z ##[endgroup]
+2026-12-04T21:01:14.3862638Z ##[group]Disabling automatic garbage collection
+2026-12-04T21:01:14.3864640Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T21:01:14.3893961Z ##[endgroup]
+2026-12-04T21:01:14.3895146Z ##[group]Setting up auth
+2026-12-04T21:01:14.3895865Z Removing SSH command configuration
+2026-12-04T21:01:14.3898460Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T21:01:14.3937153Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T21:01:14.4361482Z Removing HTTP extra header
+2026-12-04T21:01:14.4363309Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T21:01:14.4387726Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T21:01:14.4612230Z Removing includeIf entries pointing to credentials config files
+2026-12-04T21:01:14.4616537Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T21:01:14.4651438Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T21:01:14.4880172Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-150111e6-6316-478e-ab0e-ce97aa89f165.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T21:01:14.4912521Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/PathGuard/PathGuard/.git.path /home/runner/work/_temp/git-credentials-150111e6-6316-478e-ab0e-ce97aa89f165.config
+2026-12-04T21:01:14.4937933Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/PathGuard/PathGuard/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-150111e6-6316-478e-ab0e-ce97aa89f165.config
+2026-12-04T21:01:14.4966892Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-150111e6-6316-478e-ab0e-ce97aa89f165.config
+2026-12-04T21:01:14.4994708Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-150111e6-6316-478e-ab0e-ce97aa89f165.config
+2026-12-04T21:01:14.5020513Z ##[endgroup]
+2026-12-04T21:01:14.5021575Z ##[group]Fetching the repository
+2026-12-04T21:01:14.5026619Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +6b755bd33cfa9127e8f744ee425909000b4e0ded:refs/remotes/origin/main
+2026-12-04T21:01:15.3864327Z From https://github.com/amalrn98/PathGuard
+2026-12-04T21:01:15.3866758Z  * [new ref]         6b755bd33cfa9127e8f744ee425909000b4e0ded -> origin/main
+2026-12-04T21:01:15.3870738Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-04T21:01:15.3893873Z   origin/main
+2026-12-04T21:01:15.3901218Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-04T21:01:15.3921634Z 6b755bd33cfa9127e8f744ee425909000b4e0ded
+2026-12-04T21:01:15.3925581Z ##[endgroup]
+2026-12-04T21:01:15.3926666Z ##[group]Determining the checkout info
+2026-12-04T21:01:15.3927984Z ##[endgroup]
+2026-12-04T21:01:15.3929455Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T21:01:15.3974243Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T21:01:15.4003523Z ##[group]Checking out the ref
+2026-12-04T21:01:15.4006265Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-04T21:01:15.8526967Z Switched to a new branch 'main'
+2026-12-04T21:01:15.8528544Z branch 'main' set up to track 'origin/main'.
+2026-12-04T21:01:15.8545228Z ##[endgroup]
+2026-12-04T21:01:15.8588804Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T21:01:15.8611943Z 6b755bd33cfa9127e8f744ee425909000b4e0ded
+2026-12-04T21:01:15.8622825Z ##[group]Removing auth
+2026-12-04T21:01:15.8624080Z Removing SSH command configuration
+2026-12-04T21:01:15.8625540Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T21:01:15.8652138Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T21:01:15.8900194Z Removing HTTP extra header
+2026-12-04T21:01:15.8902572Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T21:01:15.8931780Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T21:01:15.9172411Z Removing includeIf entries pointing to credentials config files
+2026-12-04T21:01:15.9174932Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T21:01:15.9198794Z includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git.path
+2026-12-04T21:01:15.9201621Z includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git/worktrees/*.path
+2026-12-04T21:01:15.9204030Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T21:01:15.9206033Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T21:01:15.9209502Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git.path
+2026-12-04T21:01:15.9227396Z /home/runner/work/_temp/git-credentials-150111e6-6316-478e-ab0e-ce97aa89f165.config
+2026-12-04T21:01:15.9237326Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-150111e6\-6316\-478e\-ab0e\-ce97aa89f165\.config
+2026-12-04T21:01:15.9271992Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git/worktrees/*.path
+2026-12-04T21:01:15.9291935Z /home/runner/work/_temp/git-credentials-150111e6-6316-478e-ab0e-ce97aa89f165.config
+2026-12-04T21:01:15.9299991Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-150111e6\-6316\-478e\-ab0e\-ce97aa89f165\.config
+2026-12-04T21:01:15.9329772Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T21:01:15.9350655Z /github/runner_temp/git-credentials-150111e6-6316-478e-ab0e-ce97aa89f165.config
+2026-12-04T21:01:15.9357456Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-150111e6\-6316\-478e\-ab0e\-ce97aa89f165\.config
+2026-12-04T21:01:15.9386224Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T21:01:15.9406095Z /github/runner_temp/git-credentials-150111e6-6316-478e-ab0e-ce97aa89f165.config
+2026-12-04T21:01:15.9413871Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-150111e6\-6316\-478e\-ab0e\-ce97aa89f165\.config
+2026-12-04T21:01:15.9441528Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T21:01:15.9680447Z Removing credentials config '/home/runner/work/_temp/git-credentials-150111e6-6316-478e-ab0e-ce97aa89f165.config'
+2026-12-04T21:01:15.9688067Z ##[endgroup]
+2026-12-04T21:01:15.9895963Z ##[group]Run version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+2026-12-04T21:01:15.9897780Z version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+2026-12-04T21:01:15.9899937Z docker build --pull --build-arg "VERSION=$version" --build-arg "REVISION=$GITHUB_SHA" -t pathguard:test .
+2026-12-04T21:01:15.9934959Z shell: /usr/bin/bash -e {0}
+2026-12-04T21:01:15.9935851Z env:
+2026-12-04T21:01:15.9936547Z   CARGO_TERM_COLOR: always
+2026-12-04T21:01:15.9937431Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T21:01:15.9938363Z ##[endgroup]
+2026-12-04T21:01:16.4808137Z #0 building with "default" instance using docker driver
+2026-12-04T21:01:16.4809673Z 
+2026-12-04T21:01:16.4812010Z #1 [internal] load build definition from Dockerfile
+2026-12-04T21:01:16.4813620Z #1 transferring dockerfile: 1.61kB done
+2026-12-04T21:01:16.4815078Z #1 DONE 0.0s
+2026-12-04T21:01:16.4815641Z 
+2026-12-04T21:01:16.4816552Z #2 [auth] library/rust:pull token for registry-1.docker.io
+2026-12-04T21:01:16.6310227Z #2 DONE 0.0s
+2026-12-04T21:01:16.6310513Z 
+2026-12-04T21:01:16.6311208Z #3 [internal] load metadata for docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-04T21:01:16.7122429Z #3 ...
+2026-12-04T21:01:16.7122666Z 
+2026-12-04T21:01:16.7123103Z #4 [internal] load metadata for gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f
+2026-12-04T21:01:16.7123644Z #4 DONE 0.3s
+2026-12-04T21:01:16.8625296Z 
+2026-12-04T21:01:16.8625851Z #3 [internal] load metadata for docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-04T21:01:16.9940551Z #3 DONE 0.6s
+2026-12-04T21:01:17.1333402Z 
+2026-12-04T21:01:17.1334317Z #5 [internal] load .dockerignore
+2026-12-04T21:01:17.1335166Z #5 transferring context: 89B done
+2026-12-04T21:01:17.1335760Z #5 DONE 0.0s
+2026-12-04T21:01:17.1335987Z 
+2026-12-04T21:01:17.1336197Z #6 [internal] load build context
+2026-12-04T21:01:17.1336598Z #6 transferring context: 426.50kB done
+2026-12-04T21:01:17.1336980Z #6 DONE 0.0s
+2026-12-04T21:01:17.1337287Z 
+2026-12-04T21:01:17.1337862Z #7 [stage-1 1/3] FROM gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f
+2026-12-04T21:01:17.1339134Z #7 resolve gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f 0.0s done
+2026-12-04T21:01:17.1339926Z #7 DONE 0.1s
+2026-12-04T21:01:17.1340097Z 
+2026-12-04T21:01:17.1340664Z #8 [build 1/5] FROM docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-04T21:01:17.1342158Z #8 resolve docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3 0.0s done
+2026-12-04T21:01:17.2958814Z #8 sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 8.39MB / 288.64MB 0.2s
+2026-12-04T21:01:17.2959606Z #8 sha256:039e6f9f9752f74a3ff4a6a224f64c7c864da16ed98f882107704328f41b9c42 0B / 28.23MB 0.2s
+2026-12-04T21:01:17.3990815Z #8 sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 27.26MB / 288.64MB 0.3s
+2026-12-04T21:01:17.3995931Z #8 sha256:039e6f9f9752f74a3ff4a6a224f64c7c864da16ed98f882107704328f41b9c42 8.39MB / 28.23MB 0.3s
+2026-12-04T21:01:17.6393183Z #8 ...
+2026-12-04T21:01:17.6393428Z 
+2026-12-04T21:01:17.6394144Z #7 [stage-1 1/3] FROM gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f
+2026-12-04T21:01:17.6395618Z #7 sha256:b16bb3b2bd07785f19e8c72faf8106454371bff33191bdb4480fd8d9455b7472 40.31kB / 40.31kB 0.2s done
+2026-12-04T21:01:17.6396532Z #7 sha256:a812c900745ef51faf67489acb703c178411510edf7e0ab31af973e08567afb0 57.20kB / 57.20kB 0.2s done
+2026-12-04T21:01:17.6397818Z #7 sha256:1e8acdaa260712eac85de25745cd44440065e108314a5d02c01a6678d4b75143 779.47kB / 779.47kB 0.3s done
+2026-12-04T21:01:17.6398789Z #7 sha256:336f6c853c4e7eaa77938f48c9b7ce98841916930fb3da435f7ca69586fe5853 133.53kB / 133.53kB 0.2s done
+2026-12-04T21:01:17.6399658Z #7 extracting sha256:336f6c853c4e7eaa77938f48c9b7ce98841916930fb3da435f7ca69586fe5853 0.0s done
+2026-12-04T21:01:17.6400512Z #7 extracting sha256:1e8acdaa260712eac85de25745cd44440065e108314a5d02c01a6678d4b75143 0.0s done
+2026-12-04T21:01:17.6401475Z #7 extracting sha256:a812c900745ef51faf67489acb703c178411510edf7e0ab31af973e08567afb0 done
+2026-12-04T21:01:17.6402249Z #7 extracting sha256:b16bb3b2bd07785f19e8c72faf8106454371bff33191bdb4480fd8d9455b7472 done
+2026-12-04T21:01:17.7889067Z #7 DONE 0.5s
+2026-12-04T21:01:17.7889268Z 
+2026-12-04T21:01:17.7889830Z #8 [build 1/5] FROM docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-04T21:01:17.7890820Z #8 sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 65.01MB / 288.64MB 0.6s
+2026-12-04T21:01:17.7891899Z #8 sha256:039e6f9f9752f74a3ff4a6a224f64c7c864da16ed98f882107704328f41b9c42 16.78MB / 28.23MB 0.5s
+2026-12-04T21:01:17.7892737Z #8 sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 83.89MB / 288.64MB 0.8s
+2026-12-04T21:01:17.7893680Z #8 sha256:039e6f9f9752f74a3ff4a6a224f64c7c864da16ed98f882107704328f41b9c42 25.17MB / 28.23MB 0.6s
+2026-12-04T21:01:17.9392609Z #8 sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 101.71MB / 288.64MB 0.9s
+2026-12-04T21:01:17.9393872Z #8 sha256:039e6f9f9752f74a3ff4a6a224f64c7c864da16ed98f882107704328f41b9c42 28.23MB / 28.23MB 0.8s done
+2026-12-04T21:01:17.9394981Z #8 extracting sha256:039e6f9f9752f74a3ff4a6a224f64c7c864da16ed98f882107704328f41b9c42
+2026-12-04T21:01:18.2396549Z #8 sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 131.07MB / 288.64MB 1.2s
+2026-12-04T21:01:18.3888235Z #8 sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 149.95MB / 288.64MB 1.4s
+2026-12-04T21:01:18.5389972Z #8 sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 168.82MB / 288.64MB 1.5s
+2026-12-04T21:01:18.5391034Z #8 extracting sha256:039e6f9f9752f74a3ff4a6a224f64c7c864da16ed98f882107704328f41b9c42 0.6s done
+2026-12-04T21:01:18.6888148Z #8 sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 187.70MB / 288.64MB 1.7s
+2026-12-04T21:01:18.8396447Z #8 sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 204.47MB / 288.64MB 1.8s
+2026-12-04T21:01:19.1396025Z #8 sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 221.25MB / 288.64MB 2.1s
+2026-12-04T21:01:19.2894446Z #8 sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 239.08MB / 288.64MB 2.3s
+2026-12-04T21:01:19.4393077Z #8 sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 257.95MB / 288.64MB 2.4s
+2026-12-04T21:01:19.5888857Z #8 sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 277.87MB / 288.64MB 2.6s
+2026-12-04T21:01:21.5208371Z #8 sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 288.64MB / 288.64MB 4.5s done
+2026-12-04T21:01:21.6945041Z #8 DONE 4.5s
+2026-12-04T21:01:21.7207742Z 
+2026-12-04T21:01:21.7209036Z #8 [build 1/5] FROM docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-04T21:01:21.7210575Z #8 extracting sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c
+2026-12-04T21:01:24.6624879Z #8 extracting sha256:167b9fde7ea2106ff0349f834ad13f3d5078836087edf8a9422da759c088f66c 2.9s done
+2026-12-04T21:01:24.6625393Z #8 DONE 7.5s
+2026-12-04T21:01:24.8137685Z 
+2026-12-04T21:01:24.8138071Z #9 [build 2/5] WORKDIR /src
+2026-12-04T21:01:30.6481561Z #9 DONE 6.0s
+2026-12-04T21:01:30.8429987Z 
+2026-12-04T21:01:30.8430539Z #10 [build 3/5] COPY Cargo.toml Cargo.lock ./
+2026-12-04T21:01:30.8431072Z #10 DONE 0.0s
+2026-12-04T21:01:30.8431302Z 
+2026-12-04T21:01:30.8431972Z #11 [build 4/5] COPY src ./src
+2026-12-04T21:01:30.8432623Z #11 DONE 0.0s
+2026-12-04T21:01:30.8432745Z 
+2026-12-04T21:01:30.8432959Z #12 [build 5/5] RUN cargo build --release --locked --bin pathguard
+2026-12-04T21:01:30.8493084Z #12 0.157     Updating crates.io index
+2026-12-04T21:01:31.3618035Z #12 0.669  Downloading crates ...
+2026-12-04T21:01:31.4659050Z #12 0.747   Downloaded base64ct v1.8.3
+2026-12-04T21:01:31.4659498Z #12 0.751   Downloaded aead v0.6.1
+2026-12-04T21:01:31.4659826Z #12 0.753   Downloaded argon2 v0.6.0
+2026-12-04T21:01:31.4660168Z #12 0.760   Downloaded autocfg v1.5.1
+2026-12-04T21:01:31.4660502Z #12 0.762   Downloaded blake2 v0.11.0
+2026-12-04T21:01:31.4660839Z #12 0.767   Downloaded block-buffer v0.12.1
+2026-12-04T21:01:31.4661386Z #12 0.773   Downloaded password-hash v0.6.1
+2026-12-04T21:01:31.5696215Z #12 0.775   Downloaded rand v0.10.4
+2026-12-04T21:01:31.5696897Z #12 0.780   Downloaded crypto-common v0.2.2
+2026-12-04T21:01:31.5697441Z #12 0.781   Downloaded cfg-if v1.0.5
+2026-12-04T21:01:31.5697760Z #12 0.782   Downloaded signal-hook-registry v1.4.8
+2026-12-04T21:01:31.5698025Z #12 0.784   Downloaded ed25519 v3.0.0
+2026-12-04T21:01:31.5698251Z #12 0.786   Downloaded spki v0.8.1
+2026-12-04T21:01:31.5698457Z #12 0.788   Downloaded cipher v0.5.2
+2026-12-04T21:01:31.5698722Z #12 0.792   Downloaded curve25519-dalek-derive v0.1.1
+2026-12-04T21:01:31.5698979Z #12 0.793   Downloaded poly1305 v0.9.1
+2026-12-04T21:01:31.5699206Z #12 0.796   Downloaded cpufeatures v0.3.1
+2026-12-04T21:01:31.5699427Z #12 0.798   Downloaded subtle v2.6.1
+2026-12-04T21:01:31.5699636Z #12 0.799   Downloaded cmov v0.5.4
+2026-12-04T21:01:31.5699841Z #12 0.801   Downloaded signature v3.0.0
+2026-12-04T21:01:31.5700078Z #12 0.803   Downloaded thiserror-impl v2.0.21
+2026-12-04T21:01:31.5700321Z #12 0.804   Downloaded chacha20poly1305 v0.11.0
+2026-12-04T21:01:31.5700549Z #12 0.807   Downloaded const-oid v0.10.3
+2026-12-04T21:01:31.5700765Z #12 0.810   Downloaded ctutils v0.4.8
+2026-12-04T21:01:31.5701178Z #12 0.812   Downloaded quote v1.0.47
+2026-12-04T21:01:31.5701408Z #12 0.815   Downloaded serde_spanned v1.1.3
+2026-12-04T21:01:31.5701642Z #12 0.817   Downloaded chacha20 v0.10.2
+2026-12-04T21:01:31.5701875Z #12 0.821   Downloaded libcrux-intrinsics v0.0.10
+2026-12-04T21:01:31.5702120Z #12 0.822   Downloaded rustc_version v0.4.1
+2026-12-04T21:01:31.5702341Z #12 0.824   Downloaded inout v0.2.6
+2026-12-04T21:01:31.5702568Z #12 0.825   Downloaded sponge-cursor v0.1.0
+2026-12-04T21:01:31.5702797Z #12 0.827   Downloaded equivalent v1.0.3
+2026-12-04T21:01:31.5703026Z #12 0.828   Downloaded zeroize_derive v1.5.0
+2026-12-04T21:01:31.5703254Z #12 0.829   Downloaded hybrid-array v0.4.15
+2026-12-04T21:01:31.5703473Z #12 0.831   Downloaded zeroize v1.9.2
+2026-12-04T21:01:31.5703701Z #12 0.833   Downloaded libcrux-platform v0.0.4
+2026-12-04T21:01:31.5703927Z #12 0.834   Downloaded semver v1.0.28
+2026-12-04T21:01:31.5704152Z #12 0.837   Downloaded toml_parser v1.1.7+spec-1.1.0
+2026-12-04T21:01:31.5704408Z #12 0.839   Downloaded toml_writer v1.2.0+spec-1.1.0
+2026-12-04T21:01:31.5704641Z #12 0.841   Downloaded keccak v0.2.2
+2026-12-04T21:01:31.5704877Z #12 0.843   Downloaded libcrux-traits v0.0.10
+2026-12-04T21:01:31.5705108Z #12 0.845   Downloaded thiserror v2.0.21
+2026-12-04T21:01:31.5705598Z #12 0.853   Downloaded toml_datetime v1.1.3+spec-1.1.0
+2026-12-04T21:01:31.5705838Z #12 0.854   Downloaded errno v0.3.15
+2026-12-04T21:01:31.5706046Z #12 0.856   Downloaded rand_core v0.10.1
+2026-12-04T21:01:31.5706257Z #12 0.858   Downloaded phc v0.6.1
+2026-12-04T21:01:31.5706453Z #12 0.860   Downloaded digest v0.11.3
+2026-12-04T21:01:31.5706671Z #12 0.862   Downloaded libcrux-secrets v0.0.8
+2026-12-04T21:01:31.5706898Z #12 0.864   Downloaded module-lattice v0.2.4
+2026-12-04T21:01:31.5707143Z #12 0.865   Downloaded pkcs8 v0.11.0
+2026-12-04T21:01:31.5707371Z #12 0.869   Downloaded proc-macro2 v1.0.107
+2026-12-04T21:01:31.5707607Z #12 0.872   Downloaded universal-hash v0.6.1
+2026-12-04T21:01:31.5707826Z #12 0.873   Downloaded sha2 v0.11.3
+2026-12-04T21:01:31.5708043Z #12 0.877   Downloaded signal-hook v0.4.6
+2026-12-04T21:01:31.6772641Z #12 0.880   Downloaded hmac v0.13.0
+2026-12-04T21:01:31.6773457Z #12 0.882   Downloaded libcrux-sha3 v0.0.12
+2026-12-04T21:01:31.6774125Z #12 0.886   Downloaded serde v1.0.229
+2026-12-04T21:01:31.6774439Z #12 0.890   Downloaded ml-dsa v0.1.2
+2026-12-04T21:01:31.6774679Z #12 0.893   Downloaded serde_core v1.0.229
+2026-12-04T21:01:31.6774910Z #12 0.896   Downloaded getrandom v0.4.3
+2026-12-04T21:01:31.6775144Z #12 0.900   Downloaded num-traits v0.2.19
+2026-12-04T21:01:31.6775375Z #12 0.903   Downloaded serde_derive v1.0.229
+2026-12-04T21:01:31.6775630Z #12 0.906   Downloaded toml v1.2.3+spec-1.1.0
+2026-12-04T21:01:31.6775872Z #12 0.911   Downloaded unicode-ident v1.0.27
+2026-12-04T21:01:31.6776106Z #12 0.914   Downloaded ed25519-dalek v3.0.0
+2026-12-04T21:01:31.6776331Z #12 0.917   Downloaded socket2 v0.6.5
+2026-12-04T21:01:31.6776547Z #12 0.919   Downloaded x25519-dalek v3.0.0
+2026-12-04T21:01:31.6776760Z #12 0.921   Downloaded typenum v1.20.1
+2026-12-04T21:01:31.6776971Z #12 0.925   Downloaded der v0.8.3
+2026-12-04T21:01:31.6777180Z #12 0.932   Downloaded indexmap v2.14.2
+2026-12-04T21:01:31.6777400Z #12 0.936   Downloaded libcrux-ml-kem v0.0.12
+2026-12-04T21:01:31.6777619Z #12 0.943   Downloaded hashbrown v0.17.2
+2026-12-04T21:01:31.6777834Z #12 0.949   Downloaded hkdf v0.13.0
+2026-12-04T21:01:31.6778033Z #12 0.951   Downloaded winnow v1.0.5
+2026-12-04T21:01:31.6778234Z #12 0.962   Downloaded syn v2.0.119
+2026-12-04T21:01:31.6778436Z #12 0.974   Downloaded syn v3.0.10
+2026-12-04T21:01:31.6778638Z #12 0.985   Downloaded shake v0.1.0
+2026-12-04T21:01:31.7853997Z #12 0.987   Downloaded curve25519-dalek v5.1.0
+2026-12-04T21:01:31.7854434Z #12 0.998   Downloaded libc v0.2.191
+2026-12-04T21:01:31.7854784Z #12 1.093    Compiling proc-macro2 v1.0.107
+2026-12-04T21:01:31.7855150Z #12 1.093    Compiling unicode-ident v1.0.27
+2026-12-04T21:01:31.9175963Z #12 1.093    Compiling quote v1.0.47
+2026-12-04T21:01:31.9176947Z #12 1.093    Compiling libc v0.2.191
+2026-12-04T21:01:31.9177758Z #12 1.152    Compiling cmov v0.5.4
+2026-12-04T21:01:31.9178375Z #12 1.225    Compiling typenum v1.20.1
+2026-12-04T21:01:32.1566799Z #12 1.314    Compiling ctutils v0.4.8
+2026-12-04T21:01:32.1623234Z #12 1.470    Compiling getrandom v0.4.3
+2026-12-04T21:01:32.2666906Z #12 1.574    Compiling cfg-if v1.0.5
+2026-12-04T21:01:32.5653266Z #12 1.771    Compiling syn v2.0.119
+2026-12-04T21:01:32.5653911Z #12 1.784    Compiling rand_core v0.10.1
+2026-12-04T21:01:32.6771758Z #12 1.873    Compiling const-oid v0.10.3
+2026-12-04T21:01:32.8664931Z #12 1.984    Compiling cpufeatures v0.3.1
+2026-12-04T21:01:32.8666093Z #12 2.016    Compiling serde_core v1.0.229
+2026-12-04T21:01:32.8666732Z #12 2.027    Compiling semver v1.0.28
+2026-12-04T21:01:33.0490473Z #12 2.174    Compiling rustc_version v0.4.1
+2026-12-04T21:01:33.0490788Z #12 2.244    Compiling autocfg v1.5.1
+2026-12-04T21:01:33.1693411Z #12 2.356    Compiling curve25519-dalek v5.1.0
+2026-12-04T21:01:33.2947917Z #12 2.477    Compiling syn v3.0.10
+2026-12-04T21:01:33.2948733Z #12 2.517    Compiling num-traits v0.2.19
+2026-12-04T21:01:33.4465822Z #12 2.602    Compiling libcrux-intrinsics v0.0.10
+2026-12-04T21:01:33.6693092Z #12 2.784    Compiling libcrux-secrets v0.0.8
+2026-12-04T21:01:33.6694497Z #12 2.870    Compiling subtle v2.6.1
+2026-12-04T21:01:33.8210845Z #12 2.977    Compiling libcrux-sha3 v0.0.12
+2026-12-04T21:01:34.5412496Z #12 3.715    Compiling libcrux-platform v0.0.4
+2026-12-04T21:01:34.5413235Z #12 3.770    Compiling errno v0.3.15
+2026-12-04T21:01:34.5413848Z #12 3.849    Compiling keccak v0.2.2
+2026-12-04T21:01:34.6672484Z #12 3.902    Compiling signal-hook v0.4.6
+2026-12-04T21:01:34.8175969Z #12 3.974    Compiling winnow v1.0.5
+2026-12-04T21:01:35.0937089Z #12 4.300    Compiling libcrux-ml-kem v0.0.12
+2026-12-04T21:01:35.0937740Z #12 4.356    Compiling serde v1.0.229
+2026-12-04T21:01:35.0938326Z #12 4.361    Compiling thiserror v2.0.21
+2026-12-04T21:01:35.0939073Z #12 4.399    Compiling thiserror-impl v2.0.21
+2026-12-04T21:01:35.3273144Z #12 4.514    Compiling serde_derive v1.0.229
+2026-12-04T21:01:35.3274124Z #12 4.555    Compiling serde_spanned v1.1.3
+2026-12-04T21:01:35.4788274Z #12 4.635    Compiling toml_datetime v1.1.3+spec-1.1.0
+2026-12-04T21:01:35.7212405Z #12 4.878    Compiling toml_parser v1.1.7+spec-1.1.0
+2026-12-04T21:01:36.1772317Z #12 5.334    Compiling signal-hook-registry v1.4.8
+2026-12-04T21:01:36.2385566Z #12 5.546    Compiling toml_writer v1.2.0+spec-1.1.0
+2026-12-04T21:01:36.4037787Z #12 5.585    Compiling base64ct v1.8.3
+2026-12-04T21:01:36.4039044Z #12 5.633    Compiling zeroize_derive v1.5.0
+2026-12-04T21:01:36.6148917Z #12 5.711    Compiling curve25519-dalek-derive v0.1.1
+2026-12-04T21:01:36.6149972Z #12 5.772    Compiling toml v1.2.3+spec-1.1.0
+2026-12-04T21:01:36.7727688Z #12 5.977    Compiling zeroize v1.9.2
+2026-12-04T21:01:36.7728466Z #12 6.080    Compiling hybrid-array v0.4.15
+2026-12-04T21:01:36.9676641Z #12 6.156    Compiling sponge-cursor v0.1.0
+2026-12-04T21:01:36.9677097Z #12 6.275    Compiling socket2 v0.6.5
+2026-12-04T21:01:37.6509511Z #12 6.832    Compiling crypto-common v0.2.2
+2026-12-04T21:01:37.6510377Z #12 6.854    Compiling block-buffer v0.12.1
+2026-12-04T21:01:37.8797973Z #12 6.958    Compiling inout v0.2.6
+2026-12-04T21:01:37.8801428Z #12 7.036    Compiling module-lattice v0.2.4
+2026-12-04T21:01:38.2463163Z #12 7.413    Compiling digest v0.11.3
+2026-12-04T21:01:38.2463857Z #12 7.413    Compiling cipher v0.5.2
+2026-12-04T21:01:38.2464210Z #12 7.552    Compiling signature v3.0.0
+2026-12-04T21:01:38.3732556Z #12 7.624    Compiling chacha20 v0.10.2
+2026-12-04T21:01:38.5211200Z #12 7.680    Compiling universal-hash v0.6.1
+2026-12-04T21:01:38.5211908Z #12 7.748    Compiling poly1305 v0.9.1
+2026-12-04T21:01:38.6276262Z #12 7.829    Compiling ed25519 v3.0.0
+2026-12-04T21:01:38.6277029Z #12 7.888    Compiling rand v0.10.4
+2026-12-04T21:01:38.7782387Z #12 7.935    Compiling sha2 v0.11.3
+2026-12-04T21:01:38.9572292Z #12 8.114    Compiling blake2 v0.11.0
+2026-12-04T21:01:39.1867131Z #12 8.393    Compiling hmac v0.13.0
+2026-12-04T21:01:39.3592220Z #12 8.494    Compiling libcrux-traits v0.0.10
+2026-12-04T21:01:39.3593042Z #12 8.508    Compiling shake v0.1.0
+2026-12-04T21:01:39.3593526Z #12 8.571    Compiling aead v0.6.1
+2026-12-04T21:01:39.4802415Z #12 8.666    Compiling chacha20poly1305 v0.11.0
+2026-12-04T21:01:39.4810377Z #12 8.740    Compiling ml-dsa v0.1.2
+2026-12-04T21:01:39.6312684Z #12 8.788    Compiling hkdf v0.13.0
+2026-12-04T21:01:39.9336393Z #12 9.241    Compiling x25519-dalek v3.0.0
+2026-12-04T21:01:40.0578029Z #12 9.306    Compiling ed25519-dalek v3.0.0
+2026-12-04T21:01:40.2085880Z #12 9.365    Compiling argon2 v0.6.0
+2026-12-04T21:01:40.7116468Z #12 10.02    Compiling pathguard v0.1.0 (/src)
+2026-12-04T21:02:01.5069312Z #12 30.81     Finished `release` profile [optimized] target(s) in 30.68s
+2026-12-04T21:02:01.7512053Z #12 DONE 30.9s
+2026-12-04T21:02:01.7512257Z 
+2026-12-04T21:02:01.7512608Z #13 [stage-1 2/3] COPY --from=build /src/target/release/pathguard /usr/local/bin/pathguard
+2026-12-04T21:02:01.7512964Z #13 DONE 0.1s
+2026-12-04T21:02:01.9201157Z 
+2026-12-04T21:02:01.9201518Z #14 [stage-1 3/3] COPY LICENSE NOTICE /usr/share/doc/pathguard/
+2026-12-04T21:02:01.9201839Z #14 DONE 0.0s
+2026-12-04T21:02:01.9201945Z 
+2026-12-04T21:02:01.9202317Z #15 exporting to image
+2026-12-04T21:02:01.9202507Z #15 exporting layers
+2026-12-04T21:02:02.0451790Z #15 exporting layers 0.3s done
+2026-12-04T21:02:02.1603343Z #15 exporting manifest sha256:77afd903fb3c0089c13aa25a5c24fae07337af7c1964909c97cd59f73adf6907 done
+2026-12-04T21:02:02.1604083Z #15 exporting config sha256:b9d57e04b67e19c0c1282cd532a9db8155d1874c568a9cdb007abc4630759865 done
+2026-12-04T21:02:02.1604638Z #15 exporting attestation manifest sha256:ba7618cb093b4e6b82473f99741414bad3092a3681c727efbb4464f89673d967 done
+2026-12-04T21:02:02.1605222Z #15 exporting manifest list sha256:95c6c9d615bef418fcf5ccd688fc190bef0428d7b6217953bb001b14927d26aa 0.0s done
+2026-12-04T21:02:02.1605644Z #15 naming to docker.io/library/pathguard:test done
+2026-12-04T21:02:02.1606156Z #15 unpacking to docker.io/library/pathguard:test 0.1s done
+2026-12-04T21:02:02.2903497Z #15 DONE 0.4s
+2026-12-04T21:02:02.3010418Z ##[group]Run packaging/test/container-smoke.sh pathguard:test out
+2026-12-04T21:02:02.3010854Z packaging/test/container-smoke.sh pathguard:test out
+2026-12-04T21:02:02.3042009Z shell: /usr/bin/bash -e {0}
+2026-12-04T21:02:02.3042216Z env:
+2026-12-04T21:02:02.3042398Z   CARGO_TERM_COLOR: always
+2026-12-04T21:02:02.3042602Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T21:02:02.3042818Z ##[endgroup]
+2026-12-04T21:02:02.3252475Z == image
+2026-12-04T21:02:02.4871422Z size=10117912 user=65532:65532 arch=amd64
+2026-12-04T21:02:03.4072278Z pathguard 0.1.0
+2026-12-04T21:02:03.5196478Z == keys and config
+2026-12-04T21:02:04.2785306Z == run
+2026-12-04T21:02:10.5912621Z health: healthy
+2026-12-04T21:02:10.5915950Z == deliver
+2026-12-04T21:02:10.7088019Z policy=baseline attempts=1 released=true delivered=true score=0.00
+2026-12-04T21:02:10.7088508Z   canary source: NotUsed
+2026-12-04T21:02:10.7088888Z   audit:
+2026-12-04T21:02:10.7089136Z      1. attempt 1: handshake via 'a'
+2026-12-04T21:02:10.7089836Z      2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+2026-12-04T21:02:10.7090338Z      3. attempt 1: no verification mechanisms enabled
+2026-12-04T21:02:10.7090824Z      4. attempt 1: policy satisfied, releasing payload via 'a'
+2026-12-04T21:02:10.7091493Z      5. attempt 1: payload acknowledged by authenticated receiver
+2026-12-04T21:02:10.7091831Z 
+2026-12-04T21:02:10.7092978Z RESULT status=delivered attempts=1 released=true delivered=true findings=0 score=0.00 alerts=0 quality=0 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=a
+2026-12-04T21:02:10.7497628Z == logs
+2026-12-04T21:02:10.7781402Z 6 log lines, all JSON: ['allow-list', 'identity', 'listening', 'admin', 'delivered', 'saved']
+2026-12-04T21:02:10.7807635Z PASS: container smoke test
+2026-12-04T21:02:10.9179462Z ##[group]Run for f in out/*; do echo "----- $f"; cat "$f"; done
+2026-12-04T21:02:10.9179822Z for f in out/*; do echo "----- $f"; cat "$f"; done
+2026-12-04T21:02:10.9208694Z shell: /usr/bin/bash -e {0}
+2026-12-04T21:02:10.9208897Z env:
+2026-12-04T21:02:10.9209068Z   CARGO_TERM_COLOR: always
+2026-12-04T21:02:10.9209287Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T21:02:10.9209502Z ##[endgroup]
+2026-12-04T21:02:10.9251148Z ----- out/health.txt
+2026-12-04T21:02:10.9273159Z health: healthy
+2026-12-04T21:02:10.9276538Z ----- out/image.txt
+2026-12-04T21:02:10.9296661Z size=10117912 user=65532:65532 arch=amd64
+2026-12-04T21:02:10.9297023Z pathguard 0.1.0
+2026-12-04T21:02:10.9300254Z ----- out/logs.txt
+2026-12-04T21:02:10.9320250Z {"ts":1796418124,"event":"allow-list","msg":"loaded 1 senders from /etc/pathguard/allow.txt","loaded":1,"file":"/etc/pathguard/allow.txt"}
+2026-12-04T21:02:10.9321403Z {"ts":1796418124,"event":"identity","msg":"4766a8fccb23b2d769e44ed9cb01b6d115509ff374936161fbabdea017976669","public_identity":"4766a8fccb23b2d769e44ed9cb01b6d115509ff374936161fbabdea017976669","fingerprint":"a8da67992c969ba3"}
+2026-12-04T21:02:10.9322206Z {"ts":1796418124,"event":"listening","msg":"0.0.0.0:9100","addr":"0.0.0.0:9100"}
+2026-12-04T21:02:10.9322618Z {"ts":1796418124,"event":"admin","msg":"metrics and health on 127.0.0.1:9101","addr":"127.0.0.1:9101"}
+2026-12-04T21:02:10.9323807Z {"ts":1796418130,"event":"delivered","msg":"n=1 bytes=15 sha256=04cebd7489ed7a888310da81cd182d82b5f26526a9f60b38c32ac90e5b0b52cc","n":1,"bytes":15,"sha256":"04cebd7489ed7a888310da81cd182d82b5f26526a9f60b38c32ac90e5b0b52cc"}
+2026-12-04T21:02:10.9325006Z {"ts":1796418130,"event":"saved","msg":"payload-1796418130-000001-04cebd7489ed7a88.bin","n":1,"file":"payload-1796418130-000001-04cebd7489ed7a88.bin"}
+2026-12-04T21:02:10.9325748Z ----- out/send.txt
+2026-12-04T21:02:10.9343817Z policy=baseline attempts=1 released=true delivered=true score=0.00
+2026-12-04T21:02:10.9344133Z   canary source: NotUsed
+2026-12-04T21:02:10.9344338Z   audit:
+2026-12-04T21:02:10.9344507Z      1. attempt 1: handshake via 'a'
+2026-12-04T21:02:10.9344842Z      2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+2026-12-04T21:02:10.9345214Z      3. attempt 1: no verification mechanisms enabled
+2026-12-04T21:02:10.9345505Z      4. attempt 1: policy satisfied, releasing payload via 'a'
+2026-12-04T21:02:10.9345820Z      5. attempt 1: payload acknowledged by authenticated receiver
+2026-12-04T21:02:10.9346015Z 
+2026-12-04T21:02:10.9346406Z RESULT status=delivered attempts=1 released=true delivered=true findings=0 score=0.00 alerts=0 quality=0 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=a
+2026-12-04T21:02:10.9393736Z ##[group]Run echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+2026-12-04T21:02:10.9394204Z echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+2026-12-04T21:02:10.9394597Z docker tag pathguard:test "$IMAGE:sha-$GITHUB_SHA-$ARCH"
+2026-12-04T21:02:10.9394901Z docker push "$IMAGE:sha-$GITHUB_SHA-$ARCH"
+2026-12-04T21:02:10.9395142Z docker logout ghcr.io
+2026-12-04T21:02:10.9421619Z shell: /usr/bin/bash -e {0}
+2026-12-04T21:02:10.9421822Z env:
+2026-12-04T21:02:10.9421984Z   CARGO_TERM_COLOR: always
+2026-12-04T21:02:10.9422202Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T21:02:10.9424194Z   GH_TOKEN: ***
+2026-12-04T21:02:10.9424384Z   ARCH: amd64
+2026-12-04T21:02:10.9424548Z ##[endgroup]
+2026-12-04T21:02:12.4174226Z 
+2026-12-04T21:02:12.4174737Z Login Succeeded
+2026-12-04T21:02:12.4175336Z WARNING! Your credentials are stored unencrypted in '/home/runner/.docker/config.json'.
+2026-12-04T21:02:12.4175851Z Configure a credential helper to remove this warning. See
+2026-12-04T21:02:12.4176191Z https://docs.docker.com/go/credential-store/
+2026-12-04T21:02:12.4176353Z 
+2026-12-04T21:02:12.4647829Z The push refers to repository [ghcr.io/amalrn98/pathguard]
+2026-12-04T21:02:12.5658483Z 39dc083afc39: Waiting
+2026-12-04T21:02:12.5658815Z 2780920e5dbf: Waiting
+2026-12-04T21:02:12.5659059Z 235c3625d753: Waiting
+2026-12-04T21:02:12.5659270Z 7c12895b777b: Waiting
+2026-12-04T21:02:12.5659488Z 3214acf345c0: Waiting
+2026-12-04T21:02:12.5659700Z d54c81700262: Waiting
+2026-12-04T21:02:12.5659913Z 990a9c434e5e: Waiting
+2026-12-04T21:02:12.5660148Z c87b936e6198: Waiting
+2026-12-04T21:02:12.5660360Z dcaa5a89b0cc: Waiting
+2026-12-04T21:02:12.5660574Z 336f6c853c4e: Waiting
+2026-12-04T21:02:12.5660779Z 96ed2737ae31: Waiting
+2026-12-04T21:02:12.5661146Z ebc7ce41f076: Waiting
+2026-12-04T21:02:12.5661363Z a5789fc40e82: Waiting
+2026-12-04T21:02:12.5661591Z a812c900745e: Waiting
+2026-12-04T21:02:12.5661842Z dc0fb75e565a: Waiting
+2026-12-04T21:02:12.5662090Z 52630fc75a18: Waiting
+2026-12-04T21:02:12.5662332Z dd64bf2dd177: Waiting
+2026-12-04T21:02:12.5662576Z b839dfae01f6: Waiting
+2026-12-04T21:02:12.5662855Z bf7a4185f015: Waiting
+2026-12-04T21:02:12.5663080Z 1e8acdaa2607: Waiting
+2026-12-04T21:02:12.5663339Z b16bb3b2bd07: Waiting
+2026-12-04T21:02:12.6664460Z 2780920e5dbf: Waiting
+2026-12-04T21:02:12.6665142Z 235c3625d753: Waiting
+2026-12-04T21:02:12.6665532Z 7c12895b777b: Waiting
+2026-12-04T21:02:12.6665783Z 3214acf345c0: Waiting
+2026-12-04T21:02:12.6666026Z d54c81700262: Waiting
+2026-12-04T21:02:12.6666266Z 990a9c434e5e: Waiting
+2026-12-04T21:02:12.6666921Z c87b936e6198: Waiting
+2026-12-04T21:02:12.6667151Z dcaa5a89b0cc: Waiting
+2026-12-04T21:02:12.6667373Z 336f6c853c4e: Waiting
+2026-12-04T21:02:12.6667611Z 96ed2737ae31: Waiting
+2026-12-04T21:02:12.6667850Z ebc7ce41f076: Waiting
+2026-12-04T21:02:12.6668107Z a5789fc40e82: Waiting
+2026-12-04T21:02:12.6668349Z a812c900745e: Waiting
+2026-12-04T21:02:12.6668608Z dc0fb75e565a: Waiting
+2026-12-04T21:02:12.6668840Z 52630fc75a18: Waiting
+2026-12-04T21:02:12.6669054Z dd64bf2dd177: Waiting
+2026-12-04T21:02:12.6669292Z b839dfae01f6: Waiting
+2026-12-04T21:02:12.6669537Z bf7a4185f015: Waiting
+2026-12-04T21:02:12.6669790Z 1e8acdaa2607: Waiting
+2026-12-04T21:02:12.6670038Z b16bb3b2bd07: Waiting
+2026-12-04T21:02:12.6670281Z 39dc083afc39: Waiting
+2026-12-04T21:02:12.7660454Z 235c3625d753: Waiting
+2026-12-04T21:02:12.7660779Z 7c12895b777b: Waiting
+2026-12-04T21:02:12.7664168Z 3214acf345c0: Waiting
+2026-12-04T21:02:12.7664444Z d54c81700262: Waiting
+2026-12-04T21:02:12.7664692Z 990a9c434e5e: Waiting
+2026-12-04T21:02:12.7664978Z c87b936e6198: Waiting
+2026-12-04T21:02:12.7665220Z dcaa5a89b0cc: Waiting
+2026-12-04T21:02:12.7665454Z 336f6c853c4e: Waiting
+2026-12-04T21:02:12.7665668Z 96ed2737ae31: Waiting
+2026-12-04T21:02:12.7665918Z ebc7ce41f076: Waiting
+2026-12-04T21:02:12.7666159Z a5789fc40e82: Waiting
+2026-12-04T21:02:12.7666389Z a812c900745e: Waiting
+2026-12-04T21:02:12.7666628Z dc0fb75e565a: Waiting
+2026-12-04T21:02:12.7667422Z 52630fc75a18: Waiting
+2026-12-04T21:02:12.7667690Z dd64bf2dd177: Waiting
+2026-12-04T21:02:12.7667969Z b839dfae01f6: Waiting
+2026-12-04T21:02:12.7668217Z bf7a4185f015: Waiting
+2026-12-04T21:02:12.7668391Z 1e8acdaa2607: Waiting
+2026-12-04T21:02:12.7668555Z b16bb3b2bd07: Waiting
+2026-12-04T21:02:12.7668714Z 39dc083afc39: Waiting
+2026-12-04T21:02:12.7668948Z 2780920e5dbf: Waiting
+2026-12-04T21:02:12.8662716Z 990a9c434e5e: Waiting
+2026-12-04T21:02:12.8663039Z c87b936e6198: Waiting
+2026-12-04T21:02:12.8663286Z dcaa5a89b0cc: Waiting
+2026-12-04T21:02:12.8663534Z 336f6c853c4e: Waiting
+2026-12-04T21:02:12.8663772Z 96ed2737ae31: Waiting
+2026-12-04T21:02:12.8664044Z ebc7ce41f076: Waiting
+2026-12-04T21:02:12.8664279Z a5789fc40e82: Waiting
+2026-12-04T21:02:12.8664526Z a812c900745e: Waiting
+2026-12-04T21:02:12.8664761Z dc0fb75e565a: Waiting
+2026-12-04T21:02:12.8664996Z 52630fc75a18: Waiting
+2026-12-04T21:02:12.8665231Z dd64bf2dd177: Waiting
+2026-12-04T21:02:12.8665480Z b839dfae01f6: Waiting
+2026-12-04T21:02:12.8665732Z bf7a4185f015: Waiting
+2026-12-04T21:02:12.8665962Z 1e8acdaa2607: Waiting
+2026-12-04T21:02:12.8666198Z b16bb3b2bd07: Waiting
+2026-12-04T21:02:12.8666433Z 39dc083afc39: Waiting
+2026-12-04T21:02:12.8666669Z 2780920e5dbf: Waiting
+2026-12-04T21:02:12.8666901Z 235c3625d753: Waiting
+2026-12-04T21:02:12.8667141Z 7c12895b777b: Waiting
+2026-12-04T21:02:12.8667378Z 3214acf345c0: Waiting
+2026-12-04T21:02:12.8667675Z d54c81700262: Waiting
+2026-12-04T21:02:12.9672931Z 336f6c853c4e: Waiting
+2026-12-04T21:02:12.9679101Z 96ed2737ae31: Waiting
+2026-12-04T21:02:12.9679641Z ebc7ce41f076: Waiting
+2026-12-04T21:02:12.9691755Z a5789fc40e82: Waiting
+2026-12-04T21:02:12.9692391Z a812c900745e: Waiting
+2026-12-04T21:02:12.9692804Z dc0fb75e565a: Waiting
+2026-12-04T21:02:12.9693208Z 52630fc75a18: Waiting
+2026-12-04T21:02:12.9693616Z dd64bf2dd177: Waiting
+2026-12-04T21:02:12.9694307Z b839dfae01f6: Waiting
+2026-12-04T21:02:12.9694713Z bf7a4185f015: Waiting
+2026-12-04T21:02:12.9695108Z 1e8acdaa2607: Waiting
+2026-12-04T21:02:12.9695533Z b16bb3b2bd07: Waiting
+2026-12-04T21:02:12.9695932Z 39dc083afc39: Waiting
+2026-12-04T21:02:12.9696328Z 2780920e5dbf: Waiting
+2026-12-04T21:02:12.9696727Z 235c3625d753: Waiting
+2026-12-04T21:02:12.9697118Z 7c12895b777b: Waiting
+2026-12-04T21:02:12.9697606Z 3214acf345c0: Waiting
+2026-12-04T21:02:12.9697999Z d54c81700262: Waiting
+2026-12-04T21:02:12.9698382Z 990a9c434e5e: Waiting
+2026-12-04T21:02:12.9698776Z c87b936e6198: Waiting
+2026-12-04T21:02:12.9699179Z dcaa5a89b0cc: Waiting
+2026-12-04T21:02:13.0664718Z ebc7ce41f076: Waiting
+2026-12-04T21:02:13.0665048Z a5789fc40e82: Waiting
+2026-12-04T21:02:13.0665300Z a812c900745e: Layer already exists
+2026-12-04T21:02:13.0666355Z dc0fb75e565a: Layer already exists
+2026-12-04T21:02:13.0666737Z 52630fc75a18: Layer already exists
+2026-12-04T21:02:13.0667023Z dd64bf2dd177: Layer already exists
+2026-12-04T21:02:13.0667318Z b839dfae01f6: Layer already exists
+2026-12-04T21:02:13.0667646Z bf7a4185f015: Layer already exists
+2026-12-04T21:02:13.0667874Z 1e8acdaa2607: Layer already exists
+2026-12-04T21:02:13.0668078Z b16bb3b2bd07: Layer already exists
+2026-12-04T21:02:13.0668390Z 39dc083afc39: Waiting
+2026-12-04T21:02:13.0668651Z 2780920e5dbf: Waiting
+2026-12-04T21:02:13.0668910Z 235c3625d753: Layer already exists
+2026-12-04T21:02:13.0669109Z 7c12895b777b: Layer already exists
+2026-12-04T21:02:13.0669355Z 3214acf345c0: Layer already exists
+2026-12-04T21:02:13.0669665Z d54c81700262: Waiting
+2026-12-04T21:02:13.0669895Z 990a9c434e5e: Layer already exists
+2026-12-04T21:02:13.0670202Z c87b936e6198: Waiting
+2026-12-04T21:02:13.0670450Z dcaa5a89b0cc: Layer already exists
+2026-12-04T21:02:13.0670784Z 336f6c853c4e: Layer already exists
+2026-12-04T21:02:13.0671423Z 96ed2737ae31: Layer already exists
+2026-12-04T21:02:13.1668951Z d54c81700262: Waiting
+2026-12-04T21:02:13.1669250Z c87b936e6198: Waiting
+2026-12-04T21:02:13.1670037Z ebc7ce41f076: Waiting
+2026-12-04T21:02:13.1688168Z a5789fc40e82: Layer already exists
+2026-12-04T21:02:13.1688500Z 39dc083afc39: Layer already exists
+2026-12-04T21:02:13.1689206Z 2780920e5dbf: Layer already exists
+2026-12-04T21:02:13.2662136Z c87b936e6198: Waiting
+2026-12-04T21:02:13.2662453Z ebc7ce41f076: Waiting
+2026-12-04T21:02:13.2662691Z d54c81700262: Waiting
+2026-12-04T21:02:14.5664323Z d54c81700262: Pushed
+2026-12-04T21:02:14.6667075Z ebc7ce41f076: Pushed
+2026-12-04T21:02:14.8662411Z c87b936e6198: Pushed
+2026-12-04T21:02:15.9452058Z sha-6b755bd33cfa9127e8f744ee425909000b4e0ded-amd64: digest: sha256:95c6c9d615bef418fcf5ccd688fc190bef0428d7b6217953bb001b14927d26aa size: 856
+2026-12-04T21:02:15.9579181Z Removing login credentials for ghcr.io
+2026-12-04T21:02:15.9692073Z Post job cleanup.
+2026-12-04T21:02:16.0415116Z [command]/usr/bin/git version
+2026-12-04T21:02:16.0454795Z git version 2.56.1
+2026-12-04T21:02:16.0485441Z Temporarily overriding HOME='/home/runner/work/_temp/b239d1d0-1dec-4571-a063-33ffaf5af095' before making global git config changes
+2026-12-04T21:02:16.0486435Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T21:02:16.0489541Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PathGuard/PathGuard
+2026-12-04T21:02:16.0521390Z Removing SSH command configuration
+2026-12-04T21:02:16.0526705Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T21:02:16.0556866Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T21:02:16.0843520Z Removing HTTP extra header
+2026-12-04T21:02:16.0848544Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T21:02:16.0894517Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T21:02:16.1180832Z Removing includeIf entries pointing to credentials config files
+2026-12-04T21:02:16.1186731Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T21:02:16.1220335Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T21:02:16.1594012Z Cleaning up orphan processes

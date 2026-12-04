@@ -4,6 +4,21 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Release process (2026-12-04, session 8)
+
+- `.github/workflows/release.yml`: dispatched on `main` with the version. Checks it against `Cargo.toml` and the
+  changelog, builds Linux x86_64 and aarch64 binaries twice each on separate runners in `rust:1.97.1-slim-bookworm`
+  (pinned by digest, fixed path, remapped Cargo home) and fails unless both builds are identical; writes `SHA256SUMS`.
+  With `publish=true` it creates the tag `v<version>`, a GitHub release (pre-release for versions with a pre-release
+  part) with the binaries, sums and the changelog section as notes, and puts the version tag on the image that
+  `package.yml` built and tested for that commit. `scripts/release-notes.sh`.
+- `package.yml` no longer runs on `v*` tags; release images are always the tested image of the released commit.
+- `docs/RELEASE.md`: versions, release steps, how to rebuild a binary and compare it, security response steps and
+  target times. `SECURITY.md`: supported versions (latest release and `main`) and handling point to it.
+- `assets/CLAIMS.md`: every factual README claim with its evidence and test bed (stage 2 exit check). The README's
+  mechanism D row overstated payload-like decoys (they can be told apart from the payload by tag and size, per
+  `docs/TRAFFIC_ANALYSIS.md`); corrected.
+
 ### Deployment packaging (2026-12-04, session 8)
 
 - `docs/DEPLOYMENT.md`: a deployment guide for someone outside the project (keys, systemd, container, configuration
