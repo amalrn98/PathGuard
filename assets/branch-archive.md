@@ -196,3 +196,4 @@ hash for every file; no key files present). The PR branches of #50 to #53 were d
 | `docs/session8-decisions` (PR #75) | merge `31e8c35` | Tip in `main`'s history | Deleted by GitHub on merge |
 | `feat/recv-service` (PR #76) | merge `3962df0` | Tip in `main`'s history | Deleted by GitHub on merge |
 | `feat/packaging` (PR #77) | merge `6b755bd` | Tip in `main`'s history | Deleted by GitHub on merge |
+| `feat/release-process` (PR #81) | merge `08cebdf` | Tip in `main`'s history | Deleted by GitHub on merge |
