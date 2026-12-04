@@ -4,6 +4,11 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### CI (2026-12-04, session 6, long fuzzing)
+
+- `fuzz.yml`: manual runs take up to 19,800 seconds per target (job timeout 6 h) and publish each target's log excerpt,
+  libFuzzer final stats, corpus size and any crashing inputs to a `fuzz-<run>-<target>` branch for archiving.
+
 ### Fixed (2026-12-04, session 6, issue #54)
 
 - A canary alert no longer lets the automatic retry release the payload. Each canary token records the path that carried

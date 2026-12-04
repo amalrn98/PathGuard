@@ -13,7 +13,7 @@
 | `fuzz targets build` | The `cargo-fuzz` crate in `fuzz/` still compiles. |
 | `ci-success` | Aggregates the jobs above. Fails if any of them did not succeed. |
 
-`.github/workflows/fuzz.yml` runs the coverage-guided fuzz targets on nightly Rust every Monday and on demand (`Actions` tab, "Run workflow"). It needs nightly, so it is not part of the required checks. Crashing inputs are uploaded as artifacts.
+`.github/workflows/fuzz.yml` runs the coverage-guided fuzz targets on nightly Rust every Monday and on demand (`Actions` tab, "Run workflow"). It needs nightly, so it is not part of the required checks. Crashing inputs are uploaded as artifacts. A manual run takes `seconds` per target (1 to 19800, so up to 5.5 hours) and also publishes each target's log excerpt, final stats, corpus size and crashing inputs to a `fuzz-<run>-<target>` branch, archived in `assets/tests/` like the bench results.
 
 ### Supported Rust versions
 
