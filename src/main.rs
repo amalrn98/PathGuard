@@ -32,6 +32,7 @@ COMMANDS:
                                                   Run the canary listener (bait URLs at /c/<token>)
     recv --identity FILE --listen ADDR (--allow-sender HEX ... | --allow-any) [--save-dir DIR] [--stats-secs N]
          [--max-handshakes N] [--handshake-window-secs S] [--per-ip-hellos N]
+         [--max-handshakes-per-pair N] [--known-good-ttl-secs S]
                                                   Run a receiver on TCP. Prints its public identity at startup
     send --receiver HEX --path NAME=ADDR[@HOP,HOP] ... (--message TEXT | --file FILE)
          [--identity FILE] [--policy NAME|FILE] [--reply-window-ms N]
@@ -201,6 +202,12 @@ fn cmd_recv(args: &[String]) -> Result<(), String> {
     let mut cfg = ReceiverConfig::default();
     if let Some(n) = flag(args, "--max-handshakes") {
         cfg.max_handshakes_per_window = n.parse().map_err(|_| "--max-handshakes must be a number")?;
+    }
+    if let Some(n) = flag(args, "--max-handshakes-per-pair") {
+        cfg.max_handshakes_per_pair = n.parse().map_err(|_| "--max-handshakes-per-pair must be a number")?;
+    }
+    if let Some(n) = flag(args, "--known-good-ttl-secs") {
+        cfg.known_good_ttl_secs = n.parse().map_err(|_| "--known-good-ttl-secs must be a number (0 disables)")?;
     }
     if let Some(n) = flag(args, "--handshake-window-secs") {
         cfg.handshake_window_secs = n.parse().map_err(|_| "--handshake-window-secs must be a number")?;

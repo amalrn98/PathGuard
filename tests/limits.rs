@@ -156,7 +156,12 @@ fn delivery_byte_budget_is_enforced() {
 
 #[test]
 fn memory_stays_bounded_under_sustained_unconsumed_load() {
-    let cfg = ReceiverConfig { max_delivered_items: 8, max_handshakes_per_window: u32::MAX, ..Default::default() };
+    let cfg = ReceiverConfig {
+        max_delivered_items: 8,
+        max_handshakes_per_window: u32::MAX,
+        max_handshakes_per_pair: u32::MAX,
+        ..Default::default()
+    };
     let (mut recv, alice) = setup(cfg);
     let mut accepted = 0;
     for _ in 0..40 {

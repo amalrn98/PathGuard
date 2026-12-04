@@ -39,7 +39,7 @@ Each item closes when its PR merges with evidence in `assets/`. Order matters wh
 
 - [x] **TransportSplit noise fix.** Scale the threshold to measured jitter, use more probes; bench shows a low false-positive rate on direct links. (PR #37, `assets/tests/test-5/`)
 - [x] **Post-quantum hybrid (#24).** Done 2026-12-04: PRs #41 (version field and negotiation), #42 (X25519 + ML-KEM-768, NIST ACVP vectors), #43 (Ed25519 + ML-DSA-65 identities, pin = hash of both keys, ACVP and Wycheproof vectors). Protocol version 2 only (`docs/PQ_PLAN.md`). Formal model and wire-format freeze still to come.
-- [ ] **DoS hardening (#26).** Distributed floods, IPv6 prefix grouping, stateless cookies before signature work, load tests. Budget re-check after the post-quantum handshake **done** (run 47277848506, `assets/tests/handshake-cost-47277848506/`): unauthenticated hello at most about 60 us, accepted hello about 1.5 ms; no default changed. Distributed floods, IPv6 grouping, cookies and load tests still open.
+- [ ] **DoS hardening (#26).** Distributed floods and IPv6 prefix grouping **done** (authorization before signature work, budgets per (identity, source group), known-good pairs; `tests/fairness.rs`). Stateless cookies dropped: TCP already proves the source address (owner decision 2026-12-04). Budgets re-checked after the post-quantum handshake (run 47277848506). Still open: canary service load tests, a distributed-flood stage in the bench.
 - [ ] **Real-network measurements (#22).** Honest and attack cells over the WAN path, route changes, canary access, time to detection, with confidence intervals.
 - [ ] **Long fuzzing.** Hours per target instead of 60 seconds; triage and fix findings.
 - [ ] **Formal model of the handshake.** Tamarin or ProVerif, including the hybrid key exchange.
@@ -92,6 +92,8 @@ bench run on the same branch cancels the first (an `only_split` run has its own 
 - Loss and delay must never produce alerts.
 - `main` is the only long-lived branch (`dev` and `operational-prototype` retired 2026-12-04).
 - TransportSplit diagnostic off by default, on in `paranoid` (latency cost; 2026-12-04).
+- DoS (#26): no stateless cookies over TCP; fairness by authorization first, per-(identity, source) budgets and known-good
+  pairs instead (2026-12-04).
 - Post-quantum crates: `libcrux-ml-kem` for ML-KEM-768, RustCrypto `ml-dsa` for ML-DSA-65, pinned exactly; minimum Rust
   version raised to 1.97 (2026-12-04; evidence in `docs/PQ_PLAN.md`).
 - Claims stay as narrow as the evidence; no novelty claims without a documented prior-art comparison.

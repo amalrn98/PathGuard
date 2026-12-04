@@ -14,6 +14,7 @@ use crate::limits::MAX_MESSAGE;
 use crate::message::{Message, RejectCode, TAG_HELLO};
 use crate::path::{Path, PathError, PathResponse};
 use crate::receiver::Receiver;
+use crate::source::SourceGroup;
 use std::collections::HashMap;
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
@@ -144,8 +145,7 @@ pub struct ServeConfig {
     /// Connections served at once. Further connections are dropped immediately.
     pub max_connections: usize,
     /// Hello messages one source IP may send per window before the transport answers `Busy`
-    /// itself, without involving the receiver. This keeps one source from using up the
-    /// receiver's global handshake budget (which counts hellos before authentication).
+    /// itself, without involving the receiver. Sources are grouped (IPv4 address, IPv6 /56).
     /// `0` disables the limit. Senders behind one shared address (NAT) share this budget.
     pub per_ip_hellos_per_window: u32,
     /// Length of the per-IP window.
@@ -170,7 +170,7 @@ const MAX_TRACKED_IPS: usize = 65_536;
 struct IpLimiter {
     limit: u32,
     window: Duration,
-    seen: Mutex<HashMap<IpAddr, (Instant, u32)>>,
+    seen: Mutex<HashMap<SourceGroup, (Instant, u32)>>,
 }
 
 impl IpLimiter {
@@ -178,8 +178,9 @@ impl IpLimiter {
         Self { limit, window, seen: Mutex::new(HashMap::new()) }
     }
 
-    /// Record one hello from `ip`. False if this source is over its budget.
+    /// Record one hello from `ip`. False if its source group (IPv4 address, IPv6 /56) is over its budget.
     fn allow(&self, ip: IpAddr) -> bool {
+        let ip = SourceGroup::of(ip);
         if self.limit == 0 {
             return true;
         }
@@ -311,7 +312,7 @@ fn handle_connection(
         }
         let (response, delivered) = {
             let mut r = receiver.lock().unwrap_or_else(|e| e.into_inner());
-            let response = r.handle(&request);
+            let response = r.handle_from(&request, Some(peer));
             (response, r.take_delivered())
         };
         for payload in delivered {

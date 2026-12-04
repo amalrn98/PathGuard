@@ -54,8 +54,9 @@ accepted hello about 1.2 ms (ML-DSA sign about 1 ms), unauthenticated hello abou
 **Next, in order.**
 1. Done: PRs #41, #42, #43 merged (#24 complete apart from the formal model and the freeze). #26 budget re-check done on
    branch `chore/dos-budget-26` (run 47277848506 archived in `assets/tests/handshake-cost-47277848506/`; no default changed).
-2. Remaining #26 work (distributed floods, IPv6 prefix grouping, stateless cookies, canary load tests) needs an owner decision
-   on the cookie design (extra round trip under load). Earlier note, kept: start `handshake-cost.yml` on a branch off `main` (it can only be dispatched once it is on `main`), archive the output in `assets/`, re-check the per-IP and
+2. #26 fairness fix on branch `fix/handshake-fairness-26` (PR #45; #44 merged 2026-12-04 as `c2e0c34`): authorization before signature work,
+   budgets per (identity, source group), IPv6 /56 grouping, known-good pairs. Owner chose this over cookies, which add
+   nothing over TCP. 182 tests. Still open in #26: canary service load tests, a distributed-flood stage in the bench. Earlier note, kept: start `handshake-cost.yml` on a branch off `main` (it can only be dispatched once it is on `main`), archive the output in `assets/`, re-check the per-IP and
    global hello budgets and the frame limit against 6.6 KB hellos and about 1 ms of receiver signing per accepted hello.
 2. #26 DoS, #22 real-WAN runs over Pinggy, #25 canary persistence, #23 padding. #21 stays open until an audit.
 3. Research: proofs for S1, S3b, S6; draft paper sections 1 to 3; manual proceedings search before any novelty claim.
@@ -289,7 +290,7 @@ Next research steps after session 2:
 ## Practical notes for the next session
 
 - Clone with push access through the session's repo tool (`add_repo` with push access), shallow clone, then fetch the branches you need.
-- Build: `cargo build --release --locked`; tests: `cargo test --release --locked` (172 pass); lint: `cargo clippy --all-targets --locked -- -D warnings`;
+- Build: `cargo build --release --locked`; tests: `cargo test --release --locked` (182 pass); lint: `cargo clippy --all-targets --locked -- -D warnings`;
   `bash scripts/check-pinned-actions.sh` must pass (all actions pinned to SHAs). MSRV 1.97 is tested in `ci.yml` (raised from 1.88 for libcrux, 2026-12-04); benches pin 1.97.0.
 - The sandbox has no `ip`, `tc` or Docker: namespace experiments only run in GitHub Actions (`sudo` in the workflow).
 - All bench and research workflows are `workflow_dispatch` only (PR #38): start them on the working branch with

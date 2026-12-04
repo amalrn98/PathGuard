@@ -124,8 +124,14 @@ fn session_capacity_is_bounded_and_recovers() {
 #[test]
 fn handshake_rate_limit_applies_and_resets_each_window() {
     let (recv, clock) = new_receiver();
-    let mut recv =
-        recv.with_config(ReceiverConfig { max_handshakes_per_window: 5, handshake_window_secs: 10, ..cfg() }).unwrap();
+    let mut recv = recv
+        .with_config(ReceiverConfig {
+            max_handshakes_per_window: 5,
+            handshake_window_secs: 10,
+            known_good_ttl_secs: 0, // test the global cap alone; tests/fairness.rs covers the bypass
+            ..cfg()
+        })
+        .unwrap();
     let alice = Identity::generate();
     recv.allow_sender(alice.public());
     for i in 0..5 {
@@ -160,7 +166,9 @@ fn replay_cache_capacity_fails_closed_then_recovers() {
 #[test]
 fn unauthenticated_floods_do_not_consume_session_or_replay_state() {
     let (recv, _) = new_receiver();
-    let mut recv = recv.with_config(ReceiverConfig { max_handshakes_per_window: u32::MAX, ..cfg() }).unwrap();
+    let mut recv = recv
+        .with_config(ReceiverConfig { max_handshakes_per_window: u32::MAX, max_handshakes_per_pair: u32::MAX, ..cfg() })
+        .unwrap();
     recv.allow_any_authenticated_sender();
     let alice = Identity::generate();
     for i in 0..300u32 {
