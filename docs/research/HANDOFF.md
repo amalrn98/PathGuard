@@ -6,10 +6,11 @@ everything after it is the detailed record. For research context, read `07-c1-ou
 
 ## Start here: state at the end of session 5 (2026-12-04)
 
-**Repository.** `main` (at the merge of PR #55 or later) is the only long-lived branch; protected (PR, `ci-success`, up
-to date). Branches waiting for the owner to delete (recorded in `assets/branch-archive.md`): `wan-47313257032`,
-`wan-47318526389`, `wan-47318655055`, `wan-47324211903`. Access limits as before (no branch deletion, tags, settings or
-un-drafting; HTTP 403). This session merged its own PRs after CI passed, as the owner asked for session 5.
+**Repository.** `main` (at the merge of PR #56 or later) is the only long-lived branch; protected (PR, `ci-success`, up
+to date). Result branches still on the remote, already archived and recorded in `assets/branch-archive.md` (safe to
+delete): `wan-47313257032`, `wan-47318526389`, `wan-47318655055`, `wan-47324211903`. The claude.ai session could not
+delete branches (HTTP 403); from Claude Code with the owner's own git credentials, deletion is expected to work (see
+"Working agreement from session 6" below). #22 is closed (owner, 2026-12-04).
 
 **Done in session 5: #22, real-network measurements** (PRs #50 to #53 code and harness, #55 archive).
 1. `wan-measure.yml` + `testing/wan/` (`docs/WAN.md`): per round, receiver, canary service and sender on three runners,
@@ -22,16 +23,44 @@ un-drafting; HTTP 403). This session merged its own PRs after CI passed, as the 
 3. Results (`assets/tests/wan-README.md`, 4 runs, 7,443 sends): invariants pass; honest security alerts 0 of 3,420; attacks
    withheld 100%; tampered payloads never delivered; route changes no alerts; canary false alerts 0 of 165; late detection
    758 ms median. Run 1 partly void (Pinggy refused by a broken key check, Cloudflare 429), run 2 with a DNS outage; kept.
-4. **Finding #54 (owner decision pending):** a canary alert withholds the attempt, but the automatic retry releases the
-   payload (198 of 198). Options in the issue; proposed: retries avoid the path that carried touched bait.
+4. **Finding #54, owner decision 2026-12-04: option 2.** A canary alert withholds the attempt, but the automatic retry
+   releases the payload (198 of 198). Fix: retries avoid every path that carried touched bait; the send completes over
+   clean paths or is withheld when none remain. Not implemented yet: first task of session 6.
 
 **Free tunnel facts learned:** Pinggy free: 60-minute tunnels, new address each start, unlimited data, 12 concurrent
 tunnels from 12 runners worked; `ssh-keyscan` gets no answer on 443. Cloudflare quick tunnels: carry TCP via
 `cloudflared access tcp`, HTTP 429 after about four at once, new hostnames take about a minute to resolve. The sandbox
 cannot download workflow artifacts (blob storage blocked); read results from the `wan-<run>` branch or the job log.
 
-**Next session:** #54 once the owner chooses (then re-run `wan-measure.yml`, snoop cells), else stage 1's remaining items:
-long fuzzing, formal model of the hybrid handshake, #25 canary persistence. Closing #22 is the owner's call.
+**Next session (session 6, in Claude Code):**
+1. **#54, option 2.** Design notes: today `CanaryIssuer` maps token to label (`probe`/`bait`) only, and every attempt issues
+   fresh tokens; add the path id to each issued token (`Sender::probe_path` knows the path), keep a per-send set of
+   "tainted" paths across attempts, exclude them from later attempts (handshake path, probing and release), and withhold
+   with a clear finding when fewer verified clean paths remain than `min_verified_paths`. Also decide whether a late event
+   (after release) taints the path for later sends of the same `Sender` (record it; owner call if unclear). Tests: extend
+   `tests/snoop_relay.rs` (single path: withheld; two paths, one snooping: delivered via the clean path only, never via the
+   tainted one; both snooping: withheld). Then re-run the snoop cells over the WAN (`wan-measure.yml`, or a local
+   alternative, see below) and archive as a new run; expected: no snooped send delivered over a tainted path.
+2. Then stage 1's remaining items: long fuzzing, formal model of the hybrid handshake (Tamarin or ProVerif), #25 canary
+   persistence.
+
+**Working agreement from session 6 (owner, 2026-12-04).** Work continues in Claude Code.
+- Implementation details: decide yourself. Ask the owner only for strategic decisions.
+- Every change: a short branch off freshly fetched `origin/main`, a PR opened as ready (not draft), CI must pass
+  (`ci-success`). Before merging, post the details in the session: PR number, what changed, every check and its result,
+  workflow runs and their status. Then merge (the owner reviews afterwards at their own pace and asks for changes if needed).
+- Branch hygiene: after a merge, check every branch other than `main` (`git ls-remote --heads origin`); record each one
+  that is not yet in `assets/branch-archive.md` (tip commit, where its contents went, blob-hash check for result
+  branches), then delete it (`git push origin --delete <branch>`). Never delete a branch whose contents are not archived or
+  merged. If deletion is refused, give the owner one `git push origin --delete ...` line instead.
+- Test beds: GitHub Actions stays the default and fallback. You may also explore other free ways to run protocol tests,
+  for example local VMs or containers on the machine Claude Code runs on (network namespaces with netem, two VMs with a
+  real link between them), or any free option that needs no account or card. Ask before any signup. Label every result by
+  what it is (namespace, local VM, via relay) and never claim a probe success proves a route is interception-free.
+- Evidence: copy logs and results into `assets/` with a README, blob-hash checked, negative and void runs included. No
+  novelty claims without a documented prior-art comparison; use Firecrawl alongside native search.
+- Keep `docs/DEPLOYMENT_CHECKPOINT.md` (including the progress estimate), this file and `CHANGELOG.md` current as items
+  finish. `CLAUDE.md` at the repository root repeats these rules for Claude Code.
 
 ## Session 4 start-here (kept for the record)
 
