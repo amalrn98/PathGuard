@@ -171,4 +171,10 @@ hash for every file; no key files present). The PR branches of #50 to #53 were d
 | `geo-geo1` | `7ff958c02767482c1b560fe15256d3acc61eec37` | 345 files blob-identical; no key files | `assets/tests/geo-geo1/` |
 | `evidence/wan-47333799602` (PR #60), `evidence/geo1` (PR #62) | merges `e4d6ed2`, `24fef59` | Tips in `main`'s history | `evidence/wan-47333799602` deleted by GitHub on merge; `evidence/geo1` deleted (not listed by `git ls-remote` after PR #61) |
 | `formal/proverif-handshake` (PR #61) | merge `c9c2396` | Tip in `main`'s history | Deleted by GitHub on merge |
-| `feat/canary-journal-25` (PR for #25) | see its merge | Tip in `main`'s history once merged | Deleted on merge, or by the owner |
+| `feat/canary-journal-25` (PR #63) | merge `acdd9a3` | Tip in `main`'s history | Deleted by GitHub on merge |
+| `docs/session6-wrap` (PR #64) | merge `68cedff` | Tip in `main`'s history | Deleted by GitHub on merge |
+| `fuzz-47335213266-canary_scan` | `71f9be327146959a3c1a5803b930395a77b43cf4` | 4 files blob-identical; no crash files | `assets/tests/fuzz-47335213266/canary_scan/` |
+| `fuzz-47335213266-canary_service_request` | `b152c3c94357c8d67dd739948debee5d032034a3` | 4 files blob-identical; no crash files | `assets/tests/fuzz-47335213266/canary_service_request/` |
+| `fuzz-47335213266-message_decode` | `8e8579d993f941f2ae406f6979728b416625ff8f` | 4 files blob-identical; no crash files | `assets/tests/fuzz-47335213266/message_decode/` |
+| `fuzz-47335213266-policy_toml` | `6b2338e3bf9b4489376d04081942aa2f7d7e3ed0` | 4 files blob-identical; no crash files | `assets/tests/fuzz-47335213266/policy_toml/` |
+| `fuzz-47335213266-receiver_handle` | `861ef177d69c48b1017d7b3db49001d64b37c720` | 4 files blob-identical; no crash files | `assets/tests/fuzz-47335213266/receiver_handle/` |

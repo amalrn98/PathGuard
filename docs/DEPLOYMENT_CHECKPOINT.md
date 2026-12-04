@@ -4,10 +4,10 @@ The big picture for anyone picking up PathGuard: where it stands, the engineerin
 deployment-ready, and every automated workflow. Updated at each milestone. For session-level detail (runs in
 flight, exact next steps) see `docs/research/HANDOFF.md`.
 
-**Checkpoint: 2026-12-04, session 6** (PRs up to #63). Version 0.1.0, labelled **research prototype**.
-Stage 1 progress: 6 of 7 items done (TransportSplit fix, post-quantum hybrid, DoS hardening, real-network measurements,
-formal model, canary persistence); #54 fixed and confirmed over the WAN. Remaining in stage 1: long fuzzing (run
-47335213266 in progress, about 5.5 h per target; archive and triage pending). The independent security review
+**Checkpoint: 2026-12-04, session 6** (PRs up to #65). Version 0.1.0, labelled **research prototype**.
+Stage 1 progress: 7 of 7 items done (TransportSplit fix, post-quantum hybrid, DoS hardening, real-network measurements,
+long fuzzing, formal model, canary persistence); #54 fixed and confirmed over the WAN. Stage 1's engineering items are
+complete; the owner decides the label change. The independent security review
 (issue #21) is a separate, external gate and is left out of this page on purpose.
 
 ## What PathGuard is, on current evidence
@@ -48,7 +48,7 @@ Each item closes when its PR merges with evidence in `assets/`. Order matters wh
 - [x] **Post-quantum hybrid (#24).** Done 2026-12-04: PRs #41 (version field and negotiation), #42 (X25519 + ML-KEM-768, NIST ACVP vectors), #43 (Ed25519 + ML-DSA-65 identities, pin = hash of both keys, ACVP and Wycheproof vectors). Protocol version 2 only (`docs/PQ_PLAN.md`). Formal model and wire-format freeze still to come.
 - [x] **DoS hardening (#26).** Done 2026-12-04 (PRs #44 to #47): authorization before signature work, budgets per (identity, source group) with IPv6 /56 grouping, known-good pairs, global cap sized for CPU (run 47277848506); stateless cookies dropped (TCP already proves the source address; owner decision); canary service slow-drip deadline, per-source connection cap, per-token event cap (`tests/canary_load.rs`); distributed-flood bench: returning senders 180/180 delivered under 200-source floods, first contact 100% against strangers with an allow-list, 33 to 87% in the documented residual (`assets/tests/dflood-README.md`). Residuals in `docs/THREAT_MODEL.md`.
 - [x] **Real-network measurements (#22).** Done 2026-12-04 (PRs #50 to #53, archive PR #55): four `wan-measure.yml` runs, all labelled via relay; honest, attack, route-change and canary cells under four impairment profiles, time to verdict and detection, Wilson intervals (`assets/tests/wan-README.md`). Run 1 partly void, run 2 with an outage, both kept. Follow-up: #54 (canary alert does not stop the retry); owner chose option 2. #22 closed by the owner's decision.
-- [ ] **Long fuzzing.** Hours per target instead of 60 seconds; triage and fix findings.
+- [x] **Long fuzzing.** Done 2026-12-04 (run 47335213266, archive PR #65): all five targets (`message_decode`, `receiver_handle`, `policy_toml`, `canary_service_request`, `canary_scan`) ran 5.5 h each on GitHub-hosted runners, 4.1 million to 4.1 billion executions per target; no crashes, leaks, timeouts or OOMs, so nothing to triage (`assets/tests/fuzz-47335213266/`). No findings is evidence, not proof; the weekly 60-second schedule continues.
 - [x] **Formal model of the handshake.** Done 2026-12-04 (PR #61; owner chose ProVerif): symbolic model of the version 2 handshake, key schedule and payload in `formal/`, eight scenarios (each signature scheme broken, each key agreement broken, both broken as sanity checks, forward secrecy); all 32 query results as expected, no flaw found (`docs/FORMAL.md`, `assets/tests/proverif-47342646320/`). Symbolic only; replay cache, timestamps and version negotiation are outside the model.
 - [x] **Canary service (#25).** Done 2026-12-04: `canary-serve --state-dir` keeps registrations and events in a checksummed, synced, compacted journal and restores them on start; one process per directory (lock); key rotation with `--previous-key-file`. Single instance by design (owner decision). Tests: `tests/canary_persistence.rs`; operations in `docs/CANARY_SERVICE.md`.
 
@@ -69,22 +69,22 @@ Exit: a deployment guide someone outside the project can follow, every claim in 
 
 These are estimates by the agent session, not measurements; revisit them at each checkpoint.
 
-* **By item count:** 6 of 13 engineering items done (46%). Stage 1: 6 of 7. Stage 2: 0 of 6. The external review (#21)
+* **By item count:** 7 of 13 engineering items done (54%). Stage 1: 7 of 7. Stage 2: 0 of 6. The external review (#21)
   and the research track are not counted.
-* **By effort (rough):** about 55%. Session 6 closed #54 (with a WAN re-run and a geographic run), the formal model and
-  #25. The formal model, the biggest unknown, found no flaw, so no protocol change is pending before the freeze.
+* **By effort (rough):** about 60%. Session 6 closed #54 (with a WAN re-run and a geographic run), the formal model,
+  #25 and long fuzzing. The formal model found no flaw and fuzzing found no crash, so no protocol or decoder change is
+  pending before the freeze.
 
 | Remaining | Size | Sessions (rough) |
 |---|---|---|
-| Long fuzzing: archive run 47335213266, triage and fix any crashes | Small | under 1 (runner time is already spent) |
 | Wire-format freeze with compatibility tests | Medium | about 1 |
 | Key management (generation, storage, rotation, revocation, pin updates) | Medium | about 1 |
 | Traffic-analysis options (#23) | Medium | under 1 to 1 |
 | Deployment packaging, release process, operational limits | Medium, ordinary engineering | 1 to 2 |
 
-* **Total:** about 4 to 6 sessions like session 6; 6 is a safe planning figure.
-* **What could push it past that:** fuzzing finding a crash in the decoder or receiver (fix plus regression tests);
-  stage 2 decisions that change the protocol (padding, key revocation). Not included: the external review and its
+* **Total:** about 4 to 5 sessions like session 6; 5 is a safe planning figure.
+* **What could push it past that:** stage 2 decisions that change the protocol (padding, key revocation), or a crash
+  found by later fuzzing of new code. Not included: the external review and its
   waiting time, and the research track.
 
 ## Workflows
