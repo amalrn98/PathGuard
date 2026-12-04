@@ -1,0 +1,9 @@
+identity sign (Ed25519 + ML-DSA-65)          n=400   median_us=   1119.1 p90_us=   2801.4
+identity verify, both halves valid           n=400   median_us=    346.0 p90_us=    353.7
+identity verify, Ed25519 half invalid        n=400   median_us=     61.7 p90_us=     63.0
+ML-KEM-768 keygen                            n=400   median_us=     19.1 p90_us=     19.4
+ML-KEM-768 encapsulate (with key check)      n=400   median_us=     21.1 p90_us=     21.3
+receiver: hello, Ed25519 ok, ML-DSA invalid  n=400   median_us=     63.9 p90_us=     64.7
+receiver: hello, unauthenticated (bad Ed25519) n=400   median_us=     13.2 p90_us=     61.1
+receiver: hello accepted (verify, KEM, X25519, sign) n=400   median_us=   1542.2 p90_us=   2986.2
+hello_bytes=6632 ack_bytes=6495

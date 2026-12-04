@@ -124,9 +124,12 @@ A new route with correct authentication is not an attack. PathGuard never treats
   `ml-dsa 0.1.2` has never been independently audited and had two advisories in 2026 (fixed). NIST ACVP and
   Wycheproof vectors are checked in `tests/hybrid.rs` and `tests/identity.rs`; the hybrid construction means a bug in
   one of them alone does not break a session.
-* **Handshake cost:** the hybrid hello is 6632 bytes and an accepted hello costs the receiver an ML-DSA-65 signature
-  (about 1 ms on one sandbox core, indicative). Unauthenticated hellos stop at the Ed25519 check, so they cost about
-  what they did before; the budgets are re-checked under issue #26.
+* **Handshake cost (measured, run 47277848506, `assets/tests/handshake-cost-47277848506/`):** the hybrid hello is 6632
+  bytes. An unauthenticated hello costs the receiver at most about 60 us (it stops at the Ed25519 check); an accepted
+  hello about 1.5 ms (p90 about 3 ms), mostly the ML-DSA signature of the ack, under the receiver lock. At the default
+  global budget (256 hellos per 10 s) that is at most 15 ms of CPU per window for unauthenticated traffic and 0.4 to
+  0.8 s for authorized traffic. There is no amplification: unauthenticated hellos get 2-byte answers. The post-quantum
+  change did not alter which limit binds; the distributed-flood gap below is unchanged.
 * **No audit:** protocol and code have not been reviewed by third parties.
 
 ## Assumptions

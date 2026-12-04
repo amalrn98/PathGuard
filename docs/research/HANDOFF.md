@@ -44,7 +44,7 @@ RustCrypto `ml-dsa` (signatures), MSRV raised to 1.97.
 sides), all 70 NIST ACVP ML-KEM-768 vectors pass, MSRV 1.97, 166 tests. Hello 1371 bytes, ack 1234 bytes: re-check the
 DoS budgets (#26) against these sizes. Note for research runs: `pathguard rtt` hellos are now 1371 bytes (were 187),
 still one TCP segment, so RTT numbers from before and after this change are not strictly comparable.
-#24 step 3 done on branch `feat/pq-hybrid-sig` (PR #43): hybrid identities Ed25519 + ML-DSA-65,
+#24 step 3 done, PR #43 merged 2026-12-04 (`f1c9f9f`): hybrid identities Ed25519 + ML-DSA-65,
 pin and allow-list = 32-byte identity id (SHA-256 of both public keys), identity files 128 hex characters (old ones refused),
 version 1 retired, all ACVP and 210 Wycheproof ML-DSA-65 vectors pass, 172 tests, CLI send over TCP checked by hand.
 Hello now 6632 bytes, ack 6495 bytes (five TCP segments each): `pathguard rtt` probes are now multi-segment, so timing
@@ -52,8 +52,10 @@ experiments after this change are not comparable with earlier runs. Indicative s
 accepted hello about 1.2 ms (ML-DSA sign about 1 ms), unauthenticated hello about 60 us.
 
 **Next, in order.**
-1. Merge PR #43 (step 3, includes `handshake-cost.yml`).
-2. #26: start `handshake-cost.yml` on a branch off `main` (it can only be dispatched once it is on `main`), archive the output in `assets/`, re-check the per-IP and
+1. Done: PRs #41, #42, #43 merged (#24 complete apart from the formal model and the freeze). #26 budget re-check done on
+   branch `chore/dos-budget-26` (run 47277848506 archived in `assets/tests/handshake-cost-47277848506/`; no default changed).
+2. Remaining #26 work (distributed floods, IPv6 prefix grouping, stateless cookies, canary load tests) needs an owner decision
+   on the cookie design (extra round trip under load). Earlier note, kept: start `handshake-cost.yml` on a branch off `main` (it can only be dispatched once it is on `main`), archive the output in `assets/`, re-check the per-IP and
    global hello budgets and the frame limit against 6.6 KB hellos and about 1 ms of receiver signing per accepted hello.
 2. #26 DoS, #22 real-WAN runs over Pinggy, #25 canary persistence, #23 padding. #21 stays open until an audit.
 3. Research: proofs for S1, S3b, S6; draft paper sections 1 to 3; manual proceedings search before any novelty claim.

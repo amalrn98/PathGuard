@@ -8,6 +8,7 @@ reports and the record of past branches. Code that produced the data lives in `t
 |---|---|---|
 | [`tests/`](tests/README.md) | Validation runs of the implementation: test-1 (simulator plus live TCP, 2026-12-02), test-2 to test-5 (network bench runs; test-5 is the TransportSplit fix) | Each test's README; `docs/EVALUATION.md`, `docs/NETWORK_BENCH.md` |
 | [`research-runs/`](research-runs/) | Raw samples, reports and console logs of every research experiment run, one folder per GitHub Actions run id | `docs/research/03` (RTT), `04` (independence), `08` (cross-layer) |
+| [`tests/handshake-cost-47277848506/`](tests/handshake-cost-47277848506/README.md) | Receiver cost per hello after the post-quantum handshake (#24), with the #26 budget check | Its README; `docs/THREAT_MODEL.md` |
 | [`branch-archive.md`](branch-archive.md) | Every branch that existed before consolidation, its tip commit and message, and where its contents went | |
 
 Research runs:
