@@ -17,20 +17,20 @@
 //!
 //! The minimum on each side is configuration. Raising it is how a version is retired.
 
-/// First draft: X25519 key agreement, Ed25519 identities. Classical only; not accepted by default.
+/// First draft: X25519 key agreement, Ed25519 identities. **Retired** (issue #24 step 3): its layout
+/// cannot carry a hybrid identity, so this build no longer implements it and answers `VersionReject`.
 pub const V1: u8 = 1;
-/// Hybrid key agreement X25519 + ML-KEM-768, Ed25519 identities (issue #24 step 2). Draft until the
-/// wire-format freeze: the hybrid signature (step 3) will extend this layout.
+/// Hybrid key agreement X25519 + ML-KEM-768 and hybrid identities Ed25519 + ML-DSA-65 (issue #24).
+/// Draft until the wire-format freeze.
 pub const V2: u8 = 2;
 
 /// Versions this build can encode and decode, in increasing order.
-pub const IMPLEMENTED: &[u8] = &[V1, V2];
+pub const IMPLEMENTED: &[u8] = &[V2];
 
 /// Newest implemented version; senders try it first.
 pub const LATEST: u8 = V2;
 
-/// Default lowest version a sender or receiver accepts. A classical-only (version 1) hello is
-/// refused unless an operator lowers this.
+/// Default lowest version a sender or receiver accepts.
 pub const DEFAULT_MIN: u8 = V2;
 
 /// Most versions a `VersionReject` may list.
@@ -112,10 +112,12 @@ mod tests {
 
     #[test]
     fn fallback_picks_highest_common_at_or_above_min() {
-        assert_eq!(fallback(&[1], 1, 2), Some(1));
-        assert_eq!(fallback(&[1], 2, 2), None, "sender minimum refuses 1");
+        // Only version 2 is implemented, so no fallback below it exists in this build.
+        assert_eq!(fallback(&[1], 1, 2), None, "version 1 is retired");
         assert_eq!(fallback(&[7, 9], 1, 2), None, "nothing implemented in common");
-        assert_eq!(fallback(&[1, 2], 1, 2), Some(1), "never retries the version that was refused");
+        assert_eq!(fallback(&[2], 1, 3), Some(2), "a future sender falls back to 2");
+        assert_eq!(fallback(&[2], 3, 3), None, "sender minimum refuses 2");
+        assert_eq!(fallback(&[1, 2], 1, 2), None, "never retries the version that was refused");
         assert_eq!(fallback(&[], 1, 1), None);
     }
 

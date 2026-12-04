@@ -4,9 +4,15 @@ Status: draft, matches the code in `src/`. Nothing here is audited. All integers
 
 ## 1. Roles and keys
 
-* **Sender** and **Receiver** each hold a long-term Ed25519 identity.
+* **Sender** and **Receiver** each hold a long-term **hybrid identity**: an Ed25519 key and an ML-DSA-65 (FIPS 204) key,
+  generated from one 64-byte seed (Ed25519 seed, then the ML-DSA seed `xi`).
+* The **identity id** is `SHA256(len-prefixed "pathguard/identity/v2", Ed25519 public key, ML-DSA-65 public key)`, 32 bytes.
+  Pins and allow-lists hold the id, so one value covers both keys: replacing either half changes the id.
+* Every identity signature is **hybrid**: `Ed25519 sig (64) || ML-DSA-65 sig (3309)` over the same bytes, the ML-DSA
+  half with the FIPS 204 context string `"pathguard/v2"` and hedged randomness. **Both** halves must verify; the
+  verifier checks Ed25519 (strict) first.
 * The sender is configured with the receiver's public identity (pinning). The receiver may keep an allow-list of sender identities.
-* Each session uses fresh X25519 ephemeral keys on both sides and, in version 2 (the default), a fresh ML-KEM-768 key pair on the sender side, so a later key leak does not expose past sessions (forward secrecy). Version 2 session keys stay secret if either X25519 or ML-KEM-768 holds, which protects recorded traffic against a future quantum computer ("harvest now, decrypt later"). Identities are still Ed25519 only (hybrid signatures are issue #24 step 3).
+* Each session uses fresh X25519 ephemeral keys on both sides and, in version 2 (the default), a fresh ML-KEM-768 key pair on the sender side, so a later key leak does not expose past sessions (forward secrecy). Session keys stay secret if either X25519 or ML-KEM-768 holds, which protects recorded traffic against a future quantum computer ("harvest now, decrypt later"). Forging a handshake needs both an Ed25519 and an ML-DSA-65 forgery.
 
 ## 2. Wire format
 
@@ -15,8 +21,8 @@ Limits (defined once in `src/limits.rs` and shared by sender, receiver and decod
 
 | Tag | Message | Fields |
 |---|---|---|
-| 1 | Hello | version u8, max_version u8, session_id[16], timestamp u64, sender_eph[32], kem_ek[1184] (version 2 only), sender_id[32], recipient[32], sig[64] |
-| 2 | HelloAck | version u8, session_id[16], recv_eph[32], kem_ct[1088] (version 2 only), recv_id[32], sig[64] |
+| 1 | Hello | version u8, max_version u8, session_id[16], timestamp u64, sender_eph[32], kem_ek[1184], sender_pk[1984] (Ed25519 32, ML-DSA-65 1952), recipient[32] (identity id), sig[3373] (hybrid) |
+| 2 | HelloAck | version u8, session_id[16], recv_eph[32], kem_ct[1088], recv_pk[1984], sig[3373] (hybrid) |
 | 3 | Probe | session_id[16], probe_id[16], kind u8, seq u64, body bytes, mac[32] |
 | 4 | ProbeReply | session_id[16], probe_id[16], seq u64, mac[32] |
 | 5 | Payload | session_id[16], seq u64, ciphertext bytes |
@@ -25,21 +31,20 @@ Limits (defined once in `src/limits.rs` and shared by sender, receiver and decod
 | 8 | Reject | code u8 (1 bad request, 2 unknown session, 3 auth failed, 4 replay, 5 busy, 6 stale, 7 too large, 8 downgrade) |
 | 9 | VersionReject | count u8 (1 to 16), then `count` version bytes, nonzero and strictly increasing |
 
-The fields after `version` in Hello and HelloAck are the layout of that version. Sizes: version 2 hello 1371 bytes, ack
-1234 bytes (version 1: 187 and 146). Both fit in one TCP segment at a 1500-byte MTU.
+The fields after `version` in Hello and HelloAck are the layout of that version; the table shows version 2, the only one
+implemented. Sizes: hello 6632 bytes, ack 6495 bytes (the classical version 1 had 187 and 146), about five TCP segments
+each at a 1500-byte MTU.
 
 Probe kinds: 0 interception, 1 bait, 2 payload-like.
 
 ## 3. Handshake
 
 ```
-hello_input = "pathguard/v1/hello" || version || max_version || session_id || timestamp || sender_eph || [kem_ek] || sender_id || recipient
-Hello.sig   = Ed25519(sender_sk, hello_input)
+hello_input = "pathguard/v1/hello" || version || max_version || session_id || timestamp || sender_eph || kem_ek || sender_pk || recipient
+Hello.sig   = Ed25519(sender_ed_sk, hello_input) || ML-DSA-65.Sign(sender_dsa_sk, hello_input, ctx = "pathguard/v2")
 
-ack_input   = "pathguard/v1/ack" || version || SHA256(len-prefixed hello_input) || session_id || recv_eph || [kem_ct] || recv_id
-
-[x] = present in version 2 only
-HelloAck.sig = Ed25519(receiver_sk, ack_input)
+ack_input   = "pathguard/v1/ack" || version || SHA256(len-prefixed hello_input) || session_id || recv_eph || kem_ct || recv_pk
+HelloAck.sig = Ed25519(receiver_ed_sk, ack_input) || ML-DSA-65.Sign(receiver_dsa_sk, ack_input, ctx = "pathguard/v2")
 ```
 
 Receiver checks, in this order (cheap checks first, so unauthenticated traffic costs little):
@@ -50,7 +55,7 @@ Receiver checks, in this order (cheap checks first, so unauthenticated traffic c
 3. **Rate limit:** at most `max_handshakes_per_window` hellos per `handshake_window` (default 256 per 10 s), else `Busy`.
 4. **Replay:** the digest of the signed hello must not be in the replay cache and the session id must not be live, else `Replay`. The cache keeps an accepted hello until its timestamp would be rejected as stale anyway, so a captured hello cannot be replayed after its session was closed.
 5. **Capacity:** the session table and the replay cache must have room, else `Busy`. The receiver refuses new sessions rather than evicting live ones.
-6. Valid sender signature, then **authorization**: the sender identity must be permitted by the receiver's `SenderPolicy` (deny-by-default, see [KEYS_AND_AUTHORIZATION.md](KEYS_AND_AUTHORIZATION.md)).
+6. Valid hybrid sender signature (both halves, checked with the keys in `sender_pk`), then **authorization** of the sender's identity id (the hash of `sender_pk`, section 1): the sender identity must be permitted by the receiver's `SenderPolicy` (deny-by-default, see [KEYS_AND_AUTHORIZATION.md](KEYS_AND_AUTHORIZATION.md)).
 7. Per-sender session cap, else `Busy`.
 
 The replay cache is written only after steps 6 and 7 succeed, so forged hellos cannot fill it. Nothing is allocated for a hello before authorization passes.
@@ -61,15 +66,15 @@ authorization. The sender decapsulates `kem_ct` with its one-shot key. ML-KEM us
 ciphertext gives an unrelated secret rather than an error; the ack signature covers `kem_ct`, so modification is caught
 there first.
 
-Sender checks: session id echoed, ack `version` equal to the hello's, `kem_ct` present exactly when the hello had `kem_ek`, `recv_id == pinned id` (constant time), valid receiver signature, X25519 output is contributory (low-order points rejected).
+Sender checks: session id echoed, ack `version` equal to the hello's, identity id of `recv_pk` == pinned id (constant time), valid hybrid receiver signature, X25519 output is contributory (low-order points rejected).
 
 Naming the recipient inside the signed hello stops a hello from being replayed to a different receiver.
 
 ### 3.1 Versions and negotiation
 
-Implemented versions: **1** (X25519, Ed25519; classical) and **2** (X25519 + ML-KEM-768, Ed25519). Version 0 is invalid.
-The default minimum on both sides is **2**: a classical-only hello gets `VersionReject [2]` unless an operator lowers
-`min_version`. Version 2 is a draft until the wire-format freeze; the hybrid signature (step 3) will extend its layout.
+Implemented version: **2** (X25519 + ML-KEM-768 key agreement, Ed25519 + ML-DSA-65 identities). Version 1 (classical)
+was retired in issue #24 step 3, because its layout cannot carry a hybrid identity: a version 1 hello gets
+`VersionReject [2]`. Version 0 is invalid. Version 2 is a draft until the wire-format freeze.
 The domain-separation labels stay fixed; the version lives in the signed bytes.
 
 * The sender writes its hello in its latest version, with `max_version` set to the highest version it implements.
@@ -85,13 +90,13 @@ The domain-separation labels stay fixed; the version lives in the signed bytes.
   refuses the retry at any receiver that accepts a newer version both sides implement. Forging either message can
   always deny service, as any rejection can.
 * Retiring a version means raising `min_version` (receiver: `ReceiverConfig::min_version`; sender:
-  `Sender::with_min_version`). Both defaults are 2 since issue #24 step 2.
+  `Sender::with_min_version`). Both defaults are 2 since issue #24 step 2. With one implemented version the downgrade
+  check cannot fire on the wire yet; its logic is unit-tested in `src/version.rs` for when a version 3 exists.
 
 ## 4. Key schedule
 
 ```
-shared     = X25519(own_eph_secret, peer_eph_public)                  version 1
-shared     = X25519(own_eph_secret, peer_eph_public) || ss_mlkem      version 2 (32 + 32 bytes)
+shared     = X25519(own_eph_secret, peer_eph_public) || ss_mlkem      (32 + 32 bytes)
 transcript = SHA256(len-prefixed hello_input, len-prefixed ack_input)
 PRK        = HKDF-Extract(salt = transcript, ikm = shared)
 payload_key = HKDF-Expand(PRK, "pathguard/v1/payload", 32)

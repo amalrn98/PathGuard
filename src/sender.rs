@@ -8,7 +8,7 @@
 use crate::canary::{CanaryError, CanaryIssuer, CanarySource, Honeypot};
 use crate::clock::{Clock, SystemClock};
 use crate::crypto::{
-    self, derive_session_keys, sha256, Ephemeral, Identity, KemEphemeral, PublicIdentity, SessionKeys,
+    self, derive_session_keys, sha256, Ephemeral, Identity, KemEphemeral, PublicIdentity, PublicKeys, SessionKeys,
 };
 use crate::detect::{security_score, summarize, Detector, Finding, FindingKind, Severity};
 use crate::handshake::{ack_input, hello_input, transcript, HelloFields};
@@ -485,20 +485,20 @@ impl Sender {
         let session_id = util::random::<16>();
         let eph = Ephemeral::generate();
         let eph_pub = eph.public;
-        let me = self.identity.public().0;
+        let my_pk = self.identity.public_keys().to_bytes();
         let timestamp = self.clock.unix_secs();
         let max_version = version::LATEST;
-        // Version 2 adds a one-shot ML-KEM-768 key pair next to the X25519 key.
-        let kem = (ver >= version::V2).then(KemEphemeral::generate);
-        let kem_ek = kem.as_ref().map(|k| Box::new(k.public()));
+        // One-shot ML-KEM-768 key pair next to the X25519 key (hybrid key agreement).
+        let kem = KemEphemeral::generate();
+        let kem_ek = Box::new(kem.public());
         let hi = hello_input(&HelloFields {
             version: ver,
             max_version,
             session_id: &session_id,
             timestamp,
             sender_eph: &eph_pub,
-            kem_ek: kem_ek.as_deref().map(|k| &k[..]),
-            sender_id: &me,
+            kem_ek: &kem_ek[..],
+            sender_pk: &my_pk[..],
             recipient: &self.recipient.0,
         });
         let sig = self.identity.sign(&hi);
@@ -509,7 +509,7 @@ impl Sender {
             timestamp,
             sender_eph: eph_pub,
             kem_ek,
-            sender_id: me,
+            sender_pk: my_pk,
             recipient: self.recipient.0,
             sig,
         }
@@ -517,45 +517,35 @@ impl Sender {
         let resp = path.exchange(&req).map_err(|e| HandshakeError::Unreachable(format!("transport: {e}")))?;
         let first = resp.replies.first().ok_or_else(|| HandshakeError::Unreachable("no reply to hello".to_string()))?;
         match Message::decode(first) {
-            Ok(Message::HelloAck { version: av, session_id: sid, recv_eph, kem_ct, recv_id, sig }) => {
+            Ok(Message::HelloAck { version: av, session_id: sid, recv_eph, kem_ct, recv_pk, sig }) => {
                 if sid != session_id {
                     return Err("session id mismatch in hello ack".to_string().into());
                 }
                 if av != ver {
                     return Err(format!("hello ack in protocol version {av}, hello was in {ver}").into());
                 }
-                if !util::ct_eq(&recv_id, &self.recipient.0) {
+                // The pin is the hash of both public keys, so it covers both halves.
+                let recv_keys = PublicKeys::from_bytes(&recv_pk);
+                let recv_id = recv_keys.id();
+                if !util::ct_eq(&recv_id.0, &self.recipient.0) {
                     return Err(format!(
                         "receiver identity mismatch: got {}, expected {}",
-                        PublicIdentity(recv_id).fingerprint(),
+                        recv_id.fingerprint(),
                         self.recipient.fingerprint()
                     )
                     .into());
                 }
-                let ai = ack_input(
-                    ver,
-                    &sha256(&[&hi]),
-                    &session_id,
-                    &recv_eph,
-                    kem_ct.as_deref().map(|c| &c[..]),
-                    &recv_id,
-                );
-                if !self.recipient.verify(&ai, &sig) {
+                let ai = ack_input(ver, &sha256(&[&hi]), &session_id, &recv_eph, &kem_ct[..], &recv_pk[..]);
+                if !recv_keys.verify(&ai, &sig) {
                     return Err("receiver signature invalid".to_string().into());
                 }
                 let mut dh = eph.agree(&recv_eph).map_err(|e| HandshakeError::from(e.to_string()))?;
+                let mut ss = kem.decapsulate(&kem_ct);
                 let mut shared = Vec::with_capacity(64);
                 shared.extend_from_slice(&dh);
+                shared.extend_from_slice(&ss);
                 dh.zeroize();
-                match (kem, kem_ct) {
-                    (Some(k), Some(ct)) => {
-                        let mut ss = k.decapsulate(&ct);
-                        shared.extend_from_slice(&ss);
-                        ss.zeroize();
-                    }
-                    (None, None) => {}
-                    _ => return Err("hello ack does not match the hello's key agreement".to_string().into()),
-                }
+                ss.zeroize();
                 let keys = derive_session_keys(&shared, &transcript(&hi, &ai));
                 shared.zeroize();
                 Ok(Ok(Session { id: session_id, version: ver, keys, probe_seq: 0 }))

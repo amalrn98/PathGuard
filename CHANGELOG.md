@@ -4,6 +4,22 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Changed (2026-12-04, issue #24 step 3: hybrid identities)
+
+- Identities are hybrid: Ed25519 + ML-DSA-65 (FIPS 204) from one 64-byte seed. Signatures are `Ed25519 || ML-DSA-65`
+  (3373 bytes; ML-DSA context `"pathguard/v2"`, hedged); both must verify, Ed25519 is checked first so a forger without
+  the Ed25519 key costs no ML-DSA work.
+- The public identity that receivers pin and allow-list is now the 32-byte identity id, SHA-256 of both public keys,
+  so one 64-hex value still covers the whole identity. Hellos carry `sender_pk` (1984 bytes), acks `recv_pk`.
+- Breaking: identity files hold 128 hex characters; old 64-character Ed25519 files are refused with a message to run
+  `pathguard keygen`. Existing pins and allow-lists must be re-provisioned.
+- Version 1 (classical) is retired: its layout cannot carry a hybrid identity. Version 2 is the only implemented version.
+- Sizes: hello 6632 bytes, ack 6495 bytes. New dependency `ml-dsa =0.1.2` (RustCrypto, pinned exactly).
+- API: `Identity::public_keys`, `PublicKeys` (`id`, `verify`, `to_bytes`), `PublicIdentity` no longer verifies
+  (it is a hash); `Message::Hello` has `sender_pk`, `HelloAck` has `recv_pk`; signatures are `HybridSig`.
+- Tests: `tests/identity.rs` with NIST ACVP ML-DSA-65 keyGen and sigVer cases and all 210 Wycheproof
+  `mldsa_65_verify` cases (`tests/vectors/mldsa65.txt`). New `examples/handshake_cost.rs` (receiver work per hello).
+
 ### Changed (2026-12-04, issue #24 step 2: hybrid key agreement, protocol version 2)
 
 - Protocol version 2 (now the default and the minimum on both sides): the hello carries a one-shot ML-KEM-768

@@ -14,7 +14,7 @@ An experimental, open-source, decoy-assisted and authenticated data transmission
 </div>
 
 > **Research prototype. Not audited. Do not use it to protect real secrets.** What that label means, and what would change it, is in [Status and maturity](#status-and-maturity).
-> The cryptographic guarantees come from standard primitives (Ed25519, X25519 + ML-KEM-768 hybrid key agreement, HKDF, ChaCha20-Poly1305). The decoy, canary and multi-path layers add detection signals and have **not** been shown to add real-world security. Measuring whether they do is the point of this project. See [Limitations](#limitations).
+> The cryptographic guarantees come from standard primitives (hybrid Ed25519 + ML-DSA-65 identities, hybrid X25519 + ML-KEM-768 key agreement, HKDF, ChaCha20-Poly1305). The decoy, canary and multi-path layers add detection signals and have **not** been shown to add real-world security. Measuring whether they do is the point of this project. See [Limitations](#limitations).
 
 ## The idea
 
@@ -197,7 +197,7 @@ Read these before drawing any conclusion from this project.
 
 ```text
 src/
-  crypto.rs      Ed25519, X25519, ML-KEM-768, HKDF, HMAC, ChaCha20-Poly1305 wrappers
+  crypto.rs      Ed25519 + ML-DSA-65, X25519 + ML-KEM-768, HKDF, HMAC, ChaCha20-Poly1305 wrappers
   handshake.rs   signed hello and ack transcripts
   message.rs     wire format (bounded, panic-free decoding)
   sender.rs      verify, decide, release; retries with fresh keys

@@ -4,7 +4,7 @@ These are three different questions, and PathGuard answers each one separately.
 
 | Question | Mechanism | Where |
 |---|---|---|
-| Did the holder of this public key sign the hello? | Ed25519 signature over the hello | Authentication |
+| Did the holder of these public keys sign the hello? | Hybrid signature over the hello: Ed25519 **and** ML-DSA-65, both must verify | Authentication |
 | Is that key allowed to send to this receiver? | `SenderPolicy` | **Authorization** |
 | Is this the receiver I meant to talk to? | Pinned receiver identity, signed ack | Sender-side authentication |
 
@@ -34,7 +34,10 @@ On the wire, an unauthorized sender and a forged signature produce the same `Rej
 
 ## Provisioning
 
-1. The sender runs `pathguard keygen sender.key` and keeps the seed file private (mode 0600). It prints the public identity and a short fingerprint.
+1. The sender runs `pathguard keygen sender.key` and keeps the seed file private (mode 0600). The file holds a 64-byte
+   hybrid seed (128 hex characters: Ed25519 seed, then ML-DSA-65 seed). The command prints the public identity, which is
+   the 32-byte identity id (SHA-256 of both public keys, `docs/PROTOCOL.md` section 1), and a short fingerprint.
+   Identity files from before protocol version 2 (64 hex characters, Ed25519 only) are refused; generate a new one.
 2. The sender gives the receiver operator the public identity over a channel the operator trusts, and compares fingerprints out of band.
 3. The operator adds it with `allow_sender`.
 4. The receiver operator gives the sender the **receiver's** public identity the same way. The sender pins it when it builds a `Sender`.

@@ -5,7 +5,8 @@
 
 use crate::clock::{Clock, SystemClock};
 use crate::crypto::{
-    self, derive_session_keys, mac, mac_verify, sha256, Ephemeral, Identity, PublicIdentity, SessionKeys,
+    self, derive_session_keys, mac, mac_verify, sha256, Ephemeral, Identity, PublicIdentity, PublicKeys, SessionKeys,
+    PUBLIC_KEYS_LEN,
 };
 use crate::error::{Error, Result};
 use crate::handshake::{ack_input, hello_input, transcript, HelloFields};
@@ -209,6 +210,9 @@ pub struct ReceiverStats {
 /// Receiver endpoint.
 pub struct Receiver {
     identity: Identity,
+    /// Own public keys in wire form, and their id, computed once.
+    my_pk: Box<[u8; PUBLIC_KEYS_LEN]>,
+    my_id: PublicIdentity,
     policy: SenderPolicy,
     config: ReceiverConfig,
     clock: Arc<dyn Clock>,
@@ -227,7 +231,10 @@ impl Receiver {
     /// New receiver. It is **deny-by-default**: configure who may send with
     /// [`Receiver::allow_sender`] or [`Receiver::set_sender_policy`].
     pub fn new(identity: Identity) -> Self {
+        let keys = identity.public_keys();
         Self {
+            my_pk: keys.to_bytes(),
+            my_id: keys.id(),
             identity,
             policy: SenderPolicy::DenyAll,
             config: ReceiverConfig::default(),
@@ -321,7 +328,7 @@ impl Receiver {
     }
     /// Receiver public identity.
     pub fn public(&self) -> PublicIdentity {
-        self.identity.public()
+        self.my_id
     }
     /// Take payloads delivered so far. This is the consumer side of the bounded
     /// delivery queue: until it is called, the queue keeps filling up to its limit.
@@ -370,11 +377,11 @@ impl Receiver {
                 timestamp,
                 sender_eph,
                 kem_ek,
-                sender_id,
+                sender_pk,
                 recipient,
                 sig,
             } => {
-                let me = self.identity.public().0;
+                let me = self.my_id.0;
                 if recipient != me {
                     return Err(RejectCode::AuthFailed);
                 }
@@ -419,8 +426,8 @@ impl Receiver {
                     session_id: &session_id,
                     timestamp,
                     sender_eph: &sender_eph,
-                    kem_ek: kem_ek.as_deref().map(|k| &k[..]),
-                    sender_id: &sender_id,
+                    kem_ek: &kem_ek[..],
+                    sender_pk: &sender_pk[..],
                     recipient: &recipient,
                 });
                 let digest = sha256(&[&hi]);
@@ -436,10 +443,14 @@ impl Receiver {
                     self.stats.rejected_capacity += 1;
                     return Err(RejectCode::Busy);
                 }
-                // 5. Authentication, then authorization, before any key agreement.
-                if !PublicIdentity(sender_id).verify(&hi, &sig) {
+                // 5. Authentication, then authorization, before any key agreement. The hybrid
+                //    signature checks Ed25519 first, so ML-DSA work is spent only on hellos signed
+                //    with the sender's Ed25519 key. The identity id is the hash of both keys.
+                let sender_keys = PublicKeys::from_bytes(&sender_pk);
+                if !sender_keys.verify(&hi, &sig) {
                     return Err(RejectCode::AuthFailed);
                 }
+                let sender_id = sender_keys.id().0;
                 if !self.policy.permits(&sender_id) {
                     self.stats.rejected_unauthorized += 1;
                     return Err(RejectCode::AuthFailed);
@@ -450,26 +461,20 @@ impl Receiver {
                     self.stats.rejected_capacity += 1;
                     return Err(RejectCode::Busy);
                 }
-                // Version 2: encapsulate to the sender's ML-KEM key. Done only after authentication
-                // and authorization, so unauthenticated hellos cost no lattice arithmetic.
-                let kem = match &kem_ek {
-                    Some(ek) => Some(crypto::kem_encapsulate(ek).map_err(|_| RejectCode::BadRequest)?),
-                    None => None,
-                };
+                // Encapsulate to the sender's ML-KEM key. Done only after authentication and
+                // authorization, so unauthenticated hellos cost no lattice arithmetic.
+                let (kem_ct, mut kem_ss) = crypto::kem_encapsulate(&kem_ek).map_err(|_| RejectCode::BadRequest)?;
+                let kem_ct = Box::new(kem_ct);
                 let eph = Ephemeral::generate();
                 let recv_eph = eph.public;
-                let kem_ct = kem.as_ref().map(|(ct, _)| Box::new(*ct));
-                let ai =
-                    ack_input(version, &sha256(&[&hi]), &session_id, &recv_eph, kem_ct.as_deref().map(|c| &c[..]), &me);
+                let ai = ack_input(version, &sha256(&[&hi]), &session_id, &recv_eph, &kem_ct[..], &self.my_pk[..]);
                 let ack_sig = self.identity.sign(&ai);
                 let mut dh = eph.agree(&sender_eph).map_err(|_| RejectCode::AuthFailed)?;
                 let mut shared = Vec::with_capacity(64);
                 shared.extend_from_slice(&dh);
+                shared.extend_from_slice(&kem_ss);
                 dh.zeroize();
-                if let Some((_, mut ss)) = kem {
-                    shared.extend_from_slice(&ss);
-                    ss.zeroize();
-                }
+                kem_ss.zeroize();
                 let keys = derive_session_keys(&shared, &transcript(&hi, &ai));
                 shared.zeroize();
                 // Remember the hello until it would be rejected as stale anyway.
@@ -486,7 +491,14 @@ impl Receiver {
                         seen_probes: HashSet::new(),
                     },
                 );
-                Ok(Message::HelloAck { version, session_id, recv_eph, kem_ct, recv_id: me, sig: ack_sig })
+                Ok(Message::HelloAck {
+                    version,
+                    session_id,
+                    recv_eph,
+                    kem_ct,
+                    recv_pk: self.my_pk.clone(),
+                    sig: ack_sig,
+                })
             }
             Message::Probe { session_id, probe_id, kind, seq, body, mac: tag } => {
                 let s = self.sessions.get_mut(&session_id).ok_or(RejectCode::UnknownSession)?;
@@ -510,7 +522,7 @@ impl Receiver {
                 Ok(Message::ProbeReply { session_id, probe_id, seq, mac: reply })
             }
             Message::Payload { session_id, seq, ciphertext } => {
-                let me = self.identity.public().0;
+                let me = self.my_id.0;
                 let s = self.sessions.get_mut(&session_id).ok_or(RejectCode::UnknownSession)?;
                 // Size first: reject before spending any crypto work or memory on it.
                 let plain_len = ciphertext.len().saturating_sub(AEAD_TAG_LEN);

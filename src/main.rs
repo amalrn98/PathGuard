@@ -26,7 +26,7 @@ COMMANDS:
     scenarios                                     List built-in scenarios
     matrix                                        Run every scenario under baseline, balanced and paranoid
     policy [baseline|balanced|paranoid]           Print a policy preset as TOML
-    keygen <FILE>                                 Create an Ed25519 identity (secret seed written to FILE, mode 0600)
+    keygen <FILE>                                 Create a hybrid Ed25519 + ML-DSA-65 identity (seed written to FILE, mode 0600)
     canary-keygen <FILE>                          Create the shared reporting key for a canary service (mode 0600)
     canary-serve --listen ADDR --key-file FILE [--log-source] [--ttl SECS]
                                                   Run the canary listener (bait URLs at /c/<token>)
@@ -122,7 +122,7 @@ fn cmd_keygen(args: &[String]) -> Result<(), String> {
     let mut f = opts.open(file).map_err(|e| format!("cannot create '{file}': {e}"))?;
     writeln!(f, "{}", util::hex(&id.seed_bytes())).map_err(|e| e.to_string())?;
     let public = id.public();
-    println!("public identity: {}", public.to_hex());
+    println!("public identity: {} (hash of the Ed25519 and ML-DSA-65 public keys)", public.to_hex());
     println!("fingerprint:     {}", public.fingerprint());
     println!("secret seed written to {file} (keep it private)");
     Ok(())
@@ -180,7 +180,13 @@ fn flags(args: &[String], name: &str) -> Vec<String> {
 
 fn load_identity(file: &str) -> Result<Identity, String> {
     let text = std::fs::read_to_string(file).map_err(|e| format!("cannot read identity '{file}': {e}"))?;
-    let seed = util::from_hex::<32>(text.trim()).ok_or("identity file must contain 64 hex characters")?;
+    let text = text.trim();
+    if text.len() == 64 {
+        return Err(format!(
+            "identity '{file}' is an Ed25519-only identity from before protocol version 2; create a hybrid one with `pathguard keygen`"
+        ));
+    }
+    let seed = util::from_hex::<64>(text).ok_or("identity file must contain 128 hex characters (hybrid seed)")?;
     Ok(Identity::from_seed(seed))
 }
 
@@ -219,7 +225,7 @@ fn cmd_recv(args: &[String]) -> Result<(), String> {
         std::fs::create_dir_all(d).map_err(|e| format!("cannot create '{d}': {e}"))?;
     }
     let listener = std::net::TcpListener::bind(&listen).map_err(|e| format!("cannot listen on {listen}: {e}"))?;
-    println!("public identity: {}", public.to_hex());
+    println!("public identity: {} (hash of the Ed25519 and ML-DSA-65 public keys)", public.to_hex());
     println!("fingerprint:     {}", public.fingerprint());
     log_line("listening", &listen);
     let receiver = Arc::new(Mutex::new(receiver));

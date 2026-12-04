@@ -25,6 +25,8 @@ x25519-dalek = "3"
 # ML-KEM-768 for the hybrid key agreement (protocol version 2). Pinned exactly: pre-release crate,
 # chosen for its formally verified code (docs/PQ_PLAN.md, owner decision 2026-12-04).
 libcrux-ml-kem = { version = "=0.0.12", default-features = false, features = ["mlkem768"] }
+# ML-DSA-65 for the hybrid identity signatures (protocol version 2). Pinned exactly (docs/PQ_PLAN.md).
+ml-dsa = { version = "=0.1.2", default-features = false, features = ["alloc", "rand_core", "zeroize"] }
 hkdf = "0.13"
 hmac = "0.13"
 sha2 = "0.11"
