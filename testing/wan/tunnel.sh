@@ -9,13 +9,17 @@
 set -uo pipefail
 port=$1; dir=$2; tag=$3
 mkdir -p "$dir"
+# Every event also goes to stderr, so it shows in the job log (artifacts cannot always be fetched for diagnosis).
+note() { echo "$(date -u +%FT%TZ) $(date +%s%3N) $*" | tee -a "$dir/$tag.tunnel-events.log" >&2; }
 PINGGY_FP="SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM"   # https://pinggy.io/ FAQ, "SSH host key fingerprint"
 kh="$dir/pinggy_known_hosts"
-if [ ! -s "$kh" ]; then
-  ssh-keyscan -p 443 -t rsa free.pinggy.io 2>/dev/null > "$kh.tmp" || true
-  if ssh-keygen -lf "$kh.tmp" 2>/dev/null | grep -q "$PINGGY_FP"; then mv "$kh.tmp" "$kh"; else
-    echo "pinggy host key mismatch or unreachable: $(ssh-keygen -lf "$kh.tmp" 2>&1 | head -1)" >> "$dir/$tag.tunnel-events.log"; rm -f "$kh.tmp"; fi
-fi
+for scan in 1 2 3; do
+  [ -s "$kh" ] && break
+  ssh-keyscan -T 15 -p 443 -t rsa free.pinggy.io 2> "$kh.err" > "$kh.tmp" || true
+  seen=$(ssh-keygen -lf "$kh.tmp" 2>&1 | head -1)
+  if grep -q "$PINGGY_FP" <<<"$seen"; then mv "$kh.tmp" "$kh"; note "pinggy host key ok ($PINGGY_FP)"; else
+    note "pinggy host key scan $scan: expected $PINGGY_FP, got: ${seen:-nothing} $(tail -c 200 "$kh.err" | tr '\n' ' ')"; rm -f "$kh.tmp"; sleep 5; fi
+done
 if [ -s "$kh" ]; then
   for try in 1 2 3; do
     log="$dir/$tag.pinggy.$try.log"
@@ -30,11 +34,11 @@ if [ -s "$kh" ]; then
     done
     if [ -n "${addr:-}" ]; then
       echo $pid > "$dir/$tag.pid"
-      echo "$(date -u +%FT%TZ) $(date +%s%3N) start kind=pinggy try=$try addr=$addr" >> "$dir/$tag.tunnel-events.log"
+      note "start kind=pinggy try=$try addr=$addr"
       echo "kind=pinggy addr=$addr"; exit 0
     fi
     kill $pid 2>/dev/null
-    echo "$(date -u +%FT%TZ) pinggy try $try failed: $(tail -c 300 "$log" | tr '\n' ' ')" >> "$dir/$tag.tunnel-events.log"
+    note "pinggy try $try failed: $(tail -c 400 "$log" | tr '\n' ' ')"
     sleep 10
   done
 fi
@@ -53,10 +57,11 @@ if [ -x "$dir/cloudflared" ]; then
   done
   if [ -n "${host:-}" ]; then
     echo $pid > "$dir/$tag.pid"
-    echo "$(date -u +%FT%TZ) $(date +%s%3N) start kind=cloudflare addr=$host" >> "$dir/$tag.tunnel-events.log"
+    note "start kind=cloudflare addr=$host"
     echo "kind=cloudflare addr=$host"; exit 0
   fi
+  note "cloudflare quick tunnel gave no address: $(tail -c 600 "$log" | tr '\n' ' ')"
   kill $pid 2>/dev/null
 fi
-echo "$(date -u +%FT%TZ) no tunnel could be started" >> "$dir/$tag.tunnel-events.log"
+note "no tunnel could be started"
 exit 1
