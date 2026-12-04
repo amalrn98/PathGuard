@@ -1,0 +1,74 @@
+1796389274 relay listening=127.0.0.1:9101 upstream=kdnef-34-237-0-147.run.pinggy-free.link:40387 mode=duplicate-reply (TEST TOOL)
+1796389277 relay-event action=duplicate kind=ProbeReply
+1796389277 relay-event action=duplicate kind=ProbeReply
+1796389277 relay-event action=duplicate kind=ProbeReply
+1796389277 relay-event action=duplicate kind=ProbeReply
+1796389278 relay-event action=duplicate kind=ProbeReply
+1796389278 relay-event action=duplicate kind=ProbeReply
+1796389279 relay-stats requests=10 forwarded=10 altered=6
+1796389279 relay-event action=duplicate kind=ProbeReply
+1796389279 relay-event action=duplicate kind=ProbeReply
+1796389280 relay-event action=duplicate kind=ProbeReply
+1796389280 relay-event action=duplicate kind=ProbeReply
+1796389281 relay-event action=duplicate kind=ProbeReply
+1796389281 relay-event action=duplicate kind=ProbeReply
+1796389282 relay-event action=duplicate kind=ProbeReply
+1796389282 relay-event action=duplicate kind=ProbeReply
+1796389283 relay-event action=duplicate kind=ProbeReply
+1796389283 relay-event action=duplicate kind=ProbeReply
+1796389284 relay-stats requests=20 forwarded=20 altered=16
+1796389284 relay-event action=duplicate kind=ProbeReply
+1796389284 relay-event action=duplicate kind=ProbeReply
+1796389285 relay-event action=duplicate kind=ProbeReply
+1796389285 relay-event action=duplicate kind=ProbeReply
+1796389289 relay-stats requests=22 forwarded=22 altered=20
+1796389294 relay-stats requests=22 forwarded=22 altered=20
+1796389299 relay-stats requests=24 forwarded=24 altered=20
+1796389304 relay-stats requests=24 forwarded=24 altered=20
+1796389309 relay-stats requests=24 forwarded=24 altered=20
+1796389311 relay-event action=duplicate kind=ProbeReply
+1796389311 relay-event action=duplicate kind=ProbeReply
+1796389312 relay-event action=duplicate kind=ProbeReply
+1796389312 relay-event action=duplicate kind=ProbeReply
+1796389313 relay-event action=duplicate kind=ProbeReply
+1796389313 relay-event action=duplicate kind=ProbeReply
+1796389314 relay-event action=duplicate kind=ProbeReply
+1796389314 relay-event action=duplicate kind=ProbeReply
+1796389314 relay-stats requests=34 forwarded=34 altered=28
+1796389315 relay-event action=duplicate kind=ProbeReply
+1796389315 relay-event action=duplicate kind=ProbeReply
+1796389316 relay-event action=duplicate kind=ProbeReply
+1796389316 relay-event action=duplicate kind=ProbeReply
+1796389317 relay-event action=duplicate kind=ProbeReply
+1796389317 relay-event action=duplicate kind=ProbeReply
+1796389318 relay-event action=duplicate kind=ProbeReply
+1796389318 relay-event action=duplicate kind=ProbeReply
+1796389319 relay-event action=duplicate kind=ProbeReply
+1796389319 relay-event action=duplicate kind=ProbeReply
+1796389319 relay-stats requests=42 forwarded=42 altered=38
+1796389320 relay-event action=duplicate kind=ProbeReply
+1796389320 relay-event action=duplicate kind=ProbeReply
+1796389324 relay-event action=duplicate kind=ProbeReply
+1796389324 relay-event action=duplicate kind=ProbeReply
+1796389324 relay-stats requests=50 forwarded=48 altered=42
+1796389325 relay-event action=duplicate kind=ProbeReply
+1796389325 relay-event action=duplicate kind=ProbeReply
+1796389326 relay-event action=duplicate kind=ProbeReply
+1796389326 relay-event action=duplicate kind=ProbeReply
+1796389327 relay-event action=duplicate kind=ProbeReply
+1796389327 relay-event action=duplicate kind=ProbeReply
+1796389327 relay-event action=duplicate kind=ProbeReply
+1796389328 relay-event action=duplicate kind=ProbeReply
+1796389328 relay-event action=duplicate kind=ProbeReply
+1796389328 relay-event action=duplicate kind=ProbeReply
+1796389329 relay-stats requests=60 forwarded=60 altered=52
+1796389329 relay-event action=duplicate kind=ProbeReply
+1796389329 relay-event action=duplicate kind=ProbeReply
+1796389330 relay-event action=duplicate kind=ProbeReply
+1796389330 relay-event action=duplicate kind=ProbeReply
+1796389331 relay-event action=duplicate kind=ProbeReply
+1796389331 relay-event action=duplicate kind=ProbeReply
+1796389332 relay-event action=duplicate kind=ProbeReply
+1796389332 relay-event action=duplicate kind=ProbeReply
+1796389334 relay-stats requests=66 forwarded=66 altered=60
+1796389339 relay-stats requests=66 forwarded=66 altered=60

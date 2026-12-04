@@ -1,0 +1,19 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=902.6ms connect=0.1ms gap=927.1ms gap_n=10 spread=42.4ms split_threshold=67.2ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=635.8ms connect=174.0ms gap=446.8ms gap_n=10 spread=55.8ms split_threshold=88.5ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 927.1 ms longer (threshold 67.2 ms from 10 samples, gap spread 42.4 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 174.0 ms but replies take 446.8 ms longer (threshold 88.5 ms from 10 samples, gap spread 55.8 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.136 gap=927.061 spread=42.387 threshold=67.197 split=1 gaps=767.525;951.972;989.141;900.653;899.788;902.150;900.257;958.557;1039.050;956.968 connects=0.229;0.081;0.190;0.522;0.365;0.477;0.023;0.064;0.016;0.060
+PATHSTAT path=B ok=4 sent=4 n=10 connect=174.037 gap=446.794 spread=55.822 threshold=88.495 split=1 gaps=438.651;489.547;414.244;502.520;432.068;454.937;417.247;492.664;288.956;531.245 connects=177.463;173.207;175.481;172.226;172.096;189.994;174.125;173.209;173.949;175.386
+RESULT status=delivered attempts=1 released=true delivered=true findings=2 score=0.00 alerts=0 quality=2 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=A
+LATE unix_ms=1796389494726 token=pg-canary-f1601044e2ba62d18e5d4ef7 label=bait path=A source=external

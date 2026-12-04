@@ -1,0 +1,21 @@
+1796389420 relay listening=127.0.0.1:9101 upstream=kdnef-34-237-0-147.run.pinggy-free.link:40387 mode=snoop-bait (TEST TOOL)
+1796389423 relay-event action=touch token=pg-canary-c71191d43b8fc3801efd0a1e unix_ms=1796389422563 status=200
+1796389423 relay-event action=touch token=pg-canary-e1b322b37d1589ef15f901ff unix_ms=1796389422496 status=200
+1796389425 relay-stats requests=12 forwarded=12 altered=0
+1796389425 relay-event action=touch token=pg-canary-abea8067c918084acbcdc8da unix_ms=1796389424993 status=200
+1796389425 relay-event action=touch token=pg-canary-d6003442a184685d52ce57ae unix_ms=1796389424993 status=200
+1796389428 relay-event action=touch token=pg-canary-5b47b520b74ad27edc52fa7a unix_ms=1796389427454 status=200
+1796389428 relay-event action=touch token=pg-canary-323a2709273619f5c62ac1cc unix_ms=1796389427454 status=200
+1796389430 relay-stats requests=22 forwarded=22 altered=0
+1796389435 relay-stats requests=22 forwarded=22 altered=0
+1796389440 relay-stats requests=24 forwarded=24 altered=0
+1796389443 relay-event action=touch token=pg-canary-94b81dcd4650687dece8abf7 unix_ms=1796389442979 status=200
+1796389443 relay-event action=touch token=pg-canary-e293e1a61904de0ae48136ed unix_ms=1796389442979 status=200
+1796389445 relay-stats requests=34 forwarded=34 altered=0
+1796389446 relay-event action=touch token=pg-canary-8815638434e163af295df596 unix_ms=1796389445958 status=200
+1796389446 relay-event action=touch token=pg-canary-2960c241514a80b18d6a68f6 unix_ms=1796389445958 status=200
+1796389449 relay-event action=touch token=pg-canary-fa3e42b6a9691178e49554d6 unix_ms=1796389448663 status=200
+1796389449 relay-event action=touch token=pg-canary-787047d799105cdc89c4b4df unix_ms=1796389448664 status=200
+1796389450 relay-stats requests=44 forwarded=44 altered=0
+1796389455 relay-stats requests=46 forwarded=46 altered=0
+1796389460 relay-stats requests=48 forwarded=48 altered=0

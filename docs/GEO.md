@@ -45,6 +45,11 @@ session.
    `testing/wan/analyze_wan.py`.
 5. Sandboxes are stopped and their usage is added to `assets/vercel-usage.md`.
 
+## Runs
+
+Results: `assets/tests/geo-README.md`. Round 1 (2026-12-04): iad1 receiver and canary, senders in fra1, sin1, gru1, syd1.
+Analysis: `python3 testing/geo/arrange.py <collected> <tmp>`, then `python3 testing/wan/analyze_wan.py <tmp> <prefix>`.
+
 ## Limits
 
 * Every path crosses a Pinggy tunnel server, wherever Pinggy places it; its location is recorded, not chosen.

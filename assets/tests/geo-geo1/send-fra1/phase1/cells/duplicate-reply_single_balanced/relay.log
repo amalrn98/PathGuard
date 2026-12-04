@@ -1,0 +1,33 @@
+1796389183 relay listening=127.0.0.1:9101 upstream=kdnef-34-237-0-147.run.pinggy-free.link:40387 mode=duplicate-reply (TEST TOOL)
+1796389185 relay-event action=duplicate kind=ProbeReply
+1796389185 relay-event action=duplicate kind=ProbeReply
+1796389186 relay-event action=duplicate kind=ProbeReply
+1796389186 relay-event action=duplicate kind=ProbeReply
+1796389187 relay-event action=duplicate kind=ProbeReply
+1796389187 relay-event action=duplicate kind=ProbeReply
+1796389188 relay-stats requests=12 forwarded=12 altered=6
+1796389190 relay-event action=duplicate kind=ProbeReply
+1796389190 relay-event action=duplicate kind=ProbeReply
+1796389190 relay-event action=duplicate kind=ProbeReply
+1796389191 relay-event action=duplicate kind=ProbeReply
+1796389191 relay-event action=duplicate kind=ProbeReply
+1796389191 relay-event action=duplicate kind=ProbeReply
+1796389193 relay-stats requests=22 forwarded=22 altered=12
+1796389195 relay-event action=duplicate kind=ProbeReply
+1796389195 relay-event action=duplicate kind=ProbeReply
+1796389196 relay-event action=duplicate kind=ProbeReply
+1796389196 relay-event action=duplicate kind=ProbeReply
+1796389197 relay-event action=duplicate kind=ProbeReply
+1796389197 relay-event action=duplicate kind=ProbeReply
+1796389198 relay-stats requests=31 forwarded=31 altered=18
+1796389200 relay-event action=duplicate kind=ProbeReply
+1796389200 relay-event action=duplicate kind=ProbeReply
+1796389201 relay-event action=duplicate kind=ProbeReply
+1796389203 relay-stats requests=36 forwarded=36 altered=21
+1796389204 relay-event action=duplicate kind=ProbeReply
+1796389205 relay-event action=duplicate kind=ProbeReply
+1796389206 relay-event action=duplicate kind=ProbeReply
+1796389208 relay-stats requests=41 forwarded=41 altered=24
+1796389209 relay-event action=duplicate kind=ProbeReply
+1796389210 relay-event action=duplicate kind=ProbeReply
+1796389211 relay-event action=duplicate kind=ProbeReply

@@ -1,0 +1,33 @@
+1796389016 relay listening=127.0.0.1:9101 upstream=kdnef-34-237-0-147.run.pinggy-free.link:40387 mode=tamper-probe (TEST TOOL)
+1796389017 relay-event action=tamper kind=Probe
+1796389017 relay-event action=tamper kind=Probe
+1796389018 relay-event action=tamper kind=Probe
+1796389018 relay-event action=tamper kind=Probe
+1796389019 relay-event action=tamper kind=Probe
+1796389019 relay-event action=tamper kind=Probe
+1796389020 relay-event action=tamper kind=Probe
+1796389020 relay-event action=tamper kind=Probe
+1796389021 relay-stats requests=10 forwarded=10 altered=8
+1796389026 relay-stats requests=10 forwarded=10 altered=8
+1796389031 relay-stats requests=12 forwarded=12 altered=8
+1796389036 relay-stats requests=12 forwarded=12 altered=8
+1796389041 relay-event action=tamper kind=Probe
+1796389041 relay-event action=tamper kind=Probe
+1796389041 relay-stats requests=14 forwarded=14 altered=10
+1796389041 relay-event action=tamper kind=Probe
+1796389041 relay-event action=tamper kind=Probe
+1796389042 relay-event action=tamper kind=Probe
+1796389042 relay-event action=tamper kind=Probe
+1796389043 relay-event action=tamper kind=Probe
+1796389043 relay-event action=tamper kind=Probe
+1796389046 relay-stats requests=22 forwarded=22 altered=16
+1796389047 relay-event action=tamper kind=Probe
+1796389047 relay-event action=tamper kind=Probe
+1796389047 relay-event action=tamper kind=Probe
+1796389047 relay-event action=tamper kind=Probe
+1796389048 relay-event action=tamper kind=Probe
+1796389048 relay-event action=tamper kind=Probe
+1796389049 relay-event action=tamper kind=Probe
+1796389049 relay-event action=tamper kind=Probe
+1796389051 relay-stats requests=30 forwarded=30 altered=24
+1796389056 relay-stats requests=30 forwarded=30 altered=24
