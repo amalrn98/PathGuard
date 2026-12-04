@@ -1,7 +1,6 @@
 # Key management
 
-Status: alpha, built in session 7 (2026-12-04) from the owner's stage 2 decisions (`docs/DEPLOYMENT_CHECKPOINT.md`,
-"Stage 2 decisions"). None of this changes the wire format: identity files, pin sets, revocation files and the
+None of this changes the wire format: identity files, pin sets, revocation files and the
 allow-list file are local files read by one side.
 
 | Need | What PathGuard does | Code | Tests |
@@ -64,7 +63,7 @@ refusal is unauthenticated: an on-path attacker can forge it, but the only effec
 which the real receiver refuses, so the handshake fails as it would if the attacker dropped the hello.
 
 This is the backup pin of HTTP Public Key Pinning (RFC 7469, section 2.5 and 4.3: a pin of a key kept offline, so a
-lost primary does not lock clients out). There are no signed rotation statements (owner decision).
+lost primary does not lock clients out). There are no signed rotation statements.
 
 ## 3. Revocation statements
 
@@ -112,7 +111,7 @@ On SIGHUP the receiver re-reads the file:
   `reload failed, keeping the current list: ...`. Write the new file elsewhere and rename it over the old one to make
   the change atomic.
 
-There is no admin socket (owner decision). The reload is Unix only.
+There is no admin socket. The reload is Unix only.
 
 ## 5. Residuals
 

@@ -1,6 +1,6 @@
 # Release process
 
-Status: written in session 8 (2026-12-04). How PathGuard versions are numbered, built, checked and published, and how
+How PathGuard versions are numbered, built, checked and published, and how
 a security fix becomes a release. The workflow is `.github/workflows/release.yml`; the security policy is
 `SECURITY.md`.
 
@@ -8,7 +8,7 @@ a security fix becomes a release. The workflow is `.github/workflows/release.yml
 
 * [Semantic Versioning](https://semver.org/). Before 1.0.0, a minor version (0.2 to 0.3) may break compatibility.
 * Maturity is in the pre-release part: `0.2.0-beta.1`, `0.2.0-beta.2`, ... A release without a pre-release part comes
-  only after the independent review (issue #21) and the owner's decision to call it stable.
+  only after the independent review (issue #21) and the maintainer's decision to call it stable.
 * The protocol version (2) is separate from the software version. Within protocol version 2 the wire format is
   frozen (`docs/PROTOCOL.md` 2.2); a release that changes it is a new protocol version and says so in the changelog.
 * Git tags are `v<version>` (for example `v0.2.0-beta.1`), created by the workflow, never moved or deleted.
@@ -29,8 +29,7 @@ a security fix becomes a release. The workflow is `.github/workflows/release.yml
 5. Check the release page, download one binary, verify it with `sha256sum --check --ignore-missing SHA256SUMS`, and
    pull the image by its version tag.
 
-The owner decides when a version is released and what maturity label it carries (`docs/DEPLOYMENT_CHECKPOINT.md`,
-"Standing decisions").
+The maintainer decides when a version is released and what maturity label it carries.
 
 ## 3. Reproducible builds
 
@@ -79,5 +78,4 @@ pull request merges from the private fork. A finding that needs a protocol chang
   `assets/tests/release-*/`.
 * The first published release is the test of the publish part.
 * The security response steps above have not been exercised with a real report. A dry run of the fix-release path is
-  the same as section 2 with a patch version. Creating a draft advisory was not tried (it is a GitHub object the
-  owner has not approved yet).
+  the same as section 2 with a patch version. Creating a draft advisory has not been tried.

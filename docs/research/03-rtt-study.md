@@ -74,7 +74,7 @@ An earlier local run showed that the user-space test relay used for the tamper e
 It is therefore easy to detect by timing and is not a model of a strong transparent relay. Results from that relay should not be read as
 evidence about timing detection of real forwarders.
 
-## Session 2 extension: heavy-tailed jitter and a replicate (run 47124448465)
+## Extension: heavy-tailed jitter and a replicate (run 47124448465)
 
 Same script with a `DIST` setting, run for normal and Pareto netem jitter at each level (commit 05d0c59, `rtt --connect`
 added but not used here). Raw data: `assets/research-runs/rtt-study-47124448465/`. The normal legs are a replicate of

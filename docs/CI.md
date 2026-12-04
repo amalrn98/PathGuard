@@ -16,7 +16,7 @@
 
 `.github/workflows/fuzz.yml` runs the coverage-guided fuzz targets on nightly Rust every Monday and on demand (`Actions` tab, "Run workflow"). It needs nightly, so it is not part of the required checks. Crashing inputs are uploaded as artifacts. A manual run takes `seconds` per target (1 to 19800, so up to 5.5 hours) and also publishes each target's log excerpt, final stats, corpus size and crashing inputs to a `fuzz-<run>-<target>` branch, archived in `assets/tests/` like the bench results.
 
-`.github/workflows/package.yml` tests the deployment packaging (`docs/DEPLOYMENT.md`): the systemd unit on an Ubuntu runner and the container image on amd64 and arm64 runners, with the scripts in `packaging/test/`. It runs on pull requests that touch the packaging, the source or the lock file, on pushes to `main`, on `v*` tags and on demand. On a push to `main` or a tag it pushes the tested images to `ghcr.io/amalrn98/pathguard` (owner decision, session 8). It is not a required check. Base images in the `Dockerfile` are pinned by digest; Dependabot (ecosystem `docker`) proposes updates.
+`.github/workflows/package.yml` tests the deployment packaging (`docs/DEPLOYMENT.md`): the systemd unit on an Ubuntu runner and the container image on amd64 and arm64 runners, with the scripts in `packaging/test/`. It runs on pull requests that touch the packaging, the source or the lock file, on pushes to `main` and on demand. On a push to `main` it pushes the tested images to `ghcr.io/amalrn98/pathguard`, tagged `main` and `sha-<commit>`; a release adds the version tag (`docs/RELEASE.md`). It is not a required check. Base images in the `Dockerfile` are pinned by digest; Dependabot (ecosystem `docker`) proposes updates.
 
 `.github/workflows/release.yml` builds and publishes releases (`docs/RELEASE.md`). It is dispatched by hand on `main` with the version; each target is built twice on separate runners in a digest-pinned Rust image and must come out identical. With `publish=true` it creates the tag and the GitHub release and tags the tested image. Pull requests that touch it run the build and comparison only.
 
@@ -25,11 +25,11 @@
 ### Supported Rust versions
 
 * **stable**: always tested.
-* **1.97**: the minimum (raised from 1.88 on 2026-12-04 for `libcrux-ml-kem`, owner decision), declared as `rust-version` in `Cargo.toml`. Raising it is a deliberate change: update `Cargo.toml`, the matrix in `ci.yml`, and this file together.
+* **1.97**: the minimum (raised from 1.88 on 2026-12-04 for `libcrux-ml-kem`), declared as `rust-version` in `Cargo.toml`. Raising it is a deliberate change: update `Cargo.toml`, the matrix in `ci.yml`, and this file together.
 
 ## Actions are pinned to commit SHAs
 
-Every third-party action is referenced by its full 40-character commit SHA, with the release in a trailing comment. Mutable tags (`@v7`) and branches (`@master`) can be moved by whoever controls the action repository, so they are not used. `scripts/check-pinned-actions.sh` runs in the `lint` job and fails the build if an unpinned reference appears.
+Every third-party action is referenced by its full 40-character commit SHA, with the release in a trailing comment. Mutable tags (`@v7`) and branches (`@master`) can be moved by whoever controls the action repository, so they are not used. `scripts/check-pinned-actions.sh` runs in the `lint` job and fails the build if an unpinned reference appears. `scripts/check-docs.sh` runs in the same job: every relative Markdown link must resolve, and the documentation must not contain em dashes or internal working notes (archived evidence under `assets/tests/` and `assets/research-runs/` is excluded).
 
 Toolchain selection uses the `toolchain:` input of `dtolnay/rust-toolchain` instead of a branch name.
 

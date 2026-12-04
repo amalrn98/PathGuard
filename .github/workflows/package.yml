@@ -2,7 +2,7 @@ name: Package
 
 # Deployment packaging (docs/DEPLOYMENT.md): the systemd unit is installed and tested on a runner, and the
 # container image is built and tested on amd64 and arm64. On a push to main, the tested images are pushed to GitHub
-# Container Registry as ghcr.io/amalrn98/pathguard (owner decision, session 8): per-architecture tags first, then
+# Container Registry as ghcr.io/amalrn98/pathguard: per-architecture tags first, then
 # one multi-architecture tag per commit, plus `main`. release.yml later adds the version tag to the image of the
 # released commit, so a release image is always one that was tested here.
 on:

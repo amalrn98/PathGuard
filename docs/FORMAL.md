@@ -1,6 +1,6 @@
 # Formal model of the handshake (ProVerif)
 
-Stage-1 item "formal model of the hybrid handshake". Tool chosen by the owner: ProVerif (2026-12-04). Files: `formal/`;
+A symbolic model of the hybrid handshake in ProVerif. Files: `formal/`;
 workflow: `.github/workflows/proverif.yml` (ProVerif 2.05 from opam, on every change under `formal/`).
 
 ## What is modelled

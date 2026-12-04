@@ -1,6 +1,6 @@
-# Prior art for endpoint path evidence (working table)
+# Prior art for endpoint path evidence
 
-Status: updated 2026-12-03 (session 2). Rows marked VERIFIED were read from the source listed; the extent of the
+Status: 2026-12-03. Rows marked VERIFIED were read from the source listed; the extent of the
 reading is stated in each row (full text, or named sections).
 Rows marked LISTED come from the project brief and have not yet been re-read. No novelty claim is
 made anywhere in this repository until every LISTED row is VERIFIED and compared in detail.
@@ -16,7 +16,7 @@ made anywhere in this repository until every LISTED row is VERIFIED and compared
 | ICING (Naous et al., CoNEXT 2011, http://conferences.sigcomm.org/co-next/2011/papers/1569469793.pdf) | VERIFIED (full text, sections 1, 2, 3.5, 6.1, 7) | Path consent (every node on the path approved it) and path compliance (each node can check that the packet followed the approved path in order) | Yes: ICING nodes add and check proofs; layer-3 deployment at provider ingress | Some providers and nodes may be adversarial and collude (section 2.3) | Copying: "ICING nodes can copy packets and send them elsewhere" (section 2.2); no confidentiality claim (section 7); a sender cannot locate a fault unless on-path nodes signal it. About 23% bandwidth overhead on a CAIDA trace |
 | QUIC path validation (RFC 9000, section 8.2) | VERIFIED (section 8.2) | That packets sent on a path reach the peer, used against source-address spoofing during migration | No | None beyond reachability | Nothing about intermediaries; it does not even validate the return direction on its own (section 8.2) |
 | PrivNPV (Sengupta, Li, Bu, Deng, ACM TOIT 20(1), 2020; ePrint 2019/407) | VERIFIED (full text, sections 2 to 6) | Path validation with path privacy and index privacy; destination learns the full path and authenticates the source | Yes, every on-path node; plus a trusted Key Generation Center (section 2.3) | Source and destination honest; Byzantine colluding intermediate nodes | Two adjacent colluding nodes can always pass the check (path detour); no delivery guarantee; payload confidentiality optional; KGC compromise not analysed |
-| VALNET | NOT LOCATED (searches in session 1 and 2 returned no match) | Per the brief: privacy-preserving multipath validation | To be checked | To be checked | Need the exact title or a link from the owner of the notes |
+| VALNET | NOT LOCATED (searches returned no match) | Per the brief: privacy-preserving multipath validation | To be checked | To be checked | Exact title or link not found |
 | EPIC (Legner, Klenze, Wyss, Sprenger, Perrig, USENIX Security 2020) | VERIFIED (full text, sections 2, 4, 5, 7) | L1: path authorisation and replay suppression; L2: source and packet authentication at the destination; L3: path validation by source and destination using confirmations from routers | Yes: AS border routers holding AS keys, DRKey key servers, secure control plane (SCION) | Localised Dolev-Yao attacker at compromised, colluding ASes (section 5.1); path validation needs honest ASes at specific positions | "network-layer authentication does not replace the security offered by higher-layer protocols such as TLS" (section 2.1); no confidentiality; fault localisation out of scope; intra-AS excluded |
 | Symphony (He, Fu, Bu, Zhou, Miao, Ren, NDSS 2024, https://www.ndss-symposium.org/wp-content/uploads/2024-104-paper.pdf) | VERIFIED (full text) | Path validation over groups of packets, with hop-wise validation by on-path routers | Yes: routers and end-host stacks updated; centralised authority or collaborating routers for path authorisation | Trusted source sharing keys with each router; Dolev-Yao attacker at routers | Copying out of scope (the attacker "copies packets ... for traffic monitoring", section II-C); no collusion analysis; one lost packet fails the group; proofs are case-based, not machine-checked |
 | Topology discovery using path interference (Rai and Modiano, arXiv 1903.07118, 2019) | VERIFIED (sections I to III) | From end nodes only, whether two paths intersect, by regressing one tunnel's delay on the other tunnel's packets in flight | No | Each node keeps one FIFO queue per outgoing link; cooperative traffic | Its model only sees interference through shared link queues, which matches our Experiment 2 result that a shared node with separate queues is invisible. Its own section II-C notes that different topologies give the same interference matrix. No adversarial model |
@@ -48,11 +48,10 @@ this and an adversary that hides it.
 
 ## Observations so far
 
-0. Session 2 reading: every path-validation system read in full (ICING, EPIC, PrivNPV, Symphony) needs on-path
+0. Every path-validation system read in full (ICING, EPIC, PrivNPV, Symphony) needs on-path
    participation, and each one states that copying by an on-path node is out of scope. None claims anything about
    an endpoint-only setting. Neither survey (Bu et al. 2018, Chagnon et al. 2025) treats endpoint-only evidence as
-   a category. No systematisation of endpoint-only limits was found in four targeted searches (session 2 log in
-   `07-c1-outline.md`). This lowers, but does not remove, the novelty risk for C1: the individual statements are
+   a category. No systematisation of endpoint-only limits was found in four targeted searches. This lowers, but does not remove, the novelty risk: the individual statements are
    known or folklore, and the contribution must be the precise mapping and the measurements.
 1. The closest published idea to "detect a transparent relay from the endpoints" is ICRP. It does not
    claim to detect a zero-delay relay; its guarantee is conditional on a trusted baseline and on the
@@ -65,7 +64,7 @@ this and an adversary that hides it.
 
 ## To do before any novelty claim
 
-- Done in session 2: Alibi Routing, the 2018 survey (key sections), ICING, PrivNPV, EPIC, Symphony, QUIC section 8.2.
+- Read: Alibi Routing, the 2018 survey (key sections), ICING, PrivNPV, EPIC, Symphony, QUIC section 8.2.
   Still open: VALNET (not located), ICRP's evaluation section, shared-bottleneck papers in full.
 - Search for work on measured (not declared) path independence: shared-congestion detection,
   network tomography, correlated-loss inference, and any use of it to gate disclosure.

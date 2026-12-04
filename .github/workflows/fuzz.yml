@@ -2,9 +2,9 @@ name: Fuzz
 
 # Coverage-guided fuzzing needs nightly Rust, so it runs on a schedule and on demand rather
 # than on every push. The deterministic fuzz smoke test (tests/fuzz_smoke.rs) runs in CI.
-# Long runs (stage 1, "hours per target"): dispatch with seconds up to 19800 (5.5 h, inside the 6 h job limit).
+# Long runs (hours per target): dispatch with seconds up to 19800 (5.5 h, inside the 6 h job limit).
 # A dispatched run publishes each target's log summary, final stats and any crashing inputs to a
-# fuzz-<run id>-<target> branch, to be archived in assets/ (artifacts cannot be read from the agent sandbox).
+# fuzz-<run id>-<target> branch, to be archived in assets/ (so results are kept in the repository).
 on:
   schedule:
     - cron: "17 3 * * 1"

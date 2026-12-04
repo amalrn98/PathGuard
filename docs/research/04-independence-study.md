@@ -57,7 +57,7 @@ AUC 0.5 means indistinguishable. With 8 runs per case, 0.58 is within noise of 0
 Threshold sharing across paths can only rest on an *assumed* or *externally attested* bound on how many paths one adversary
 controls, not on an endpoint measurement of independence. This matches how the multipath secret-sharing literature treats it.
 
-## Session 2 extension: shared last link and faked dependence (run 47124448494)
+## Extension: shared last link and faked dependence (run 47124448494)
 
 Commit 05d0c59, same probers and cross traffic, five cases with 8 runs each. Raw data:
 `assets/research-runs/independence-47124448494/`. Run 47120282798 (`results/independence-47120282798/`) is a

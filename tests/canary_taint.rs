@@ -1,4 +1,4 @@
-//! Issue #54, option 2 (owner decision 2026-12-04): a canary alert taints every path that carried the touched token;
+//! Issue #54: a canary alert taints every path that carried the touched token;
 //! later attempts of the same send leave tainted paths out of the handshake, probing and release; the send is withheld
 //! when fewer clean paths remain than the policy needs.
 //!

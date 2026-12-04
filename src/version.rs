@@ -21,7 +21,7 @@
 /// cannot carry a hybrid identity, so this build no longer implements it and answers `VersionReject`.
 pub const V1: u8 = 1;
 /// Hybrid key agreement X25519 + ML-KEM-768 and hybrid identities Ed25519 + ML-DSA-65 (issue #24).
-/// Frozen 2026-12-04 (stage 2): golden vectors in `tests/vectors/wire_v2.txt`; changes need a new version.
+/// Frozen 2026-12-04: golden vectors in `tests/vectors/wire_v2.txt`; changes need a new version.
 pub const V2: u8 = 2;
 
 /// Versions this build can encode and decode, in increasing order.

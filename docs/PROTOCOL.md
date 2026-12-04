@@ -50,7 +50,7 @@ non-critical types are ignored. Version 2 defines no extension types; every mess
 extensions as in TLS 1.3 (RFC 8446, section 4.2), and a critical flag that unknown-extension handling depends on, as in
 X.509 certificate extensions (RFC 5280, section 4.2).
 
-### 2.2 Freeze (stage 2, 2026-12-04)
+### 2.2 Freeze (2026-12-04)
 
 Protocol version 2 is **frozen**: every message layout, `hello_input`, `ack_input`, the transcript, the key schedule
 (section 4), the MACs (section 5), the payload AAD and padding frame (section 7), decoy encryption and canary token
@@ -64,7 +64,7 @@ After the freeze:
   not know it and is allowed only together with a way to negotiate it (a non-critical extension in the hello that the
   ack answers).
 * New reject codes, probe kinds or message tags are changes to the format and need a new version.
-* Deprecation window (owner decision, session 7): when version 3 exists, a receiver accepts versions 2 and 3 by
+* Deprecation window: when version 3 exists, a receiver accepts versions 2 and 3 by
   default (`min_version` 2) for at least one release; raising `min_version` to 3 then retires version 2. One version
   behind the newest, never more, unless the operator lowers `min_version` explicitly. The downgrade check (section 3.1)
   applies while both are accepted.
@@ -221,8 +221,7 @@ for attempt in 0..=max_retries:
 **Tainted paths (issue #54).** A touched canary token taints the path that carried it, for the rest of that `send`:
 later attempts do not use it for the handshake, probing or release. A touch of an earlier attempt's token seen during a
 later attempt taints its path too (and withholds that attempt if it uses the path). When fewer clean paths remain than
-the policy needs, the send is withheld without another attempt. Taint does not carry over to later sends (owner decision,
-2026-12-04): a touch after release marks the session compromised (`collect_late_events`, which names the path) and taints
+the policy needs, the send is withheld without another attempt. Taint does not carry over to later sends: a touch after release marks the session compromised (`collect_late_events`, which names the path) and taints
 nothing, so a party that can cause touches cannot block a path for good. `SendReport` lists `tainted_paths` and
 `released_via`. Path ids must be unique within a send.
 

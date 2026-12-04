@@ -1,20 +1,18 @@
 # Geographic test bed: Vercel Sandbox
 
-Every WAN result before session 6 ran between GitHub-hosted runners in Microsoft's US regions (AS8075). This test bed
+The first WAN results (`docs/WAN.md`) ran between GitHub-hosted runners in Microsoft's US regions (AS8075). This test bed
 adds endpoints on another provider and continent: [Vercel Sandbox](https://vercel.com/docs/sandbox) microVMs (Amazon,
-AS16509) in up to 19 regions, on the owner's Hobby account (no card; at the free limit Vercel pauses sandbox creation
-until the next monthly cycle and does not bill).
+AS16509) in up to 19 regions, on a free Hobby account.
 
 **Labels.** Every result here is **"via relay"** (the receiver and the canary service are reached through Pinggy
 tunnels, which terminate TCP) and **"Vercel Sandbox, region X"**. A probe that succeeds does not show that a route is free
 of interception.
 
-## Budget (owner decision, 2026-12-04)
+## Limits
 
-Use at most 80% of the monthly Hobby allowance (90% hard ceiling), keeping at least 10% for the owner's other projects.
 Hobby allowance per month: 5 h active CPU, 420 GB-hours provisioned memory, 20 GB data transfer, 5,000 sandbox
 creations; sessions last at most 45 minutes; 10 sandboxes at once ([pricing](https://vercel.com/docs/sandbox/pricing),
-read 2026-12-04). Every session is recorded in `assets/vercel-usage.md` with the figures Vercel reports when it stops.
+read 2026-12-04).
 
 ## What the sandboxes can and cannot do (probe, fra1, 2026-12-04)
 
@@ -28,8 +26,7 @@ read 2026-12-04). Every session is recorded in `assets/vercel-usage.md` with the
 
 ## How a run works
 
-The agent session drives the sandboxes through the Vercel connector; bulk data goes through GitHub, never through the
-session.
+The sandboxes are driven through the Vercel API; bulk data goes through GitHub.
 
 1. `testbed-bin.yml` (dispatch on `main`) builds the release binary and publishes it as an asset of the rolling
    pre-release `testbed-bin` with `SHA256SUMS-<short sha>`.
@@ -43,7 +40,7 @@ session.
    `geo-collect.yml` downloads each tarball, checks its SHA-256 against what the sandbox reported, refuses key files,
    and publishes a `geo-<name>` branch. The run is then archived in `assets/tests/` like the WAN runs and analysed with
    `testing/wan/analyze_wan.py`.
-5. Sandboxes are stopped and their usage is added to `assets/vercel-usage.md`.
+5. Sandboxes are stopped.
 
 ## Runs
 

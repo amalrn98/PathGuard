@@ -1,12 +1,11 @@
-# Post-quantum plan
+# Post-quantum design
 
-Status: decided 2026-12-03 (owner): add post-quantum protection **before** the wire format is frozen, not as a
-later migration. Tracks issue #24 (closed 2026-12-04 after an audit against its acceptance criteria). Steps 1 to 4 done:
-versions, hybrid KEM, hybrid signatures, sizes and cost (run 47277848506), and the formal model (`docs/FORMAL.md`).
-Step 5, the wire-format freeze, is a stage 2 item (`docs/DEPLOYMENT_CHECKPOINT.md`).
+Post-quantum protection was added **before** the wire format was frozen, not as a later migration (issue #24):
+versions, hybrid KEM, hybrid signatures, sizes and cost (run 47277848506), the formal model (`docs/FORMAL.md`), then the
+wire-format freeze (`docs/PROTOCOL.md` section 2.2).
 
 **Support status:** the hybrid handshake is **supported and mandatory**. Protocol version 2 is the only version; there is
-no classical mode to fall back to and no switch to turn the hybrid off. The project as a whole is **alpha**, unaudited,
+no classical mode to fall back to and no switch to turn the hybrid off. The project as a whole is unaudited,
 and the post-quantum crates are young (see the library check below). Interoperability is checked against the published
 NIST ACVP and Wycheproof vectors; there is no second implementation of the PathGuard protocol to test against.
 
@@ -30,10 +29,10 @@ post-quantum implementations, which are younger than the classical ones.
 | `x-wing` (RustCrypto, X25519 + ML-KEM-768 combiner) | 0.1.1 | Same warning |
 | `libcrux-ml-kem`, `libcrux-ml-dsa` (Cryspen) | 0.0.12 | ML-KEM formally verified with hax and F*; presented with Google at Real World Crypto 2025. A public report in 2025 described incorrect ML-DSA output on one platform, so formal verification of the spec does not cover every build |
 
-### Re-check (2026-12-04, session 4): **decided by the owner 2026-12-04**
+### Re-check and choice (2026-12-04)
 
-Decision: `libcrux-ml-kem =0.0.12` for the KEM and RustCrypto `ml-dsa =0.1.2` for signatures (the proposal below). The owner
-also approved raising the minimum Rust version; it becomes 1.97 (the version the benches already pin; covers libcrux's 1.95).
+Decision: `libcrux-ml-kem =0.0.12` for the KEM and RustCrypto `ml-dsa =0.1.2` for signatures (the proposal below). The
+minimum Rust version was raised to 1.97 (the version the benches already pin; covers libcrux's 1.95).
 
 Versions from the crates.io API (via Firecrawl's crates-io provider), READMEs fetched live, advisories from RustSec/OSV.
 
@@ -77,7 +76,7 @@ ciphertext 1,088 bytes; ML-DSA-65 public key 1,952 bytes, signature 3,309 bytes)
 must be checked against this: a larger hello makes unauthenticated floods cheaper for the attacker relative to the
 receiver's work (issue #26).
 
-## Order of work
+## Implementation steps
 
 1. Version field and negotiation in the hello, so the format can change once more safely. **Done** (2026-12-04,
    branch `feat/pq-version-negotiation`): `version` and `max_version` in the signed hello, `version` in the signed ack,

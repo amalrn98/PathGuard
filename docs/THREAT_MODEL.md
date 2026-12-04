@@ -95,7 +95,7 @@ A new route with correct authentication is not an attack. PathGuard never treats
 
 ## Known gaps
 
-* **Traffic analysis (issue #23, `docs/TRAFFIC_ANALYSIS.md`):** opt-in payload padding (`[padding]`, on in `paranoid`) hides the exact payload length within a bucket; nothing else is hidden. Message tags, handshake sizes, public keys and identity ids, session ids, probe count and content (`pgprobe:` marker and bait, kept by owner decision), and timing (no jitter or cover traffic, by owner decision) stay visible, and so do withheld sends and retries. Payload-like decoys carry the probe tag and a fixed size, so they do not hide which message is the payload. PathGuard does not claim traffic-analysis resistance.
+* **Traffic analysis (issue #23, `docs/TRAFFIC_ANALYSIS.md`):** opt-in payload padding (`[padding]`, on in `paranoid`) hides the exact payload length within a bucket; nothing else is hidden. Message tags, handshake sizes, public keys and identity ids, session ids, probe count and content (`pgprobe:` marker and bait, readable by design), and timing (no jitter or cover traffic) stay visible, and so do withheld sends and retries. Payload-like decoys carry the probe tag and a fixed size, so they do not hide which message is the payload. PathGuard does not claim traffic-analysis resistance.
 * **Probe confidentiality:** kinds 0 and 1 are intentionally readable (they are bait). An observer can tell a verification phase is happening.
 * **Key management (`docs/KEY_MANAGEMENT.md`):** the encrypted identity file protects a copied file, not a running
   process or a weak passphrase. Revocation statements only remove trust, so a holder of a stolen pinned key can at worst
@@ -149,7 +149,7 @@ A new route with correct authentication is not an attack. PathGuard never treats
   hello about 1.5 ms (p90 about 3 ms), mostly the ML-DSA signature of the ack, under the receiver lock. At the global
   cap of 2048 hellos per 10 s (raised from 256 under issue #26, sized from this measurement) that is at most about 0.12 s
   of CPU per window for unauthenticated traffic. There is no amplification: unauthenticated hellos get 2-byte answers.
-* **Stateless cookies: considered, not used (issue #26, owner decision 2026-12-04).** Cookies defer state until a client
+* **Stateless cookies: considered, not used (issue #26).** Cookies defer state until a client
   proves it can receive at its source address. Over TCP the handshake already proves that, and the expensive step
   (signature work) is deferred instead by authorizing the identity id first and by the per-pair and global budgets
   above. A UDP or QUIC transport would need this decision revisited.

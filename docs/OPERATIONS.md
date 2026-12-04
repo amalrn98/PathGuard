@@ -1,18 +1,18 @@
 # Operational limits
 
-Status: alpha, written in session 7 (2026-12-04). This page says what a PathGuard deployment can expect from the
+This page says what a PathGuard deployment can expect from the
 software and what the deployment itself must provide. Values come from the code (file and constant named) or from the
 measurements named; anything computed rather than measured says so.
 
 ## 1. Platforms and transport
 
-* **Supported:** Linux on x86_64 and aarch64 (owner decision, session 7). CI builds and tests on x86_64 Linux
+* **Supported:** Linux on x86_64 and aarch64. CI builds and tests on x86_64 Linux
   (GitHub-hosted `ubuntu-latest`) with Rust 1.97 (MSRV) and stable, and on aarch64 Linux (GitHub-hosted
-  `ubuntu-24.04-arm`) with Rust 1.97 (`test (aarch64)`, from session 8). The container image is built and tested on
+  `ubuntu-24.04-arm`) with Rust 1.97 (`test (aarch64)`). The container image is built and tested on
   both (`package.yml`).
 * **Other systems:** the code avoids Linux-only calls except where noted, but macOS and Windows are not built or tested
   and are not supported. The allow-list reload needs SIGHUP, so it is Unix only.
-* **Transport:** TCP only, IPv4 and IPv6. UDP and QUIC are not planned (owner decision). Each message is one frame
+* **Transport:** TCP only, IPv4 and IPv6. UDP and QUIC are not planned. Each message is one frame
   with a 4-byte length prefix (`src/transport.rs`). PathGuard does its own authentication and encryption; it does not
   run inside TLS and does not need it.
 * **Clock:** both sides need a clock within 120 s of true time (`max_clock_skew_secs`, ceiling 300). Run NTP or an
