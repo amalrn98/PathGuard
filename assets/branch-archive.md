@@ -178,3 +178,4 @@ hash for every file; no key files present). The PR branches of #50 to #53 were d
 | `fuzz-47335213266-message_decode` | `8e8579d993f941f2ae406f6979728b416625ff8f` | 4 files blob-identical; no crash files | `assets/tests/fuzz-47335213266/message_decode/` |
 | `fuzz-47335213266-policy_toml` | `6b2338e3bf9b4489376d04081942aa2f7d7e3ed0` | 4 files blob-identical; no crash files | `assets/tests/fuzz-47335213266/policy_toml/` |
 | `fuzz-47335213266-receiver_handle` | `861ef177d69c48b1017d7b3db49001d64b37c720` | 4 files blob-identical; no crash files | `assets/tests/fuzz-47335213266/receiver_handle/` |
+| `evidence/fuzz-47335213266` (PR #65), `docs/alpha-audit-session7` (PR #66) | merges `d8a3e4f`, `f5556b7` | Tips in `main`'s history | Deleted by GitHub on merge (only `main` listed by `git ls-remote` afterwards) |
