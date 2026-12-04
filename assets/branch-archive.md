@@ -123,3 +123,9 @@ workflows are started by hand on short branches off `main` (PR #38). The PR bran
 | `rtt-study-47136952797-j1-pareto` | `40b98b145077c49237c2517a80b417fec9698a3c` | `assets/research-runs/rtt-study-47136952797/` (verified file by file) |
 | `rtt-study-47136952797-j3-normal` | `4029c687622916a918ee8dd012335a6c6bdcf193` | `assets/research-runs/rtt-study-47136952797/` (verified file by file) |
 | `rtt-study-47136952797-j3-pareto` | `3571baf8663adf5966512437aa638af650025b3c` | `assets/research-runs/rtt-study-47136952797/` (verified file by file) |
+
+## Session 4 (2026-12-04)
+
+| Branch | Tip commit | Check | Deleted |
+|---|---|---|---|
+| `feat/pq-version-negotiation` (PR #41) | `5c82614199135f20ebb70173862e32359f5e917f` | Tip is in `main`'s history (merge `5ec545c`) | Automatically on merge |

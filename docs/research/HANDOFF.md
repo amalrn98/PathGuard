@@ -37,10 +37,10 @@ WAN tests via Pinggy, labelled "via relay"; keep `docs/DEPLOYMENT_CHECKPOINT.md`
 **Session 4 (2026-12-04), in progress.** #24 step 1 done on branch `feat/pq-version-negotiation`: hello carries signed
 `version` and `max_version`, ack carries signed `version`, `VersionReject` (tag 9) lists accepted versions, `Downgrade`
 reject code (8), sender retries once, `min_version` on both sides (`src/version.rs`, `tests/version.rs`, `docs/PROTOCOL.md` 3.1).
-152 tests; CI green on PR #41. Crate re-check recorded in `docs/PQ_PLAN.md` (versions, advisories, sources; libcrux-ml-dsa had
+152 tests; PR #41 merged 2026-12-04 (merge `5ec545c`), branch deleted automatically on merge. Crate re-check recorded in `docs/PQ_PLAN.md` (versions, advisories, sources; libcrux-ml-dsa had
 two verification bypasses in 2026; libcrux MSRV 1.95 per its README). Owner decided 2026-12-04: `libcrux-ml-kem` (KEM) +
 RustCrypto `ml-dsa` (signatures), MSRV raised to 1.97.
-#24 step 2 done on branch `feat/pq-hybrid-kem`: protocol version 2 (X25519 + ML-KEM-768, default and minimum on both
+#24 step 2 done on branch `feat/pq-hybrid-kem` (PR #42 pending): protocol version 2 (X25519 + ML-KEM-768, default and minimum on both
 sides), all 70 NIST ACVP ML-KEM-768 vectors pass, MSRV 1.97, 166 tests. Hello 1371 bytes, ack 1234 bytes: re-check the
 DoS budgets (#26) against these sizes. Note for research runs: `pathguard rtt` hellos are now 1371 bytes (were 187),
 still one TCP segment, so RTT numbers from before and after this change are not strictly comparable.
