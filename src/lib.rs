@@ -45,6 +45,7 @@ pub mod sender;
 pub mod sim;
 pub mod transport;
 pub mod util;
+pub mod version;
 
 pub use crypto::{Identity, PublicIdentity};
 pub use error::{Error, Result};

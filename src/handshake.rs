@@ -7,8 +7,11 @@
 
 use crate::crypto::sha256;
 
-/// Bytes signed by the sender in the hello message.
+/// Bytes signed by the sender in the hello message. The labels are fixed domain-separation
+/// strings; the protocol version is carried by the signed `version` and `max_version` bytes.
 pub fn hello_input(
+    version: u8,
+    max_version: u8,
     session_id: &[u8; 16],
     timestamp: u64,
     sender_eph: &[u8; 32],
@@ -16,6 +19,8 @@ pub fn hello_input(
     recipient: &[u8; 32],
 ) -> Vec<u8> {
     let mut v = b"pathguard/v1/hello".to_vec();
+    v.push(version);
+    v.push(max_version);
     v.extend_from_slice(session_id);
     v.extend_from_slice(&timestamp.to_be_bytes());
     v.extend_from_slice(sender_eph);
@@ -25,8 +30,15 @@ pub fn hello_input(
 }
 
 /// Bytes signed by the receiver in the hello acknowledgement.
-pub fn ack_input(hello_digest: &[u8; 32], session_id: &[u8; 16], recv_eph: &[u8; 32], recv_id: &[u8; 32]) -> Vec<u8> {
+pub fn ack_input(
+    version: u8,
+    hello_digest: &[u8; 32],
+    session_id: &[u8; 16],
+    recv_eph: &[u8; 32],
+    recv_id: &[u8; 32],
+) -> Vec<u8> {
     let mut v = b"pathguard/v1/ack".to_vec();
+    v.push(version);
     v.extend_from_slice(hello_digest);
     v.extend_from_slice(session_id);
     v.extend_from_slice(recv_eph);

@@ -74,6 +74,10 @@ impl<'a> Reader<'a> {
         a.copy_from_slice(self.take(N)?);
         Ok(a)
     }
+    /// Read `n` raw bytes (caller bounds `n`).
+    pub fn raw(&mut self, n: usize) -> Result<&'a [u8]> {
+        self.take(n)
+    }
     /// Read a length-prefixed byte string. The declared length is checked
     /// against `max` **before** anything is allocated or copied, so a hostile
     /// length field cannot cause a large allocation.

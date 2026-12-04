@@ -98,12 +98,21 @@ pub struct SimPath {
 impl SimPath {
     fn impersonate(&self, att: &Identity, req: &[u8]) -> PathResponse {
         let reply = match Message::decode(req) {
-            Ok(Message::Hello { session_id, timestamp, sender_eph, sender_id, recipient, .. }) => {
+            Ok(Message::Hello {
+                version,
+                max_version,
+                session_id,
+                timestamp,
+                sender_eph,
+                sender_id,
+                recipient,
+                ..
+            }) => {
                 let eph = Ephemeral::generate();
-                let hi = hello_input(&session_id, timestamp, &sender_eph, &sender_id, &recipient);
+                let hi = hello_input(version, max_version, &session_id, timestamp, &sender_eph, &sender_id, &recipient);
                 let rid = att.public().0;
-                let ai = ack_input(&sha256(&[&hi]), &session_id, &eph.public, &rid);
-                Message::HelloAck { session_id, recv_eph: eph.public, recv_id: rid, sig: att.sign(&ai) }
+                let ai = ack_input(version, &sha256(&[&hi]), &session_id, &eph.public, &rid);
+                Message::HelloAck { version, session_id, recv_eph: eph.public, recv_id: rid, sig: att.sign(&ai) }
             }
             _ => Message::Reject { code: crate::message::RejectCode::UnknownSession },
         };

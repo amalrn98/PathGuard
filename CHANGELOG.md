@@ -4,6 +4,17 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Changed (2026-12-04, issue #24 step 1: protocol versions)
+
+- Wire format: `Hello` carries `version` and `max_version` (both inside the signed hello input) before its other fields;
+  `HelloAck` carries `version` (inside the signed ack input). New message `VersionReject` (tag 9) lists the versions a
+  receiver accepts; new reject code `Downgrade` (8). Old hellos no longer parse; nothing was released, so no shim.
+- Negotiation: the sender tries its latest version and, after a `VersionReject`, retries once with the highest common
+  version at or above its minimum. A receiver refuses a hello whose `max_version` shows that both sides accept a newer
+  version (downgrade check). New `ReceiverConfig::min_version`, `Sender::with_min_version`, `ReceiverStats::rejected_version`
+  and `rejected_downgrade`, module `pathguard::version`. Only version 1 exists; the post-quantum hybrid will be version 2.
+- Fuzz seeds regenerated (the hello seeds for the new layout; the policy seeds had not been refreshed after PR #37).
+
 ### Operational prototype (merged into `main` on 2026-12-03)
 
 - TCP transport, `pathguard recv` and `send`, and test tools `relay` (hostile relay modes) and `flood`.

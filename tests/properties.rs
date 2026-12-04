@@ -61,14 +61,17 @@ fn reject_code() -> impl Strategy<Value = RejectCode> {
         RejectCode::Busy,
         RejectCode::Stale,
         RejectCode::TooLarge,
+        RejectCode::Downgrade,
     ])
 }
 
 fn arb_message() -> impl Strategy<Value = Message> {
     let body = prop_oneof![prop::collection::vec(any::<u8>(), 0..96), prop::collection::vec(any::<u8>(), 4000..4100)];
     prop_oneof![
-        (arr::<16>(), any::<u64>(), arr::<32>(), arr::<32>(), arr::<32>(), arr::<64>()).prop_map(
-            |(session_id, timestamp, sender_eph, sender_id, recipient, sig)| Message::Hello {
+        (arr::<16>(), any::<u64>(), arr::<32>(), arr::<32>(), arr::<32>(), arr::<64>(), any::<u8>()).prop_map(
+            |(session_id, timestamp, sender_eph, sender_id, recipient, sig, max_version)| Message::Hello {
+                version: pathguard::version::LATEST,
+                max_version,
                 session_id,
                 timestamp,
                 sender_eph,
@@ -77,8 +80,9 @@ fn arb_message() -> impl Strategy<Value = Message> {
                 sig
             }
         ),
-        (arr::<16>(), arr::<32>(), arr::<32>(), arr::<64>())
-            .prop_map(|(session_id, recv_eph, recv_id, sig)| Message::HelloAck { session_id, recv_eph, recv_id, sig }),
+        (arr::<16>(), arr::<32>(), arr::<32>(), arr::<64>()).prop_map(|(session_id, recv_eph, recv_id, sig)| {
+            Message::HelloAck { version: pathguard::version::LATEST, session_id, recv_eph, recv_id, sig }
+        }),
         (arr::<16>(), arr::<16>(), kind(), any::<u64>(), body.clone(), arr::<32>()).prop_map(
             |(session_id, probe_id, kind, seq, body, mac)| Message::Probe {
                 session_id,
@@ -103,6 +107,8 @@ fn arb_message() -> impl Strategy<Value = Message> {
         }),
         (arr::<16>(), arr::<32>()).prop_map(|(session_id, mac)| Message::Close { session_id, mac }),
         reject_code().prop_map(|code| Message::Reject { code }),
+        prop::collection::btree_set(1u8..=255, 1..=16)
+            .prop_map(|set| Message::VersionReject { versions: set.into_iter().collect() }),
     ]
 }
 

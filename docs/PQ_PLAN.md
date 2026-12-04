@@ -23,7 +23,43 @@ post-quantum implementations, which are younger than the classical ones.
 | `x-wing` (RustCrypto, X25519 + ML-KEM-768 combiner) | 0.1.1 | Same warning |
 | `libcrux-ml-kem`, `libcrux-ml-dsa` (Cryspen) | 0.0.12 | ML-KEM formally verified with hax and F*; presented with Google at Real World Crypto 2025. A public report in 2025 described incorrect ML-DSA output on one platform, so formal verification of the spec does not cover every build |
 
-Working choice, to confirm when implementing: `libcrux-ml-kem` for the KEM (formal verification) and RustCrypto
+### Re-check (2026-12-04, session 4): **decided by the owner 2026-12-04**
+
+Decision: `libcrux-ml-kem =0.0.12` for the KEM and RustCrypto `ml-dsa =0.1.2` for signatures (the proposal below). The owner
+also approved raising the minimum Rust version; it becomes 1.97 (the version the benches already pin; covers libcrux's 1.95).
+
+Versions from the crates.io API (via Firecrawl's crates-io provider), READMEs fetched live, advisories from RustSec/OSV.
+
+| Crate | Latest | Released | MSRV | Assurance | Advisories found |
+|---|---|---|---|---|---|
+| `ml-kem` (RustCrypto) | 0.3.4 | 2026-10-31 | 1.87 | README still says "never been independently audited" | None found |
+| `ml-dsa` (RustCrypto) | 0.1.2 | 2026-10-31 | 1.87 | Same warning | RUSTSEC-2025-0144 / CVE-2026-22705: timing side channel in Decompose during **signing** (fixed). CVE-2026-24850 (GHSA-5x2r-hc65-25f9, medium): verification accepted signatures with repeated hint indices, a malleability regression (fixed) |
+| `libcrux-ml-kem` (Cryspen) | 0.0.12 | 2026-11-19 | not declared in the crate; workspace README on `main` says 1.95 | hax/F* verification of the Rust code; crates are pre-release (< 0.1), maintainers ask production users to contact them; side-channel resistance of binaries not verified | RUSTSEC-2025-0133 (GHSA-2cgv-28vr-rv6j): an unverified aarch64 fallback in `libcrux-intrinsics` gave wrong SHA-3 output, so wrong shared secrets (fixed in intrinsics 0.0.4) |
+| `libcrux-ml-dsa` (Cryspen) | 0.0.12 | 2026-11-19 | as above | as above | RUSTSEC-2025-0133 (as above); RUSTSEC-2026-0076: panic in hint decoding during verify (CVSS 8.7); RUSTSEC-2026-0077: wrong norm bound, **accepted invalid signatures**; RUSTSEC-2026-0125: AVX2 `use_hint`, **accepts a crafted invalid signature under a malicious key** (CVSS 8.2); RUSTSEC-2026-0126 notice. All fixed by 0.0.9 |
+| `x-wing` (RustCrypto) | 0.1.1 | 2026-10-01 | 1.85 | Implements X-Wing **draft 06**, not a final specification | None found |
+
+Scratch build (outside the repo): `ml-kem 0.3.4`, `ml-dsa 0.1.2`, `libcrux-ml-kem 0.0.12` and `libcrux-ml-dsa 0.0.12` build together
+with PathGuard's current `rand 0.10`, `sha2 0.11`, `ed25519-dalek 3`, `x25519-dalek 3` on Rust 1.97 with no duplicate crypto crates.
+Building on 1.88 could not be tried in the session (toolchain download blocked); CI's MSRV job will show it.
+
+Reading: the signature side has the worse record in libcrux (two verification bypasses in 2026), and a verification bypass is
+the failure that matters for a pinned identity. RustCrypto `ml-dsa`'s verification bug was malleability, not acceptance of a
+forgery. On the KEM side neither crate has a known advisory of its own; libcrux's portable ML-KEM code carries the strongest
+assurance available, at the cost of a pre-release dependency tree and probably an MSRV rise to 1.95.
+
+Proposal, accepted (unchanged from 2026-12-03, now with the evidence above): `libcrux-ml-kem =0.0.12` (portable code verified; KEM is
+the urgent part) and RustCrypto `ml-dsa =0.1.2`; pinned exactly; NIST ACVP and Wycheproof vectors in the tests; both inside
+hybrids. Alternative: RustCrypto for both (one ecosystem, MSRV stays 1.88, no formal verification anywhere). X-Wing is not
+used: PathGuard binds both shared secrets through HKDF over the full transcript itself, and X-Wing is still a draft.
+
+Sources: crates.io API records for the five crates; https://github.com/RustCrypto/KEMs/blob/master/ml-kem/README.md;
+https://github.com/RustCrypto/signatures/blob/master/ml-dsa/README.md; https://github.com/cryspen/libcrux (README: pre-release,
+MSRV, verification badges); https://rustsec.org/advisories/RUSTSEC-2025-0144; https://osv.dev/vulnerability/GHSA-5x2r-hc65-25f9;
+https://osv.dev/vulnerability/RUSTSEC-2025-0133; https://rustsec.org/advisories/RUSTSEC-2026-0076;
+https://rustsec.org/advisories/RUSTSEC-2026-0077; https://rustsec.org/advisories/RUSTSEC-2026-0125;
+https://rustsec.org/advisories/RUSTSEC-2026-0126.
+
+Working choice of 2026-12-03 (kept for the record), to confirm when implementing: `libcrux-ml-kem` for the KEM (formal verification) and RustCrypto
 `ml-dsa` for signatures, both inside hybrids so neither is trusted alone. Add known-answer tests from the NIST
 vectors for whichever crates are used, and pin exact versions.
 
@@ -36,7 +72,10 @@ receiver's work (issue #26).
 
 ## Order of work
 
-1. Version field and negotiation in the hello, so the format can change once more safely.
+1. Version field and negotiation in the hello, so the format can change once more safely. **Done** (2026-12-04,
+   branch `feat/pq-version-negotiation`): `version` and `max_version` in the signed hello, `version` in the signed ack,
+   `VersionReject`, a downgrade check, `min_version` on both sides (`docs/PROTOCOL.md` section 3.1, `src/version.rs`,
+   `tests/version.rs`). The hybrid becomes version 2.
 2. Hybrid KEM, with transcript binding and tests (including a test that a classical-only hello is refused).
 3. Hybrid signature and the combined pin format; key generation and file format for identities.
 4. Update `docs/PROTOCOL.md`, the formal model (when it exists) and the bench; measure handshake size and time.
