@@ -36,7 +36,7 @@ sender's identity is allow-listed on the receiver (`--allow-sender`); the receiv
 | Round (impairment on the sender's egress, `tc netem`) | `none`; `loss` (1%); `jitter` (delay 15 ms, jitter 10 ms); `congest` (2 Mbit/s bottleneck plus a competing flow of honest 200 KB sends) |
 | Phase 1, tunnel address 1 | honest sends (`direct`: sender straight into the tunnel); every hostile relay mode: `transparent`, `tamper-payload`, `tamper-probe`, `forge-reply`, `replay-probe-reply`, `drop-probes:30`, `duplicate-reply`, `delay:200` |
 | Route change | the receiver's tunnel is restarted (new public address, possibly a different edge server); the sender keeps sending to the old address until the new one is published (`switch` cell) |
-| Phase 2, tunnel address 2 | honest sends; `snoop-bait` (immediate) and `snoop-bait:3000` (delayed) with the sender polling the canary service afterwards; honest paranoid sends with the same polling (canary false alerts) |
+| Phase 2, tunnel address 2 | honest sends; `snoop-bait` (immediate) and `snoop-bait:30000` (delayed, so the touch lands after release) with the sender polling the canary service afterwards; honest paranoid sends with the same polling (canary false alerts) |
 | Policy | `balanced` with one path; `paranoid` with two declared paths (A through the local relay, B straight into the tunnel). Both paths share the tunnel: the hop labels are declarations, not measurements |
 
 Sends per cell: `testing/wan/wan.conf`. Everything uses a remote canary service (`pathguard send --canary`), as a
