@@ -1,0 +1,9 @@
+role=receiver profile=loss date_utc=2026-12-04T10:44:32Z
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+pathguard 0.1.0
+  "city": "Boydton",
+  "region": "Virginia",
+  "country": "US",
+  "org": "AS8075 Microsoft Corporation",
+tunnel1 kind=pinggy addr=sgmjw-172-206-95-60.run.pinggy-free.link:37717
+tunnel2 kind=pinggy addr=shdha-172-206-95-60.run.pinggy-free.link:35175

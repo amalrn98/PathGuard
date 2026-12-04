@@ -1,0 +1,8 @@
+role=canary profile=congest date_utc=2026-12-04T11:20:27Z
+Linux ip-10-0-141-36 7.0.0-1018-aws #19-Ubuntu SMP PREEMPT Tue Nov 10 20:30:58 UTC 2026 x86_64 GNU/Linux
+pathguard 0.1.0
+  "city": "Ashburn",
+  "region": "Virginia",
+  "country": "US",
+  "org": "AS14618 Amazon.com, Inc.",
+kind=pinggy addr=jztlw-100-62-139-158.run.pinggy-free.link:33573

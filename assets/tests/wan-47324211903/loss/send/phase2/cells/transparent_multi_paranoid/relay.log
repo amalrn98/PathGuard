@@ -1,0 +1,20 @@
+1796384441 relay listening=127.0.0.1:9101 upstream=mkgkk-3-41-210-75.run.pinggy-free.link:40517 mode=transparent (TEST TOOL)
+1796384446 relay-stats requests=26 forwarded=26 altered=0
+1796384451 relay-stats requests=26 forwarded=26 altered=0
+1796384456 relay-stats requests=52 forwarded=52 altered=0
+1796384461 relay-stats requests=52 forwarded=52 altered=0
+1796384466 relay-stats requests=78 forwarded=78 altered=0
+1796384471 relay-stats requests=78 forwarded=78 altered=0
+1796384476 relay-stats requests=79 forwarded=79 altered=0
+1796384481 relay-stats requests=104 forwarded=104 altered=0
+1796384486 relay-stats requests=104 forwarded=104 altered=0
+1796384491 relay-stats requests=128 forwarded=128 altered=0
+1796384496 relay-stats requests=130 forwarded=130 altered=0
+1796384501 relay-stats requests=130 forwarded=130 altered=0
+1796384506 relay-stats requests=156 forwarded=156 altered=0
+1796384511 relay-stats requests=156 forwarded=156 altered=0
+1796384516 relay-stats requests=182 forwarded=182 altered=0
+1796384521 relay-stats requests=182 forwarded=182 altered=0
+1796384526 relay-stats requests=195 forwarded=194 altered=0
+1796384531 relay-stats requests=195 forwarded=195 altered=0
+1796384536 relay-stats requests=195 forwarded=195 altered=0

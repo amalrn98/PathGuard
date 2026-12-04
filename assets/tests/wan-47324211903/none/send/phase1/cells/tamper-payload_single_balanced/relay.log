@@ -1,0 +1,18 @@
+1796383371 relay listening=127.0.0.1:9101 upstream=abjmn-135-119-236-48.run.pinggy-free.link:43089 mode=tamper-payload (TEST TOOL)
+1796383372 relay-event action=tamper kind=Payload
+1796383372 relay-event action=tamper kind=Payload
+1796383374 relay-event action=tamper kind=Payload
+1796383374 relay-event action=tamper kind=Payload
+1796383376 relay-event action=tamper kind=Payload
+1796383376 relay-event action=tamper kind=Payload
+1796383376 relay-stats requests=38 forwarded=37 altered=6
+1796383377 relay-event action=tamper kind=Payload
+1796383377 relay-event action=tamper kind=Payload
+1796383379 relay-event action=tamper kind=Payload
+1796383379 relay-event action=tamper kind=Payload
+1796383380 relay-event action=tamper kind=Payload
+1796383381 relay-event action=tamper kind=Payload
+1796383381 relay-stats requests=75 forwarded=75 altered=12
+1796383382 relay-event action=tamper kind=Payload
+1796383382 relay-event action=tamper kind=Payload
+1796383384 relay-event action=tamper kind=Payload

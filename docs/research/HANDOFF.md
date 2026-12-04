@@ -1,10 +1,39 @@
-# PathGuard handoff (end of session 4, 2026-12-04)
+# PathGuard handoff (end of session 5, 2026-12-04)
 
 Written so a fresh session can continue without the earlier conversation. For the big picture (status, engineering
 work to deployment-ready, every workflow), read `docs/DEPLOYMENT_CHECKPOINT.md`. Then read **Start here** below;
 everything after it is the detailed record. For research context, read `07-c1-outline.md` next.
 
-## Start here: state at the end of session 4 (2026-12-04)
+## Start here: state at the end of session 5 (2026-12-04)
+
+**Repository.** `main` (at the merge of PR #55 or later) is the only long-lived branch; protected (PR, `ci-success`, up
+to date). Branches waiting for the owner to delete (recorded in `assets/branch-archive.md`): `wan-47313257032`,
+`wan-47318526389`, `wan-47318655055`, `wan-47324211903`. Access limits as before (no branch deletion, tags, settings or
+un-drafting; HTTP 403). This session merged its own PRs after CI passed, as the owner asked for session 5.
+
+**Done in session 5: #22, real-network measurements** (PRs #50 to #53 code and harness, #55 archive).
+1. `wan-measure.yml` + `testing/wan/` (`docs/WAN.md`): per round, receiver, canary service and sender on three runners,
+   joined by free tunnels (Pinggy, host key pinned from ssh's own record; Cloudflare quick tunnel as fallback). Rounds are
+   impairment profiles on the sender's egress (none, 1% loss, jitter, 2 Mbit/s plus a competing flow). Phase 1: honest and
+   hostile-relay cells; tunnel restart with a re-published address (route change); phase 2: honest, snooping and canary
+   cells. Rendezvous through artifacts of the run. Every result labelled "via relay".
+2. New test tools: `pathguard relay --mode snoop-bait[:MS]`; `pathguard send --canary ADDR --canary-key FILE
+   [--bait-base URL] [--late-poll-secs S]`; `RESULT` gains `canary=`, `canary_hits=`, `canary_fail=`. 191 tests.
+3. Results (`assets/tests/wan-README.md`, 4 runs, 7,443 sends): invariants pass; honest security alerts 0 of 3,420; attacks
+   withheld 100%; tampered payloads never delivered; route changes no alerts; canary false alerts 0 of 165; late detection
+   758 ms median. Run 1 partly void (Pinggy refused by a broken key check, Cloudflare 429), run 2 with a DNS outage; kept.
+4. **Finding #54 (owner decision pending):** a canary alert withholds the attempt, but the automatic retry releases the
+   payload (198 of 198). Options in the issue; proposed: retries avoid the path that carried touched bait.
+
+**Free tunnel facts learned:** Pinggy free: 60-minute tunnels, new address each start, unlimited data, 12 concurrent
+tunnels from 12 runners worked; `ssh-keyscan` gets no answer on 443. Cloudflare quick tunnels: carry TCP via
+`cloudflared access tcp`, HTTP 429 after about four at once, new hostnames take about a minute to resolve. The sandbox
+cannot download workflow artifacts (blob storage blocked); read results from the `wan-<run>` branch or the job log.
+
+**Next session:** #54 once the owner chooses (then re-run `wan-measure.yml`, snoop cells), else stage 1's remaining items:
+long fuzzing, formal model of the hybrid handshake, #25 canary persistence. Closing #22 is the owner's call.
+
+## Session 4 start-here (kept for the record)
 
 **Repository.** `main` (at the merge of PR #48 or later) is the only branch; the owner deleted every other branch on
 2026-12-04 after each was recorded in `assets/branch-archive.md`. `main` is protected (PR required, `ci-success`, branch
@@ -373,5 +402,8 @@ Next research steps after session 2:
 - (Session 4) Loopback tests can act as many sources by binding 127.0.0.x (`transport::connect_from`); the bench adds
   addresses to a namespace (`dflood.sh`). Hybrid signing costs about 1 ms, so tests that need thousands of hellos build one
   and resend it (see `tests/fairness.rs`).
+- (Session 5) `wan-measure.yml` takes input `profiles` (JSON list); about 50 minutes; publishes `wan-<run>`. Archive with
+  `git archive FETCH_HEAD | tar -x` and compare `git ls-tree -r` hashes; `analyze_wan.py assets/tests OUT` pools every run.
+  A dispatch on `main` cancels a running one on `main` (concurrency group per ref).
 - (Session 4) Test vectors: `tests/vectors/mlkem768_acvp.txt` and `mldsa65.txt` record source commits and file hashes in
   their headers; regenerate from the same sources if a crate is upgraded.

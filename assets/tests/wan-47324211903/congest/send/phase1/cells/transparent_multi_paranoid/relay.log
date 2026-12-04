@@ -1,0 +1,7 @@
+1796383384 relay listening=127.0.0.1:9101 upstream=hjucj-52-156-141-252.run.pinggy-free.link:45323 mode=transparent (TEST TOOL)
+1796383389 relay-stats requests=24 forwarded=24 altered=0
+1796383394 relay-stats requests=48 forwarded=48 altered=0
+1796383399 relay-stats requests=62 forwarded=60 altered=0
+1796383404 relay-stats requests=80 forwarded=80 altered=0
+1796383409 relay-stats requests=100 forwarded=100 altered=0
+1796383414 relay-stats requests=124 forwarded=123 altered=0

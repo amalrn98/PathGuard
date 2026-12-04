@@ -1,0 +1,4 @@
+public identity: 4a5660d5093ad0c7f44f6011eef283ff0b8cd9e520a2e756b448bb04272e11e7 (hash of the Ed25519 and ML-DSA-65 public keys)
+fingerprint:     5756446802f6b00e
+1796379035 listening 0.0.0.0:9100
+1796379065 stats sessions=0 delivered_waiting=0 ReceiverStats { rejected_unauthorized: 0, rejected_version: 0, rejected_downgrade: 0, rejected_stale: 0, rejected_replayed_hello: 0, rejected_bad_signature: 0, admitted_known_good: 0, rejected_rate_limited: 0, rejected_capacity: 0, sessions_expired: 0 }

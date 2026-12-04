@@ -1,0 +1,8 @@
+role=canary profile=jitter date_utc=2026-12-04T11:20:32Z
+Linux ip-10-0-141-84 7.0.0-1018-aws #19-Ubuntu SMP PREEMPT Tue Nov 10 20:30:58 UTC 2026 x86_64 GNU/Linux
+pathguard 0.1.0
+  "city": "Boardman",
+  "region": "Oregon",
+  "country": "US",
+  "org": "AS16509 Amazon.com, Inc.",
+kind=pinggy addr=qmeen-3-42-157-45.run.pinggy-free.link:34095

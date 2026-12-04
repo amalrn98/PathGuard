@@ -1,0 +1,6 @@
+1796381276 relay listening=127.0.0.1:9101 upstream=127.0.0.1:19100 mode=transparent (TEST TOOL)
+1796381281 relay-stats requests=19 forwarded=19 altered=0
+1796381286 relay-stats requests=37 forwarded=37 altered=0
+1796381291 relay-stats requests=57 forwarded=57 altered=0
+1796381296 relay-stats requests=74 forwarded=74 altered=0
+1796381301 relay-stats requests=89 forwarded=89 altered=0

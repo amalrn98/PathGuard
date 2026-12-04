@@ -1,0 +1,2 @@
+phase=switch tun=127.0.0.1:19100 start=2026-12-04T11:02:53Z
+phase=switch end=2026-12-04T11:07:53Z

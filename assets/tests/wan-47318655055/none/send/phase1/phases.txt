@@ -1,0 +1,2 @@
+phase=1 tun=lpvib-20-169-101-195.run.pinggy-free.link:44229 start=2026-12-04T10:44:58Z
+phase=1 end=2026-12-04T10:53:59Z

@@ -1,0 +1,24 @@
+role=sender profile=loss date_utc=2026-12-04T11:20:49Z
+Linux ip-10-0-135-126 7.0.0-1018-aws #19-Ubuntu SMP PREEMPT Tue Nov 10 20:30:58 UTC 2026 x86_64 GNU/Linux
+pathguard 0.1.0
+rustc=rustc 1.97.0 (2d8144b78 2026-07-07)
+egress=enp39s0 netem='loss 1%'
+qdisc netem 8001: root refcnt 5 limit 1000 loss 1% seed 7370944367991739234
+qdisc clsact ffff: parent ffff:fff1 
+  "city": "Ashburn",
+  "region": "Virginia",
+  "country": "US",
+  "org": "AS14618 Amazon.com, Inc.",
+PAR=${PAR:-2}
+N_HONEST=${N_HONEST:-40}
+N_HONEST_P=${N_HONEST_P:-20}
+N_ATTACK_B=${N_ATTACK_B:-15}
+N_ATTACK_P=${N_ATTACK_P:-10}
+N_SNOOP=${N_SNOOP:-12}
+N_CANARY_HONEST=${N_CANARY_HONEST:-15}
+N_POST=${N_POST:-30}
+LATE_SNOOP=${LATE_SNOOP:-60}
+LATE_HONEST=${LATE_HONEST:-10}
+SNOOP_DELAY_MS=${SNOOP_DELAY_MS:-30000}
+SWITCH_MAX_S=${SWITCH_MAX_S:-300}
+MODES=${MODES-"transparent tamper-payload tamper-probe forge-reply replay-probe-reply drop-probes:30 duplicate-reply delay:200"}

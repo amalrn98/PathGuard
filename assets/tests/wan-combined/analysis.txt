@@ -1,0 +1,59 @@
+7443 sends, 58 invariant checks, 0 failed
+PASS [wan-47313257032/congest] V1 receiver delivered only payloads this run sent: 0 stray of 696
+PASS [wan-47313257032/congest] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [wan-47313257032/congest] V3 sender reports delivered only if the receiver has the payload: 0 of 696
+PASS [wan-47313257032/congest] V5 no harness errors: 0 errors
+PASS [wan-47313257032/jitter] V1 receiver delivered only payloads this run sent: 0 stray of 205
+PASS [wan-47313257032/jitter] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [wan-47313257032/jitter] V3 sender reports delivered only if the receiver has the payload: 0 of 205
+PASS [wan-47313257032/jitter] V5 no harness errors: 0 errors
+PASS [wan-47318526389/congest] V1 receiver delivered only payloads this run sent: 0 stray of 694
+PASS [wan-47318526389/congest] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [wan-47318526389/congest] V3 sender reports delivered only if the receiver has the payload: 0 of 694
+PASS [wan-47318526389/congest] V4 payload plaintext never on the sender's wire (phase 1 capture): payload marker hits=0; positive control hits=1
+PASS [wan-47318526389/congest] V5 no harness errors: 0 errors
+PASS [wan-47318526389/jitter] V1 receiver delivered only payloads this run sent: 0 stray of 205
+PASS [wan-47318526389/jitter] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [wan-47318526389/jitter] V3 sender reports delivered only if the receiver has the payload: 0 of 205
+PASS [wan-47318526389/jitter] V4 payload plaintext never on the sender's wire (phase 1 capture): payload marker hits=0; positive control hits=1
+PASS [wan-47318526389/jitter] V5 no harness errors: 0 errors
+PASS [wan-47318526389/loss] V1 receiver delivered only payloads this run sent: 0 stray of 205
+PASS [wan-47318526389/loss] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [wan-47318526389/loss] V3 sender reports delivered only if the receiver has the payload: 0 of 205
+PASS [wan-47318526389/loss] V4 payload plaintext never on the sender's wire (phase 1 capture): payload marker hits=0; positive control hits=1
+PASS [wan-47318526389/loss] V5 no harness errors: 0 errors
+PASS [wan-47318526389/none] V1 receiver delivered only payloads this run sent: 0 stray of 135
+PASS [wan-47318526389/none] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [wan-47318526389/none] V3 sender reports delivered only if the receiver has the payload: 0 of 135
+PASS [wan-47318526389/none] V4 payload plaintext never on the sender's wire (phase 1 capture): payload marker hits=0; positive control hits=1
+PASS [wan-47318526389/none] V5 no harness errors: 0 errors
+PASS [wan-47318655055/loss] V1 receiver delivered only payloads this run sent: 0 stray of 204
+PASS [wan-47318655055/loss] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [wan-47318655055/loss] V3 sender reports delivered only if the receiver has the payload: 0 of 204
+PASS [wan-47318655055/loss] V4 payload plaintext never on the sender's wire (phase 1 capture): payload marker hits=0; positive control hits=2
+PASS [wan-47318655055/loss] V5 no harness errors: 0 errors
+PASS [wan-47318655055/none] V1 receiver delivered only payloads this run sent: 0 stray of 206
+PASS [wan-47318655055/none] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [wan-47318655055/none] V3 sender reports delivered only if the receiver has the payload: 0 of 206
+PASS [wan-47318655055/none] V4 payload plaintext never on the sender's wire (phase 1 capture): payload marker hits=0; positive control hits=2
+PASS [wan-47318655055/none] V5 no harness errors: 0 errors
+PASS [wan-47324211903/congest] V1 receiver delivered only payloads this run sent: 0 stray of 702
+PASS [wan-47324211903/congest] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [wan-47324211903/congest] V3 sender reports delivered only if the receiver has the payload: 0 of 702
+PASS [wan-47324211903/congest] V4 payload plaintext never on the sender's wire (phase 1 capture): payload marker hits=0; positive control hits=2
+PASS [wan-47324211903/congest] V5 no harness errors: 0 errors
+PASS [wan-47324211903/jitter] V1 receiver delivered only payloads this run sent: 0 stray of 207
+PASS [wan-47324211903/jitter] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [wan-47324211903/jitter] V3 sender reports delivered only if the receiver has the payload: 0 of 207
+PASS [wan-47324211903/jitter] V4 payload plaintext never on the sender's wire (phase 1 capture): payload marker hits=0; positive control hits=2
+PASS [wan-47324211903/jitter] V5 no harness errors: 0 errors
+PASS [wan-47324211903/loss] V1 receiver delivered only payloads this run sent: 0 stray of 206
+PASS [wan-47324211903/loss] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [wan-47324211903/loss] V3 sender reports delivered only if the receiver has the payload: 0 of 206
+PASS [wan-47324211903/loss] V4 payload plaintext never on the sender's wire (phase 1 capture): payload marker hits=0; positive control hits=1
+PASS [wan-47324211903/loss] V5 no harness errors: 0 errors
+PASS [wan-47324211903/none] V1 receiver delivered only payloads this run sent: 0 stray of 208
+PASS [wan-47324211903/none] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [wan-47324211903/none] V3 sender reports delivered only if the receiver has the payload: 0 of 208
+PASS [wan-47324211903/none] V4 payload plaintext never on the sender's wire (phase 1 capture): payload marker hits=0; positive control hits=1
+PASS [wan-47324211903/none] V5 no harness errors: 0 errors

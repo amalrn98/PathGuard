@@ -1,0 +1,8 @@
+1796382224 relay listening=127.0.0.1:9101 upstream=127.0.0.1:19100 mode=delay:200 (TEST TOOL)
+1796382229 relay-stats requests=14 forwarded=14 altered=0
+1796382234 relay-stats requests=26 forwarded=25 altered=0
+1796382239 relay-stats requests=40 forwarded=40 altered=0
+1796382244 relay-stats requests=53 forwarded=53 altered=0
+1796382249 relay-stats requests=66 forwarded=65 altered=0
+1796382254 relay-stats requests=80 forwarded=79 altered=0
+1796382259 relay-stats requests=90 forwarded=89 altered=0

@@ -1,0 +1,3 @@
+2026-12-04T10:44:47Z 1796381087326 start kind=pinggy try=1 addr=lpvib-20-169-101-195.run.pinggy-free.link:44229 hostkey=SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM
+2026-12-04T10:54:07Z 1796381647224 stop tunnel 1
+2026-12-04T10:54:14Z 1796381654264 start kind=pinggy try=1 addr=oedve-20-169-101-195.run.pinggy-free.link:36589 hostkey=SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM

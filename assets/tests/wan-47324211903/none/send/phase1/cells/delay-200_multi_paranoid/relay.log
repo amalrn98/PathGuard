@@ -1,0 +1,8 @@
+1796383896 relay listening=127.0.0.1:9101 upstream=abjmn-135-119-236-48.run.pinggy-free.link:43089 mode=delay:200 (TEST TOOL)
+1796383901 relay-stats requests=22 forwarded=22 altered=0
+1796383906 relay-stats requests=36 forwarded=35 altered=0
+1796383911 relay-stats requests=50 forwarded=48 altered=0
+1796383916 relay-stats requests=72 forwarded=72 altered=0
+1796383921 relay-stats requests=84 forwarded=82 altered=0
+1796383926 relay-stats requests=100 forwarded=100 altered=0
+1796383931 relay-stats requests=124 forwarded=122 altered=0

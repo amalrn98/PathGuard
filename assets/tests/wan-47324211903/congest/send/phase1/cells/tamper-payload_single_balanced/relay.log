@@ -1,0 +1,19 @@
+1796383417 relay listening=127.0.0.1:9101 upstream=hjucj-52-156-141-252.run.pinggy-free.link:45323 mode=tamper-payload (TEST TOOL)
+1796383419 relay-event action=tamper kind=Payload
+1796383419 relay-event action=tamper kind=Payload
+1796383422 relay-event action=tamper kind=Payload
+1796383422 relay-event action=tamper kind=Payload
+1796383422 relay-stats requests=22 forwarded=22 altered=4
+1796383425 relay-event action=tamper kind=Payload
+1796383425 relay-event action=tamper kind=Payload
+1796383426 relay-event action=tamper kind=Payload
+1796383427 relay-event action=tamper kind=Payload
+1796383427 relay-stats requests=48 forwarded=47 altered=8
+1796383428 relay-event action=tamper kind=Payload
+1796383429 relay-event action=tamper kind=Payload
+1796383431 relay-event action=tamper kind=Payload
+1796383431 relay-event action=tamper kind=Payload
+1796383432 relay-stats requests=75 forwarded=74 altered=12
+1796383434 relay-event action=tamper kind=Payload
+1796383434 relay-event action=tamper kind=Payload
+1796383436 relay-event action=tamper kind=Payload

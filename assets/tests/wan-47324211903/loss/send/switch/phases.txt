@@ -1,0 +1,2 @@
+phase=switch tun=dljti-3-41-210-75.run.pinggy-free.link:44955 start=2026-12-04T11:36:29Z
+phase=switch end=2026-12-04T11:36:42Z

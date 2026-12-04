@@ -1,0 +1,7 @@
+47324211903,loss,switch,switch,single,balanced,1,0,delivered,1,0,0.00,1558,fc0a4f81e31db35949aee4224d925ecd8744c8c6af68f6bdb0e1f7a9b9638c75,0,0,0,Checked,0,0,-,-,1796384190551
+47324211903,loss,switch,switch,single,balanced,2,0,delivered,1,0,0.00,1898,785841e936747771439f1f92e6ff9a0fa126ad75c37307e744fee87e750fc514,0,0,0,Checked,0,0,-,-,1796384192431
+47324211903,loss,switch,switch,single,balanced,3,4,unconfirmed,1,1,0.00,6358,0fff482001648b65a08856f53f6a60ec985e121cb2ff79e3b9fae8d6a2d6bf85,0,1,0,Checked,0,0,-,-,1796384194607
+47324211903,loss,switch,switch,single,balanced,4,5,handshake-failed,3,3,0.00,28,833950e9ba993e80155037b5d598e8d7faa670026aba713a2b9f73d197c7c5ac,0,3,0,NotUsed,0,0,-,-,1796384201244
+47324211903,loss,switch,switch,single,balanced,5,5,handshake-failed,3,3,0.00,15,8aa0130034f19b63ddbec71e72f5a40b29b51d3cb348837b7a5dc34a32005832,0,3,0,NotUsed,0,0,-,-,1796384201578
+47324211903,loss,switch,switch,single,balanced,6,5,handshake-failed,3,3,0.00,10,b0297de9739b4f8b2623b044d0d827f14119e3d0b6224b1c6307e67b9bdd71eb,0,3,0,NotUsed,0,0,-,-,1796384201896
+47324211903,loss,switch,switch,single,balanced,7,5,handshake-failed,3,3,0.00,10,0bd0c330aee600845fd7f3023fe42dc09944dc8b96f873827ffdd22227798288,0,3,0,NotUsed,0,0,-,-,1796384202187

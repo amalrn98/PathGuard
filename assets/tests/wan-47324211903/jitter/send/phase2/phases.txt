@@ -1,0 +1,2 @@
+phase=2 tun=qazwu-4-249-23-187.run.pinggy-free.link:43031 start=2026-12-04T11:33:35Z
+phase=2 end=2026-12-04T11:41:30Z

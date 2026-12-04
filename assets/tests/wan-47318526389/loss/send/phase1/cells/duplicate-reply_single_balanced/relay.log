@@ -1,0 +1,151 @@
+1796381958 relay listening=127.0.0.1:9101 upstream=127.0.0.1:19100 mode=duplicate-reply (TEST TOOL)
+1796381959 relay-event action=duplicate kind=ProbeReply
+1796381959 relay-event action=duplicate kind=ProbeReply
+1796381959 relay-event action=duplicate kind=ProbeReply
+1796381959 relay-event action=duplicate kind=ProbeReply
+1796381960 relay-event action=duplicate kind=ProbeReply
+1796381960 relay-event action=duplicate kind=ProbeReply
+1796381962 relay-event action=duplicate kind=ProbeReply
+1796381962 relay-event action=duplicate kind=ProbeReply
+1796381962 relay-event action=duplicate kind=ProbeReply
+1796381963 relay-stats requests=16 forwarded=16 altered=9
+1796381963 relay-event action=duplicate kind=ProbeReply
+1796381963 relay-event action=duplicate kind=ProbeReply
+1796381963 relay-event action=duplicate kind=ProbeReply
+1796381965 relay-event action=duplicate kind=ProbeReply
+1796381965 relay-event action=duplicate kind=ProbeReply
+1796381966 relay-event action=duplicate kind=ProbeReply
+1796381966 relay-event action=duplicate kind=ProbeReply
+1796381966 relay-event action=duplicate kind=ProbeReply
+1796381966 relay-event action=duplicate kind=ProbeReply
+1796381968 relay-stats requests=32 forwarded=32 altered=18
+1796381968 relay-event action=duplicate kind=ProbeReply
+1796381969 relay-event action=duplicate kind=ProbeReply
+1796381969 relay-event action=duplicate kind=ProbeReply
+1796381969 relay-event action=duplicate kind=ProbeReply
+1796381969 relay-event action=duplicate kind=ProbeReply
+1796381970 relay-event action=duplicate kind=ProbeReply
+1796381971 relay-event action=duplicate kind=ProbeReply
+1796381972 relay-event action=duplicate kind=ProbeReply
+1796381972 relay-event action=duplicate kind=ProbeReply
+1796381972 relay-event action=duplicate kind=ProbeReply
+1796381973 relay-stats requests=47 forwarded=47 altered=28
+1796381973 relay-event action=duplicate kind=ProbeReply
+1796381973 relay-event action=duplicate kind=ProbeReply
+1796381975 relay-event action=duplicate kind=ProbeReply
+1796381975 relay-event action=duplicate kind=ProbeReply
+1796381975 relay-event action=duplicate kind=ProbeReply
+1796381976 relay-event action=duplicate kind=ProbeReply
+1796381976 relay-event action=duplicate kind=ProbeReply
+1796381976 relay-event action=duplicate kind=ProbeReply
+1796381978 relay-stats requests=62 forwarded=62 altered=36
+1796381978 relay-event action=duplicate kind=ProbeReply
+1796381979 relay-event action=duplicate kind=ProbeReply
+1796381979 relay-event action=duplicate kind=ProbeReply
+1796381979 relay-event action=duplicate kind=ProbeReply
+1796381979 relay-event action=duplicate kind=ProbeReply
+1796381980 relay-event action=duplicate kind=ProbeReply
+1796381981 relay-event action=duplicate kind=ProbeReply
+1796381982 relay-event action=duplicate kind=ProbeReply
+1796381982 relay-event action=duplicate kind=ProbeReply
+1796381982 relay-event action=duplicate kind=ProbeReply
+1796381983 relay-stats requests=78 forwarded=78 altered=46
+1796381983 relay-event action=duplicate kind=ProbeReply
+1796381983 relay-event action=duplicate kind=ProbeReply
+1796381985 relay-event action=duplicate kind=ProbeReply
+1796381985 relay-event action=duplicate kind=ProbeReply
+1796381985 relay-event action=duplicate kind=ProbeReply
+1796381985 relay-event action=duplicate kind=ProbeReply
+1796381986 relay-event action=duplicate kind=ProbeReply
+1796381986 relay-event action=duplicate kind=ProbeReply
+1796381988 relay-stats requests=92 forwarded=92 altered=54
+1796381988 relay-event action=duplicate kind=ProbeReply
+1796381988 relay-event action=duplicate kind=ProbeReply
+1796381989 relay-event action=duplicate kind=ProbeReply
+1796381989 relay-event action=duplicate kind=ProbeReply
+1796381989 relay-event action=duplicate kind=ProbeReply
+1796381989 relay-event action=duplicate kind=ProbeReply
+1796381991 relay-event action=duplicate kind=ProbeReply
+1796381992 relay-event action=duplicate kind=ProbeReply
+1796381992 relay-event action=duplicate kind=ProbeReply
+1796381993 relay-stats requests=106 forwarded=106 altered=63
+1796381993 relay-event action=duplicate kind=ProbeReply
+1796381993 relay-event action=duplicate kind=ProbeReply
+1796381994 relay-event action=duplicate kind=ProbeReply
+1796381995 relay-event action=duplicate kind=ProbeReply
+1796381995 relay-event action=duplicate kind=ProbeReply
+1796381996 relay-event action=duplicate kind=ProbeReply
+1796381996 relay-event action=duplicate kind=ProbeReply
+1796381997 relay-event action=duplicate kind=ProbeReply
+1796381997 relay-event action=duplicate kind=ProbeReply
+1796381998 relay-stats requests=120 forwarded=120 altered=72
+1796381998 relay-event action=duplicate kind=ProbeReply
+1796381998 relay-event action=duplicate kind=ProbeReply
+1796381999 relay-event action=duplicate kind=ProbeReply
+1796381999 relay-event action=duplicate kind=ProbeReply
+1796382000 relay-event action=duplicate kind=ProbeReply
+1796382000 relay-event action=duplicate kind=ProbeReply
+1796382001 relay-event action=duplicate kind=ProbeReply
+1796382002 relay-event action=duplicate kind=ProbeReply
+1796382002 relay-event action=duplicate kind=ProbeReply
+1796382003 relay-stats requests=136 forwarded=136 altered=81
+1796382003 relay-event action=duplicate kind=ProbeReply
+1796382003 relay-event action=duplicate kind=ProbeReply
+1796382004 relay-event action=duplicate kind=ProbeReply
+1796382004 relay-event action=duplicate kind=ProbeReply
+1796382005 relay-event action=duplicate kind=ProbeReply
+1796382005 relay-event action=duplicate kind=ProbeReply
+1796382006 relay-event action=duplicate kind=ProbeReply
+1796382006 relay-event action=duplicate kind=ProbeReply
+1796382007 relay-event action=duplicate kind=ProbeReply
+1796382007 relay-event action=duplicate kind=ProbeReply
+1796382008 relay-stats requests=152 forwarded=152 altered=91
+1796382008 relay-event action=duplicate kind=ProbeReply
+1796382008 relay-event action=duplicate kind=ProbeReply
+1796382009 relay-event action=duplicate kind=ProbeReply
+1796382011 relay-event action=duplicate kind=ProbeReply
+1796382011 relay-event action=duplicate kind=ProbeReply
+1796382011 relay-event action=duplicate kind=ProbeReply
+1796382011 relay-event action=duplicate kind=ProbeReply
+1796382012 relay-event action=duplicate kind=ProbeReply
+1796382013 relay-stats requests=166 forwarded=166 altered=99
+1796382014 relay-event action=duplicate kind=ProbeReply
+1796382014 relay-event action=duplicate kind=ProbeReply
+1796382014 relay-event action=duplicate kind=ProbeReply
+1796382014 relay-event action=duplicate kind=ProbeReply
+1796382015 relay-event action=duplicate kind=ProbeReply
+1796382015 relay-event action=duplicate kind=ProbeReply
+1796382017 relay-event action=duplicate kind=ProbeReply
+1796382017 relay-event action=duplicate kind=ProbeReply
+1796382017 relay-event action=duplicate kind=ProbeReply
+1796382018 relay-stats requests=181 forwarded=181 altered=108
+1796382018 relay-event action=duplicate kind=ProbeReply
+1796382018 relay-event action=duplicate kind=ProbeReply
+1796382018 relay-event action=duplicate kind=ProbeReply
+1796382020 relay-event action=duplicate kind=ProbeReply
+1796382020 relay-event action=duplicate kind=ProbeReply
+1796382021 relay-event action=duplicate kind=ProbeReply
+1796382022 relay-event action=duplicate kind=ProbeReply
+1796382022 relay-event action=duplicate kind=ProbeReply
+1796382023 relay-stats requests=195 forwarded=195 altered=116
+1796382023 relay-event action=duplicate kind=ProbeReply
+1796382023 relay-event action=duplicate kind=ProbeReply
+1796382024 relay-event action=duplicate kind=ProbeReply
+1796382024 relay-event action=duplicate kind=ProbeReply
+1796382025 relay-event action=duplicate kind=ProbeReply
+1796382026 relay-event action=duplicate kind=ProbeReply
+1796382026 relay-event action=duplicate kind=ProbeReply
+1796382026 relay-event action=duplicate kind=ProbeReply
+1796382027 relay-event action=duplicate kind=ProbeReply
+1796382027 relay-event action=duplicate kind=ProbeReply
+1796382028 relay-stats requests=210 forwarded=210 altered=126
+1796382028 relay-event action=duplicate kind=ProbeReply
+1796382029 relay-event action=duplicate kind=ProbeReply
+1796382029 relay-event action=duplicate kind=ProbeReply
+1796382032 relay-event action=duplicate kind=ProbeReply
+1796382032 relay-event action=duplicate kind=ProbeReply
+1796382033 relay-stats requests=219 forwarded=219 altered=131
+1796382033 relay-event action=duplicate kind=ProbeReply
+1796382035 relay-event action=duplicate kind=ProbeReply
+1796382035 relay-event action=duplicate kind=ProbeReply
+1796382036 relay-event action=duplicate kind=ProbeReply

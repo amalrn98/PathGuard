@@ -1,0 +1,3 @@
+receiver: cloudflare favorites-harris-movements-lexington.trycloudflare.com -> 127.0.0.1:19102
+receiver_pub: 85335a2153f49df84c1ee7be4c2732607c37a890de4f3b5daa46abb911da498e
+canary: cloudflare thermal-considering-copied-entries.trycloudflare.com -> 127.0.0.1:18099

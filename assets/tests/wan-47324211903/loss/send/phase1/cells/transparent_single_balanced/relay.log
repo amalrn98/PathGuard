@@ -1,0 +1,4 @@
+1796383375 relay listening=127.0.0.1:9101 upstream=dljti-3-41-210-75.run.pinggy-free.link:44955 mode=transparent (TEST TOOL)
+1796383380 relay-stats requests=35 forwarded=35 altered=0
+1796383385 relay-stats requests=70 forwarded=70 altered=0
+1796383390 relay-stats requests=81 forwarded=79 altered=0

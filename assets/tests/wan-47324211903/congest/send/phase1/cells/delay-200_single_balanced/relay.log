@@ -1,0 +1,7 @@
+1796384072 relay listening=127.0.0.1:9101 upstream=hjucj-52-156-141-252.run.pinggy-free.link:45323 mode=delay:200 (TEST TOOL)
+1796384077 relay-stats requests=14 forwarded=14 altered=0
+1796384082 relay-stats requests=30 forwarded=28 altered=0
+1796384087 relay-stats requests=44 forwarded=44 altered=0
+1796384092 relay-stats requests=60 forwarded=58 altered=0
+1796384097 relay-stats requests=73 forwarded=72 altered=0
+1796384102 relay-stats requests=86 forwarded=86 altered=0

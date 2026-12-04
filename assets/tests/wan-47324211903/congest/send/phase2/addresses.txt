@@ -1,0 +1,3 @@
+receiver: pinggy ovjvo-52-156-141-252.run.pinggy-free.link:35859 -> ovjvo-52-156-141-252.run.pinggy-free.link:35859
+receiver_pub: 86e3b78f46aa6f14ef69569145ec4b93bbded70b5329f48ff654f820befe63c0
+canary: pinggy jztlw-100-62-139-158.run.pinggy-free.link:33573 -> jztlw-100-62-139-158.run.pinggy-free.link:33573

@@ -1,0 +1,2 @@
+phase=1 tun=sgmjw-172-206-95-60.run.pinggy-free.link:37717 start=2026-12-04T10:44:52Z
+phase=1 end=2026-12-04T11:00:34Z

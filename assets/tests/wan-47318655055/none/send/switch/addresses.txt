@@ -1,0 +1,3 @@
+receiver: pinggy lpvib-20-169-101-195.run.pinggy-free.link:44229 -> lpvib-20-169-101-195.run.pinggy-free.link:44229
+receiver_pub: 924ed112b5643362ab93ad2a33f081c130fa2f66c7bf6b45e000b090906cf322
+canary: pinggy ydoxf-135-119-23-156.run.pinggy-free.link:37427 -> ydoxf-135-119-23-156.run.pinggy-free.link:37427

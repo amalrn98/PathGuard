@@ -1,0 +1,5 @@
+pinggy host key mismatch or unreachable: out/pinggy_known_hosts.tmp is not a public key file.
+2026-12-04T10:10:40Z 1796379040816 start kind=cloudflare addr=works-deemed-roulette-warrant.trycloudflare.com
+2026-12-04T10:31:32Z 1796380292700 stop tunnel 1
+pinggy host key mismatch or unreachable: out/pinggy_known_hosts.tmp is not a public key file.
+2026-12-04T10:31:46Z 1796380306740 start kind=cloudflare addr=motherboard-club-extent-moreover.trycloudflare.com

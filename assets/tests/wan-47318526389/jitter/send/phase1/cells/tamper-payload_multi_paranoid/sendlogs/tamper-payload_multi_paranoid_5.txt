@@ -1,0 +1,20 @@
+policy=paranoid attempts=1 released=true delivered=false score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=326.7ms connect=0.1ms gap=328.1ms gap_n=10 spread=18.4ms split_threshold=29.1ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=316.2ms connect=0.1ms gap=312.0ms gap_n=10 spread=9.4ms split_threshold=15.0ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 328.1 ms longer (threshold 29.1 ms from 10 samples, gap spread 18.4 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 0.1 ms but replies take 312.0 ms longer (threshold 15.0 ms from 10 samples, gap spread 9.4 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  ALERT [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload not acknowledged: [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+     7. attempt 1: delivery unconfirmed; session closed, not retried
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.085 gap=328.086 spread=18.351 threshold=29.091 split=1 gaps=316.133;324.157;352.882;313.462;327.280;335.526;340.888;328.892;306.090;388.953 connects=0.083;0.084;0.085;0.097;0.085;0.079;0.087;0.106;0.085;0.079
+PATHSTAT path=B ok=4 sent=4 n=10 connect=0.092 gap=312.041 spread=9.436 threshold=14.959 split=1 gaps=300.662;305.944;344.581;313.397;409.683;310.094;298.199;310.684;318.673;315.643 connects=0.085;0.092;0.093;0.092;0.093;0.094;0.086;0.095;0.081;0.092
+RESULT status=unconfirmed attempts=1 released=true delivered=false findings=3 score=0.00 alerts=1 quality=2 canary=Checked canary_hits=0 canary_fail=0

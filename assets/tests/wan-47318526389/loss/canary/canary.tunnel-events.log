@@ -1,0 +1,4 @@
+2026-12-04T10:43:42Z 1796381022338 pinggy host key scan 1: expected SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM, got: out/pinggy_known_hosts.tmp is not a public key file. free.pinggy.io: Connection closed by remote host 
+2026-12-04T10:43:52Z 1796381032313 pinggy host key scan 2: expected SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM, got: out/pinggy_known_hosts.tmp is not a public key file. free.pinggy.io: Connection closed by remote host 
+2026-12-04T10:44:02Z 1796381042324 pinggy host key scan 3: expected SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM, got: out/pinggy_known_hosts.tmp is not a public key file. free.pinggy.io: Connection closed by remote host 
+2026-12-04T10:44:12Z 1796381052363 start kind=cloudflare addr=nicholas-housewares-earned-jim.trycloudflare.com

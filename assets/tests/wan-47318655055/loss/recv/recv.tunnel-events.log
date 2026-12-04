@@ -1,0 +1,3 @@
+2026-12-04T10:44:46Z 1796381086758 start kind=pinggy try=1 addr=sgmjw-172-206-95-60.run.pinggy-free.link:37717 hostkey=SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM
+2026-12-04T11:00:43Z 1796382043609 stop tunnel 1
+2026-12-04T11:00:50Z 1796382050648 start kind=pinggy try=1 addr=shdha-172-206-95-60.run.pinggy-free.link:35175 hostkey=SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM

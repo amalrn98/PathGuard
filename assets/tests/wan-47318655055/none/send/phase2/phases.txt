@@ -1,0 +1,2 @@
+phase=2 tun=oedve-20-169-101-195.run.pinggy-free.link:36589 start=2026-12-04T10:54:19Z
+phase=2 end=2026-12-04T10:57:45Z

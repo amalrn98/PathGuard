@@ -1,0 +1,22 @@
+policy=paranoid attempts=1 released=true delivered=false score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=331.8ms connect=0.1ms gap=185.0ms gap_n=10 spread=43.7ms split_threshold=69.3ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=188.7ms connect=35.2ms gap=96.2ms gap_n=10 spread=22.5ms split_threshold=35.6ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TimingAnomaly on A: rtt 693.6 ms is 5.4 deviations above baseline 228.0 ms
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 185.0 ms longer (threshold 69.3 ms from 10 samples, gap spread 43.7 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TimingAnomaly on B: rtt 307.9 ms is 11.2 deviations above baseline 145.0 ms
+  note  [Low] TransportSplit on B: TCP handshake answered in 35.2 ms but replies take 96.2 ms longer (threshold 35.6 ms from 10 samples, gap spread 22.5 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  ALERT [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 2 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 2 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload not acknowledged: [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+     7. attempt 1: delivery unconfirmed; session closed, not retried
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.089 gap=185.044 spread=43.697 threshold=69.274 split=1 gaps=167.142;288.649;693.545;177.670;174.515;211.604;302.145;192.418;132.904;152.657 connects=0.103;0.095;0.094;0.081;0.083;0.074;0.066;0.096;0.111;0.084
+PATHSTAT path=B ok=4 sent=4 n=10 connect=35.242 gap=96.178 spread=22.482 threshold=35.641 split=1 gaps=103.408;114.047;93.046;120.555;83.719;99.309;90.995;54.529;70.838;118.275 connects=38.044;34.532;214.872;36.141;37.502;35.594;33.285;34.891;31.060;32.947
+RESULT status=unconfirmed attempts=1 released=true delivered=false findings=5 score=0.00 alerts=1 quality=4 canary=Checked canary_hits=0 canary_fail=0

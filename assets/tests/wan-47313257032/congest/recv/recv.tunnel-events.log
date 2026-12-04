@@ -1,0 +1,5 @@
+pinggy host key mismatch or unreachable: out/pinggy_known_hosts.tmp is not a public key file.
+2026-12-04T10:10:44Z 1796379044644 start kind=cloudflare addr=rings-disabled-spread-replaced.trycloudflare.com
+2026-12-04T10:25:51Z 1796379951214 stop tunnel 1
+pinggy host key mismatch or unreachable: out/pinggy_known_hosts.tmp is not a public key file.
+2026-12-04T10:26:04Z 1796379964662 start kind=cloudflare addr=favorites-harris-movements-lexington.trycloudflare.com

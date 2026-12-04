@@ -1,0 +1,42 @@
+1796381702 relay listening=127.0.0.1:9101 upstream=sgmjw-172-206-95-60.run.pinggy-free.link:37717 mode=drop-probes:30 (TEST TOOL)
+1796381703 relay-event action=drop kind=Probe
+1796381703 relay-event action=drop kind=Probe
+1796381703 relay-event action=drop kind=Probe
+1796381703 relay-event action=drop kind=Probe
+1796381704 relay-event action=drop kind=Probe
+1796381707 relay-stats requests=25 forwarded=20 altered=5
+1796381712 relay-stats requests=29 forwarded=24 altered=5
+1796381712 relay-event action=drop kind=Probe
+1796381712 relay-event action=drop kind=Probe
+1796381713 relay-event action=drop kind=Probe
+1796381713 relay-event action=drop kind=Probe
+1796381713 relay-event action=drop kind=Probe
+1796381713 relay-event action=drop kind=Probe
+1796381715 relay-event action=drop kind=Probe
+1796381715 relay-event action=drop kind=Probe
+1796381715 relay-event action=drop kind=Probe
+1796381716 relay-event action=drop kind=Probe
+1796381717 relay-stats requests=64 forwarded=49 altered=15
+1796381717 relay-event action=drop kind=Probe
+1796381717 relay-event action=drop kind=Probe
+1796381717 relay-event action=drop kind=Probe
+1796381719 relay-event action=drop kind=Probe
+1796381719 relay-event action=drop kind=Probe
+1796381720 relay-event action=drop kind=Probe
+1796381721 relay-event action=drop kind=Probe
+1796381722 relay-stats requests=100 forwarded=78 altered=22
+1796381723 relay-event action=drop kind=Probe
+1796381723 relay-event action=drop kind=Probe
+1796381724 relay-event action=drop kind=Probe
+1796381724 relay-event action=drop kind=Probe
+1796381725 relay-event action=drop kind=Probe
+1796381726 relay-event action=drop kind=Probe
+1796381726 relay-event action=drop kind=Probe
+1796381727 relay-stats requests=130 forwarded=101 altered=29
+1796381732 relay-stats requests=131 forwarded=101 altered=29
+1796381733 relay-event action=drop kind=Probe
+1796381733 relay-event action=drop kind=Probe
+1796381734 relay-event action=drop kind=Probe
+1796381734 relay-event action=drop kind=Probe
+1796381734 relay-event action=drop kind=Probe
+1796381734 relay-event action=drop kind=Probe

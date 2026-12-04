@@ -1,0 +1,4 @@
+1796381178 relay listening=127.0.0.1:9101 upstream=lpvib-20-169-101-195.run.pinggy-free.link:44229 mode=transparent (TEST TOOL)
+1796381183 relay-stats requests=40 forwarded=39 altered=0
+1796381188 relay-stats requests=74 forwarded=74 altered=0
+1796381193 relay-stats requests=106 forwarded=106 altered=0

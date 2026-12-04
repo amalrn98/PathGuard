@@ -4,6 +4,18 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Measured (2026-12-04, session 5, issue #22: WAN results)
+
+- Four `wan-measure.yml` runs archived (`assets/tests/wan-README.md`, combined report in `assets/tests/wan-combined/`),
+  all via relay: 7,443 sends; safety invariants pass (V4 not valid in run 1); honest security alerts 0 of 3,420; tamper,
+  forge, replay and duplicate attacks withheld 100%; tampered payloads never delivered; route changes raise no alerts;
+  canary false alerts 0 of 165; late canary detection 758 ms median (500 ms polling).
+- Finding #54: a canary alert withholds the attempt, but the automatic retry then releases the payload (198 of 198 snooped
+  sends seen before release were delivered). Payload stays encrypted; fix is an owner decision.
+- Harness fixes from the runs: Pinggy host key checked from ssh's own record (`ssh-keyscan` gets no answer); Cloudflare
+  quick tunnels retried (HTTP 429 after about four); plaintext capture includes loopback; void rounds stop early; delayed
+  snoop 30 s so late detection is measured.
+
 ### Added (2026-12-04, session 5, issue #22: WAN measurement harness)
 
 - `wan-measure.yml` and `testing/wan/`: PathGuard between GitHub-hosted runners on different machines, joined by free

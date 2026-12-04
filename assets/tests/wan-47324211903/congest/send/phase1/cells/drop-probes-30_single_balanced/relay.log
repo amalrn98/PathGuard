@@ -1,0 +1,24 @@
+1796383799 relay listening=127.0.0.1:9101 upstream=hjucj-52-156-141-252.run.pinggy-free.link:45323 mode=drop-probes:30 (TEST TOOL)
+1796383800 relay-event action=drop kind=Probe
+1796383800 relay-event action=drop kind=Probe
+1796383800 relay-event action=drop kind=Probe
+1796383801 relay-event action=drop kind=Probe
+1796383802 relay-event action=drop kind=Probe
+1796383803 relay-event action=drop kind=Probe
+1796383804 relay-stats requests=26 forwarded=20 altered=6
+1796383806 relay-event action=drop kind=Probe
+1796383808 relay-event action=drop kind=Probe
+1796383808 relay-event action=drop kind=Probe
+1796383809 relay-stats requests=52 forwarded=43 altered=9
+1796383811 relay-event action=drop kind=Probe
+1796383811 relay-event action=drop kind=Probe
+1796383811 relay-event action=drop kind=Probe
+1796383813 relay-event action=drop kind=Probe
+1796383814 relay-event action=drop kind=Probe
+1796383814 relay-event action=drop kind=Probe
+1796383814 relay-stats requests=80 forwarded=65 altered=15
+1796383816 relay-event action=drop kind=Probe
+1796383816 relay-event action=drop kind=Probe
+1796383817 relay-event action=drop kind=Probe
+1796383819 relay-stats requests=105 forwarded=87 altered=18
+1796383820 relay-event action=drop kind=Probe

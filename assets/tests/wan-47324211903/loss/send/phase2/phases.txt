@@ -1,0 +1,2 @@
+phase=2 tun=mkgkk-3-41-210-75.run.pinggy-free.link:40517 start=2026-12-04T11:36:43Z
+phase=2 end=2026-12-04T11:42:18Z

@@ -1,0 +1,19 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=249.3ms connect=0.1ms gap=211.5ms gap_n=10 spread=4.1ms split_threshold=6.6ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=196.4ms connect=26.1ms gap=159.5ms gap_n=10 spread=6.1ms split_threshold=9.7ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 211.5 ms longer (threshold 6.6 ms from 10 samples, gap spread 4.1 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 26.1 ms but replies take 159.5 ms longer (threshold 9.7 ms from 10 samples, gap spread 6.1 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.062 gap=211.533 spread=4.136 threshold=6.557 split=1 gaps=217.544;306.559;211.891;261.075;260.979;209.683;210.349;208.035;211.176;209.452 connects=0.052;0.038;0.070;0.065;0.071;0.053;0.059;0.063;0.062;0.062
+PATHSTAT path=B ok=4 sent=4 n=10 connect=26.146 gap=159.511 spread=6.135 threshold=9.725 split=1 gaps=159.548;208.094;157.863;157.885;159.474;247.727;156.911;209.112;104.022;165.187 connects=25.129;26.620;25.257;25.177;26.141;26.215;26.621;26.150;25.138;26.255
+RESULT status=delivered attempts=1 released=true delivered=true findings=2 score=0.00 alerts=0 quality=2 canary=Checked canary_hits=0 canary_fail=0
+LATE unix_ms=1796384225555 token=pg-canary-4b9a1547abf5801dd66a72d3 label=bait source=external

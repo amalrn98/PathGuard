@@ -1,0 +1,12 @@
+policy=balanced attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Medium] NoReply on A: hello: transport: path closed
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: hello got no answer on 'A': transport: path closed
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: hello got no answer on 'A': transport: path closed
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: hello got no answer on 'A': transport: path closed
+
+RESULT status=handshake-failed attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0

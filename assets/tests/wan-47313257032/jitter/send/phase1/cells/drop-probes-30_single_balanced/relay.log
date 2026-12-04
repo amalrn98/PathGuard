@@ -1,0 +1,20 @@
+1796379853 relay listening=127.0.0.1:9101 upstream=127.0.0.1:19100 mode=drop-probes:30 (TEST TOOL)
+1796379854 relay-event action=drop kind=Probe
+1796379854 relay-event action=drop kind=Probe
+1796379854 relay-event action=drop kind=Probe
+1796379857 relay-event action=drop kind=Probe
+1796379858 relay-stats requests=23 forwarded=19 altered=4
+1796379862 relay-event action=drop kind=Probe
+1796379863 relay-stats requests=43 forwarded=38 altered=5
+1796379863 relay-event action=drop kind=Probe
+1796379865 relay-event action=drop kind=Probe
+1796379865 relay-event action=drop kind=Probe
+1796379868 relay-stats requests=65 forwarded=57 altered=8
+1796379868 relay-event action=drop kind=Probe
+1796379870 relay-event action=drop kind=Probe
+1796379870 relay-event action=drop kind=Probe
+1796379870 relay-event action=drop kind=Probe
+1796379873 relay-stats requests=86 forwarded=74 altered=12
+1796379873 relay-event action=drop kind=Probe
+1796379873 relay-event action=drop kind=Probe
+1796379875 relay-event action=drop kind=Probe

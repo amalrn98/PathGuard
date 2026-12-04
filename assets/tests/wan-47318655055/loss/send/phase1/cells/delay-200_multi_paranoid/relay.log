@@ -1,0 +1,11 @@
+1796381982 relay listening=127.0.0.1:9101 upstream=sgmjw-172-206-95-60.run.pinggy-free.link:37717 mode=delay:200 (TEST TOOL)
+1796381987 relay-stats requests=17 forwarded=15 altered=0
+1796381992 relay-stats requests=22 forwarded=22 altered=0
+1796381997 relay-stats requests=41 forwarded=39 altered=0
+1796382002 relay-stats requests=53 forwarded=51 altered=0
+1796382007 relay-stats requests=56 forwarded=55 altered=0
+1796382012 relay-stats requests=74 forwarded=74 altered=0
+1796382017 relay-stats requests=94 forwarded=92 altered=0
+1796382022 relay-stats requests=108 forwarded=106 altered=0
+1796382027 relay-stats requests=111 forwarded=110 altered=0
+1796382032 relay-stats requests=128 forwarded=128 altered=0

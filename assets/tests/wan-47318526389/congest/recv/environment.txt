@@ -1,0 +1,9 @@
+role=receiver profile=congest date_utc=2026-12-04T10:43:39Z
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+pathguard 0.1.0
+  "city": "Moses Lake",
+  "region": "Washington",
+  "country": "US",
+  "org": "AS8075 Microsoft Corporation",
+tunnel1 kind=cloudflare addr=programming-components-hull-jeff.trycloudflare.com
+tunnel2 kind=cloudflare addr=essence-spatial-destiny-dana.trycloudflare.com

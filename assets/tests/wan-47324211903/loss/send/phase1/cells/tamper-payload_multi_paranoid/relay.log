@@ -1,0 +1,18 @@
+1796383435 relay listening=127.0.0.1:9101 upstream=dljti-3-41-210-75.run.pinggy-free.link:44955 mode=tamper-payload (TEST TOOL)
+1796383439 relay-event action=tamper kind=Payload
+1796383440 relay-event action=tamper kind=Payload
+1796383440 relay-stats requests=30 forwarded=30 altered=2
+1796383443 relay-event action=tamper kind=Payload
+1796383444 relay-event action=tamper kind=Payload
+1796383445 relay-stats requests=59 forwarded=59 altered=4
+1796383448 relay-event action=tamper kind=Payload
+1796383449 relay-event action=tamper kind=Payload
+1796383450 relay-stats requests=93 forwarded=93 altered=6
+1796383455 relay-stats requests=97 forwarded=96 altered=6
+1796383460 relay-stats requests=99 forwarded=98 altered=6
+1796383462 relay-event action=tamper kind=Payload
+1796383463 relay-event action=tamper kind=Payload
+1796383465 relay-stats requests=122 forwarded=121 altered=8
+1796383470 relay-stats requests=126 forwarded=126 altered=8
+1796383472 relay-event action=tamper kind=Payload
+1796383472 relay-event action=tamper kind=Payload

@@ -1,0 +1,18 @@
+policy=balanced attempts=3 released=false delivered=false score=0.00
+  path A          probes 0/3 verified=false excluded=false mean_rtt=0.0ms
+  canary source: Checked
+  note  (x5) [Medium] NoReply on A: no reply: path closed
+  withheld because: primary path 'A' failed verification
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 0/3 valid, 3 finding(s)
+     4. attempt 1: WITHHELD: primary path 'A' failed verification
+     5. attempt 1: session closed, keys discarded
+     6. attempt 2: handshake via 'A'
+     7. attempt 2: hello got no answer on 'A': transport: path closed
+     8. attempt 3: handshake via 'A'
+     9. attempt 3: hello got no answer on 'A': transport: path closed
+
+PATHSTAT path=A ok=0 sent=3 n=0 connect=- gap=- spread=- threshold=- split=0 gaps= connects=
+RESULT status=withheld attempts=3 released=false delivered=false findings=5 score=0.00 alerts=0 quality=5 canary=Checked canary_hits=0 canary_fail=0

@@ -1,0 +1,19 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=234.9ms connect=0.1ms gap=213.0ms gap_n=10 spread=6.5ms split_threshold=10.4ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=170.7ms connect=25.6ms gap=157.7ms gap_n=10 spread=5.1ms split_threshold=8.1ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 213.0 ms longer (threshold 10.4 ms from 10 samples, gap spread 6.5 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 25.6 ms but replies take 157.7 ms longer (threshold 8.1 ms from 10 samples, gap spread 5.1 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.059 gap=212.999 spread=6.546 threshold=10.377 split=1 gaps=210.513;297.877;211.139;219.613;209.979;218.608;155.487;209.778;214.859;260.241 connects=0.046;0.069;0.077;0.067;0.070;0.061;0.058;0.043;0.036;0.056
+PATHSTAT path=B ok=4 sent=4 n=10 connect=25.632 gap=157.656 spread=5.091 threshold=8.071 split=1 gaps=104.013;161.327;158.065;158.075;207.491;157.246;157.040;207.328;154.460;108.440 connects=24.953;24.980;25.809;25.455;25.134;26.560;26.073;28.588;30.794;25.044
+RESULT status=delivered attempts=1 released=true delivered=true findings=2 score=0.00 alerts=0 quality=2 canary=Checked canary_hits=0 canary_fail=0
+LATE unix_ms=1796384100884 token=pg-canary-ca06cf2b4a5c96c6ce15a91c label=bait source=external

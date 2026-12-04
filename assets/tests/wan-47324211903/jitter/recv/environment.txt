@@ -1,0 +1,9 @@
+role=receiver profile=jitter date_utc=2026-12-04T11:20:27Z
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+pathguard 0.1.0
+  "city": "Phoenix",
+  "region": "Arizona",
+  "country": "US",
+  "org": "AS8075 Microsoft Corporation",
+tunnel1 kind=pinggy addr=fkorj-4-249-23-187.run.pinggy-free.link:43265
+tunnel2 kind=pinggy addr=qazwu-4-249-23-187.run.pinggy-free.link:43031

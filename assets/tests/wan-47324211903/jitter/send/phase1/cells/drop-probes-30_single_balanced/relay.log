@@ -1,0 +1,21 @@
+1796383701 relay listening=127.0.0.1:9101 upstream=fkorj-4-249-23-187.run.pinggy-free.link:43265 mode=drop-probes:30 (TEST TOOL)
+1796383701 relay-event action=drop kind=Probe
+1796383701 relay-event action=drop kind=Probe
+1796383703 relay-event action=drop kind=Probe
+1796383703 relay-event action=drop kind=Probe
+1796383704 relay-event action=drop kind=Probe
+1796383704 relay-event action=drop kind=Probe
+1796383706 relay-stats requests=32 forwarded=26 altered=6
+1796383706 relay-event action=drop kind=Probe
+1796383708 relay-event action=drop kind=Probe
+1796383711 relay-stats requests=62 forwarded=54 altered=8
+1796383711 relay-event action=drop kind=Probe
+1796383711 relay-event action=drop kind=Probe
+1796383711 relay-event action=drop kind=Probe
+1796383712 relay-event action=drop kind=Probe
+1796383712 relay-event action=drop kind=Probe
+1796383714 relay-event action=drop kind=Probe
+1796383714 relay-event action=drop kind=Probe
+1796383716 relay-stats requests=92 forwarded=76 altered=15
+1796383716 relay-event action=drop kind=Probe
+1796383718 relay-event action=drop kind=Probe
