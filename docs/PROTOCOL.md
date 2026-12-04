@@ -17,7 +17,7 @@ Status: draft, matches the code in `src/`. Nothing here is audited. All integers
 ## 2. Wire format
 
 Every message starts with a one byte tag. Variable-length fields have a `u32` length prefix.
-Limits (defined once in `src/limits.rs` and shared by sender, receiver and decoder): payload 256 KiB (ciphertext 256 KiB + 16), probe body 16 KiB + 16, whole message 257 KiB. Decoding is bounds-checked, rejects trailing bytes, and checks every declared length against its limit **before** allocating, so a hostile length field cannot cause a large allocation. Oversized fields get `TooLarge`.
+Limits (defined once in `src/limits.rs` and shared by sender, receiver and decoder): payload data 256 KiB (ciphertext 256 KiB + 17: marker byte and tag, section 7), probe body 16 KiB + 16, whole message 257 KiB. Decoding is bounds-checked, rejects trailing bytes, and checks every declared length against its limit **before** allocating, so a hostile length field cannot cause a large allocation. Oversized fields get `TooLarge`.
 
 | Tag | Message | Fields |
 |---|---|---|
@@ -152,8 +152,16 @@ The receiver rejects a repeated `probe_id` (replay) and probes with a bad MAC.
 ```
 nonce      = 0x00000000 || seq(u64)
 aad        = "pathguard/v1/payload" || session_id || receiver_id || seq
-ciphertext = ChaCha20-Poly1305(payload_key, nonce, aad, plaintext)
+inner      = data || 0x01 || 0x00 * n
+ciphertext = ChaCha20-Poly1305(payload_key, nonce, aad, inner)
 ```
+
+`inner` follows the TLS 1.3 inner plaintext layout (RFC 8446, section 5.4) with a fixed marker byte. `n` is 0 unless
+the sender's policy enables padding (`[padding]`, issue #23); then `data` plus `n` zeros fill the smallest configured
+bucket, or 262144 bytes above the largest. The receiver strips trailing zeros, requires the marker, and refuses an
+authentic `inner` without it with `BadRequest` (the sequence number is not consumed). Its `max_payload_bytes` limit
+applies to the padded length. Data is at most 256 KiB; the ciphertext at most 256 KiB + 17. This framing was added
+before the wire-format freeze and is part of protocol version 2. See `docs/TRAFFIC_ANALYSIS.md`.
 
 The receiver requires `seq` to be strictly greater than the last accepted one. Binding the receiver identity into the AAD ties the ciphertext to its intended recipient. Maximum payload accepted by the reference sender is 256 KiB.
 

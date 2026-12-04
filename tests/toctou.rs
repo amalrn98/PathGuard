@@ -79,7 +79,8 @@ fn receiver_side_a_rejected_payload_neither_delivers_nor_burns_the_sequence_numb
     recv.allow_sender(alice.public());
     let (sid, keys) = handshake(&mut recv, &alice).unwrap();
     let aad = payload_aad(&sid, &recv.public().0, 1);
-    let ct = crypto::seal(&keys.payload, &crypto::seq_nonce(1), &aad, b"secret").unwrap();
+    let ct =
+        crypto::seal(&keys.payload, &crypto::seq_nonce(1), &aad, &pathguard::padding::frame(b"secret", 0)).unwrap();
 
     let mut bad = ct.clone();
     let n = bad.len();
@@ -103,7 +104,9 @@ fn every_single_bit_flip_in_the_ciphertext_is_rejected() {
     recv.allow_sender(alice.public());
     let (sid, keys) = handshake(&mut recv, &alice).unwrap();
     let aad = payload_aad(&sid, &recv.public().0, 1);
-    let ct = crypto::seal(&keys.payload, &crypto::seq_nonce(1), &aad, b"0123456789abcdef").unwrap();
+    let ct =
+        crypto::seal(&keys.payload, &crypto::seq_nonce(1), &aad, &pathguard::padding::frame(b"0123456789abcdef", 0))
+            .unwrap();
     for byte in 0..ct.len() {
         for bit in 0..8 {
             let mut bad = ct.clone();

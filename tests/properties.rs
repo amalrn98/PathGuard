@@ -317,7 +317,8 @@ proptest! {
                     let s = &mut sessions[n];
                     let aad = payload_aad(&s.id, &recv.public().0, seq);
                     let plain = vec![n as u8; len];
-                    let mut ct = crypto::seal(&s.keys.payload, &crypto::seq_nonce(seq), &aad, &plain).unwrap();
+                    let inner = pathguard::padding::frame(&plain, 0);
+                    let mut ct = crypto::seal(&s.keys.payload, &crypto::seq_nonce(seq), &aad, &inner).unwrap();
                     if tamper {
                         let last = ct.len() - 1;
                         ct[last] ^= 1;

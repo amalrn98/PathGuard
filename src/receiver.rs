@@ -12,6 +12,7 @@ use crate::error::{Error, Result};
 use crate::handshake::{ack_input, hello_input, transcript, HelloFields};
 use crate::limits::{AEAD_TAG_LEN, MAX_PAYLOAD_BYTES, MAX_PROBES_PER_SESSION};
 use crate::message::{Message, ProbeId, ProbeKind, RejectCode, SessionId};
+use crate::padding;
 use crate::source::SourceGroup;
 use crate::version;
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -614,8 +615,10 @@ impl Receiver {
                 let me = self.my_id.0;
                 let s = self.sessions.get_mut(&session_id).ok_or(RejectCode::UnknownSession)?;
                 // Size first: reject before spending any crypto work or memory on it.
-                let plain_len = ciphertext.len().saturating_sub(AEAD_TAG_LEN);
-                if ciphertext.len() < AEAD_TAG_LEN || plain_len > self.config.max_payload_bytes {
+                // The plaintext is the data (padded or not) plus one marker byte (`padding`). The limit applies
+                // to the padded length: the real length is only known after decryption.
+                let plain_len = ciphertext.len().saturating_sub(AEAD_TAG_LEN + 1);
+                if ciphertext.len() < AEAD_TAG_LEN + 1 || plain_len > self.config.max_payload_bytes {
                     return Err(RejectCode::TooLarge);
                 }
                 if seq == 0 || seq <= s.last_seq {
@@ -633,8 +636,10 @@ impl Receiver {
                     return Err(RejectCode::Busy);
                 }
                 let aad = payload_aad(&session_id, &me, seq);
-                let plain = crypto::open(&s.keys.payload, &crypto::seq_nonce(seq), &aad, &ciphertext)
+                let inner = crypto::open(&s.keys.payload, &crypto::seq_nonce(seq), &aad, &ciphertext)
                     .map_err(|_| RejectCode::AuthFailed)?;
+                // Authentic but without a marker: a broken sender. Refused without consuming the sequence number.
+                let plain = padding::unframe(&inner).map_err(|_| RejectCode::BadRequest)?.to_vec();
                 s.last_seq = seq;
                 s.payloads += 1;
                 let ack = ack_mac(&s.keys.probe, &session_id, seq, &ciphertext);

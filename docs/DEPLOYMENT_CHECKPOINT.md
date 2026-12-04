@@ -21,9 +21,10 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 
 | Area | State | Evidence |
 |---|---|---|
-| Protocol core: pinned-identity handshake (hybrid, protocol version 2), HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 209 tests |
+| Protocol core: pinned-identity handshake (hybrid, protocol version 2), HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 221 tests |
 | TCP transport, `pathguard recv` / `send` | Done | `tests/tcp_transport.rs`, issue #20 closed |
 | Safety invariants under clean, 0.5% and 5% loss (no altered payload delivered, no plaintext on the wire) | Passing | `assets/tests/test-2/`, `test-3/` |
+| Traffic analysis (#23): opt-in payload padding to buckets inside the encryption; observer view measured; residual leakage documented | Done in code (session 7); no traffic-analysis resistance claimed | `docs/TRAFFIC_ANALYSIS.md`, `tests/padding.rs`, `assets/tests/traffic-shape-container-1/` |
 | Active-tampering detection (tampered, forged, replayed, duplicated replies; payload tampering) | Done, measured | `assets/tests/test-2/` |
 | Loss and delay never raise alerts (alert-fatigue resistance) | Done; 0% honest false alerts at 0.5% and 5% loss (were up to 49.5%) | `assets/tests/test-4/` |
 | Single-source hello flood | Mitigated: per-IP limit, 100% honest delivery under flood | `assets/tests/test-3/` |
@@ -60,7 +61,7 @@ Exit: all of the above merged, bench and WAN results archived, no open critical 
 
 In the owner's order (session 7). #23 comes first because it adds a padding field that must be in the frozen format.
 
-- [ ] **Traffic-analysis options (#23).** Opt-in length padding to fixed buckets inside the encryption; residual leakage (timing, probe shape, session metadata) measured and documented.
+- [ ] **Traffic-analysis options (#23).** Opt-in length padding to fixed buckets inside the encryption; residual leakage (timing, probe shape, session metadata) measured and documented. Code, tests, `docs/TRAFFIC_ANALYSIS.md` and a container run done (session 7); closes after a GitHub Actions run of `traffic-shape.yml` is archived.
 - [ ] **Wire-format freeze** with versioning. First a small extension mechanism (optional, signed, length-prefixed fields) and the padding field, then every message frozen with byte-exact golden vectors and compatibility tests. A receiver accepts the current and the previous version during a deprecation window set by `min_version`.
 - [ ] **Key management.** Optional passphrase-encrypted identity file (Argon2id, ChaCha20-Poly1305; the plain file stays); sender pin sets (primary plus offline backup); signed revocation statements handed to senders as files; allow-list file reloaded on SIGHUP. Documented and tested.
 - [ ] **Operational limits documented.** Resource ceilings, supported platforms (Linux x86_64 and aarch64), TCP only, what the deployment must provide (firewalling, rate limiting upstream).
@@ -119,6 +120,7 @@ These are estimates by the agent session, not measurements; revisit them at each
 | Distributed flood | `dflood.yml` | Manual, on a branch off `main` | Issue #26: hello flood from 200 source addresses (random or copied identities) against allow-list and allow-any receivers, with a returning and a first-contact sender; clean and wan | Branch `dflood-<run>-<profile>`, then `assets/tests/` |
 | ProVerif | `proverif.yml` | Push to `main` and pull requests touching `formal/`, manual | Runs every scenario of the formal model with ProVerif 2.05 and compares each query with `formal/expected.txt` | Job log summary; artifact `proverif-out` |
 | Test bed binary | `testbed-bin.yml` | Manual | Builds the release binary and publishes it to the rolling pre-release `testbed-bin` with SHA256SUMS (for Vercel Sandbox test beds, `docs/GEO.md`) | Release asset |
+| Traffic shape | `traffic-shape.yml` | Manual, on `main` or a branch off it (input `reps`, 1 to 200) | Issue #23: `examples/traffic_shape.rs` on loopback; what a passive observer sees per message, payload padding off and on, bandwidth and latency | Branch `traffic-shape-<run>`, then `assets/tests/` |
 | Geo collect | `geo-collect.yml` | Manual (inputs `name`, `items`) | Fetches result tarballs that Vercel sandboxes serve, checks SHA-256, refuses key files | Branch `geo-<name>`, then `assets/tests/` |
 | Dependabot | `.github/dependabot.yml` | Weekly | Dependency update PRs (cryptography crates grouped) | Pull requests |
 

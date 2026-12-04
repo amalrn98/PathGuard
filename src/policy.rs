@@ -2,6 +2,7 @@
 
 use crate::error::{Error, Result};
 use crate::limits::{MAX_PROBES_PER_PATH, MAX_PROBE_PLAINTEXT};
+use crate::padding;
 use serde::{Deserialize, Serialize};
 
 /// Independently switchable mechanisms.
@@ -104,6 +105,23 @@ impl Default for Failure {
     }
 }
 
+/// Payload length padding (issue #23). Opt-in: off in `baseline` and `balanced`, on in `paranoid`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Padding {
+    /// Pad each payload, inside the encryption, to the smallest bucket that fits.
+    pub enabled: bool,
+    /// Padded data sizes in bytes, strictly increasing, 1 to 16 entries, each 16..=262144. Payloads larger than the
+    /// last bucket are padded to the protocol maximum (262144). Each costs bandwidth only: up to the next bucket.
+    pub buckets: Vec<u32>,
+}
+
+impl Default for Padding {
+    fn default() -> Self {
+        Self { enabled: false, buckets: padding::DEFAULT_BUCKETS.to_vec() }
+    }
+}
+
 /// Complete policy.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -116,6 +134,8 @@ pub struct Policy {
     pub verification: Verification,
     /// Failure handling.
     pub failure: Failure,
+    /// Payload length padding.
+    pub padding: Padding,
 }
 
 impl Default for Policy {
@@ -146,6 +166,7 @@ impl Policy {
             mechanisms: Mechanisms::default(),
             verification: Verification::default(),
             failure: Failure::default(),
+            padding: Padding::default(),
         }
     }
     /// Everything on, two independent verified paths required.
@@ -168,6 +189,7 @@ impl Policy {
                 ..Verification::default()
             },
             failure: Failure::default(),
+            padding: Padding { enabled: true, ..Padding::default() },
         }
     }
     /// Look up a preset by name.
@@ -219,6 +241,9 @@ impl Policy {
         }
         if !(16..=MAX_PROBE_PLAINTEXT as u32).contains(&v.payload_like_len) {
             return bad("payload_like_len must be 16..=16384");
+        }
+        if let Err(m) = padding::validate_buckets(&self.padding.buckets) {
+            return bad(m);
         }
         if self.failure.max_retries > 10 {
             return bad("max_retries must be at most 10");

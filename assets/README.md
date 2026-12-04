@@ -14,6 +14,7 @@ reports and the record of past branches. Code that produced the data lives in `t
 | [`tests/fuzz-47335213266/`](tests/fuzz-47335213266/) | Long fuzzing: 5 targets, 5.5 h each on GitHub-hosted runners; no crashes, leaks, timeouts or OOMs | `fuzz/`, `.github/workflows/fuzz.yml` |
 | [`tests/geo-README.md`](tests/geo-README.md) | Geographic run 1 on Vercel Sandbox (via relay): receiver and canary in iad1, senders in fra1, sin1, gru1, syd1; 312 sends, invariants pass, #54 fix holds | Its README; `docs/GEO.md` |
 | [`tests/wan-README.md`](tests/wan-README.md) | WAN measurements (#22): four runs between GitHub runners over free tunnels (via relay), one partly void, with combined report in `tests/wan-combined/` | Its README; `docs/WAN.md` |
+| [`tests/traffic-shape-container-1/`](tests/traffic-shape-container-1/README.md) | Traffic shape (#23): what a passive observer sees per message, payload padding off and on, 1,800 sends on loopback in the session container | Its README; `docs/TRAFFIC_ANALYSIS.md` |
 | [`branch-archive.md`](branch-archive.md) | Every branch that existed before consolidation, its tip commit and message, and where its contents went | |
 
 Research runs:

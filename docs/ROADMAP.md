@@ -27,7 +27,7 @@ Redefined by the owner on 2026-12-04. In session 7 the owner decided that UDP an
 - [x] Receiver session expiry, caps and rate limits (session lifetime, per-sender caps, handshake rate limit)
 - [x] `cargo-fuzz` targets for the decoder, receiver, policy parser and canary service (scheduled in CI)
 - [x] Long coverage-guided fuzz runs and triage of results (run 47335213266: 5.5 h per target, no findings)
-- [ ] Traffic padding: opt-in length padding to fixed buckets (stage 2, #23); timing obfuscation not planned
+- [x] Traffic padding: opt-in length padding to fixed buckets (#23, `docs/TRAFFIC_ANALYSIS.md`); timing obfuscation not planned
 - [x] Network namespace test bench with `tc netem` (`testing/bench/`, first results in `assets/tests/test-2/`)
 - [x] Make the probe layer usable on lossy links (0% honest false alerts at 0.5% and 5% loss since the alert classes; `assets/tests/test-4/`)
 - [x] Group IPv6 sources by prefix in the per-IP hello limit (/56, issue #26)

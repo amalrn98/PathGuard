@@ -4,6 +4,24 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Payload padding and traffic analysis (issue #23, 2026-12-04, session 7)
+
+- **Wire change inside protocol version 2 (before the freeze):** the payload plaintext is now
+  `data || 0x01 || zeros` (TLS 1.3 inner-plaintext layout). Receivers strip the zeros and require the marker; an
+  authentic plaintext without it gets `BadRequest`. Peers built before this change cannot exchange payloads with
+  peers built after it. Payload ciphertext limit is now 256 KiB + 17; the data limit stays 256 KiB.
+- New policy section `[padding]` (`enabled`, `buckets`; 1 to 16 strictly increasing sizes, 16 to 262144 bytes; default
+  256, 1024, 4096, 16384, 65536). Off in `baseline` and `balanced`, on in `paranoid`. Preset files updated, and a test
+  now checks that `policies/*.toml` equal the built-in presets.
+- `docs/TRAFFIC_ANALYSIS.md`: observer model, what each message reveals, padding design and cost, residual leakage,
+  prior-art comparison (TLS 1.3, RFC 8467, Padmé). Threat model, protocol section 7, README and roadmap updated.
+- Measurement harness `examples/traffic_shape.rs`, `testing/traffic/analyze_shape.py`, workflow `traffic-shape.yml`.
+  Container run (loopback, 1,800 sends) archived in `assets/tests/traffic-shape-container-1/`: padded payloads show
+  only bucket sizes; bandwidth overhead +0% to +1.9% up to 1 KiB, up to +143% just above a bucket; latency difference
+  within the test bed's noise.
+- 8 new integration tests (`tests/padding.rs`) and 4 unit tests (`src/padding.rs`).
+- `assets/branch-archive.md`: branch `docs/stage2-decisions` (PR #68) recorded.
+
 ### Stage 2 decisions (2026-12-04, session 7)
 
 - The owner answered the 13 stage 2 questions (all as recommended); recorded under "Standing decisions" in
