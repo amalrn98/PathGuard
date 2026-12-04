@@ -1,10 +1,64 @@
-# PathGuard handoff (end of session 3, 2026-12-04)
+# PathGuard handoff (end of session 4, 2026-12-04)
 
 Written so a fresh session can continue without the earlier conversation. For the big picture (status, engineering
 work to deployment-ready, every workflow), read `docs/DEPLOYMENT_CHECKPOINT.md`. Then read **Start here** below;
 everything after it is the detailed record. For research context, read `07-c1-outline.md` next.
 
-## Start here: state at the end of session 3 (2026-12-04)
+## Start here: state at the end of session 4 (2026-12-04)
+
+**Repository.** `main` (at the merge of PR #48 or later) is the only branch; the owner deleted every other branch on
+2026-12-04 after each was recorded in `assets/branch-archive.md`. `main` is protected (PR required, `ci-success`, branch
+up to date). The session's GitHub access cannot delete branches, push tags, change settings or take PRs out of draft
+(HTTP 403): open PRs as ready, record branches, give the owner one `git push origin --delete ...` line. GitHub deletes PR
+branches automatically on merge. The session can merge a PR when the owner says "merge PR N" (REST `PUT .../pulls/N/merge`).
+
+**Done in session 4** (PRs #41 to #47, all merged):
+1. **#24 post-quantum, complete apart from the formal model.** Protocol version 2 is the only version: hybrid key
+   agreement X25519 + ML-KEM-768 (`libcrux-ml-kem =0.0.12`) and hybrid identities Ed25519 + ML-DSA-65 (RustCrypto
+   `ml-dsa =0.1.2`), both signatures required. Pins and allow-lists hold a 32-byte identity id (SHA-256 of both public
+   keys). Identity files are 128 hex characters (old 64-character files are refused). Signed `version`/`max_version`,
+   `VersionReject`, downgrade check. Hello 6632 bytes, ack 6495 bytes. NIST ACVP vectors (ML-KEM-768, ML-DSA-65) and all
+   210 Wycheproof ML-DSA-65 cases pass (`tests/vectors/`). MSRV raised to 1.97 (owner). Crate choice and sources:
+   `docs/PQ_PLAN.md`.
+2. **#26 DoS, no engineering item left** (closing is the owner's call). Authorization by identity id before any
+   signature work; budgets per (identity, source group) with IPv4 address or IPv6 /56 groups; known-good pairs skip the
+   per-pair and global budgets; global cap 2048 per 10 s, sized from measured cost (run 47277848506). Stateless cookies
+   dropped: TCP already proves the source address (owner). Canary service: 5 s request deadline (fixed a slow-drip bug),
+   8 connections per source group, 8 stored events per token. Distributed-flood bench (`dflood.yml`, 200 addresses):
+   returning senders 180/180 delivered; residual numbers in `docs/THREAT_MODEL.md` and `assets/tests/dflood-README.md`.
+   The first bench run found a regression from #45 (per-pair cap throttled known-good senders), fixed in #47.
+3. New tools: `examples/handshake_cost.rs` + `handshake-cost.yml`; `pathguard flood --sources --claim-identity
+   --stop-file`; `pathguard send --bind`; `transport::connect_from` (`socket2`).
+
+**Tests:** 187 pass (`cargo test --release --locked`), clippy clean, fuzz targets build, CI green on `main`.
+
+**Owner decisions in session 4:** crates `libcrux-ml-kem` (KEM) and RustCrypto `ml-dsa` (signatures); MSRV to the
+latest toolchain the session can test (1.97); #26 fixed by authorization-first budgets and known-good pairs, not by
+cookies; only `main` is kept as a branch.
+
+**Next session: #22, real-network measurements** (the owner starts it as a new session).
+1. Read issue #22 (acceptance: scenarios and parameters documented, benign loss, jitter, congestion, route changes and
+   legitimate relays, probe tampering, replay, interception, canary access and payload tampering, confidence intervals,
+   no claim that probe success proves a route is interception-free).
+2. Path: two GitHub-hosted runners on different machines, joined by Pinggy's free TCP tunnel (feasibility run
+   47148112256 in `wan-probe.yml`, median echo RTT 70 ms). Direct inbound is blocked. The tunnel terminates TCP, so every
+   result is labelled **"via relay"**, and TransportSplit notes there are expected, not false positives. Check Pinggy's
+   free-tier session limit before designing long runs.
+3. Things that changed since the WAN probe and matter for #22: hellos are 6.6 KB (about five segments); `pathguard recv`
+   needs `--allow-sender <id>` or `--allow-any`; identity files are the new format; `pathguard relay` (hostile modes)
+   and the bench's `send_one.sh` CSV format can be reused on the sender side; the per-IP limit (64 per 10 s) applies
+   to all traffic arriving through the tunnel from one address, so either pace sends or raise `--per-ip-hellos`.
+4. Evidence goes to `assets/tests/` with a README, blob-hash checked, including negative and void runs.
+
+**Later (stage 1):** formal model of the hybrid handshake (Tamarin or ProVerif), long fuzzing, #25 canary persistence,
+#23 padding. Research track: proofs for S1, S3b, S6; paper sections 1 to 3; Exp. 1 re-run (RTT probes are now
+multi-segment, so new timing runs are not comparable with earlier ones). NLnet NGI Zero proposal deadline 3 January 2027.
+
+**Working agreement.** The assistant handles implementation and asks only for strategic decisions. Copy logs and results into
+`assets/` as public evidence, including negative and void runs. No novelty claims without a documented prior-art comparison.
+Use Firecrawl alongside native search for papers and prior art. Commits end with the Co-Authored-By and session lines.
+
+## Session 3 start-here, with session 4 progress notes (kept for the record)
 
 **Repository.** `main` is protected (PR required, `ci-success`, up to date, admins included, no force push or deletion).
 Session 3's work was merged in **PR #37** (TransportSplit fix, two endpoint timing bugs, bench changes, test-5 evidence,
@@ -310,3 +364,14 @@ Next research steps after session 2:
 - A PAT was pasted in the first conversation and another in session 2; neither was used (the session's own GitHub access was). Both should be treated as exposed and revoked.
 - `pathguard rtt --connect` prints the TCP connect time as an extra column (session 2).
 - tc u32: use absolute offsets for TCP fields (flags at 33 for a 20-byte IP header); `nexthdr+N` silently resolves to N without a declared offset.
+- (Session 4) GitHub dispatches a workflow only if its file is on `main`: a new workflow needs one merge before its first run.
+- (Session 4) Workflows added: `handshake-cost.yml` (receiver cost per hello, publishes `handshake-cost-<run>`) and
+  `dflood.yml` (200-source hello floods, publishes `dflood-<run>-<profile>`). Both archived runs have READMEs in `assets/tests/`.
+- (Session 4) The sandbox cannot download other Rust toolchains (static.rust-lang.org is blocked); CI's `test (1.97)` job is
+  the MSRV check. crates.io, GitHub raw files and RustSec/OSV pages are reachable (Firecrawl's crates-io provider gives exact
+  versions).
+- (Session 4) Loopback tests can act as many sources by binding 127.0.0.x (`transport::connect_from`); the bench adds
+  addresses to a namespace (`dflood.sh`). Hybrid signing costs about 1 ms, so tests that need thousands of hellos build one
+  and resend it (see `tests/fairness.rs`).
+- (Session 4) Test vectors: `tests/vectors/mlkem768_acvp.txt` and `mldsa65.txt` record source commits and file hashes in
+  their headers; regenerate from the same sources if a crate is upgraded.

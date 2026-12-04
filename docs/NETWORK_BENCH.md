@@ -69,5 +69,8 @@ For a smoke run without namespaces (loopback only, no netem, no packet capture):
 
 * One runner is one host. The links are veth pairs in one kernel, not the public internet. Timing across real wide-area paths is a separate test.
 * The relay modes are specific scripted behaviors, not an adaptive attacker.
-* It does not test the canary service, post-quantum or padding features, or very large payloads.
+* It does not test the canary service, padding features, or very large payloads. It runs the current protocol (version 2,
+  hybrid post-quantum handshake) but does not measure the post-quantum parts separately; see `handshake-cost.yml`.
+  Floods from many sources have their own stage, `testing/bench/dflood.sh` (`dflood.yml`, `assets/tests/dflood-README.md`).
+  Canary service load is covered by `tests/canary_load.rs`.
 * Passing it is not a security proof. It shows the implementation behaves as specified under these conditions.

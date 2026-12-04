@@ -131,15 +131,18 @@ workflows are started by hand on short branches off `main` (PR #38). The PR bran
 | `feat/pq-version-negotiation` (PR #41) | `5c82614199135f20ebb70173862e32359f5e917f` | Tip is in `main`'s history (merge `5ec545c`) | Automatically on merge |
 | `feat/pq-hybrid-kem` (PR #42) | `08d5d3f` (rebased tip; merge `c7de408`) | Tip is in `main`'s history | Automatically on merge |
 | `feat/pq-hybrid-sig` (PR #43) | `f1c9f9f` is the merge; branch tip in `main`'s history | Tip is in `main`'s history | Automatically on merge |
-| `handshake-cost-47277848506` | `7235a47f60262ea8a3fb9a05b27ea5cc38392c77` | Every file blob-identical to `assets/tests/handshake-cost-47277848506/` | Owner, pending |
+| `handshake-cost-47277848506` | `7235a47f60262ea8a3fb9a05b27ea5cc38392c77` | Every file blob-identical to `assets/tests/handshake-cost-47277848506/` | Owner, 2026-12-04 |
 | `chore/dos-budget-26` (PR #44) | `516e3e9` (merge `c2e0c34`) | Tip is in `main`'s history | Automatically on merge |
 | `fix/handshake-fairness-26` (PR #45) | `72daa28` (merge `b3b16d3`) | Tip is in `main`'s history | Automatically on merge |
 | `test/dos-load-26` (PR #46) | `2ff144e` (merge `3d14044`) | Tip is in `main`'s history | Automatically on merge |
-| `dflood-47286893390-clean` | `246a4415694f9c0ef7d0886afc4db143594e9bfa` | Every file blob-identical to `assets/tests/dflood-47286893390/clean/` | Owner, pending |
-| `dflood-47286893390-wan` | `81a782c8ee304e3da908dffdd36c915ef60ff2e7` | Every file blob-identical to `assets/tests/dflood-47286893390/wan/` | Owner, pending |
-| `dflood-47288315141-clean` | `387c76c4d294e7c9bcf04579c4499add812b41fa` | Every file blob-identical to `assets/tests/dflood-47288315141/clean/` | Owner, pending |
-| `dflood-47288315141-wan` | `a635187c0a2f529dce76dbc4eab0b9b0fb0afa77` | Every file blob-identical to `assets/tests/dflood-47288315141/wan/` | Owner, pending |
-| `dflood-47288737813-clean` | `92a01d3be8f45840015818b9aed817747b4fa78b` | Every file blob-identical to `assets/tests/dflood-47288737813/clean/` | Owner, pending |
-| `dflood-47288737813-wan` | `99b544969c278ac58598c646a588a14b8cca2097` | Every file blob-identical to `assets/tests/dflood-47288737813/wan/` | Owner, pending |
-| `dflood-47290039294-clean` | `df04f8b79e7b7ab0d12a905f4050d7122d5d67c1` | Every file blob-identical to `assets/tests/dflood-47290039294/clean/` | Owner, pending |
-| `dflood-47290039294-wan` | `5f2daced54428661509df67a28493bf3f3f53eee` | Every file blob-identical to `assets/tests/dflood-47290039294/wan/` | Owner, pending |
+| `dflood-47286893390-clean` | `246a4415694f9c0ef7d0886afc4db143594e9bfa` | Every file blob-identical to `assets/tests/dflood-47286893390/clean/` | Owner, 2026-12-04 |
+| `dflood-47286893390-wan` | `81a782c8ee304e3da908dffdd36c915ef60ff2e7` | Every file blob-identical to `assets/tests/dflood-47286893390/wan/` | Owner, 2026-12-04 |
+| `dflood-47288315141-clean` | `387c76c4d294e7c9bcf04579c4499add812b41fa` | Every file blob-identical to `assets/tests/dflood-47288315141/clean/` | Owner, 2026-12-04 |
+| `dflood-47288315141-wan` | `a635187c0a2f529dce76dbc4eab0b9b0fb0afa77` | Every file blob-identical to `assets/tests/dflood-47288315141/wan/` | Owner, 2026-12-04 |
+| `dflood-47288737813-clean` | `92a01d3be8f45840015818b9aed817747b4fa78b` | Every file blob-identical to `assets/tests/dflood-47288737813/clean/` | Owner, 2026-12-04 |
+| `dflood-47288737813-wan` | `99b544969c278ac58598c646a588a14b8cca2097` | Every file blob-identical to `assets/tests/dflood-47288737813/wan/` | Owner, 2026-12-04 |
+| `dflood-47290039294-clean` | `df04f8b79e7b7ab0d12a905f4050d7122d5d67c1` | Every file blob-identical to `assets/tests/dflood-47290039294/clean/` | Owner, 2026-12-04 |
+| `dflood-47290039294-wan` | `5f2daced54428661509df67a28493bf3f3f53eee` | Every file blob-identical to `assets/tests/dflood-47290039294/wan/` | Owner, 2026-12-04 |
+| `chore/dflood-run-26` (PR #47) | `9c5e3b7` (merge `4c81c6f`) | Tip is in `main`'s history | Automatically on merge |
+
+After session 4 (2026-12-04) the owner deleted every branch except `main`; checked by listing the remote: only `refs/heads/main` remains.
