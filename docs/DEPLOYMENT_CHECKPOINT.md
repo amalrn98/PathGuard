@@ -4,7 +4,8 @@ The big picture for anyone picking up PathGuard: where it stands, the engineerin
 deployment-ready, and every automated workflow. Updated at each milestone. For session-level detail (runs in
 flight, exact next steps) see `docs/research/HANDOFF.md`.
 
-**Checkpoint: 2026-12-04, session 7** (PRs up to #74). Version 0.1.0, labelled **alpha** (owner, 2026-12-04).
+**Checkpoint: 2026-12-04, session 8.** Version 0.2.0-beta.1, labelled **beta** (owner, session 8). Stage 2 is
+complete (6 of 6). Earlier record, session 7 (PRs up to #74): version 0.1.0, labelled **alpha**.
 Stage 1 progress: 7 of 7 items done (TransportSplit fix, post-quantum hybrid, DoS hardening, real-network measurements,
 long fuzzing, formal model, canary persistence); #54 fixed and confirmed over the WAN. Stage 1 is complete and the
 label moved to alpha. Issues #24 and #26 were audited against their acceptance criteria and closed. Session 7: the owner
@@ -68,11 +69,12 @@ In the owner's order (session 7). #23 comes first because it adds a padding fiel
 - [x] **Wire-format freeze** with versioning. Done 2026-12-04, session 7: signed extension block in hello and ack (up to 8 typed, length-prefixed entries, 1024 bytes, critical bit; reject code 9); padding frame from #23; version 2 frozen by 45 golden vectors (`tests/vectors/wire_v2.txt`: every message, signed inputs, transcript, key schedule, MACs, payload and decoy ciphertext, canary token, and a recorded signed hello every build must accept); compatibility tests in `tests/compat.rs`; freeze rules and the deprecation window (current and previous version, `min_version`) in `docs/PROTOCOL.md` section 2.2.
 - [x] **Key management.** Done 2026-12-04, session 7: optional passphrase-encrypted identity file (Argon2id, RFC 9106 second recommended parameters, ChaCha20-Poly1305; the plain file stays; `key-encrypt`, `key-decrypt`); sender pin sets (primary plus up to three backups, the sender moves on after `AuthFailed` and remembers the key that worked); signed revocation statements as files (`keygen --revocation-out`, `revoke`, `send --revocation`; signer must be in the pin set); `recv --allow-file` re-read on SIGHUP, a bad file keeps the current list. `docs/KEY_MANAGEMENT.md`, `tests/key_management.rs` (including the real binary and a real SIGHUP), new fuzz target `key_files`.
 - [x] **Operational limits documented.** Done 2026-12-04, session 7: `docs/OPERATIONS.md` (supported platforms, Linux x86_64 and aarch64, with aarch64 not yet built in CI; TCP only; size limits; receiver defaults and ceilings; canary limits; computed memory budget; what the deployment must provide: firewalling, upstream rate limiting, time sync, secret storage, supervision, log handling). Sustained-load behaviour is not measured.
-- [ ] **Deployment packaging.** A configurable receiver service: config file, systemd unit and container image (GitHub Container Registry), JSON logs, a Prometheus text metrics endpoint, health checks, and a deployment guide with required environment protections.
-- [ ] **Release process.** Versioned releases with changelog and reproducible builds; the security policy exists (`SECURITY.md`), so add a tested response process (advisories, fix releases).
+- [x] **Deployment packaging.** Done 2026-12-04, session 8 (PRs #76, #77): `recv --config` TOML file, JSON logs, Prometheus text metrics and `/healthz` on a separate admin address, `pathguard health`; hardened systemd unit (`systemd-analyze security` exposure 1.1) and a distroless container image on GHCR (`ghcr.io/amalrn98/pathguard`, amd64 and arm64), both smoke-tested on every pull request; aarch64 tests in CI; `docs/DEPLOYMENT.md`. Evidence: `assets/tests/packaging-47422001019/`, `assets/tests/ghcr-47424054391/`. The guide has been followed by CI scripts, not yet by a person outside the project.
+- [x] **Release process.** Done 2026-12-04, session 8 (PRs #81, #82): `release.yml` builds each Linux target twice in a pinned image and fails unless the builds are identical, writes `SHA256SUMS` and notes from the changelog, and on `publish=true` creates the tag, the GitHub release and the image version tag; `docs/RELEASE.md` (versions, steps, rebuild recipe, security response with target times); `assets/CLAIMS.md` maps README claims to evidence. Evidence: `assets/tests/release-47422764352/`, `assets/tests/release-47426341507/` (same hashes in both runs). The security response steps have not been exercised with a real report.
 
 Exit: a deployment guide someone outside the project can follow, every claim in the README backed by evidence in `assets/`.
 The owner then moves the label to beta.
+**Met 2026-12-04, session 8; label moved to beta by the owner; first release `v0.2.0-beta.1`.**
 
 ### After stage 2: stable
 
@@ -151,8 +153,8 @@ bench run on the same branch cancels the first (an `only_split` run has its own 
 - Post-quantum crates: `libcrux-ml-kem` for ML-KEM-768, RustCrypto `ml-dsa` for ML-DSA-65, pinned exactly; minimum Rust
   version raised to 1.97 (2026-12-04; evidence in `docs/PQ_PLAN.md`).
 - Claims stay as narrow as the evidence; no novelty claims without a documented prior-art comparison.
-- The maturity label changes only by the owner's decision. Levels (2026-12-04): alpha after stage 1 (now), beta after
-  stage 2, stable after final checks; release or package publication discussed at the end.
+- The maturity label changes only by the owner's decision. Levels (2026-12-04): alpha after stage 1, beta after
+  stage 2 (now, session 8), stable after final checks; release or package publication discussed at the end.
 - #54 (2026-12-04): a canary alert taints the paths that carried the touched bait; retries avoid them, and the send is
   withheld when too few clean paths remain (option 2).
 - #54 follow-up (2026-12-04, session 6): taint lasts one send. A touch after release marks the session compromised and
@@ -193,3 +195,5 @@ bench run on the same branch cancels the first (an `only_split` run has its own 
     Linux x86_64 and aarch64, and `SHA256SUMS`. It is marked as a pre-release and labelled unaudited.
   - Within these two answers the agent may push and publish without asking again; anything beyond them needs the
     owner.
+  - Beta label (session 8, 2026-12-04): the owner approved moving the label to beta and publishing `v0.2.0-beta.1`
+    in session 8, after the long fuzz run (47418488315) is archived.

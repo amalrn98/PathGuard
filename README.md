@@ -8,12 +8,12 @@ An experimental, open-source, decoy-assisted and authenticated data transmission
 
 [![CI](https://github.com/amalrn98/PathGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/amalrn98/PathGuard/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-![Status: alpha](https://img.shields.io/badge/status-alpha-orange)
+![Status: beta](https://img.shields.io/badge/status-beta-yellow)
 ![Rust 1.97+](https://img.shields.io/badge/rust-1.97%2B-informational)
 
 </div>
 
-> **Alpha. Not audited. Do not use it to protect real secrets.** What that label means, and what would change it, is in [Status and maturity](#status-and-maturity).
+> **Beta. Not audited. Do not use it to protect real secrets.** What that label means, and what would change it, is in [Status and maturity](#status-and-maturity).
 > The cryptographic guarantees come from standard primitives (hybrid Ed25519 + ML-DSA-65 identities, hybrid X25519 + ML-KEM-768 key agreement, HKDF, ChaCha20-Poly1305). The decoy, canary and multi-path layers add detection signals and have **not** been shown to add real-world security. Measuring whether they do is the point of this project. See [Limitations](#limitations).
 
 ## The idea
@@ -169,14 +169,14 @@ Presets live in [`policies/`](policies/). Unknown keys are rejected, values are 
 
 ## Status and maturity
 
-PathGuard is **alpha** (version 0.1.x) since 2026-12-04. Protocol version 2 is frozen (2026-12-04, `docs/PROTOCOL.md` section 2.2): its wire format changes only through a new protocol version. The Rust API can still change.
+PathGuard is **beta** since 2026-12-04 (session 8, owner decision; first release `v0.2.0-beta.1`, see [releases](https://github.com/amalrn98/PathGuard/releases) and [`docs/RELEASE.md`](docs/RELEASE.md)). It was alpha (version 0.1.0) from earlier the same day. Protocol version 2 is frozen (2026-12-04, `docs/PROTOCOL.md` section 2.2): its wire format changes only through a new protocol version. The Rust API can still change.
 
 | Status | What earns it | Where PathGuard is |
 |---|---|---|
 | Research prototype | Working reference implementation, tests, documented limits | Done |
-| **Alpha** | Stage 1 of the [deployment checkpoint](docs/DEPLOYMENT_CHECKPOINT.md): hybrid post-quantum handshake, DoS hardening, real-network measurements with false-positive rates (via relay), long coverage-guided fuzz runs with no open findings, a formal (symbolic) model of the handshake, a restart-safe canary service | **Here** |
-| Beta | Stage 2: a frozen, versioned wire format with compatibility tests, key management (rotation, revocation, pin updates), traffic-analysis options, deployment packaging, release process, documented operational limits | Not yet |
-| Stable | An independent review of protocol and code (issue #21) with published fixes for its findings, then final checks. Whether and how to publish releases or packages is decided then | Not yet |
+| Alpha | Stage 1 of the [deployment checkpoint](docs/DEPLOYMENT_CHECKPOINT.md): hybrid post-quantum handshake, DoS hardening, real-network measurements with false-positive rates (via relay), long coverage-guided fuzz runs with no open findings, a formal (symbolic) model of the handshake, a restart-safe canary service | Done |
+| **Beta** | Stage 2: a frozen, versioned wire format with compatibility tests, key management (rotation, revocation, pin updates), traffic-analysis options, deployment packaging, release process, documented operational limits | **Here** |
+| Stable | An independent review of protocol and code (issue #21) with published fixes for its findings, then final checks. | Not yet |
 
 The levels were redefined by the owner on 2026-12-04 to follow the deployment checkpoint (alpha after stage 1, beta after stage 2, stable after final checks). Earlier drafts put UDP or QUIC transports under alpha and the independent review under beta. The owner settled both in session 7: UDP and QUIC are not planned (TCP only), and the independent review is the gate to stable, so a beta release is still unaudited.
 

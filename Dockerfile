@@ -1,4 +1,4 @@
-# PathGuard receiver image (docs/DEPLOYMENT.md). Alpha software, no independent security review yet.
+# PathGuard receiver image (docs/DEPLOYMENT.md). Beta software, no independent security review yet.
 # Base images are pinned by digest; Dependabot (docker ecosystem) proposes updates.
 FROM docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3 AS build
 WORKDIR /src
@@ -10,7 +10,7 @@ FROM gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57
 ARG VERSION=dev
 ARG REVISION=unknown
 LABEL org.opencontainers.image.title="pathguard" \
-      org.opencontainers.image.description="PathGuard receiver: fail-closed authenticated transfer with a pinned key (alpha, unaudited)" \
+      org.opencontainers.image.description="PathGuard receiver: fail-closed authenticated transfer with a pinned key (beta, unaudited)" \
       org.opencontainers.image.source="https://github.com/amalrn98/PathGuard" \
       org.opencontainers.image.documentation="https://github.com/amalrn98/PathGuard/blob/main/docs/DEPLOYMENT.md" \
       org.opencontainers.image.licenses="Apache-2.0" \

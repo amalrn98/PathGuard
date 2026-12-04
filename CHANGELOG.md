@@ -4,6 +4,19 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [0.2.0-beta.1] - 2026-12-04
+
+First published release, labelled **beta** by the owner (session 8). Not audited: the independent review (#21) is
+the gate to stable. Everything since the operational prototype is listed below:
+protocol version 2 (hybrid post-quantum handshake, frozen wire format), DoS hardening, key management, payload
+padding, the receiver service with config file, JSON logs, metrics and health checks, systemd and container
+packaging, and the release process. Evidence for each claim: `assets/CLAIMS.md`.
+
+### Beta label (2026-12-04, session 8)
+
+- Version `0.2.0-beta.1`. Label moved to beta by the owner after stage 2 of `docs/DEPLOYMENT_CHECKPOINT.md`. README,
+  `SECURITY.md`, `docs/DEPLOYMENT.md`, the help text, the Dockerfile and the systemd unit now say beta.
+
 ### Release process (2026-12-04, session 8)
 
 - `.github/workflows/release.yml`: dispatched on `main` with the version. Checks it against `Cargo.toml` and the
