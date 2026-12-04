@@ -47,7 +47,7 @@ Each item closes when its PR merges with evidence in `assets/`. Order matters wh
 - [x] **DoS hardening (#26).** Done 2026-12-04 (PRs #44 to #47): authorization before signature work, budgets per (identity, source group) with IPv6 /56 grouping, known-good pairs, global cap sized for CPU (run 47277848506); stateless cookies dropped (TCP already proves the source address; owner decision); canary service slow-drip deadline, per-source connection cap, per-token event cap (`tests/canary_load.rs`); distributed-flood bench: returning senders 180/180 delivered under 200-source floods, first contact 100% against strangers with an allow-list, 33 to 87% in the documented residual (`assets/tests/dflood-README.md`). Residuals in `docs/THREAT_MODEL.md`.
 - [x] **Real-network measurements (#22).** Done 2026-12-04 (PRs #50 to #53, archive PR #55): four `wan-measure.yml` runs, all labelled via relay; honest, attack, route-change and canary cells under four impairment profiles, time to verdict and detection, Wilson intervals (`assets/tests/wan-README.md`). Run 1 partly void, run 2 with an outage, both kept. Follow-up: #54 (canary alert does not stop the retry); owner chose option 2. #22 closed by the owner's decision.
 - [ ] **Long fuzzing.** Hours per target instead of 60 seconds; triage and fix findings.
-- [ ] **Formal model of the handshake.** Tamarin or ProVerif, including the hybrid key exchange.
+- [x] **Formal model of the handshake.** Done 2026-12-04 (PR #61; owner chose ProVerif): symbolic model of the version 2 handshake, key schedule and payload in `formal/`, eight scenarios (each signature scheme broken, each key agreement broken, both broken as sanity checks, forward secrecy); all 32 query results as expected, no flaw found (`docs/FORMAL.md`, `assets/tests/proverif-47342646320/`). Symbolic only; replay cache, timestamps and version negotiation are outside the model.
 - [x] **Canary service (#25).** Done 2026-12-04: `canary-serve --state-dir` keeps registrations and events in a checksummed, synced, compacted journal and restores them on start; one process per directory (lock); key rotation with `--previous-key-file`. Single instance by design (owner decision). Tests: `tests/canary_persistence.rs`; operations in `docs/CANARY_SERVICE.md`.
 
 Exit: all of the above merged, bench and WAN results archived, no open critical findings. The owner decides the label change.
@@ -76,8 +76,8 @@ These are estimates by the agent session, not measurements; revisit them at each
 |---|---|---|
 | Canary retry fix (#54, option 2: retries avoid tainted paths) plus a re-run of the snoop cells | Small | under 1 |
 | Long fuzzing and triage | Small to medium | 1, can overlap with other work (mostly runner time) |
-| Formal model of the handshake | Large | 1 to 3, the biggest unknown |
-| Canary persistence (#25): done | | |
+| Formal model of the handshake: done (PR #61), no flaw found | | |
+| Canary persistence (#25): done (this PR) | | |
 | Stage 2 (freeze, key management, padding, packaging, release process, limits) | Mostly medium, ordinary engineering | 3 to 4 |
 
 * **Total:** about 6 to 9 sessions like session 5; 9 to 10 is a safe planning figure, 6 to 7 if the formal model finds
@@ -100,6 +100,7 @@ These are estimates by the agent session, not measurements; revisit them at each
 | WAN probe | `wan-probe.yml` | Manual, on a branch off `main` | Two runners on different machines: direct reachability and public TCP tunnels (Pinggy works) | Job log and step summary only |
 | Handshake cost | `handshake-cost.yml` | Manual, on a branch off `main` | Issue #26: `examples/handshake_cost.rs` three times (receiver work per hello, signing, verification, ML-KEM) | Branch `handshake-cost-<run>`, then `assets/tests/` |
 | Distributed flood | `dflood.yml` | Manual, on a branch off `main` | Issue #26: hello flood from 200 source addresses (random or copied identities) against allow-list and allow-any receivers, with a returning and a first-contact sender; clean and wan | Branch `dflood-<run>-<profile>`, then `assets/tests/` |
+| ProVerif | `proverif.yml` | Push to `main` and pull requests touching `formal/`, manual | Runs every scenario of the formal model with ProVerif 2.05 and compares each query with `formal/expected.txt` | Job log summary; artifact `proverif-out` |
 | Test bed binary | `testbed-bin.yml` | Manual | Builds the release binary and publishes it to the rolling pre-release `testbed-bin` with SHA256SUMS (for Vercel Sandbox test beds, `docs/GEO.md`) | Release asset |
 | Geo collect | `geo-collect.yml` | Manual (inputs `name`, `items`) | Fetches result tarballs that Vercel sandboxes serve, checks SHA-256, refuses key files | Branch `geo-<name>`, then `assets/tests/` |
 | Dependabot | `.github/dependabot.yml` | Weekly | Dependency update PRs (cryptography crates grouped) | Pull requests |

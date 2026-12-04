@@ -1,0 +1,34 @@
+# scenario query-number expected   (1 secrecy, 2 receiver agreement + recipient binding, 3 sender injective agreement,
+#                                    4 payload authenticity). true = property proved; false = attack found.
+s0_baseline 1 true
+s0_baseline 2 true
+s0_baseline 3 true
+s0_baseline 4 true
+s1_ed25519_broken 1 true
+s1_ed25519_broken 2 true
+s1_ed25519_broken 3 true
+s1_ed25519_broken 4 true
+s2_mldsa_broken 1 true
+s2_mldsa_broken 2 true
+s2_mldsa_broken 3 true
+s2_mldsa_broken 4 true
+s3_both_signatures_broken 1 false
+s3_both_signatures_broken 2 false
+s3_both_signatures_broken 3 false
+s3_both_signatures_broken 4 false
+s4_x25519_broken 1 true
+s4_x25519_broken 2 true
+s4_x25519_broken 3 true
+s4_x25519_broken 4 true
+s5_mlkem_broken 1 true
+s5_mlkem_broken 2 true
+s5_mlkem_broken 3 true
+s5_mlkem_broken 4 true
+s6_both_kex_broken 1 false
+s6_both_kex_broken 2 true
+s6_both_kex_broken 3 true
+s6_both_kex_broken 4 false
+s7_forward_secrecy 1 true
+s7_forward_secrecy 2 true
+s7_forward_secrecy 3 true
+s7_forward_secrecy 4 true

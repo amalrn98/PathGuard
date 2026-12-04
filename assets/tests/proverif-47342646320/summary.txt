@@ -1,0 +1,41 @@
+proverif: /home/runner/.opam/pv/bin/proverif
+proverif.2.05    2.05        ProVerif: Cryptographic protocol verifier in the symbolic model
+s0_baseline: 1 s
+s0_baseline query 1 expected true got true OK
+s0_baseline query 2 expected true got true OK
+s0_baseline query 3 expected true got true OK
+s0_baseline query 4 expected true got true OK
+s1_ed25519_broken: 0 s
+s1_ed25519_broken query 1 expected true got true OK
+s1_ed25519_broken query 2 expected true got true OK
+s1_ed25519_broken query 3 expected true got true OK
+s1_ed25519_broken query 4 expected true got true OK
+s2_mldsa_broken: 1 s
+s2_mldsa_broken query 1 expected true got true OK
+s2_mldsa_broken query 2 expected true got true OK
+s2_mldsa_broken query 3 expected true got true OK
+s2_mldsa_broken query 4 expected true got true OK
+s3_both_signatures_broken: 4 s
+s3_both_signatures_broken query 1 expected false got false OK
+s3_both_signatures_broken query 2 expected false got false OK
+s3_both_signatures_broken query 3 expected false got false OK
+s3_both_signatures_broken query 4 expected false got false OK
+s4_x25519_broken: 1 s
+s4_x25519_broken query 1 expected true got true OK
+s4_x25519_broken query 2 expected true got true OK
+s4_x25519_broken query 3 expected true got true OK
+s4_x25519_broken query 4 expected true got true OK
+s5_mlkem_broken: 0 s
+s5_mlkem_broken query 1 expected true got true OK
+s5_mlkem_broken query 2 expected true got true OK
+s5_mlkem_broken query 3 expected true got true OK
+s5_mlkem_broken query 4 expected true got true OK
+s6_both_kex_broken: 1 s
+s6_both_kex_broken query 1 expected false got false OK
+s6_both_kex_broken query 2 expected true got true OK
+s6_both_kex_broken query 3 expected true got true OK
+s6_both_kex_broken query 4 expected false got false OK
+s7_forward_secrecy: 1 s
+s7_forward_secrecy query 1 expected true got true OK
+s7_forward_secrecy query 2 expected true got true OK
+s7_forward_secrecy query 3 expected true got true OK

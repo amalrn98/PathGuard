@@ -16,6 +16,12 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 - New counters: `journal_restored`, `journal_bad_records`, `journal_write_errors`, `journal_compactions`.
   Tests: `tests/canary_persistence.rs` (9). Single instance only; see `docs/CANARY_SERVICE.md`.
 
+### Formal model (2026-12-04, session 6)
+
+- ProVerif model of the version 2 handshake (`formal/`, `docs/FORMAL.md`, workflow `proverif.yml`): eight scenarios
+  covering each primitive broken alone, both signature schemes or both key agreements broken (sanity checks that must
+  find attacks), and forward secrecy. All 32 query results as expected (run 47342646320). No protocol change.
+
 ### Test bed (2026-12-04, session 6)
 
 - Geographic test bed on Vercel Sandbox (`docs/GEO.md`): `testbed-bin.yml` publishes a checked binary,
