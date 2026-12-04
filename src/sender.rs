@@ -11,6 +11,7 @@ use crate::crypto::{
     self, derive_session_keys, sha256, Ephemeral, Identity, KemEphemeral, PublicIdentity, PublicKeys, SessionKeys,
 };
 use crate::detect::{security_score, summarize, Detector, Finding, FindingKind, Severity};
+use crate::extensions::Extensions;
 use crate::handshake::{ack_input, hello_input, transcript, HelloFields};
 use crate::limits::{MAX_PATHS, MAX_PROBES_PER_PATH};
 use crate::message::{Message, ProbeId, ProbeKind, RejectCode, SessionId};
@@ -566,6 +567,7 @@ impl Sender {
         // One-shot ML-KEM-768 key pair next to the X25519 key (hybrid key agreement).
         let kem = KemEphemeral::generate();
         let kem_ek = Box::new(kem.public());
+        let hello_ext = Extensions::none();
         let hi = hello_input(&HelloFields {
             version: ver,
             max_version,
@@ -575,6 +577,7 @@ impl Sender {
             kem_ek: &kem_ek[..],
             sender_pk: &my_pk[..],
             recipient: &self.recipient.0,
+            extensions: &hello_ext,
         });
         let sig = self.identity.sign(&hi);
         let req = Message::Hello {
@@ -586,13 +589,14 @@ impl Sender {
             kem_ek,
             sender_pk: my_pk,
             recipient: self.recipient.0,
+            extensions: hello_ext,
             sig,
         }
         .encode();
         let resp = path.exchange(&req).map_err(|e| HandshakeError::Unreachable(format!("transport: {e}")))?;
         let first = resp.replies.first().ok_or_else(|| HandshakeError::Unreachable("no reply to hello".to_string()))?;
         match Message::decode(first) {
-            Ok(Message::HelloAck { version: av, session_id: sid, recv_eph, kem_ct, recv_pk, sig }) => {
+            Ok(Message::HelloAck { version: av, session_id: sid, recv_eph, kem_ct, recv_pk, extensions, sig }) => {
                 if sid != session_id {
                     return Err("session id mismatch in hello ack".to_string().into());
                 }
@@ -610,9 +614,13 @@ impl Sender {
                     )
                     .into());
                 }
-                let ai = ack_input(ver, &sha256(&[&hi]), &session_id, &recv_eph, &kem_ct[..], &recv_pk[..]);
+                let ai =
+                    ack_input(ver, &sha256(&[&hi]), &session_id, &recv_eph, &kem_ct[..], &recv_pk[..], &extensions);
                 if !recv_keys.verify(&ai, &sig) {
                     return Err("receiver signature invalid".to_string().into());
+                }
+                if let Some(t) = extensions.unknown_critical(crate::extensions::KNOWN) {
+                    return Err(format!("hello ack carries unknown critical extension {t:#06x}").into());
                 }
                 let mut dh = eph.agree(&recv_eph).map_err(|e| HandshakeError::from(e.to_string()))?;
                 let mut ss = kem.decapsulate(&kem_ct);

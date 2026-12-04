@@ -21,7 +21,7 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 
 | Area | State | Evidence |
 |---|---|---|
-| Protocol core: pinned-identity handshake (hybrid, protocol version 2), HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 221 tests |
+| Protocol core: pinned-identity handshake (hybrid, protocol version 2), HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 234 tests |
 | TCP transport, `pathguard recv` / `send` | Done | `tests/tcp_transport.rs`, issue #20 closed |
 | Safety invariants under clean, 0.5% and 5% loss (no altered payload delivered, no plaintext on the wire) | Passing | `assets/tests/test-2/`, `test-3/` |
 | Traffic analysis (#23): opt-in payload padding to buckets inside the encryption; observer view measured; residual leakage documented | Done (session 7); no traffic-analysis resistance claimed | `docs/TRAFFIC_ANALYSIS.md`, `tests/padding.rs`, `assets/tests/traffic-shape-47406656326/` |
@@ -37,6 +37,7 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 | Hybrid identities Ed25519 + ML-DSA-65 (both signatures required; pin = hash of both keys) | Done (issue #24 step 3) | `tests/identity.rs`, NIST ACVP and Wycheproof vectors |
 | Hybrid key agreement X25519 + ML-KEM-768 (protocol version 2, default; classical hello refused) | Done (issue #24 step 2) | `tests/hybrid.rs`, NIST ACVP vectors |
 | Protocol versioning: signed version bytes, `VersionReject`, downgrade check, `min_version` on both sides | Done (issue #24 step 1) | `docs/PROTOCOL.md` 3.1, `tests/version.rs` |
+| Wire-format freeze: version 2 frozen, signed extension block, golden vectors, compatibility tests | Done (session 7) | `docs/PROTOCOL.md` 2.1 and 2.2, `tests/wire_vectors.rs`, `tests/compat.rs` |
 | CI: tests on MSRV and stable, lint, audit, fuzz build, pinned actions; `main` protected | Done | `docs/CI.md`, issue #19 closed |
 | Real-network measurements (#22) | Done, via relay: 4 runs, 7,443 sends between runners on different machines over Pinggy (or Cloudflare) tunnels; invariants pass; honest security alerts 0 of 3,420; attacks withheld 100%, tampered payloads never delivered; route changes raise no alerts; canary false alerts 0 of 165, late detection 758 ms median. Finding: a canary alert did not stop the automatic retry (#54, fixed in #57). Geographic run 1 (Vercel Sandbox, via relay): senders in Frankfurt, Singapore, Sao Paulo and Sydney to a receiver in Washington, D.C.; 312 sends, invariants pass, honest alerts 0 of 140 | `assets/tests/wan-README.md`, `assets/tests/geo-README.md`, `docs/WAN.md`, `docs/GEO.md` |
 
@@ -62,7 +63,7 @@ Exit: all of the above merged, bench and WAN results archived, no open critical 
 In the owner's order (session 7). #23 comes first because it adds a padding field that must be in the frozen format.
 
 - [x] **Traffic-analysis options (#23).** Done 2026-12-04, session 7 (PRs #69, #70): opt-in length padding to fixed buckets inside the encryption (`[padding]`, on in `paranoid`); observer view, cost and six residual leaks in `docs/TRAFFIC_ANALYSIS.md`; runs on a GitHub-hosted runner (47406656326) and in the session container, both loopback: padded payloads show only bucket sizes, bandwidth +0% to +1.9% up to 1 KiB and up to +143% just above a bucket, about +1 ms when padding adds 160 KB. No traffic-analysis resistance claimed.
-- [ ] **Wire-format freeze** with versioning. First a small extension mechanism (optional, signed, length-prefixed fields) and the padding field, then every message frozen with byte-exact golden vectors and compatibility tests. A receiver accepts the current and the previous version during a deprecation window set by `min_version`.
+- [x] **Wire-format freeze** with versioning. Done 2026-12-04, session 7: signed extension block in hello and ack (up to 8 typed, length-prefixed entries, 1024 bytes, critical bit; reject code 9); padding frame from #23; version 2 frozen by 45 golden vectors (`tests/vectors/wire_v2.txt`: every message, signed inputs, transcript, key schedule, MACs, payload and decoy ciphertext, canary token, and a recorded signed hello every build must accept); compatibility tests in `tests/compat.rs`; freeze rules and the deprecation window (current and previous version, `min_version`) in `docs/PROTOCOL.md` section 2.2.
 - [ ] **Key management.** Optional passphrase-encrypted identity file (Argon2id, ChaCha20-Poly1305; the plain file stays); sender pin sets (primary plus offline backup); signed revocation statements handed to senders as files; allow-list file reloaded on SIGHUP. Documented and tested.
 - [ ] **Operational limits documented.** Resource ceilings, supported platforms (Linux x86_64 and aarch64), TCP only, what the deployment must provide (firewalling, rate limiting upstream).
 - [ ] **Deployment packaging.** A configurable receiver service: config file, systemd unit and container image (GitHub Container Registry), JSON logs, a Prometheus text metrics endpoint, health checks, and a deployment guide with required environment protections.
@@ -86,20 +87,19 @@ record).
 
 These are estimates by the agent session, not measurements; revisit them at each checkpoint.
 
-* **By item count:** 8 of 13 engineering items done (62%). Stage 1: 7 of 7. Stage 2: 1 of 6 (#23). The external review
+* **By item count:** 9 of 13 engineering items done (69%). Stage 1: 7 of 7. Stage 2: 2 of 6 (#23, wire-format freeze). The external review
   (#21, gate to stable) and the research track are not counted.
-* **By effort (rough):** about 65%. The owner's stage 2 decisions removed the open design questions; what remains is
+* **By effort (rough):** about 70%. The owner's stage 2 decisions removed the open design questions; what remains is
   defined work. The decisions add some scope: key management now includes pin sets, signed revocation files, an
   encrypted identity file and a reloadable allow-list; packaging includes a container image, a Prometheus endpoint and
   aarch64 builds.
 
 | Remaining | Size | Sessions (rough) |
 |---|---|---|
-| Wire-format freeze (extension block, golden vectors, compatibility tests) | Medium | under 1 |
 | Key management (passphrase file, pin sets, revocation files, SIGHUP allow-list) | Medium to large | 1 to 1.5 |
 | Operational limits, deployment packaging (systemd, container, JSON logs, Prometheus, aarch64), release process | Medium, ordinary engineering | 1.5 to 2 |
 
-* **Total:** about 3.5 to 4.5 sessions like session 6; 4 is a reasonable planning figure.
+* **Total:** about 2.5 to 3.5 sessions like session 6; 3 is a reasonable planning figure.
 * **What could push it past that:** a crash found by fuzzing the new parsers (extension block, revocation and identity
   files), or reproducible builds needing more toolchain work than expected. Not included: the external review and its
   waiting time, and the research track.

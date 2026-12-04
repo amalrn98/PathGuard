@@ -3,6 +3,7 @@
 use crate::codec::{Reader, Writer};
 use crate::crypto::{HybridSig, KEM_CT_LEN, KEM_EK_LEN, PUBLIC_KEYS_LEN};
 use crate::error::{Error, Result};
+use crate::extensions::Extensions;
 use crate::limits::{MAX_MESSAGE, MAX_PAYLOAD_CIPHERTEXT, MAX_PROBE_BODY};
 use crate::version;
 
@@ -73,6 +74,8 @@ pub enum RejectCode {
     TooLarge = 7,
     /// The hello is in an older version although both sides accept a newer one.
     Downgrade = 8,
+    /// The hello carries a critical extension the receiver does not understand.
+    UnsupportedExtension = 9,
 }
 
 impl RejectCode {
@@ -86,6 +89,7 @@ impl RejectCode {
             6 => Ok(Self::Stale),
             7 => Ok(Self::TooLarge),
             8 => Ok(Self::Downgrade),
+            9 => Ok(Self::UnsupportedExtension),
             _ => Err(Error::Malformed("unknown reject code")),
         }
     }
@@ -113,6 +117,8 @@ pub enum Message {
         sender_pk: Box<[u8; PUBLIC_KEYS_LEN]>,
         /// Identity id of the intended receiver (hash of its public keys).
         recipient: [u8; 32],
+        /// Signed extension block (`extensions`); empty in every hello this build writes.
+        extensions: Extensions,
         /// Hybrid signature (Ed25519, then ML-DSA-65) over the hello input.
         sig: HybridSig,
     },
@@ -128,6 +134,8 @@ pub enum Message {
         kem_ct: Box<[u8; KEM_CT_LEN]>,
         /// Receiver public keys: Ed25519, then ML-DSA-65.
         recv_pk: Box<[u8; PUBLIC_KEYS_LEN]>,
+        /// Signed extension block (`extensions`); empty in every ack this build writes.
+        extensions: Extensions,
         /// Hybrid signature over the ack input.
         sig: HybridSig,
     },
@@ -208,6 +216,7 @@ impl Message {
                 kem_ek,
                 sender_pk,
                 recipient,
+                extensions,
                 sig,
             } => {
                 w.u8(TAG_HELLO);
@@ -219,15 +228,17 @@ impl Message {
                 w.raw(&kem_ek[..]);
                 w.raw(&sender_pk[..]);
                 w.raw(recipient);
+                w.raw(&extensions.to_bytes());
                 w.raw(&sig[..]);
             }
-            Message::HelloAck { version, session_id, recv_eph, kem_ct, recv_pk, sig } => {
+            Message::HelloAck { version, session_id, recv_eph, kem_ct, recv_pk, extensions, sig } => {
                 w.u8(TAG_HELLO_ACK);
                 w.u8(*version);
                 w.raw(session_id);
                 w.raw(recv_eph);
                 w.raw(&kem_ct[..]);
                 w.raw(&recv_pk[..]);
+                w.raw(&extensions.to_bytes());
                 w.raw(&sig[..]);
             }
             Message::Probe { session_id, probe_id, kind, seq, body, mac } => {
@@ -299,6 +310,7 @@ impl Message {
                     kem_ek: Box::new(r.array()?),
                     sender_pk: Box::new(r.array()?),
                     recipient: r.array()?,
+                    extensions: Extensions::decode(&mut r)?,
                     sig: Box::new(r.array()?),
                 }
             }
@@ -313,6 +325,7 @@ impl Message {
                     recv_eph: r.array()?,
                     kem_ct: Box::new(r.array()?),
                     recv_pk: Box::new(r.array()?),
+                    extensions: Extensions::decode(&mut r)?,
                     sig: Box::new(r.array()?),
                 }
             }
@@ -368,6 +381,7 @@ mod tests {
             kem_ek: Box::new([6; KEM_EK_LEN]),
             sender_pk: Box::new([3; PUBLIC_KEYS_LEN]),
             recipient: [4; 32],
+            extensions: Extensions::none(),
             sig: Box::new([5; crate::crypto::HYBRID_SIG_LEN]),
         }
     }
@@ -382,6 +396,7 @@ mod tests {
                 recv_eph: [2; 32],
                 kem_ct: Box::new([7; KEM_CT_LEN]),
                 recv_pk: Box::new([3; PUBLIC_KEYS_LEN]),
+                extensions: Extensions::new(vec![(1, vec![1, 2, 3])]).unwrap(),
                 sig: Box::new([5; crate::crypto::HYBRID_SIG_LEN]),
             },
             Message::Probe {

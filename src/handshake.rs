@@ -7,6 +7,7 @@
 //! are derived from both key-agreement secrets and the hash of both signed inputs.
 
 use crate::crypto::sha256;
+use crate::extensions::Extensions;
 
 /// The signed fields of a hello.
 pub struct HelloFields<'a> {
@@ -26,6 +27,8 @@ pub struct HelloFields<'a> {
     pub sender_pk: &'a [u8],
     /// Intended receiver's identity id.
     pub recipient: &'a [u8; 32],
+    /// Extension block.
+    pub extensions: &'a Extensions,
 }
 
 /// Bytes signed by the sender in the hello message. The labels are fixed domain-separation
@@ -40,6 +43,7 @@ pub fn hello_input(f: &HelloFields<'_>) -> Vec<u8> {
     v.extend_from_slice(f.kem_ek);
     v.extend_from_slice(f.sender_pk);
     v.extend_from_slice(f.recipient);
+    v.extend_from_slice(&f.extensions.to_bytes());
     v
 }
 
@@ -51,6 +55,7 @@ pub fn ack_input(
     recv_eph: &[u8; 32],
     kem_ct: &[u8],
     recv_pk: &[u8],
+    extensions: &Extensions,
 ) -> Vec<u8> {
     let mut v = b"pathguard/v1/ack".to_vec();
     v.push(version);
@@ -59,6 +64,7 @@ pub fn ack_input(
     v.extend_from_slice(recv_eph);
     v.extend_from_slice(kem_ct);
     v.extend_from_slice(recv_pk);
+    v.extend_from_slice(&extensions.to_bytes());
     v
 }
 

@@ -1,6 +1,6 @@
-# PathGuard protocol specification (draft v1)
+# PathGuard protocol specification (protocol version 2)
 
-Status: draft, matches the code in `src/`. Nothing here is audited. All integers are big endian.
+Status: version 2 frozen on 2026-12-04 (section 2.2), matches the code in `src/`. Nothing here is audited. All integers are big endian.
 
 ## 1. Roles and keys
 
@@ -21,29 +21,66 @@ Limits (defined once in `src/limits.rs` and shared by sender, receiver and decod
 
 | Tag | Message | Fields |
 |---|---|---|
-| 1 | Hello | version u8, max_version u8, session_id[16], timestamp u64, sender_eph[32], kem_ek[1184], sender_pk[1984] (Ed25519 32, ML-DSA-65 1952), recipient[32] (identity id), sig[3373] (hybrid) |
-| 2 | HelloAck | version u8, session_id[16], recv_eph[32], kem_ct[1088], recv_pk[1984], sig[3373] (hybrid) |
+| 1 | Hello | version u8, max_version u8, session_id[16], timestamp u64, sender_eph[32], kem_ek[1184], sender_pk[1984] (Ed25519 32, ML-DSA-65 1952), recipient[32] (identity id), extensions (block, section 2.1), sig[3373] (hybrid) |
+| 2 | HelloAck | version u8, session_id[16], recv_eph[32], kem_ct[1088], recv_pk[1984], extensions (block, section 2.1), sig[3373] (hybrid) |
 | 3 | Probe | session_id[16], probe_id[16], kind u8, seq u64, body bytes, mac[32] |
 | 4 | ProbeReply | session_id[16], probe_id[16], seq u64, mac[32] |
 | 5 | Payload | session_id[16], seq u64, ciphertext bytes |
 | 6 | PayloadAck | session_id[16], seq u64, mac[32] |
 | 7 | Close | session_id[16], mac[32] |
-| 8 | Reject | code u8 (1 bad request, 2 unknown session, 3 auth failed, 4 replay, 5 busy, 6 stale, 7 too large, 8 downgrade) |
+| 8 | Reject | code u8 (1 bad request, 2 unknown session, 3 auth failed, 4 replay, 5 busy, 6 stale, 7 too large, 8 downgrade, 9 unsupported extension) |
 | 9 | VersionReject | count u8 (1 to 16), then `count` version bytes, nonzero and strictly increasing |
 
 The fields after `version` in Hello and HelloAck are the layout of that version; the table shows version 2, the only one
-implemented. Sizes: hello 6632 bytes, ack 6495 bytes (the classical version 1 had 187 and 146), about five TCP segments
-each at a 1500-byte MTU.
+implemented. Sizes with an empty extension block: hello 6633 bytes, ack 6496 bytes (6632 and 6495 before the freeze added
+the block; the classical version 1 had 187 and 146), about five TCP segments each at a 1500-byte MTU.
+
+### 2.1 Extension block
+
+```
+block = count u8 (0 to 8), then count entries of: type u16, len u16, value[len]
+```
+
+Types strictly increasing (one encoding per set), values at most 1024 bytes in total. The block is the last field before
+the signature in Hello and HelloAck and is part of `hello_input` and `ack_input` (section 3), so it is signed and in the
+transcript. A type with the high bit set (`0x8000`) is critical: a receiver that does not know it answers
+`UnsupportedExtension` (code 9) before any signature work; a sender that finds one in an ack fails the handshake. Unknown
+non-critical types are ignored. Version 2 defines no extension types; every message this build writes has an empty block
+(one zero byte). `src/extensions.rs`. The design follows existing practice and claims nothing new: typed, length-prefixed
+extensions as in TLS 1.3 (RFC 8446, section 4.2), and a critical flag that unknown-extension handling depends on, as in
+X.509 certificate extensions (RFC 5280, section 4.2).
+
+### 2.2 Freeze (stage 2, 2026-12-04)
+
+Protocol version 2 is **frozen**: every message layout, `hello_input`, `ack_input`, the transcript, the key schedule
+(section 4), the MACs (section 5), the payload AAD and padding frame (section 7), decoy encryption and canary token
+derivation are fixed byte for byte by the golden vectors in `tests/vectors/wire_v2.txt` (checked by
+`tests/wire_vectors.rs`, which also keeps one hello with a real signature that every later build must accept).
+After the freeze:
+
+* A change to anything those vectors cover needs a new protocol version (3), with its own vector file.
+* New optional behaviour may be added inside version 2 only as a **non-critical** extension that a version 2 peer can
+  ignore without changing the meaning of anything else. A critical extension is a compatibility break for peers that do
+  not know it and is allowed only together with a way to negotiate it (a non-critical extension in the hello that the
+  ack answers).
+* New reject codes, probe kinds or message tags are changes to the format and need a new version.
+* Deprecation window (owner decision, session 7): when version 3 exists, a receiver accepts versions 2 and 3 by
+  default (`min_version` 2) for at least one release; raising `min_version` to 3 then retires version 2. One version
+  behind the newest, never more, unless the operator lowers `min_version` explicitly. The downgrade check (section 3.1)
+  applies while both are accepted.
+
+Compatibility tests: `tests/compat.rs` (a later version's hello gets `VersionReject [2]`; unknown non-critical extensions
+ignored, critical ones refused; the block is signed; an ack with an unknown critical extension fails the handshake).
 
 Probe kinds: 0 interception, 1 bait, 2 payload-like.
 
 ## 3. Handshake
 
 ```
-hello_input = "pathguard/v1/hello" || version || max_version || session_id || timestamp || sender_eph || kem_ek || sender_pk || recipient
+hello_input = "pathguard/v1/hello" || version || max_version || session_id || timestamp || sender_eph || kem_ek || sender_pk || recipient || extensions
 Hello.sig   = Ed25519(sender_ed_sk, hello_input) || ML-DSA-65.Sign(sender_dsa_sk, hello_input, ctx = "pathguard/v2")
 
-ack_input   = "pathguard/v1/ack" || version || SHA256(len-prefixed hello_input) || session_id || recv_eph || kem_ct || recv_pk
+ack_input   = "pathguard/v1/ack" || version || SHA256(len-prefixed hello_input) || session_id || recv_eph || kem_ct || recv_pk || extensions
 HelloAck.sig = Ed25519(receiver_ed_sk, ack_input) || ML-DSA-65.Sign(receiver_dsa_sk, ack_input, ctx = "pathguard/v2")
 ```
 
@@ -51,6 +88,7 @@ Receiver checks, in this order (cheap checks first, so unauthenticated traffic c
 
 1. `recipient == own id`.
 1a. **Version** (section 3.1): unknown or refused `version` gets `VersionReject`; `max_version < version` gets `BadRequest`; a hello that fails the downgrade check gets `Downgrade`.
+1b. **Extensions** (section 2.1): an unknown critical extension gets `UnsupportedExtension`.
 2. **Freshness:** `|timestamp - now| <= max_clock_skew` (default 120 s), else `Stale`. The timestamp is inside the signed input, so it cannot be changed without invalidating the signature.
 3. **Authorization by identity id**, before any signature work: the id is the hash of `sender_pk` (section 1), and the
    receiver's `SenderPolicy` must permit it (deny-by-default, see [KEYS_AND_AUTHORIZATION.md](KEYS_AND_AUTHORIZATION.md)),
@@ -78,7 +116,7 @@ authorization. The sender decapsulates `kem_ct` with its one-shot key. ML-KEM us
 ciphertext gives an unrelated secret rather than an error; the ack signature covers `kem_ct`, so modification is caught
 there first.
 
-Sender checks: session id echoed, ack `version` equal to the hello's, identity id of `recv_pk` == pinned id (constant time), valid hybrid receiver signature, X25519 output is contributory (low-order points rejected).
+Sender checks: session id echoed, ack `version` equal to the hello's, identity id of `recv_pk` == pinned id (constant time), valid hybrid receiver signature, no unknown critical extension in the ack, X25519 output is contributory (low-order points rejected).
 
 Naming the recipient inside the signed hello stops a hello from being replayed to a different receiver.
 
@@ -86,7 +124,7 @@ Naming the recipient inside the signed hello stops a hello from being replayed t
 
 Implemented version: **2** (X25519 + ML-KEM-768 key agreement, Ed25519 + ML-DSA-65 identities). Version 1 (classical)
 was retired in issue #24 step 3, because its layout cannot carry a hybrid identity: a version 1 hello gets
-`VersionReject [2]`. Version 0 is invalid. Version 2 is a draft until the wire-format freeze.
+`VersionReject [2]`. Version 0 is invalid. Version 2 is frozen (section 2.2).
 The domain-separation labels stay fixed; the version lives in the signed bytes.
 
 * The sender writes its hello in its latest version, with `max_version` set to the highest version it implements.

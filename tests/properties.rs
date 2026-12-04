@@ -78,6 +78,7 @@ fn arb_message() -> impl Strategy<Value = Message> {
                 kem_ek: Box::new([fill; pathguard::crypto::KEM_EK_LEN]),
                 sender_pk: Box::new([fill.wrapping_add(1); pathguard::crypto::PUBLIC_KEYS_LEN]),
                 recipient,
+                extensions: pathguard::extensions::Extensions::none(),
                 sig: Box::new([fill.wrapping_add(2); pathguard::crypto::HYBRID_SIG_LEN]),
             }
         ),
@@ -87,6 +88,11 @@ fn arb_message() -> impl Strategy<Value = Message> {
             recv_eph,
             kem_ct: Box::new([fill; pathguard::crypto::KEM_CT_LEN]),
             recv_pk: Box::new([fill.wrapping_add(1); pathguard::crypto::PUBLIC_KEYS_LEN]),
+            extensions: pathguard::extensions::Extensions::new(vec![(
+                u16::from(fill) << 8,
+                vec![fill; usize::from(fill % 8)]
+            )])
+            .unwrap(),
             sig: Box::new([fill.wrapping_add(2); pathguard::crypto::HYBRID_SIG_LEN]),
         }),
         (arr::<16>(), arr::<16>(), kind(), any::<u64>(), body.clone(), arr::<32>()).prop_map(

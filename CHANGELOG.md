@@ -4,6 +4,24 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Wire-format freeze: protocol version 2 frozen (2026-12-04, session 7)
+
+- **Wire change, last one inside version 2:** Hello and HelloAck carry a signed extension block before the signature
+  (`count u8`, up to 8 entries of `type u16, len u16, value`, strictly increasing types, at most 1024 value bytes; the
+  block is part of `hello_input` and `ack_input`). Types with the high bit set are critical: unknown critical types get
+  the new reject code 9 (`UnsupportedExtension`) at the receiver and fail the handshake at the sender; unknown
+  non-critical types are ignored. Version 2 defines none. Hello 6633 bytes, ack 6496 (one byte more each).
+- Version 2 frozen: 45 golden vectors in `tests/vectors/wire_v2.txt` (every message type, signed inputs, transcript,
+  key schedule, MACs, payload AAD and ciphertext with the padding frame, decoy ciphertext, canary token) checked byte for
+  byte by `tests/wire_vectors.rs`, plus one hello with a real signature that every later build must accept.
+- Compatibility tests (`tests/compat.rs`): a later version's hello gets `VersionReject [2]`; non-critical extensions
+  ignored with matching session keys; critical ones refused; the block is signed; a critical extension in an ack fails
+  the sender's handshake.
+- Freeze rules and the deprecation window (owner decision: current and previous version accepted, set by
+  `min_version`) in `docs/PROTOCOL.md` section 2.2. Fuzz seed corpus regenerated. README, FORMAL, THREAT_MODEL,
+  EVALUATION and TRAFFIC_ANALYSIS updated for the new sizes and status. 234 tests.
+- `assets/branch-archive.md`: `evidence/traffic-shape-47406656326` (PR #70).
+
 ### Traffic-shape evidence on GitHub Actions; #23 done (2026-12-04, session 7)
 
 - Run 47406656326 of `traffic-shape.yml` (GitHub-hosted runner, loopback, 1,800 sends) archived in

@@ -176,6 +176,7 @@ fn invalid_kem_key_is_refused_without_a_session() {
         kem_ek: &ek,
         sender_pk: &sender.public_keys().to_bytes()[..],
         recipient: &recv.public().0,
+        extensions: &pathguard::extensions::Extensions::none(),
     });
     let bytes = Message::Hello {
         version: version::V2,
@@ -186,6 +187,7 @@ fn invalid_kem_key_is_refused_without_a_session() {
         kem_ek: Box::new(ek),
         sender_pk: sender.public_keys().to_bytes(),
         recipient: recv.public().0,
+        extensions: pathguard::extensions::Extensions::none(),
         sig: sender.sign(&hi),
     }
     .encode();
@@ -211,9 +213,9 @@ fn handshake_sizes() {
     let h = make_hello(&Identity::generate(), &recv.public());
     let ack = recv.handle(&h.bytes);
     use pathguard::crypto::{HYBRID_SIG_LEN, PUBLIC_KEYS_LEN};
-    assert_eq!(h.bytes.len(), 1 + 2 + 16 + 8 + 32 + KEM_EK_LEN + PUBLIC_KEYS_LEN + 32 + HYBRID_SIG_LEN);
-    assert_eq!(ack.len(), 1 + 1 + 16 + 32 + KEM_CT_LEN + PUBLIC_KEYS_LEN + HYBRID_SIG_LEN);
-    assert_eq!((h.bytes.len(), ack.len()), (6632, 6495));
+    assert_eq!(h.bytes.len(), 1 + 2 + 16 + 8 + 32 + KEM_EK_LEN + PUBLIC_KEYS_LEN + 32 + 1 + HYBRID_SIG_LEN);
+    assert_eq!(ack.len(), 1 + 1 + 16 + 32 + KEM_CT_LEN + PUBLIC_KEYS_LEN + 1 + HYBRID_SIG_LEN);
+    assert_eq!((h.bytes.len(), ack.len()), (6633, 6496)); // +1 each for the empty extension block (wire-format freeze)
 }
 
 // ---------------------------------------------------------------- sender fallback

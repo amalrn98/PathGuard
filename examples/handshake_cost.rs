@@ -42,6 +42,7 @@ fn hello(sender: &Identity, recipient: [u8; 32], sid: [u8; 16], ts: u64) -> Vec<
         kem_ek: &kem,
         sender_pk: &pk[..],
         recipient: &recipient,
+        extensions: &pathguard::extensions::Extensions::none(),
     });
     Message::Hello {
         version: version::V2,
@@ -52,6 +53,7 @@ fn hello(sender: &Identity, recipient: [u8; 32], sid: [u8; 16], ts: u64) -> Vec<
         kem_ek: Box::new(kem),
         sender_pk: pk,
         recipient,
+        extensions: pathguard::extensions::Extensions::none(),
         sig: sender.sign(&hi),
     }
     .encode()

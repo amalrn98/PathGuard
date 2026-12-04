@@ -327,6 +327,7 @@ pub fn flood_with(target: &str, recipient: [u8; 32], rate: u32, secs: u64, opts:
                             .clone()
                             .unwrap_or_else(|| Box::new(util::random::<{ crate::crypto::PUBLIC_KEYS_LEN }>())),
                         recipient,
+                        extensions: crate::extensions::Extensions::none(),
                         sig,
                     }
                     .encode();
@@ -397,6 +398,7 @@ pub fn rtt_stream(target: &str, recipient: [u8; 32], n: u32, gap: Duration, mut 
             kem_ek: Box::new(util::random::<{ crate::crypto::KEM_EK_LEN }>()),
             sender_pk: Box::new(util::random::<{ crate::crypto::PUBLIC_KEYS_LEN }>()),
             recipient,
+            extensions: crate::extensions::Extensions::none(),
             sig: Box::new([0u8; crate::crypto::HYBRID_SIG_LEN]),
         }
         .encode();
