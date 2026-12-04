@@ -48,7 +48,7 @@ Each item closes when its PR merges with evidence in `assets/`. Order matters wh
 - [x] **Real-network measurements (#22).** Done 2026-12-04 (PRs #50 to #53, archive PR #55): four `wan-measure.yml` runs, all labelled via relay; honest, attack, route-change and canary cells under four impairment profiles, time to verdict and detection, Wilson intervals (`assets/tests/wan-README.md`). Run 1 partly void, run 2 with an outage, both kept. Follow-up: #54 (canary alert does not stop the retry); owner chose option 2. #22 closed by the owner's decision.
 - [ ] **Long fuzzing.** Hours per target instead of 60 seconds; triage and fix findings.
 - [x] **Formal model of the handshake.** Done 2026-12-04 (PR #61; owner chose ProVerif): symbolic model of the version 2 handshake, key schedule and payload in `formal/`, eight scenarios (each signature scheme broken, each key agreement broken, both broken as sanity checks, forward secrecy); all 32 query results as expected, no flaw found (`docs/FORMAL.md`, `assets/tests/proverif-47342646320/`). Symbolic only; replay cache, timestamps and version negotiation are outside the model.
-- [ ] **Canary service (#25).** Persistent, bounded event storage across restarts, or documented as optional and single-instance.
+- [x] **Canary service (#25).** Done 2026-12-04: `canary-serve --state-dir` keeps registrations and events in a checksummed, synced, compacted journal and restores them on start; one process per directory (lock); key rotation with `--previous-key-file`. Single instance by design (owner decision). Tests: `tests/canary_persistence.rs`; operations in `docs/CANARY_SERVICE.md`.
 
 Exit: all of the above merged, bench and WAN results archived, no open critical findings. The owner decides the label change.
 
@@ -76,8 +76,8 @@ These are estimates by the agent session, not measurements; revisit them at each
 |---|---|---|
 | Canary retry fix (#54, option 2: retries avoid tainted paths) plus a re-run of the snoop cells | Small | under 1 |
 | Long fuzzing and triage | Small to medium | 1, can overlap with other work (mostly runner time) |
-| Formal model of the handshake | Large | 1 to 3, the biggest unknown |
-| Canary persistence (#25) | Small | under 1 |
+| Formal model of the handshake: done (PR #61), no flaw found | | |
+| Canary persistence (#25): done (this PR) | | |
 | Stage 2 (freeze, key management, padding, packaging, release process, limits) | Mostly medium, ordinary engineering | 3 to 4 |
 
 * **Total:** about 6 to 9 sessions like session 5; 9 to 10 is a safe planning figure, 6 to 7 if the formal model finds

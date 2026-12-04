@@ -29,8 +29,15 @@
 //! `external` unless the operator enables `log_source`, which stores the peer
 //! address. Events expire after `event_ttl_secs` (default 24 hours) and the store
 //! is bounded.
+//!
+//! ## Restarts and key rotation
+//!
+//! [`CanaryService::with_state_dir`] keeps registrations and events in an on-disk journal
+//! ([`crate::canary_journal`]) and restores them on start (issue #25). `ServiceConfig::previous_keys`
+//! lets the service accept older reporting keys during a rotation; see `docs/CANARY_SERVICE.md`.
 
 use crate::canary::{is_valid_token, CanaryError, CanarySource, HoneypotHit};
+use crate::canary_journal::{Journal, Record};
 use crate::clock::Clock;
 use crate::crypto::{mac, mac_verify};
 use crate::source::SourceGroup;
@@ -51,6 +58,8 @@ const MAX_TOKENS_PER_REQUEST: usize = 4096;
 /// a 4096-token poll used to build a 143 KB request line and fail with 431).
 const MAX_TOKENS_PER_POLL: usize = (MAX_HEAD - 512) / (crate::canary::TOKEN_LEN + 1);
 const MAX_RESPONSE: usize = 1 << 20;
+/// Reporting keys accepted at once (the current one plus previous ones during a rotation).
+pub const MAX_KEYS: usize = 4;
 /// Connections served at once.
 const MAX_CONNECTIONS: usize = 64;
 /// Connections served at once from one source group (IPv4 address, IPv6 /56), so a few sources
@@ -68,6 +77,9 @@ const MAX_EVENTS_PER_TOKEN: usize = 8;
 pub struct ServiceConfig {
     /// Shared reporting key.
     pub key: [u8; 32],
+    /// Keys still accepted during a key rotation (issue #25). Registrations under any of them are accepted, and poll
+    /// answers carry one tag per key, so senders on the old key keep working until they move to the new one.
+    pub previous_keys: Vec<[u8; 32]>,
     /// Store the peer address as the event source. Off by default for privacy.
     pub log_source: bool,
     /// How long registrations and events are kept.
@@ -85,6 +97,7 @@ impl ServiceConfig {
     pub fn new(key: [u8; 32]) -> Self {
         Self {
             key,
+            previous_keys: Vec::new(),
             log_source: false,
             event_ttl_secs: 86_400,
             max_tokens: 100_000,
@@ -111,6 +124,14 @@ pub struct ServiceStats {
     pub hits_collapsed: u64,
     /// Connections refused because the service or one source was at its connection limit.
     pub connections_refused: u64,
+    /// Registrations and events restored from the journal at start (issue #25).
+    pub journal_restored: u64,
+    /// Journal lines skipped at start: bad checksum, malformed or cut short.
+    pub journal_bad_records: u64,
+    /// Journal writes that failed. A failed registration write is refused with 503.
+    pub journal_write_errors: u64,
+    /// Journal rewrites from the live state.
+    pub journal_compactions: u64,
 }
 
 struct StoredEvent {
@@ -138,6 +159,7 @@ struct Inner {
     per_token: HashMap<String, usize>,
     stats: ServiceStats,
     last_prune: u64,
+    journal: Option<Journal>,
 }
 
 /// The canary listener, independent of any socket so it can be tested directly.
@@ -208,6 +230,79 @@ impl CanaryService {
     pub fn new(cfg: ServiceConfig, clock: Arc<dyn Clock>) -> Self {
         Self { cfg, clock, inner: Mutex::new(Inner::default()) }
     }
+    /// New service that keeps its registrations and events in `dir` and restores them at start (issue #25,
+    /// `canary_journal`). Fails if another process uses `dir`.
+    pub fn with_state_dir(cfg: ServiceConfig, clock: Arc<dyn Clock>, dir: &std::path::Path) -> std::io::Result<Self> {
+        let (journal, replay) = Journal::open(dir)?;
+        let now = clock.unix_secs();
+        let mut inner = Inner { journal: None, ..Inner::default() };
+        let mut restored = 0;
+        for rec in replay.records {
+            match rec {
+                Record::Register { token, expires } => {
+                    if expires <= now {
+                        continue;
+                    }
+                    if !inner.registered.contains_key(&token) && inner.registered.len() >= cfg.max_tokens {
+                        continue;
+                    }
+                    let e = inner.registered.entry(token).or_insert(0);
+                    *e = (*e).max(expires);
+                    restored += 1;
+                }
+                Record::Event { token, observed_at, source } => {
+                    if observed_at.saturating_add(cfg.event_ttl_secs) <= now
+                        || inner.per_token.get(&token).copied().unwrap_or(0) >= MAX_EVENTS_PER_TOKEN
+                    {
+                        continue;
+                    }
+                    *inner.per_token.entry(token.clone()).or_insert(0) += 1;
+                    inner.events.push_back(StoredEvent { token, observed_at, source });
+                    while inner.events.len() > cfg.max_events {
+                        if let Some(old) = inner.events.pop_front() {
+                            Inner::forget_one(&mut inner.per_token, &old.token);
+                        }
+                    }
+                    restored += 1;
+                }
+            }
+        }
+        inner.stats.journal_restored = restored;
+        inner.stats.journal_bad_records = replay.bad_records;
+        inner.journal = Some(journal);
+        let svc = Self { cfg, clock, inner: Mutex::new(inner) };
+        if let Ok(mut inner) = svc.inner.lock() {
+            svc.compact_if_needed(&mut inner, true);
+        }
+        Ok(svc)
+    }
+
+    /// Rewrite the journal from the live state when it has grown too long (or always, with `force`).
+    fn compact_if_needed(&self, inner: &mut Inner, force: bool) {
+        let live = (inner.registered.len() + inner.events.len()) as u64;
+        let Some(j) = inner.journal.as_ref() else { return };
+        if !force && !j.needs_compaction(live) {
+            return;
+        }
+        let mut recs: Vec<Record> =
+            inner.registered.iter().map(|(t, e)| Record::Register { token: t.clone(), expires: *e }).collect();
+        recs.sort_by(|a, b| match (a, b) {
+            (Record::Register { token: x, .. }, Record::Register { token: y, .. }) => x.cmp(y),
+            _ => std::cmp::Ordering::Equal,
+        });
+        recs.extend(inner.events.iter().map(|e| Record::Event {
+            token: e.token.clone(),
+            observed_at: e.observed_at,
+            source: e.source.clone(),
+        }));
+        let ok = inner.journal.as_mut().map(|j| j.compact(&recs).is_ok()).unwrap_or(false);
+        if ok {
+            inner.stats.journal_compactions += 1;
+        } else {
+            inner.stats.journal_write_errors += 1;
+        }
+    }
+
     /// Counters.
     pub fn stats(&self) -> ServiceStats {
         self.inner.lock().map(|i| i.stats.clone()).unwrap_or_default()
@@ -273,6 +368,13 @@ impl CanaryService {
                 inner.stats.hits_collapsed += 1;
                 return ok;
             }
+            if let Some(j) = inner.journal.as_mut() {
+                let rec = Record::Event { token: token.to_string(), observed_at: now, source: source.clone() };
+                if j.append(&[rec]).is_err() {
+                    // Kept in memory; only restart recovery is lost for this event.
+                    inner.stats.journal_write_errors += 1;
+                }
+            }
             inner.events.push_back(StoredEvent { token: token.to_string(), observed_at: now, source });
             *inner.per_token.entry(token.to_string()).or_insert(0) += 1;
             while inner.events.len() > self.cfg.max_events {
@@ -281,6 +383,7 @@ impl CanaryService {
                 }
             }
             inner.stats.hits_recorded += 1;
+            self.compact_if_needed(inner, false);
         } else {
             inner.stats.hits_ignored += 1;
         }
@@ -314,11 +417,10 @@ impl CanaryService {
             return response(400, "Bad Request", "");
         }
         let joined = tokens.join("\n");
-        if !mac_verify(
-            &self.cfg.key,
-            &[b"canary-register", nonce.as_bytes(), &at.to_be_bytes(), joined.as_bytes()],
-            &tag,
-        ) {
+        let parts: [&[u8]; 4] = [b"canary-register", nonce.as_bytes(), &at.to_be_bytes(), joined.as_bytes()];
+        let authentic =
+            std::iter::once(&self.cfg.key).chain(self.cfg.previous_keys.iter()).any(|k| mac_verify(k, &parts, &tag));
+        if !authentic {
             inner.stats.auth_failures += 1;
             return response(401, "Unauthorized", "");
         }
@@ -331,10 +433,19 @@ impl CanaryService {
             return response(503, "Service Unavailable", "");
         }
         let expires = now.saturating_add(self.cfg.event_ttl_secs);
+        if let Some(j) = inner.journal.as_mut() {
+            // Written and synced before the answer: a registration the sender was told about survives a restart.
+            let recs: Vec<Record> = tokens.iter().map(|t| Record::Register { token: t.to_string(), expires }).collect();
+            if j.append(&recs).is_err() {
+                inner.stats.journal_write_errors += 1;
+                return response(503, "Service Unavailable", "");
+            }
+        }
         for t in tokens {
             inner.registered.insert(t.to_string(), expires);
         }
         inner.stats.registrations += 1;
+        self.compact_if_needed(inner, false);
         response(200, "OK", "ok")
     }
 
@@ -358,13 +469,16 @@ impl CanaryService {
             .filter(|e| wanted.contains(e.token.as_str()))
             .map(|e| format!("event {} {} {}", e.token, e.observed_at, e.source))
             .collect();
-        let tag = poll_tag(&self.cfg.key, nonce, now, &tokens.join(","), &lines.join("\n"));
+        let (joined_tokens, joined_lines) = (tokens.join(","), lines.join("\n"));
         let mut body = format!("nonce {nonce}\nnow {now}\n");
         for l in &lines {
             body.push_str(l);
             body.push('\n');
         }
-        body.push_str(&format!("tag {}\n", util::hex(&tag)));
+        for k in std::iter::once(&self.cfg.key).chain(self.cfg.previous_keys.iter()) {
+            let tag = poll_tag(k, nonce, now, &joined_tokens, &joined_lines);
+            body.push_str(&format!("tag {}\n", util::hex(&tag)));
+        }
         response(200, "OK", &body)
     }
 
@@ -512,24 +626,27 @@ impl RemoteCanary {
     pub fn verify_events(&self, body: &[u8], nonce: &str, tokens: &[String]) -> Result<Vec<HoneypotHit>, CanaryError> {
         let untrusted = |m: &str| CanaryError::Untrusted(m.to_string());
         let text = std::str::from_utf8(body).map_err(|_| untrusted("body is not text"))?;
-        let (mut got_nonce, mut now, mut tag, mut events) = (None, None, None, Vec::new());
+        let (mut got_nonce, mut now, mut tags, mut events) = (None, None, Vec::new(), Vec::new());
         for line in text.lines() {
             match line.split_once(' ') {
                 Some(("nonce", v)) => got_nonce = Some(v),
                 Some(("now", v)) => now = v.parse::<u64>().ok(),
-                Some(("tag", v)) => tag = util::from_hex::<32>(v),
+                Some(("tag", v)) if tags.len() < MAX_KEYS => {
+                    tags.push(util::from_hex::<32>(v).ok_or_else(|| untrusted("malformed tag"))?)
+                }
                 Some(("event", _)) => events.push(line),
                 _ => return Err(untrusted("unexpected line")),
             }
         }
-        let (Some(got_nonce), Some(now), Some(tag)) = (got_nonce, now, tag) else {
+        let (Some(got_nonce), Some(now), false) = (got_nonce, now, tags.is_empty()) else {
             return Err(untrusted("missing fields"));
         };
         if got_nonce != nonce {
             return Err(untrusted("answer is for a different request (replay)"));
         }
         let expected = poll_tag(&self.key, nonce, now, &tokens.join(","), &events.join("\n"));
-        if !util::ct_eq(&expected, &tag) {
+        // During a key rotation the service sends one tag per key it accepts; ours must be among them.
+        if !tags.iter().fold(false, |ok, tag| util::ct_eq(&expected, tag) | ok) {
             return Err(untrusted("authentication tag is invalid"));
         }
         if now.abs_diff(self.clock.unix_secs()) > self.max_skew {

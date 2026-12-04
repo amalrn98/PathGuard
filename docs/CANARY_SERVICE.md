@@ -80,6 +80,62 @@ A touch after release cannot undo a delivery. `Sender::collect_late_events()` po
   case is the residual: about 8 sources can keep the service busy by reconnecting every 5 s, which needs a proxy or
   upstream connection limits to stop.
 * Token limits: at most 4,096 tokens per registration (POST body) and per poll on the service side. `RemoteCanary` polls in batches of 453 tokens so the `GET /events` request line stays under the 16 KiB head limit; a request that still exceeds it gets `431`. Tested at 500, 1,024 and 4,096 tokens (`tests/canary_service.rs`).
-* The reporting key is symmetric and shared by the service and every sender it serves. Rotate it by deploying a new key to both sides.
-* The service is a single instance with in-memory state. A restart forgets registrations and events.
+* The reporting key is symmetric and shared by the service and every sender it serves. See "Key rotation" below.
+* One process per state directory (enforced by a lock file). Several instances behind a load balancer would each hold
+  part of the registrations and answer "no events" for the rest, which is a false all-clear; run one instance.
+* Without `--state-dir` the state is in memory only and a restart forgets registrations and events.
 * The service sees every touch from anyone who finds the bait, including scanners. A hit is a signal to investigate, not a verdict.
+
+## Restarts (`--state-dir`)
+
+```bash
+pathguard canary-serve --listen 0.0.0.0:8099 --key-file canary.key --state-dir /var/lib/pathguard-canary
+```
+
+With a state directory the service writes every registration and every stored event to `canary.journal` and syncs it to
+disk before it answers. On start it replays the journal, so a restart (crash, deploy, reboot) keeps the registrations and
+events that have not expired. Without this, a restart between a bait touch and the sender's poll turned a real touch into
+an authenticated "no events" answer (issue #25).
+
+* Format: one text line per record, `R <token> <expires>` or `E <token> <observed> <source>`, each followed by a
+  checksum (the first 8 bytes of SHA-256 over the line). The checksum catches torn writes and disk damage. It is not a MAC:
+  whoever can write the directory can also read the reporting key, so file permissions are the protection. Keep the
+  directory mode 0700 and owned by the service user.
+* Replay skips lines with a bad checksum, an unknown kind, an overlong line or a line cut short by a crash, and counts them
+  (`journal_bad_records`). It drops expired records and applies the same limits as at run time (`max_tokens`,
+  `max_events`, 8 events per token). The start-up message reports `restored N records, skipped M damaged`.
+* Retention: the journal holds the same data as memory (tokens, timestamps, source labels) and the same TTL applies. It is
+  rewritten from the live state on start and whenever it holds more than twice the live records plus 1,024, so expired
+  data leaves the disk within one compaction. The rewrite goes to a temporary file that is synced and renamed, so a crash
+  leaves either the old or the new journal.
+* Write failures: if a registration cannot be written the service answers `503` and does not register the tokens, so the
+  sender fails closed. If an event cannot be written it is still kept in memory and counted (`journal_write_errors`);
+  that event is lost only if the service also restarts before the sender polls.
+* A second process on the same directory is refused at start (`canary.lock`, an advisory lock on the file).
+* Backup: copying `canary.journal` while the service runs gives a usable snapshot (a torn last line is skipped on replay).
+  Restoring an old copy brings back old registrations but cannot invent events, so it can only lose touches, never fake
+  them. Statistics counters are not persisted.
+* Recovery from a damaged journal: start the service; damaged lines are skipped and the rewrite on start removes them. To
+  start empty, stop the service and delete `canary.journal`. Touches on sessions registered before that are then
+  ignored, the same loss as a restart without a state directory.
+
+Tested in `tests/canary_persistence.rs`: restart keeps registrations and events; expired records are not restored; a
+changed line and a torn tail are skipped and counted; a record written after a torn tail survives; a second process is
+refused; 3,000 registrations with short TTL keep the journal under the compaction bound; replay obeys smaller limits.
+The test bed is the local file system of the test machine; no crash or power-loss injection was done.
+
+## Key rotation
+
+The service accepts up to four keys: the current one (`--key-file`) and up to three previous ones
+(`--previous-key-file`, repeatable).
+
+1. Generate the new key (`pathguard canary-keygen new.key`).
+2. Restart the service with `--key-file new.key --previous-key-file old.key`. It accepts registrations under either key
+   and signs every `/events` answer with each key (one `tag` line per key, the current key first). A client accepts the
+   answer if any tag verifies under its own key.
+3. Move the senders to the new key, one at a time.
+4. Once no sender uses the old key, restart the service without `--previous-key-file`. Registrations and answers under
+   the old key are then refused (`401`, and the client rejects the answer).
+
+With a state directory, the journal survives the restarts in steps 2 and 4, so rotation loses no registrations. Keys are
+not stored in the journal.
