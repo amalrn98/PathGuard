@@ -79,6 +79,7 @@ fn hello_with_dsa_half(sender: &Identity, recipient: &PublicIdentity, dsa_half: 
         kem_ek: &kem,
         sender_pk: &pk[..],
         recipient: &recipient.0,
+        extensions: &pathguard::extensions::Extensions::none(),
     });
     let mut sig = sender.sign(&hi);
     sig[ED_SIG_LEN..].copy_from_slice(dsa_half);
@@ -91,6 +92,7 @@ fn hello_with_dsa_half(sender: &Identity, recipient: &PublicIdentity, dsa_half: 
         kem_ek: Box::new(kem),
         sender_pk: pk,
         recipient: recipient.0,
+        extensions: pathguard::extensions::Extensions::none(),
         sig,
     }
     .encode()

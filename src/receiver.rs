@@ -9,6 +9,7 @@ use crate::crypto::{
     PUBLIC_KEYS_LEN,
 };
 use crate::error::{Error, Result};
+use crate::extensions::Extensions;
 use crate::handshake::{ack_input, hello_input, transcript, HelloFields};
 use crate::limits::{AEAD_TAG_LEN, MAX_PAYLOAD_BYTES, MAX_PROBES_PER_SESSION};
 use crate::message::{Message, ProbeId, ProbeKind, RejectCode, SessionId};
@@ -445,6 +446,7 @@ impl Receiver {
                 kem_ek,
                 sender_pk,
                 recipient,
+                extensions,
                 sig,
             } => {
                 let me = self.my_id.0;
@@ -465,6 +467,10 @@ impl Receiver {
                         self.stats.rejected_downgrade += 1;
                         return Err(RejectCode::Downgrade);
                     }
+                }
+                //    Extensions: a critical one this build does not know refuses the hello (`extensions`).
+                if extensions.unknown_critical(crate::extensions::KNOWN).is_some() {
+                    return Err(RejectCode::UnsupportedExtension);
                 }
                 // Cheap checks first, so unauthenticated traffic costs little.
                 // 1. Freshness: the timestamp is signed, so a captured hello is only
@@ -523,6 +529,7 @@ impl Receiver {
                     kem_ek: &kem_ek[..],
                     sender_pk: &sender_pk[..],
                     recipient: &recipient,
+                    extensions: &extensions,
                 });
                 let digest = sha256(&[&hi]);
                 if self.sessions.contains_key(&session_id) || self.replay_cache.contains_key(&digest) {
@@ -555,7 +562,9 @@ impl Receiver {
                 let kem_ct = Box::new(kem_ct);
                 let eph = Ephemeral::generate();
                 let recv_eph = eph.public;
-                let ai = ack_input(version, &sha256(&[&hi]), &session_id, &recv_eph, &kem_ct[..], &self.my_pk[..]);
+                let ack_ext = Extensions::none();
+                let ai =
+                    ack_input(version, &sha256(&[&hi]), &session_id, &recv_eph, &kem_ct[..], &self.my_pk[..], &ack_ext);
                 let ack_sig = self.identity.sign(&ai);
                 let mut dh = eph.agree(&sender_eph).map_err(|_| RejectCode::AuthFailed)?;
                 let mut shared = Vec::with_capacity(64);
@@ -587,6 +596,7 @@ impl Receiver {
                     recv_eph,
                     kem_ct,
                     recv_pk: self.my_pk.clone(),
+                    extensions: ack_ext,
                     sig: ack_sig,
                 })
             }

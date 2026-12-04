@@ -107,6 +107,7 @@ impl SimPath {
                 kem_ek,
                 sender_pk,
                 recipient,
+                extensions,
                 ..
             }) => {
                 let eph = Ephemeral::generate();
@@ -119,19 +120,23 @@ impl SimPath {
                     kem_ek: &kem_ek[..],
                     sender_pk: &sender_pk[..],
                     recipient: &recipient,
+                    extensions: &extensions,
                 });
                 let rpk = att.public_keys().to_bytes();
                 // The impersonator completes the hybrid key agreement honestly; only its identity is wrong.
                 match crate::crypto::kem_encapsulate(&kem_ek) {
                     Ok((ct, _)) => {
                         let kem_ct = Box::new(ct);
-                        let ai = ack_input(version, &sha256(&[&hi]), &session_id, &eph.public, &kem_ct[..], &rpk[..]);
+                        let ext = crate::extensions::Extensions::none();
+                        let ai =
+                            ack_input(version, &sha256(&[&hi]), &session_id, &eph.public, &kem_ct[..], &rpk[..], &ext);
                         Message::HelloAck {
                             version,
                             session_id,
                             recv_eph: eph.public,
                             kem_ct,
                             recv_pk: rpk,
+                            extensions: ext,
                             sig: att.sign(&ai),
                         }
                     }

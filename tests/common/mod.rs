@@ -46,6 +46,19 @@ pub fn make_hello_versioned(
     ver: u8,
     max_version: u8,
 ) -> PendingHello {
+    make_hello_full(sender, recipient, timestamp, ver, max_version, pathguard::extensions::Extensions::none())
+}
+
+/// A hello with the given version bytes and extension block.
+#[allow(dead_code)]
+pub fn make_hello_full(
+    sender: &Identity,
+    recipient: &PublicIdentity,
+    timestamp: u64,
+    ver: u8,
+    max_version: u8,
+    extensions: pathguard::extensions::Extensions,
+) -> PendingHello {
     let session_id = util::random::<16>();
     let eph = Ephemeral::generate();
     let kem = KemEphemeral::generate();
@@ -60,6 +73,7 @@ pub fn make_hello_versioned(
         kem_ek: &kem_ek[..],
         sender_pk: &sender_pk[..],
         recipient: &recipient.0,
+        extensions: &extensions,
     });
     let bytes = Message::Hello {
         version: ver,
@@ -70,6 +84,7 @@ pub fn make_hello_versioned(
         kem_ek,
         sender_pk,
         recipient: recipient.0,
+        extensions,
         sig: sender.sign(&hello_in),
     }
     .encode();
@@ -80,7 +95,7 @@ impl PendingHello {
     /// Verify the receiver's ack and derive the session keys.
     pub fn finish(self, ack: &[u8]) -> Option<SessionKeys> {
         match Message::decode(ack).ok()? {
-            Message::HelloAck { version, session_id, recv_eph, kem_ct, recv_pk, sig } => {
+            Message::HelloAck { version, session_id, recv_eph, kem_ct, recv_pk, extensions, sig } => {
                 let keys = PublicKeys::from_bytes(&recv_pk);
                 if session_id != self.session_id || keys.id() != self.recipient || version != self.version {
                     return None;
@@ -92,6 +107,7 @@ impl PendingHello {
                     &recv_eph,
                     &kem_ct[..],
                     &recv_pk[..],
+                    &extensions,
                 );
                 if !keys.verify(&ai, &sig) {
                     return None;

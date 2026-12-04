@@ -169,7 +169,7 @@ Presets live in [`policies/`](policies/). Unknown keys are rejected, values are 
 
 ## Status and maturity
 
-PathGuard is **alpha** (version 0.1.x) since 2026-12-04. The wire format and the API can still change; the stage 2 wire-format freeze is the point after which they change only through protocol versions.
+PathGuard is **alpha** (version 0.1.x) since 2026-12-04. Protocol version 2 is frozen (2026-12-04, `docs/PROTOCOL.md` section 2.2): its wire format changes only through a new protocol version. The Rust API can still change.
 
 | Status | What earns it | Where PathGuard is |
 |---|---|---|
@@ -185,7 +185,7 @@ What is missing today, concretely:
 * No one outside this project has reviewed the protocol or the code.
 * Wide-area results are via relay (public TCP tunnels between GitHub runners and Vercel Sandbox regions), not direct internet paths.
 * The only transport is TCP; UDP and QUIC are not planned.
-* The wire format is not frozen, and key rotation, revocation and pin updates are not designed yet.
+* Key rotation (pin sets), revocation files, an encrypted identity file and a reloadable allow-list are decided but not built yet.
 * The formal model is symbolic (ProVerif); there is no computational proof.
 
 The status moves up only when the evidence in the second column exists, not when the code feels ready. See the [roadmap](docs/ROADMAP.md) for the work that gets there.

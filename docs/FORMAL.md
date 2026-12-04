@@ -71,7 +71,8 @@ These are symbolic results about the specification under the abstractions below,
 * "Broken" means the attacker learns the key material; weaker breaks (for example a forgery on one message) are not
   modelled separately.
 * Left out: timestamps and the clock-skew window, the replay cache and session table, budgets and rate limits, version
-  negotiation and downgrade (one version), probes, decoys, canary tokens and the sender's decision rules, multipath. The
+  negotiation and downgrade (one version), the extension block added at the wire-format freeze (empty in every message
+  this build writes; it is part of the signed inputs, so the model's signed terms stand for it), the payload padding frame, probes, decoys, canary tokens and the sender's decision rules, multipath. The
   replay cache is why property 2 is stated without injectivity: the model receiver keeps no state, so a replayed hello is
   accepted again in the model; the implementation refuses it (`docs/PROTOCOL.md` section 3, step 4; tested in
   `tests/`).

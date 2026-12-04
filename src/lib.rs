@@ -34,6 +34,7 @@ pub mod codec;
 pub mod crypto;
 pub mod detect;
 pub mod error;
+pub mod extensions;
 pub mod handshake;
 pub mod limits;
 pub mod message;

@@ -22,8 +22,8 @@ test beds used (`assets/tests/traffic-shape-47406656326/`, `assets/tests/traffic
 
 | Message | Frame bytes | What it tells the observer |
 |---|---|---|
-| Hello | 6636 | A PathGuard session starts; protocol version and maximum version; session id; sender public keys and the receiver's identity id (so who talks to whom, across sessions); sender clock |
-| HelloAck | 6499 | Receiver accepted; receiver public keys |
+| Hello | 6636 (6637 since the freeze) | A PathGuard session starts; protocol version and maximum version; session id; sender public keys and the receiver's identity id (so who talks to whom, across sessions); sender clock |
+| HelloAck | 6499 (6500 since the freeze) | Receiver accepted; receiver public keys |
 | Probe, interception | 141 with a canary token (`balanced`); varies slightly with policy | Verification is running; the body is readable (`pgprobe:` marker, canary token). Count and spacing of probes reveal the policy |
 | Probe, bait | Varies with token and bait URL | Readable bait credential (by design: it exists to be read) |
 | Probe, payload-like | `payload_like_len` + 16 + headers (fixed per policy, default 256) | An encrypted decoy, but its tag (probe, not payload) and fixed size distinguish it from the payload |

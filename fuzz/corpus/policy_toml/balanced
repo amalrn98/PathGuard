@@ -23,3 +23,13 @@ canary_required = false
 [failure]
 max_retries = 2
 close_session_on_failure = true
+
+[padding]
+enabled = false
+buckets = [
+    256,
+    1024,
+    4096,
+    16384,
+    65536,
+]
