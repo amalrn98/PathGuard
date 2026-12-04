@@ -1,0 +1,329 @@
+﻿2026-12-04T21:12:56.4198523Z Current runner version: '2.338.2'
+2026-12-04T21:12:56.4221230Z ##[group]Runner Image Provisioner
+2026-12-04T21:12:56.4222045Z Hosted Compute Agent
+2026-12-04T21:12:56.4222570Z Version: 20261111.635
+2026-12-04T21:12:56.4223128Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T21:12:56.4223739Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T21:12:56.4224288Z Worker ID: {f4a27710-5a11-4543-a15e-b1a67d5e3841}
+2026-12-04T21:12:56.4224901Z Region: westus2
+2026-12-04T21:12:56.4225385Z Cloud: Azure
+2026-12-04T21:12:56.4225812Z ##[endgroup]
+2026-12-04T21:12:56.4226907Z ##[group]Operating System
+2026-12-04T21:12:56.4227470Z Ubuntu
+2026-12-04T21:12:56.4227959Z 26.04.1
+2026-12-04T21:12:56.4228417Z LTS
+2026-12-04T21:12:56.4228829Z ##[endgroup]
+2026-12-04T21:12:56.4229342Z ##[group]Runner Image
+2026-12-04T21:12:56.4229835Z Image: ubuntu-26.04
+2026-12-04T21:12:56.4230545Z Version: 20261129.15.1
+2026-12-04T21:12:56.4231598Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T21:12:56.4232857Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-04T21:12:56.4233641Z ##[endgroup]
+2026-12-04T21:12:56.4234617Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T21:12:56.4236120Z Contents: read
+2026-12-04T21:12:56.4237056Z Metadata: read
+2026-12-04T21:12:56.4237546Z ##[endgroup]
+2026-12-04T21:12:56.4239586Z Secret source: Actions
+2026-12-04T21:12:56.4240632Z Cache mode: write
+2026-12-04T21:12:56.4241383Z Prepare workflow directory
+2026-12-04T21:12:56.4581451Z Prepare all required actions
+2026-12-04T21:12:56.4643593Z Getting action download info
+2026-12-04T21:12:56.7848601Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T21:12:56.8693491Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-04T21:12:57.0553975Z Complete job name: build x86_64-unknown-linux-gnu (b)
+2026-12-04T21:12:57.1038877Z ##[group]Checking docker version
+2026-12-04T21:12:57.1049340Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+2026-12-04T21:12:57.3319579Z '1.54'
+2026-12-04T21:12:57.3341607Z Docker daemon API version: '1.54'
+2026-12-04T21:12:57.3342307Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+2026-12-04T21:12:57.3579545Z '1.54'
+2026-12-04T21:12:57.3593016Z Docker client API version: '1.54'
+2026-12-04T21:12:57.3598498Z ##[endgroup]
+2026-12-04T21:12:57.3601098Z ##[group]Clean up resources from previous jobs
+2026-12-04T21:12:57.3606057Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=2e0165"
+2026-12-04T21:12:57.3751735Z ##[command]/usr/bin/docker network prune --force --filter "label=2e0165"
+2026-12-04T21:12:57.3923643Z ##[endgroup]
+2026-12-04T21:12:57.3924347Z ##[group]Create local container network
+2026-12-04T21:12:57.3933153Z ##[command]/usr/bin/docker network create --label 2e0165 github_network_ba2a7dfe4a2e4b788edc32557972600b
+2026-12-04T21:12:57.5167450Z 1e8821f8c8a2e46e3eb6d33264b70f05d82d70e5ab4dfc82dd18b2eb50815e94
+2026-12-04T21:12:57.5188282Z ##[endgroup]
+2026-12-04T21:12:57.5208454Z ##[group]Starting job container
+2026-12-04T21:12:57.5228496Z ##[command]/usr/bin/docker pull docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-04T21:12:58.3708469Z docker.io/library/rust@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3: Pulling from library/rust
+2026-12-04T21:12:58.6186891Z 167b9fde7ea2: Pulling fs layer
+2026-12-04T21:12:58.6188036Z 039e6f9f9752: Pulling fs layer
+2026-12-04T21:12:59.0387384Z 039e6f9f9752: Download complete
+2026-12-04T21:12:59.1385140Z 0aec59a0a991: Download complete
+2026-12-04T21:12:59.1387972Z 42f8d8a1cb9d: Download complete
+2026-12-04T21:13:00.3395728Z 039e6f9f9752: Pull complete
+2026-12-04T21:13:01.1384584Z 167b9fde7ea2: Download complete
+2026-12-04T21:13:04.0976648Z 167b9fde7ea2: Pull complete
+2026-12-04T21:13:04.0978257Z Digest: sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-04T21:13:04.0979806Z Status: Downloaded newer image for rust@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-04T21:13:04.0983901Z docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-04T21:13:04.1089365Z ##[command]/usr/bin/docker create --name b6bf0ed64d574629ab1f4fec94838f9d_dockeriolibraryrust1971slimbookwormsha2562775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3_ed6dd8 --label 2e0165 --workdir /__w/PathGuard/PathGuard --network github_network_ba2a7dfe4a2e4b788edc32557972600b  -e "HOME=/github/home" -e GITHUB_ACTIONS=true -e CI=true -v "/var/run/docker.sock":"/var/run/docker.sock" -v "/home/runner/work":"/__w" -v "/home/runner/actions-runner/cached/2.338.2/externals":"/__e":ro -v "/home/runner/work/_temp":"/__w/_temp" -v "/home/runner/work/_actions":"/__w/_actions" -v "/opt/hostedtoolcache":"/__t" -v "/home/runner/work/_temp/_github_home":"/github/home" -v "/home/runner/work/_temp/_github_workflow":"/github/workflow" --entrypoint "tail" docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3 "-f" "/dev/null"
+2026-12-04T21:13:09.6870485Z 7f6411be5ee90baeb131209317c6b8ea5515e5254c1fc56487fe7a1e224eee79
+2026-12-04T21:13:09.6916271Z ##[command]/usr/bin/docker start 7f6411be5ee90baeb131209317c6b8ea5515e5254c1fc56487fe7a1e224eee79
+2026-12-04T21:13:10.0985847Z 7f6411be5ee90baeb131209317c6b8ea5515e5254c1fc56487fe7a1e224eee79
+2026-12-04T21:13:10.1006005Z ##[command]/usr/bin/docker ps --all --filter id=7f6411be5ee90baeb131209317c6b8ea5515e5254c1fc56487fe7a1e224eee79 --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+2026-12-04T21:13:10.1185416Z 7f6411be5ee90baeb131209317c6b8ea5515e5254c1fc56487fe7a1e224eee79 Up Less than a second
+2026-12-04T21:13:10.1207004Z ##[command]/usr/bin/docker inspect --format "{{range .Config.Env}}{{println .}}{{end}}" 7f6411be5ee90baeb131209317c6b8ea5515e5254c1fc56487fe7a1e224eee79
+2026-12-04T21:13:10.1335331Z CI=true
+2026-12-04T21:13:10.1335650Z HOME=/github/home
+2026-12-04T21:13:10.1335910Z GITHUB_ACTIONS=true
+2026-12-04T21:13:10.1336422Z PATH=/usr/local/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+2026-12-04T21:13:10.1336959Z RUSTUP_HOME=/usr/local/rustup
+2026-12-04T21:13:10.1337267Z CARGO_HOME=/usr/local/cargo
+2026-12-04T21:13:10.1337562Z RUST_VERSION=1.97.1
+2026-12-04T21:13:10.1356482Z ##[endgroup]
+2026-12-04T21:13:10.1364648Z ##[group]Waiting for all services to be ready
+2026-12-04T21:13:10.1366086Z ##[endgroup]
+2026-12-04T21:13:10.1595398Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T21:13:10.1595942Z with:
+2026-12-04T21:13:10.1596127Z   persist-credentials: false
+2026-12-04T21:13:10.1596346Z   repository: amalrn98/PathGuard
+2026-12-04T21:13:10.1598640Z   token: ***
+2026-12-04T21:13:10.1598822Z   ssh-strict: true
+2026-12-04T21:13:10.1599021Z   ssh-user: git
+2026-12-04T21:13:10.1599191Z   clean: true
+2026-12-04T21:13:10.1599368Z   sparse-checkout-cone-mode: true
+2026-12-04T21:13:10.1599582Z   fetch-depth: 1
+2026-12-04T21:13:10.1599765Z   fetch-tags: false
+2026-12-04T21:13:10.1599940Z   show-progress: true
+2026-12-04T21:13:10.1600113Z   lfs: false
+2026-12-04T21:13:10.1600419Z   submodules: false
+2026-12-04T21:13:10.1600612Z   set-safe-directory: true
+2026-12-04T21:13:10.1600850Z   allow-unsafe-pr-checkout: false
+2026-12-04T21:13:10.1601200Z env:
+2026-12-04T21:13:10.1601655Z   RUST_IMAGE: docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-04T21:13:10.1602118Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T21:13:10.1602457Z ##[endgroup]
+2026-12-04T21:13:10.1651797Z ##[command]/usr/bin/docker exec  7f6411be5ee90baeb131209317c6b8ea5515e5254c1fc56487fe7a1e224eee79 sh -c "cat /etc/*release | grep ^ID"
+2026-12-04T21:13:10.5216048Z Syncing repository: amalrn98/PathGuard
+2026-12-04T21:13:10.5217497Z ##[group]Getting Git version info
+2026-12-04T21:13:10.5217789Z Working directory is '/__w/PathGuard/PathGuard'
+2026-12-04T21:13:10.5218249Z ##[endgroup]
+2026-12-04T21:13:10.5218469Z Deleting the contents of '/__w/PathGuard/PathGuard'
+2026-12-04T21:13:10.5218790Z The repository will be downloaded using the GitHub REST API
+2026-12-04T21:13:10.5219161Z To create a local Git repository instead, add Git 2.18 or higher to the PATH
+2026-12-04T21:13:10.5219484Z Downloading the archive
+2026-12-04T21:13:12.2254627Z Writing archive to disk
+2026-12-04T21:13:12.2344193Z Extracting the archive
+2026-12-04T21:13:12.2445651Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /__w/PathGuard/PathGuard/9ca3ecfd-b0b5-43c3-8425-dc52ad402c6f -f /__w/PathGuard/PathGuard/9ca3ecfd-b0b5-43c3-8425-dc52ad402c6f.tar.gz
+2026-12-04T21:13:12.8046368Z Resolved version amalrn98-PathGuard-08cebdf
+2026-12-04T21:13:12.8411793Z ##[group]Run set -eu
+2026-12-04T21:13:12.8412104Z set -eu
+2026-12-04T21:13:12.8412289Z mkdir /build /out
+2026-12-04T21:13:12.8412525Z cp -a Cargo.toml Cargo.lock src /build/
+2026-12-04T21:13:12.8412779Z cd /build
+2026-12-04T21:13:12.8413048Z export RUSTFLAGS="--remap-path-prefix=/usr/local/cargo=/cargo"
+2026-12-04T21:13:12.8413356Z export CARGO_INCREMENTAL=0
+2026-12-04T21:13:12.8413574Z rustc --version --verbose
+2026-12-04T21:13:12.8413859Z cargo build --release --locked --bin pathguard --target "$TARGET"
+2026-12-04T21:13:12.8414271Z cp "target/$TARGET/release/pathguard" "/out/pathguard-$VERSION-$TARGET"
+2026-12-04T21:13:12.8414675Z cd /out && sha256sum "pathguard-$VERSION-$TARGET" | tee hash.txt
+2026-12-04T21:13:12.8417238Z shell: sh -e {0}
+2026-12-04T21:13:12.8417423Z env:
+2026-12-04T21:13:12.8417876Z   RUST_IMAGE: docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-04T21:13:12.8418335Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T21:13:12.8418553Z   VERSION: 0.1.0
+2026-12-04T21:13:12.8418732Z   TARGET: x86_64-unknown-linux-gnu
+2026-12-04T21:13:12.8418935Z ##[endgroup]
+2026-12-04T21:13:12.9059540Z rustc 1.97.1 (8bab26f4f 2026-07-14)
+2026-12-04T21:13:12.9059981Z binary: rustc
+2026-12-04T21:13:12.9060472Z commit-hash: 8bab26f4f68e0e26f0bb7960be334d5b520ea452
+2026-12-04T21:13:12.9060889Z commit-date: 2026-07-14
+2026-12-04T21:13:12.9061188Z host: x86_64-unknown-linux-gnu
+2026-12-04T21:13:12.9061503Z release: 1.97.1
+2026-12-04T21:13:12.9061771Z LLVM version: 22.1.6
+2026-12-04T21:13:12.9506149Z     Updating crates.io index
+2026-12-04T21:13:13.2772913Z  Downloading crates ...
+2026-12-04T21:13:13.3312140Z   Downloaded blake2 v0.11.0
+2026-12-04T21:13:13.3338250Z   Downloaded cpufeatures v0.3.1
+2026-12-04T21:13:13.3355478Z   Downloaded base64ct v1.8.3
+2026-12-04T21:13:13.3387847Z   Downloaded hmac v0.13.0
+2026-12-04T21:13:13.3415379Z   Downloaded aead v0.6.1
+2026-12-04T21:13:13.3434707Z   Downloaded inout v0.2.6
+2026-12-04T21:13:13.3449998Z   Downloaded autocfg v1.5.1
+2026-12-04T21:13:13.3471183Z   Downloaded libcrux-platform v0.0.4
+2026-12-04T21:13:13.3486863Z   Downloaded argon2 v0.6.0
+2026-12-04T21:13:13.3511074Z   Downloaded libcrux-traits v0.0.10
+2026-12-04T21:13:13.3542199Z   Downloaded toml_parser v1.1.7+spec-1.1.0
+2026-12-04T21:13:13.3569596Z   Downloaded unicode-ident v1.0.27
+2026-12-04T21:13:13.3603766Z   Downloaded errno v0.3.15
+2026-12-04T21:13:13.3626383Z   Downloaded crypto-common v0.2.2
+2026-12-04T21:13:13.3647221Z   Downloaded cmov v0.5.4
+2026-12-04T21:13:13.3667161Z   Downloaded serde v1.0.229
+2026-12-04T21:13:13.3705815Z   Downloaded toml v1.2.3+spec-1.1.0
+2026-12-04T21:13:13.3750722Z   Downloaded const-oid v0.10.3
+2026-12-04T21:13:13.3776206Z   Downloaded getrandom v0.4.3
+2026-12-04T21:13:13.3817981Z   Downloaded block-buffer v0.12.1
+2026-12-04T21:13:13.3831626Z   Downloaded x25519-dalek v3.0.0
+2026-12-04T21:13:13.3850917Z   Downloaded equivalent v1.0.3
+2026-12-04T21:13:13.3862044Z   Downloaded indexmap v2.14.2
+2026-12-04T21:13:13.3908295Z   Downloaded rustc_version v0.4.1
+2026-12-04T21:13:13.3922526Z   Downloaded cipher v0.5.2
+2026-12-04T21:13:13.3948587Z   Downloaded ed25519 v3.0.0
+2026-12-04T21:13:13.3968459Z   Downloaded chacha20 v0.10.2
+2026-12-04T21:13:13.3994536Z   Downloaded ctutils v0.4.8
+2026-12-04T21:13:13.4017674Z   Downloaded hashbrown v0.17.2
+2026-12-04T21:13:13.4079890Z   Downloaded ed25519-dalek v3.0.0
+2026-12-04T21:13:13.4116978Z   Downloaded hkdf v0.13.0
+2026-12-04T21:13:13.4143689Z   Downloaded module-lattice v0.2.4
+2026-12-04T21:13:13.4159368Z   Downloaded pkcs8 v0.11.0
+2026-12-04T21:13:13.4194510Z   Downloaded poly1305 v0.9.1
+2026-12-04T21:13:13.4222465Z   Downloaded serde_spanned v1.1.3
+2026-12-04T21:13:13.4234758Z   Downloaded sponge-cursor v0.1.0
+2026-12-04T21:13:13.4248333Z   Downloaded zeroize v1.9.2
+2026-12-04T21:13:13.4267597Z   Downloaded signature v3.0.0
+2026-12-04T21:13:13.4282856Z   Downloaded subtle v2.6.1
+2026-12-04T21:13:13.4295716Z   Downloaded universal-hash v0.6.1
+2026-12-04T21:13:13.4305830Z   Downloaded zeroize_derive v1.5.0
+2026-12-04T21:13:13.4316633Z   Downloaded phc v0.6.1
+2026-12-04T21:13:13.4335071Z   Downloaded rand_core v0.10.1
+2026-12-04T21:13:13.4352290Z   Downloaded curve25519-dalek-derive v0.1.1
+2026-12-04T21:13:13.4364030Z   Downloaded thiserror-impl v2.0.21
+2026-12-04T21:13:13.4379848Z   Downloaded cfg-if v1.0.5
+2026-12-04T21:13:13.4394402Z   Downloaded rand v0.10.4
+2026-12-04T21:13:13.4434804Z   Downloaded spki v0.8.1
+2026-12-04T21:13:13.4471653Z   Downloaded thiserror v2.0.21
+2026-12-04T21:13:13.4539486Z   Downloaded digest v0.11.3
+2026-12-04T21:13:13.4565541Z   Downloaded libcrux-intrinsics v0.0.10
+2026-12-04T21:13:13.4579963Z   Downloaded libcrux-secrets v0.0.8
+2026-12-04T21:13:13.4595819Z   Downloaded hybrid-array v0.4.15
+2026-12-04T21:13:13.4620570Z   Downloaded libcrux-sha3 v0.0.12
+2026-12-04T21:13:13.4657533Z   Downloaded password-hash v0.6.1
+2026-12-04T21:13:13.4670594Z   Downloaded signal-hook-registry v1.4.8
+2026-12-04T21:13:13.4683810Z   Downloaded sha2 v0.11.3
+2026-12-04T21:13:13.4726285Z   Downloaded proc-macro2 v1.0.107
+2026-12-04T21:13:13.4759051Z   Downloaded semver v1.0.28
+2026-12-04T21:13:13.4791029Z   Downloaded keccak v0.2.2
+2026-12-04T21:13:13.4803900Z   Downloaded quote v1.0.47
+2026-12-04T21:13:13.4836173Z   Downloaded serde_core v1.0.229
+2026-12-04T21:13:13.4866056Z   Downloaded toml_datetime v1.1.3+spec-1.1.0
+2026-12-04T21:13:13.4879730Z   Downloaded toml_writer v1.2.0+spec-1.1.0
+2026-12-04T21:13:13.4895191Z   Downloaded signal-hook v0.4.6
+2026-12-04T21:13:13.4922583Z   Downloaded chacha20poly1305 v0.11.0
+2026-12-04T21:13:13.4941519Z   Downloaded num-traits v0.2.19
+2026-12-04T21:13:13.4969925Z   Downloaded serde_derive v1.0.229
+2026-12-04T21:13:13.5003253Z   Downloaded socket2 v0.6.5
+2026-12-04T21:13:13.5022336Z   Downloaded ml-dsa v0.1.2
+2026-12-04T21:13:13.5056323Z   Downloaded libcrux-ml-kem v0.0.12
+2026-12-04T21:13:13.5121290Z   Downloaded typenum v1.20.1
+2026-12-04T21:13:13.5157608Z   Downloaded curve25519-dalek v5.1.0
+2026-12-04T21:13:13.5260115Z   Downloaded der v0.8.3
+2026-12-04T21:13:13.5328228Z   Downloaded winnow v1.0.5
+2026-12-04T21:13:13.5434706Z   Downloaded shake v0.1.0
+2026-12-04T21:13:13.5455635Z   Downloaded syn v2.0.119
+2026-12-04T21:13:13.5572130Z   Downloaded syn v3.0.10
+2026-12-04T21:13:13.5684596Z   Downloaded libc v0.2.191
+2026-12-04T21:13:13.6694366Z    Compiling proc-macro2 v1.0.107
+2026-12-04T21:13:13.6695090Z    Compiling quote v1.0.47
+2026-12-04T21:13:13.6695679Z    Compiling unicode-ident v1.0.27
+2026-12-04T21:13:13.6721452Z    Compiling libc v0.2.191
+2026-12-04T21:13:13.7291890Z    Compiling cmov v0.5.4
+2026-12-04T21:13:13.8253613Z    Compiling typenum v1.20.1
+2026-12-04T21:13:13.8884030Z    Compiling ctutils v0.4.8
+2026-12-04T21:13:14.0593617Z    Compiling cfg-if v1.0.5
+2026-12-04T21:13:14.0899588Z    Compiling getrandom v0.4.3
+2026-12-04T21:13:14.2209978Z    Compiling rand_core v0.10.1
+2026-12-04T21:13:14.4414885Z    Compiling const-oid v0.10.3
+2026-12-04T21:13:14.5147167Z    Compiling syn v2.0.119
+2026-12-04T21:13:14.5986139Z    Compiling cpufeatures v0.3.1
+2026-12-04T21:13:14.6308822Z    Compiling semver v1.0.28
+2026-12-04T21:13:14.6309523Z    Compiling serde_core v1.0.229
+2026-12-04T21:13:14.8041840Z    Compiling rustc_version v0.4.1
+2026-12-04T21:13:14.8216766Z    Compiling autocfg v1.5.1
+2026-12-04T21:13:15.0027250Z    Compiling curve25519-dalek v5.1.0
+2026-12-04T21:13:15.1062698Z    Compiling num-traits v0.2.19
+2026-12-04T21:13:15.1359815Z    Compiling syn v3.0.10
+2026-12-04T21:13:15.1930290Z    Compiling libcrux-intrinsics v0.0.10
+2026-12-04T21:13:15.3716937Z    Compiling libcrux-sha3 v0.0.12
+2026-12-04T21:13:15.4773849Z    Compiling subtle v2.6.1
+2026-12-04T21:13:15.5831805Z    Compiling libcrux-secrets v0.0.8
+2026-12-04T21:13:16.3582368Z    Compiling libcrux-platform v0.0.4
+2026-12-04T21:13:16.4208260Z    Compiling errno v0.3.15
+2026-12-04T21:13:16.5110386Z    Compiling keccak v0.2.2
+2026-12-04T21:13:16.5812524Z    Compiling winnow v1.0.5
+2026-12-04T21:13:16.8949124Z    Compiling serde v1.0.229
+2026-12-04T21:13:17.0470102Z    Compiling thiserror v2.0.21
+2026-12-04T21:13:17.1393382Z    Compiling libcrux-ml-kem v0.0.12
+2026-12-04T21:13:17.1457269Z    Compiling signal-hook v0.4.6
+2026-12-04T21:13:17.2179338Z    Compiling serde_derive v1.0.229
+2026-12-04T21:13:17.2319048Z    Compiling thiserror-impl v2.0.21
+2026-12-04T21:13:17.2825304Z    Compiling toml_datetime v1.1.3+spec-1.1.0
+2026-12-04T21:13:17.5481647Z    Compiling serde_spanned v1.1.3
+2026-12-04T21:13:17.6414858Z    Compiling toml_parser v1.1.7+spec-1.1.0
+2026-12-04T21:13:18.1724419Z    Compiling signal-hook-registry v1.4.8
+2026-12-04T21:13:18.3997016Z    Compiling base64ct v1.8.3
+2026-12-04T21:13:18.4064384Z    Compiling toml_writer v1.2.0+spec-1.1.0
+2026-12-04T21:13:18.5220944Z    Compiling zeroize_derive v1.5.0
+2026-12-04T21:13:18.5715848Z    Compiling curve25519-dalek-derive v0.1.1
+2026-12-04T21:13:18.6021912Z    Compiling toml v1.2.3+spec-1.1.0
+2026-12-04T21:13:18.8793524Z    Compiling zeroize v1.9.2
+2026-12-04T21:13:19.0065739Z    Compiling hybrid-array v0.4.15
+2026-12-04T21:13:19.0911963Z    Compiling sponge-cursor v0.1.0
+2026-12-04T21:13:19.2131785Z    Compiling socket2 v0.6.5
+2026-12-04T21:13:19.7774528Z    Compiling crypto-common v0.2.2
+2026-12-04T21:13:19.8031710Z    Compiling block-buffer v0.12.1
+2026-12-04T21:13:19.9181236Z    Compiling inout v0.2.6
+2026-12-04T21:13:20.0087829Z    Compiling module-lattice v0.2.4
+2026-12-04T21:13:20.3781602Z    Compiling digest v0.11.3
+2026-12-04T21:13:20.3791086Z    Compiling cipher v0.5.2
+2026-12-04T21:13:20.5322666Z    Compiling signature v3.0.0
+2026-12-04T21:13:20.5971487Z    Compiling chacha20 v0.10.2
+2026-12-04T21:13:20.6595059Z    Compiling universal-hash v0.6.1
+2026-12-04T21:13:20.7302743Z    Compiling poly1305 v0.9.1
+2026-12-04T21:13:20.8037853Z    Compiling ed25519 v3.0.0
+2026-12-04T21:13:20.8681534Z    Compiling rand v0.10.4
+2026-12-04T21:13:20.9115719Z    Compiling blake2 v0.11.0
+2026-12-04T21:13:21.0893682Z    Compiling hmac v0.13.0
+2026-12-04T21:13:21.1930956Z    Compiling sha2 v0.11.3
+2026-12-04T21:13:21.1967410Z    Compiling shake v0.1.0
+2026-12-04T21:13:21.2618180Z    Compiling aead v0.6.1
+2026-12-04T21:13:21.3559198Z    Compiling chacha20poly1305 v0.11.0
+2026-12-04T21:13:21.4346118Z    Compiling libcrux-traits v0.0.10
+2026-12-04T21:13:21.5034579Z    Compiling x25519-dalek v3.0.0
+2026-12-04T21:13:21.5768686Z    Compiling ed25519-dalek v3.0.0
+2026-12-04T21:13:21.7941262Z    Compiling ml-dsa v0.1.2
+2026-12-04T21:13:22.3241974Z    Compiling hkdf v0.13.0
+2026-12-04T21:13:22.3442004Z    Compiling argon2 v0.6.0
+2026-12-04T21:13:23.0589730Z    Compiling pathguard v0.1.0 (/build)
+2026-12-04T21:13:44.6326994Z     Finished `release` profile [optimized] target(s) in 31.71s
+2026-12-04T21:13:44.6695255Z a9a9d776c73fc0cfc32137539fb4b22a59b9ff9eac9f23c8e684d6fea81b3ed9  pathguard-0.1.0-x86_64-unknown-linux-gnu
+2026-12-04T21:13:44.6808411Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-04T21:13:44.6808746Z with:
+2026-12-04T21:13:44.6809073Z   name: bin-x86_64-unknown-linux-gnu-b
+2026-12-04T21:13:44.6809286Z   path: /out/
+2026-12-04T21:13:44.6809453Z   retention-days: 7
+2026-12-04T21:13:44.6809634Z   if-no-files-found: warn
+2026-12-04T21:13:44.6809825Z   compression-level: 6
+2026-12-04T21:13:44.6810005Z   overwrite: false
+2026-12-04T21:13:44.6810412Z   include-hidden-files: false
+2026-12-04T21:13:44.6810608Z   archive: true
+2026-12-04T21:13:44.6810769Z env:
+2026-12-04T21:13:44.6811167Z   RUST_IMAGE: docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-04T21:13:44.6811613Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T21:13:44.6811829Z ##[endgroup]
+2026-12-04T21:13:44.6815122Z ##[command]/usr/bin/docker exec  7f6411be5ee90baeb131209317c6b8ea5515e5254c1fc56487fe7a1e224eee79 sh -c "cat /etc/*release | grep ^ID"
+2026-12-04T21:13:44.8920094Z With the provided path, there will be 2 files uploaded
+2026-12-04T21:13:44.8923355Z Artifact name is valid!
+2026-12-04T21:13:44.8924047Z Root directory input is valid!
+2026-12-04T21:13:45.2773738Z Uploading artifact: bin-x86_64-unknown-linux-gnu-b.zip
+2026-12-04T21:13:45.2804117Z Beginning upload of artifact content to blob storage
+2026-12-04T21:13:46.0309178Z Uploaded bytes 912011
+2026-12-04T21:13:46.1052695Z Finished uploading artifact content to blob storage!
+2026-12-04T21:13:46.1053425Z SHA256 digest of uploaded artifact is 570f8ee7ee4d4049d147fa72085ea78edce0e2def68eb773a7b117e176997515
+2026-12-04T21:13:46.1054049Z Finalizing artifact upload
+2026-12-04T21:13:46.6284881Z Artifact bin-x86_64-unknown-linux-gnu-b successfully finalized. Artifact ID 15892136570
+2026-12-04T21:13:46.6285850Z Artifact bin-x86_64-unknown-linux-gnu-b has been successfully uploaded! Final size is 912011 bytes. Artifact ID is 15892136570
+2026-12-04T21:13:46.6288646Z Artifact download URL: https://github.com/amalrn98/PathGuard/actions/runs/47426341507/artifacts/15892136570
+2026-12-04T21:13:46.6507560Z Post job cleanup.
+2026-12-04T21:13:46.6514242Z ##[command]/usr/bin/docker exec  7f6411be5ee90baeb131209317c6b8ea5515e5254c1fc56487fe7a1e224eee79 sh -c "cat /etc/*release | grep ^ID"
+2026-12-04T21:13:46.8271304Z Stop and remove container: b6bf0ed64d574629ab1f4fec94838f9d_dockeriolibraryrust1971slimbookwormsha2562775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3_ed6dd8
+2026-12-04T21:13:46.8275753Z ##[command]/usr/bin/docker rm --force 7f6411be5ee90baeb131209317c6b8ea5515e5254c1fc56487fe7a1e224eee79
+2026-12-04T21:13:47.7937469Z 7f6411be5ee90baeb131209317c6b8ea5515e5254c1fc56487fe7a1e224eee79
+2026-12-04T21:13:47.7967320Z Remove container network: github_network_ba2a7dfe4a2e4b788edc32557972600b
+2026-12-04T21:13:47.7971627Z ##[command]/usr/bin/docker network rm github_network_ba2a7dfe4a2e4b788edc32557972600b
+2026-12-04T21:13:47.8583337Z github_network_ba2a7dfe4a2e4b788edc32557972600b
+2026-12-04T21:13:47.8650047Z Cleaning up orphan processes
