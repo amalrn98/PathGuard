@@ -120,7 +120,7 @@ assert!(report.delivered);
 println!("{}", report.render());                // full audit trail
 ```
 
-To use your own transport, implement the [`Path`](src/path.rs) trait (one request/response route to the receiver) and run a [`Receiver`](src/receiver.rs) behind it. A TCP transport ships in [`src/transport.rs`](src/transport.rs). UDP and QUIC are on the [roadmap](docs/ROADMAP.md).
+To use your own transport, implement the [`Path`](src/path.rs) trait (one request/response route to the receiver) and run a [`Receiver`](src/receiver.rs) behind it. A TCP transport ships in [`src/transport.rs`](src/transport.rs). TCP is the only planned transport; UDP and QUIC are not planned (owner decision, 2026-12-04).
 
 ## Run it over TCP
 
@@ -174,13 +174,13 @@ PathGuard is **alpha** (version 0.1.x) since 2026-12-04. The wire format and the
 | Beta | Stage 2: a frozen, versioned wire format with compatibility tests, key management (rotation, revocation, pin updates), traffic-analysis options, deployment packaging, release process, documented operational limits | Not yet |
 | Stable | An independent review of protocol and code (issue #21) with published fixes for its findings, then final checks. Whether and how to publish releases or packages is decided then | Not yet |
 
-The levels were redefined by the owner on 2026-12-04 to follow the deployment checkpoint (alpha after stage 1, beta after stage 2, stable after final checks). Earlier drafts put UDP or QUIC transports under alpha and the independent review under beta. UDP and QUIC are not in stage 1 or 2, and whether to add them is an open question; placing the independent review before stable is the working assumption until the owner settles it.
+The levels were redefined by the owner on 2026-12-04 to follow the deployment checkpoint (alpha after stage 1, beta after stage 2, stable after final checks). Earlier drafts put UDP or QUIC transports under alpha and the independent review under beta. The owner settled both in session 7: UDP and QUIC are not planned (TCP only), and the independent review is the gate to stable, so a beta release is still unaudited.
 
 What is missing today, concretely:
 
 * No one outside this project has reviewed the protocol or the code.
 * Wide-area results are via relay (public TCP tunnels between GitHub runners and Vercel Sandbox regions), not direct internet paths.
-* The only transport is TCP; there is no UDP or QUIC transport.
+* The only transport is TCP; UDP and QUIC are not planned.
 * The wire format is not frozen, and key rotation, revocation and pin updates are not designed yet.
 * The formal model is symbolic (ProVerif); there is no computational proof.
 
@@ -196,7 +196,7 @@ Read these before drawing any conclusion from this project.
 * **Canary service is basic.** It is a small standard-library HTTP listener with a shared-key protocol, one instance per state directory (`--state-dir` keeps its state across restarts). See [CANARY_SERVICE.md](docs/CANARY_SERVICE.md).
 * **Wide-area measurements are via relay.** Besides the in-memory simulator and the network-namespace bench, real-network runs went between GitHub runners and Vercel Sandbox regions through public TCP tunnels (`assets/tests/wan-README.md`, `geo-README.md`). Those paths include the tunnel provider; they are not direct internet paths, and a probe success never shows a route is free of interception.
 * **Post-quantum code is young.** The hybrid handshake uses `libcrux-ml-kem` (pre-release) and RustCrypto `ml-dsa` (never independently audited). Both are checked against NIST and Wycheproof vectors, and each is paired with a classical algorithm so a flaw in one alone does not break a session.
-* **Not implemented yet:** traffic padding and timing obfuscation, UDP or QUIC transports, Noise or TLS 1.3 integration, an independent audit. A symbolic ProVerif model of the handshake exists ([FORMAL.md](docs/FORMAL.md)); there is no computational proof. See the [threat model](docs/THREAT_MODEL.md).
+* **Not implemented yet:** traffic padding (planned for stage 2 as opt-in length padding) and timing obfuscation (not planned), Noise or TLS 1.3 integration, an independent audit. UDP and QUIC transports are not planned. A symbolic ProVerif model of the handshake exists ([FORMAL.md](docs/FORMAL.md)); there is no computational proof. See the [threat model](docs/THREAT_MODEL.md).
 
 ## Repository layout
 

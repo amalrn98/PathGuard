@@ -4,6 +4,17 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Stage 2 decisions (2026-12-04, session 7)
+
+- The owner answered the 13 stage 2 questions (all as recommended); recorded under "Standing decisions" in
+  `docs/DEPLOYMENT_CHECKPOINT.md`. Stage 2 order: #23 (opt-in length padding), wire-format freeze (extension mechanism,
+  current and previous version accepted), key management (passphrase file, pin sets, signed revocation file, SIGHUP
+  allow-list), operational limits (Linux x86_64 and aarch64, TCP only), packaging (systemd and container, JSON logs,
+  Prometheus), release process. The independent review (#21) gates stable, not beta.
+- README and `docs/ROADMAP.md`: UDP and QUIC marked not planned; the review's place settled; the formal-model roadmap
+  item ticked (done in session 6).
+- `assets/branch-archive.md`: branch `docs/branch-archive-65-66` (PR #67) recorded.
+
 ### Alpha label, issue audit and session 7 handoff (2026-12-04, end of session 6)
 
 - Status label moved from research prototype to **alpha** (owner decision). Maturity levels redefined to follow the
