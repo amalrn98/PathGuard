@@ -28,8 +28,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq opam > /dev/null
           opam init -y -q --bare --disable-sandboxing > /dev/null
-          opam switch create -y -q pv ocaml-base-compiler.4.14.2 > /dev/null
-          opam install -y -q --switch=pv "proverif.$PROVERIF_VERSION" > /dev/null
+          opam switch create -y -q --confirm-level=unsafe-yes pv ocaml-base-compiler.4.14.2 > /dev/null
+          opam install -y -q --confirm-level=unsafe-yes --switch=pv "proverif.$PROVERIF_VERSION" > /dev/null
           echo "$(opam var --switch=pv bin)" >> "$GITHUB_PATH"
       - name: Run every scenario
         run: bash formal/run.sh
