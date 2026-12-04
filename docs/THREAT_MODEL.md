@@ -106,14 +106,26 @@ A new route with correct authentication is not an attack. PathGuard never treats
   * It stops a **single source** from locking out others. Measured in bench run 47131782284 (`assets/tests/test-3/`):
     during a 400-per-second hello flood, 5% (clean), 20% (wan) and 58% (lossy) of honest sends reached the receiver
     without the limit, and 100% with it in every profile.
-  * It does **not** stop a **distributed** flood: global budget / per-IP budget = 256 / 64, so **4 or more source addresses**
-    can still exhaust the global budget. The limit protects CPU and memory; availability against many sources needs filtering
-    upstream (firewall, SYN cookies, a front proxy, or an allow-list of sender addresses).
+  * **Distributed floods (issue #26, fixed for allow-list receivers).** Until 2026-12-04 the global budget (256 per 10 s)
+    counted every hello before authentication, so 4 or more source addresses could exhaust it. Now:
+    * Authorization by identity id runs before any signature work, so hellos naming identities the receiver does not
+      permit use no budget at all (`tests/fairness.rs`, `tests/tcp_transport.rs`).
+    * Hellos that copy a permitted identity's public keys are limited to 16 per (identity, source group) per window and
+      count against a global cap of 2048, sized for CPU (2048 x 60 us = 0.12 s per 10 s; run 47277848506).
+    * Pairs that completed a signed handshake in the last 600 s are known-good and skip the global cap, so a flood of any
+      size cannot lock out a sender from an address it has used before. Only the key holder can create such a pair.
+    * **Residual 1:** a permitted sender making **first contact** from a new address while an attacker exhausts the global
+      cap with copied public keys from more than 128 addresses (2048 / 16) gets `Busy` until the window rolls.
+    * **Residual 2:** a receiver running **`--allow-any`** has no allow-list, so random identities pass authorization;
+      a flood above the global cap from more than 128 addresses locks out first-contact senders. Use an allow-list where
+      availability matters.
+    * Deployments still need upstream protection for volumes the receiver should not see at all: firewall or provider
+      filtering, connection limits in front of the listener. The receiver bounds its own CPU and memory, not link capacity.
   * Senders **behind one NAT address share** one budget, so a busy NAT can be throttled by its own honest users. Raise the limit
     or set it to 0 where many senders share an address.
-  * Addresses are tracked one by one. An IPv6 attacker can use many addresses from one /64. Past 65,536 tracked addresses new
-    addresses are not tracked and only the global limit applies (memory is bounded on purpose). Grouping IPv6 by prefix is not
-    implemented.
+  * Sources are grouped: one IPv4 address, or one IPv6 /56 prefix (issue #26), so rotating through the addresses of one
+    IPv6 site does not multiply the budget. Past 65,536 tracked groups new groups are not tracked by the per-IP limit and
+    only the receiver's budgets apply (memory is bounded on purpose).
   * `Busy` is unauthenticated, like every pre-handshake answer, so an on-path attacker can forge it. That is denial of service,
     which an on-path attacker can do anyway by dropping packets.
 * **Clock dependence:** hello freshness needs loosely synchronized clocks (default window 120 s). An attacker who can move the receiver's clock can widen the replay window. Within the window, replay is blocked by the replay cache.

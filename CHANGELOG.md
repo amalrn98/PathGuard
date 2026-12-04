@@ -4,6 +4,22 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Changed (2026-12-04, issue #26: handshake fairness under distributed floods)
+
+- The receiver checks authorization by identity id **before** any signature work, so hellos naming identities it does
+  not permit cost one SHA-256 and use no handshake budget. `rejected_unauthorized` now counts these, signed or not; new
+  `rejected_bad_signature` and `admitted_known_good` stats.
+- Handshake budgets per (identity, source group): `max_handshakes_per_pair` (default 16 per window). Source groups are
+  IPv4 addresses and IPv6 /56 prefixes (new `source::SourceGroup`), also used by the transport's per-IP limit.
+- Known-good pairs: an (identity, source group) that completed a signed handshake within `known_good_ttl_secs`
+  (default 600 s, up to `known_good_capacity` = 4096 pairs) does not count against the global cap, so a flood cannot lock
+  out returning senders. The global cap `max_handshakes_per_window` rises from 256 to 2048 (sized for CPU, run 47277848506).
+- New `Receiver::handle_from(request, source)`; the TCP transport passes the peer address. CLI: `recv
+  --max-handshakes-per-pair N --known-good-ttl-secs S`.
+- Tests: `tests/fairness.rs` (unauthorized floods, distributed floods with copied keys, per-pair budgets, IPv6 /56
+  rotation, known-good expiry, documented residuals); `tests/tcp_transport.rs` flood tests split into the allow-any
+  residual and the allow-list case.
+
 ### Added (2026-12-04, issue #26: budget re-check after the post-quantum handshake)
 
 - `.github/workflows/handshake-cost.yml` run 47277848506 archived in `assets/tests/handshake-cost-47277848506/`:

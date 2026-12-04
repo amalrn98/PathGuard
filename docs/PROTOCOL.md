@@ -52,13 +52,25 @@ Receiver checks, in this order (cheap checks first, so unauthenticated traffic c
 1. `recipient == own id`.
 1a. **Version** (section 3.1): unknown or refused `version` gets `VersionReject`; `max_version < version` gets `BadRequest`; a hello that fails the downgrade check gets `Downgrade`.
 2. **Freshness:** `|timestamp - now| <= max_clock_skew` (default 120 s), else `Stale`. The timestamp is inside the signed input, so it cannot be changed without invalidating the signature.
-3. **Rate limit:** at most `max_handshakes_per_window` hellos per `handshake_window` (default 256 per 10 s), else `Busy`.
+3. **Authorization by identity id**, before any signature work: the id is the hash of `sender_pk` (section 1), and the
+   receiver's `SenderPolicy` must permit it (deny-by-default, see [KEYS_AND_AUTHORIZATION.md](KEYS_AND_AUTHORIZATION.md)),
+   else `AuthFailed`. A hello naming an identity that is not permitted costs one SHA-256 and uses no budget.
+3a. **Budgets** (fixed window of `handshake_window`, default 10 s), else `Busy`:
+   * per (identity id, source group): `max_handshakes_per_pair` (default 16). A source group is one IPv4 address or one
+     IPv6 /56 prefix; requests with no known source share one group.
+   * global: `max_handshakes_per_window` (default 2048) hellos reaching signature verification. A pair that completed a
+     signed handshake within `known_good_ttl_secs` (default 600 s) is **known-good** and does not count against the
+     global cap, so a flood cannot lock out senders that have succeeded before. Only a valid signature from a permitted
+     identity makes a pair known-good.
 4. **Replay:** the digest of the signed hello must not be in the replay cache and the session id must not be live, else `Replay`. The cache keeps an accepted hello until its timestamp would be rejected as stale anyway, so a captured hello cannot be replayed after its session was closed.
 5. **Capacity:** the session table and the replay cache must have room, else `Busy`. The receiver refuses new sessions rather than evicting live ones.
-6. Valid hybrid sender signature (both halves, checked with the keys in `sender_pk`), then **authorization** of the sender's identity id (the hash of `sender_pk`, section 1): the sender identity must be permitted by the receiver's `SenderPolicy` (deny-by-default, see [KEYS_AND_AUTHORIZATION.md](KEYS_AND_AUTHORIZATION.md)).
+6. Valid hybrid sender signature (both halves, checked with the keys in `sender_pk`), else `AuthFailed`. On the wire an
+   unauthorized identity and a bad signature give the same answer.
 7. Per-sender session cap, else `Busy`.
 
-The replay cache is written only after steps 6 and 7 succeed, so forged hellos cannot fill it. Nothing is allocated for a hello before authorization passes.
+The replay cache and the known-good table are written only after steps 6 and 7 succeed, so forged hellos cannot fill
+them. Before that, a hello can only add one counter to the per-pair table, which is cleared every window and bounded at
+65 536 entries.
 
 Version 2, after step 7: the receiver checks `kem_ek` as FIPS 203 requires (modulus check; failure gives `BadRequest`)
 and encapsulates to it with fresh randomness. No ML-KEM work is done for a hello that has not passed authentication and
@@ -183,7 +195,10 @@ With `tolerate_failed_secondary_paths`, a secondary path that fails verification
 | Session lifetime (absolute) | 300 s | 3600 s |
 | Concurrent sessions | 1024 | 65 536 |
 | Sessions per sender | 16 | `max_sessions` |
-| Handshake rate | 256 per 10 s window | none (must be at least 1) |
+| Handshake rate, global (pairs not known-good) | 2048 per 10 s window | none (must be at least 1) |
+| Handshake rate per (identity, source group) | 16 per window | none (must be at least 1) |
+| Known-good pair lifetime | 600 s | 86 400 s (0 disables) |
+| Known-good pairs remembered | 4096 | 65 536 |
 | Replay cache entries | 16 384 | 1 048 576 |
 | Probes per session | 1024 | 1024 |
 | Payload messages per session | 16 | 1024 |

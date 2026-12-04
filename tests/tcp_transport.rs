@@ -5,7 +5,7 @@
 use pathguard::relay::{self, RelayMode, RelayStats};
 use pathguard::sender::SendError;
 use pathguard::transport::{self, read_frame, write_frame, ServeConfig, MAX_FRAME};
-use pathguard::{Identity, Path, Policy, PublicIdentity, Receiver, Sender, TcpPath};
+use pathguard::{Identity, Path, Policy, PublicIdentity, Receiver, ReceiverConfig, Sender, TcpPath};
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -41,8 +41,16 @@ fn start_receiver() -> Rig {
 }
 
 fn start_receiver_with(serve_cfg: ServeConfig) -> Rig {
-    let mut receiver = Receiver::new(Identity::generate());
-    receiver.allow_any_authenticated_sender();
+    start_receiver_full(serve_cfg, ReceiverConfig::default(), None)
+}
+
+/// A receiver with its own config; `allowed` set means an allow-list with that one sender.
+fn start_receiver_full(serve_cfg: ServeConfig, recv_cfg: ReceiverConfig, allowed: Option<PublicIdentity>) -> Rig {
+    let mut receiver = Receiver::new(Identity::generate()).with_config(recv_cfg).unwrap();
+    match allowed {
+        Some(id) => receiver.allow_sender(id),
+        None => receiver.allow_any_authenticated_sender(),
+    }
     let public = receiver.public();
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let addr = listener.local_addr().unwrap();
@@ -181,19 +189,44 @@ fn frame_limits_are_enforced_before_allocation() {
 }
 
 #[test]
-fn unauthenticated_hello_flood_exhausts_the_global_handshake_budget_without_a_per_ip_limit() {
-    // Documents the known limitation: hellos are counted before authentication.
-    let rig = start_receiver();
+fn allow_any_receiver_flood_can_still_exhaust_the_global_cap() {
+    // Documents the residual of #26: with no allow-list, every random identity passes authorization,
+    // so a flood above the global cap locks out first-contact senders. Small cap so the test is quick.
+    let no_ip_limit = ServeConfig { per_ip_hellos_per_window: 0, ..ServeConfig::default() };
+    let rig = start_receiver_full(
+        no_ip_limit,
+        ReceiverConfig { max_handshakes_per_window: 256, ..ReceiverConfig::default() },
+        None,
+    );
     let report = relay::flood(&rig.addr.to_string(), rig.public.0, 600, 1);
     assert!(report.sent > 300, "flood too slow to be meaningful: {report:?}");
-    assert!(rig.receiver.lock().unwrap().stats().rejected_rate_limited > 0, "global limit was never reached");
+    assert!(rig.receiver.lock().unwrap().stats().rejected_rate_limited > 0, "global cap was never reached");
     let err = send(&rig, Policy::baseline(), b"locked out", vec![path("p", rig.addr, &["a"])])
-        .expect_err("an honest sender is refused while the global budget is exhausted");
-    assert!(
-        matches!(err, SendError::Busy(_)),
-        "a rate-limited sender must see Busy, not an authentication failure: got {err}"
-    );
+        .expect_err("a first-contact sender is refused while the global cap is exhausted");
+    assert!(matches!(err, SendError::Busy(_)), "must see Busy, not an authentication failure: got {err}");
     assert!(rig.delivered.lock().unwrap().is_empty());
+}
+
+#[test]
+fn allow_list_receiver_is_not_locked_out_by_an_unauthorized_flood() {
+    // The same flood against an allow-list receiver: every flood hello names an identity that is not
+    // permitted, so it is refused before any signature check and uses no budget (#26).
+    let sender = Identity::generate();
+    let no_ip_limit = ServeConfig { per_ip_hellos_per_window: 0, ..ServeConfig::default() };
+    let rig = start_receiver_full(
+        no_ip_limit,
+        ReceiverConfig { max_handshakes_per_window: 256, ..ReceiverConfig::default() },
+        Some(sender.public()),
+    );
+    let report = relay::flood(&rig.addr.to_string(), rig.public.0, 600, 1);
+    assert!(report.sent > 300, "flood too slow to be meaningful: {report:?}");
+    let stats = rig.receiver.lock().unwrap().stats().clone();
+    assert_eq!(stats.rejected_rate_limited, 0, "{stats:?}");
+    assert!(stats.rejected_unauthorized as usize >= 300, "{stats:?}");
+    assert_eq!(stats.rejected_bad_signature, 0, "no signature work for strangers: {stats:?}");
+    let mut paths = vec![path("p", rig.addr, &["a"])];
+    Sender::new(sender, rig.public, Policy::baseline()).send(b"not locked out", &mut paths).expect("delivered");
+    assert_eq!(rig.delivered.lock().unwrap().len(), 1);
 }
 
 #[test]

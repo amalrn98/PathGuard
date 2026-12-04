@@ -43,6 +43,7 @@ pub mod receiver;
 pub mod relay;
 pub mod sender;
 pub mod sim;
+pub mod source;
 pub mod transport;
 pub mod util;
 pub mod version;

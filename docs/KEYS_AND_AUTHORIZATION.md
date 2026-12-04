@@ -28,7 +28,12 @@ recv.allow_any_authenticated_sender();        // explicit opt-out of authorizati
 * `AllowAnyAuthenticated` exists for public services and tests. It gives authentication without authorization, and the name says so.
 * `allow_sender` on a deny-all or allow-any receiver produces an allow-list containing only that identity, so the call can never silently widen access.
 
-The check runs after the signature is verified and before any key agreement or session state exists. A refused hello costs the receiver one signature verification and allocates nothing.
+The check runs **before** the signature is verified (issue #26): the receiver hashes the claimed public keys into the
+identity id and looks it up. A hello naming an identity that is not permitted costs one SHA-256, uses no handshake budget,
+and allocates nothing. A hello that copies a permitted identity's public keys passes this check and then fails the
+signature check; such hellos are limited per (identity, source group) and by the global cap (`docs/PROTOCOL.md` section 3).
+Since this change `rejected_unauthorized` counts every hello naming a non-permitted identity, signed or not;
+`rejected_bad_signature` counts permitted identities whose signature failed.
 
 On the wire, an unauthorized sender and a forged signature produce the same `Reject(AuthFailed)`, so a remote party cannot probe which identities are trusted. Locally, `Receiver::stats().rejected_unauthorized` counts them for operators.
 

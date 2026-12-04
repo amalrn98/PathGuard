@@ -12,13 +12,19 @@ use crate::error::{Error, Result};
 use crate::handshake::{ack_input, hello_input, transcript, HelloFields};
 use crate::limits::{AEAD_TAG_LEN, MAX_PAYLOAD_BYTES, MAX_PROBES_PER_SESSION};
 use crate::message::{Message, ProbeId, ProbeKind, RejectCode, SessionId};
+use crate::source::SourceGroup;
 use crate::version;
 use std::collections::{HashMap, HashSet, VecDeque};
+use std::net::IpAddr;
 use std::sync::Arc;
 use zeroize::Zeroize;
 
 /// Resource and freshness limits of a receiver.
 ///
+/// Most (identity, source group) pairs whose hello counts are tracked in one window. A new pair
+/// beyond this gets `Busy`; the map is cleared when the window rolls.
+const MAX_TRACKED_PAIRS: usize = 65_536;
+
 /// The defaults are the safe values. Every field can be **lowered** freely, but
 /// `validate` rejects values above a hard ceiling, so configuration cannot
 /// weaken the receiver beyond what the protocol allows.
@@ -34,8 +40,18 @@ pub struct ReceiverConfig {
     pub max_sessions_per_sender: usize,
     /// Length of the handshake rate-limit window.
     pub handshake_window_secs: u64,
-    /// Hellos processed per window. Further hellos get `Busy` until the window rolls.
+    /// Global cap: hellos per window that reach signature verification without a known-good
+    /// (identity, source) pair. Further such hellos get `Busy` until the window rolls. Sized for CPU:
+    /// an unauthenticated hello costs about 60 us (assets/tests/handshake-cost-47277848506).
     pub max_handshakes_per_window: u32,
+    /// Hellos per window for one (claimed identity, source group) pair. Source groups are IPv4
+    /// addresses and IPv6 /56 prefixes (`source::SourceGroup`).
+    pub max_handshakes_per_pair: u32,
+    /// How long a pair that completed a signed handshake stays known-good. Known-good pairs are not
+    /// counted against the global cap, so a flood cannot lock out senders that have succeeded before.
+    pub known_good_ttl_secs: u64,
+    /// Most known-good pairs remembered. Only written after a valid signature from an authorized identity.
+    pub known_good_capacity: usize,
     /// Accepted hellos remembered to stop replay inside the freshness window.
     pub replay_cache_capacity: usize,
     /// Largest plaintext payload accepted. Can be lowered, never raised past the
@@ -62,7 +78,10 @@ impl Default for ReceiverConfig {
             max_sessions: 1024,
             max_sessions_per_sender: 16,
             handshake_window_secs: 10,
-            max_handshakes_per_window: 256,
+            max_handshakes_per_window: 2048,
+            max_handshakes_per_pair: 16,
+            known_good_ttl_secs: 600,
+            known_good_capacity: 4096,
             replay_cache_capacity: 16_384,
             max_payload_bytes: MAX_PAYLOAD_BYTES,
             max_payloads_per_session: 16,
@@ -110,6 +129,15 @@ impl ReceiverConfig {
         }
         if self.max_handshakes_per_window == 0 {
             return bad("max_handshakes_per_window must be at least 1");
+        }
+        if self.max_handshakes_per_pair == 0 {
+            return bad("max_handshakes_per_pair must be at least 1");
+        }
+        if self.known_good_ttl_secs > 86_400 {
+            return bad("known_good_ttl_secs must be 0..=86400 (0 disables the known-good bypass)");
+        }
+        if self.known_good_capacity > 65_536 {
+            return bad("known_good_capacity must be 0..=65536");
         }
         if self.replay_cache_capacity == 0 || self.replay_cache_capacity > Self::REPLAY_CEILING {
             return bad("replay_cache_capacity must be 1..=1048576");
@@ -189,7 +217,8 @@ impl SenderPolicy {
 /// is sent over the network, so it does not give a remote attacker an oracle.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ReceiverStats {
-    /// Hellos with a valid signature from an identity the policy does not permit.
+    /// Hellos claiming an identity the policy does not permit. Checked before the signature, so
+    /// these cost one hash and no budget (changed in #26; before, only signed hellos were counted).
     pub rejected_unauthorized: u64,
     /// Hellos in a version this receiver does not accept (answered with `VersionReject`).
     pub rejected_version: u64,
@@ -199,7 +228,11 @@ pub struct ReceiverStats {
     pub rejected_stale: u64,
     /// Hellos replayed inside the freshness window.
     pub rejected_replayed_hello: u64,
-    /// Hellos refused by the handshake rate limit.
+    /// Hellos from a permitted identity whose signature did not verify.
+    pub rejected_bad_signature: u64,
+    /// Hellos admitted past the global cap because their (identity, source) pair is known-good.
+    pub admitted_known_good: u64,
+    /// Hellos refused by a handshake budget (per pair or global).
     pub rejected_rate_limited: u64,
     /// Hellos refused because a session or replay-cache cap was reached.
     pub rejected_capacity: u64,
@@ -221,6 +254,10 @@ pub struct Receiver {
     replay_cache: HashMap<[u8; 32], u64>,
     window_start: u64,
     window_count: u32,
+    /// Hellos this window per (claimed identity, source group). Cleared when the window rolls.
+    pair_counts: HashMap<([u8; 32], SourceGroup), u32>,
+    /// Pairs that completed a signed handshake, with the time they stop being known-good.
+    known_good: HashMap<([u8; 32], SourceGroup), u64>,
     last_sweep: u64,
     sessions: HashMap<SessionId, RecvSession>,
     delivered: VecDeque<Vec<u8>>,
@@ -243,6 +280,8 @@ impl Receiver {
             replay_cache: HashMap::new(),
             window_start: 0,
             window_count: 0,
+            pair_counts: HashMap::new(),
+            known_good: HashMap::new(),
             last_sweep: 0,
             sessions: HashMap::new(),
             delivered: VecDeque::new(),
@@ -270,6 +309,24 @@ impl Receiver {
         let now = self.clock.unix_secs();
         self.sweep(now);
     }
+    fn remember_known_good(&mut self, pair: ([u8; 32], SourceGroup), now: u64) {
+        let ttl = self.config.known_good_ttl_secs;
+        let cap = self.config.known_good_capacity;
+        if ttl == 0 || cap == 0 {
+            return;
+        }
+        if self.known_good.len() >= cap && !self.known_good.contains_key(&pair) {
+            self.known_good.retain(|_, until| *until > now);
+            if self.known_good.len() >= cap {
+                // Evict the entry closest to expiry. Only signed handshakes reach this point.
+                if let Some(oldest) = self.known_good.iter().min_by_key(|(_, until)| **until).map(|(k, _)| *k) {
+                    self.known_good.remove(&oldest);
+                }
+            }
+        }
+        self.known_good.insert(pair, now.saturating_add(ttl));
+    }
+
     fn sweep(&mut self, now: u64) {
         if now == self.last_sweep {
             return;
@@ -280,6 +337,7 @@ impl Receiver {
         self.sessions.retain(|_, s| s.created_at.saturating_add(ttl) > now);
         self.stats.sessions_expired += (before - self.sessions.len()) as u64;
         self.replay_cache.retain(|_, expires| *expires > now);
+        self.known_good.retain(|_, until| *until > now);
     }
     /// Replace the authorization policy. Sessions of senders the new policy no
     /// longer permits are closed immediately.
@@ -349,12 +407,19 @@ impl Receiver {
         self.sessions.len()
     }
 
-    /// Handle one request and return the encoded response.
+    /// Handle one request and return the encoded response. The source is unknown, so every request
+    /// shares one source group; transports should call [`Receiver::handle_from`].
     pub fn handle(&mut self, request: &[u8]) -> Vec<u8> {
+        self.handle_from(request, None)
+    }
+
+    /// Handle one request from `source` and return the encoded response.
+    pub fn handle_from(&mut self, request: &[u8], source: Option<IpAddr>) -> Vec<u8> {
         let now = self.clock.unix_secs();
         self.sweep(now);
+        let group = SourceGroup::of_opt(source);
         let reply = match Message::decode(request) {
-            Ok(m) => match self.dispatch(m, now) {
+            Ok(m) => match self.dispatch(m, now, group) {
                 Ok(r) => r,
                 Err(code) => Message::Reject { code },
             },
@@ -368,7 +433,7 @@ impl Receiver {
         reply.encode()
     }
 
-    fn dispatch(&mut self, msg: Message, now: u64) -> std::result::Result<Message, RejectCode> {
+    fn dispatch(&mut self, msg: Message, now: u64, group: SourceGroup) -> std::result::Result<Message, RejectCode> {
         match msg {
             Message::Hello {
                 version,
@@ -407,18 +472,43 @@ impl Receiver {
                     self.stats.rejected_stale += 1;
                     return Err(RejectCode::Stale);
                 }
-                // 2. Global handshake rate limit (fixed window). Unauthenticated
-                //    traffic can use up the window; see the threat model.
+                // 2. Authorization by identity id, before any signature work or budget use. The id
+                //    is a hash of the claimed public keys, so a hello from an identity the policy
+                //    does not permit costs one SHA-256 and nothing else. A hello that copies a
+                //    permitted identity's public keys passes here and fails the signature check.
+                let sender_keys = PublicKeys::from_bytes(&sender_pk);
+                let sender_id = sender_keys.id().0;
+                if !self.policy.permits(&sender_id) {
+                    self.stats.rejected_unauthorized += 1;
+                    return Err(RejectCode::AuthFailed);
+                }
+                // 3. Budgets (fixed window): per (identity, source group), then the global cap, which
+                //    pairs that completed a signed handshake recently do not count against.
                 if now.saturating_sub(self.window_start) >= self.config.handshake_window_secs {
                     self.window_start = now;
                     self.window_count = 0;
+                    self.pair_counts.clear();
                 }
-                if self.window_count >= self.config.max_handshakes_per_window {
+                let pair = (sender_id, group);
+                let used = self.pair_counts.get(&pair).copied().unwrap_or(0);
+                if used >= self.config.max_handshakes_per_pair
+                    || (used == 0 && self.pair_counts.len() >= MAX_TRACKED_PAIRS)
+                {
                     self.stats.rejected_rate_limited += 1;
                     return Err(RejectCode::Busy);
                 }
-                self.window_count += 1;
-                // 3. Replay: a hello that was already accepted stays rejected for as
+                let known_good = self.known_good.get(&pair).is_some_and(|&until| until > now);
+                if !known_good {
+                    if self.window_count >= self.config.max_handshakes_per_window {
+                        self.stats.rejected_rate_limited += 1;
+                        return Err(RejectCode::Busy);
+                    }
+                    self.window_count += 1;
+                } else {
+                    self.stats.admitted_known_good += 1;
+                }
+                *self.pair_counts.entry(pair).or_insert(0) += 1;
+                // 4. Replay: a hello that was already accepted stays rejected for as
                 //    long as its timestamp is still fresh, even after its session closed.
                 let hi = hello_input(&HelloFields {
                     version,
@@ -435,7 +525,7 @@ impl Receiver {
                     self.stats.rejected_replayed_hello += 1;
                     return Err(RejectCode::Replay);
                 }
-                // 4. Capacity. Fail closed: refuse new sessions rather than evict
+                // 5. Capacity. Fail closed: refuse new sessions rather than evict
                 //    live ones, so a flood cannot push out legitimate sessions.
                 if self.sessions.len() >= self.config.max_sessions
                     || self.replay_cache.len() >= self.config.replay_cache_capacity
@@ -443,16 +533,10 @@ impl Receiver {
                     self.stats.rejected_capacity += 1;
                     return Err(RejectCode::Busy);
                 }
-                // 5. Authentication, then authorization, before any key agreement. The hybrid
-                //    signature checks Ed25519 first, so ML-DSA work is spent only on hellos signed
-                //    with the sender's Ed25519 key. The identity id is the hash of both keys.
-                let sender_keys = PublicKeys::from_bytes(&sender_pk);
+                // 6. Authentication before any key agreement. The hybrid signature checks Ed25519
+                //    first, so ML-DSA work is spent only on hellos signed with the sender's Ed25519 key.
                 if !sender_keys.verify(&hi, &sig) {
-                    return Err(RejectCode::AuthFailed);
-                }
-                let sender_id = sender_keys.id().0;
-                if !self.policy.permits(&sender_id) {
-                    self.stats.rejected_unauthorized += 1;
+                    self.stats.rejected_bad_signature += 1;
                     return Err(RejectCode::AuthFailed);
                 }
                 if self.sessions.values().filter(|s| s.sender == sender_id).count()
@@ -477,6 +561,8 @@ impl Receiver {
                 kem_ss.zeroize();
                 let keys = derive_session_keys(&shared, &transcript(&hi, &ai));
                 shared.zeroize();
+                // A signed handshake from a permitted identity: this pair is known-good for a while.
+                self.remember_known_good(pair, now);
                 // Remember the hello until it would be rejected as stale anyway.
                 self.replay_cache
                     .insert(digest, timestamp.saturating_add(self.config.max_clock_skew_secs).saturating_add(1));
