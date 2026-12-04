@@ -1,0 +1,52 @@
+name: Test bed binary
+
+# Builds the pathguard release binary at the dispatched commit and publishes it as the asset of the rolling pre-release
+# `testbed-bin`, for test beds outside GitHub Actions that download it (Vercel Sandbox, docs/GEO.md). The asset name
+# carries the short commit; SHA256SUMS lists the hash every test bed checks before running the binary. This is a test
+# tool, not a release of PathGuard. Started by hand (workflow_dispatch) on main or a branch off main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testbed-bin
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: "1.97.0"
+
+jobs:
+  build:
+    name: build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # only to update the testbed-bin pre-release and its assets
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master as of 2026-11-15
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build
+        run: cargo build --release --locked
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          short=${GITHUB_SHA:0:7}
+          mkdir -p dist
+          cp target/release/pathguard "dist/pathguard-linux-x86_64-$short"
+          (cd dist && sha256sum "pathguard-linux-x86_64-$short" > "SHA256SUMS-$short")
+          cat "dist/SHA256SUMS-$short" | tee -a "$GITHUB_STEP_SUMMARY"
+          if ! gh release view testbed-bin -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create testbed-bin -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" --title "Test bed binary (not a release)" \
+              --notes "Rolling pre-release used only by test beds outside GitHub Actions (docs/GEO.md). Not a release of PathGuard."
+          fi
+          gh release upload testbed-bin -R "$GITHUB_REPOSITORY" --clobber "dist/pathguard-linux-x86_64-$short" "dist/SHA256SUMS-$short"

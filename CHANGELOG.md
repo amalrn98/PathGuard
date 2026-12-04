@@ -4,6 +4,15 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Test bed (2026-12-04, session 6)
+
+- Geographic test bed on Vercel Sandbox (`docs/GEO.md`): `testbed-bin.yml` publishes a checked binary,
+  `testing/geo/` runs receiver, canary and per-region senders, `geo-collect.yml` brings results back through GitHub.
+  Budget: 80% of the Hobby allowance (90% ceiling), ledger in `assets/vercel-usage.md`. Probe (fra1): root and network
+  namespaces yes, `tc netem` no, raw outbound TCP yes.
+- WAN CSV gains `tainted` and `via` columns; `analyze_wan.py` reports snooped sends delivered over a tainted path (#54),
+  reading the fields from saved sender logs for earlier runs.
+
 ### CI (2026-12-04, session 6, long fuzzing)
 
 - `fuzz.yml`: manual runs take up to 19,800 seconds per target (job timeout 6 h) and publish each target's log excerpt,

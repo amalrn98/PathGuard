@@ -1,0 +1,54 @@
+name: Geo collect
+
+# Fetches result tarballs that test sandboxes outside GitHub Actions serve on their public port (Vercel Sandbox,
+# docs/GEO.md), checks each against the SHA-256 the sandbox reported, and publishes them to a geo-<name> branch, to be
+# archived in assets/tests/. Results never pass through the agent session. Started by hand (workflow_dispatch).
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: 'Run name (letters, digits, dash), used for the branch geo-<name>'
+        type: string
+      items:
+        description: 'JSON list of {"role": "...", "url": "https://...", "sha256": "..."}'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write   # only to publish the geo-<name> result branch
+    steps:
+      - name: Fetch, verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ inputs.name }}
+          ITEMS: ${{ inputs.items }}
+        run: |
+          set -euo pipefail
+          [[ "$NAME" =~ ^[A-Za-z0-9-]{1,60}$ ]] || { echo "bad name" >&2; exit 1; }
+          mkdir -p out && cd out
+          n=$(jq 'length' <<<"$ITEMS")
+          for i in $(seq 0 $((n - 1))); do
+            role=$(jq -r ".[$i].role" <<<"$ITEMS"); url=$(jq -r ".[$i].url" <<<"$ITEMS"); want=$(jq -r ".[$i].sha256" <<<"$ITEMS")
+            [[ "$role" =~ ^[A-Za-z0-9_-]{1,40}$ ]] || { echo "bad role $role" >&2; exit 1; }
+            [[ "$url" =~ ^https://[A-Za-z0-9.-]+\.vercel\.run/[A-Za-z0-9/_.-]+$ ]] || { echo "bad url for $role" >&2; exit 1; }
+            [[ "$want" =~ ^[0-9a-f]{64}$ ]] || { echo "bad sha for $role" >&2; exit 1; }
+            curl -fsS --retry 3 --max-time 120 -o "$role.tar.gz" "$url"
+            got=$(sha256sum "$role.tar.gz" | cut -d' ' -f1)
+            [ "$got" = "$want" ] || { echo "$role: sha256 mismatch: got $got, want $want" >&2; exit 1; }
+            mkdir -p "$role" && tar -xzf "$role.tar.gz" -C "$role" && rm "$role.tar.gz"
+            echo "$role $want" >> tarball-sha256.txt
+          done
+          if find . -name '*.key' | grep -q .; then echo "key file in results, refusing to publish" >&2; exit 1; fi
+          branch="geo-$NAME"
+          git init -q -b "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Geo results: $NAME (run ${GITHUB_RUN_ID})"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
