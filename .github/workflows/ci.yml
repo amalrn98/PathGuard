@@ -41,6 +41,23 @@ jobs:
       - run: cargo build --all-targets --locked
       - run: cargo test --locked
 
+  # Linux aarch64 is a supported platform (docs/OPERATIONS.md). GitHub's arm64 runners are free for public
+  # repositories; the label fails in a private one.
+  test-aarch64:
+    name: test (aarch64)
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master as of 2026-11-15
+        with:
+          toolchain: "1.97"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: uname -m
+      - run: cargo build --all-targets --locked
+      - run: cargo test --locked
+
   lint:
     name: lint
     runs-on: ubuntu-latest
@@ -92,7 +109,7 @@ jobs:
   ci-success:
     name: ci-success
     if: always()
-    needs: [test, lint, audit, fuzz-build]
+    needs: [test, test-aarch64, lint, audit, fuzz-build]
     runs-on: ubuntu-latest
     steps:
       - name: All required jobs succeeded

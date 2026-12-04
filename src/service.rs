@@ -183,6 +183,39 @@ impl RecvFile {
     }
 }
 
+/// Write a delivered payload into `dir` as `payload-<unix secs, 10 digits>-<n, 6 digits>-<first 16 hex of its
+/// SHA-256>.bin` and return the file name. The data goes to a temporary file first and is renamed into place,
+/// so a reader never sees a partial file; an existing file is never overwritten (the delivery counter starts
+/// at 1 again after a restart, the time and hash keep names apart). Files are created with mode 0600.
+pub fn save_payload(dir: &FsPath, unix_secs: u64, n: u64, sha256_hex: &str, payload: &[u8]) -> std::io::Result<String> {
+    use std::fs::OpenOptions;
+    let short = sha256_hex.get(..16).unwrap_or(sha256_hex);
+    let name = format!("payload-{unix_secs:010}-{n:06}-{short}.bin");
+    let tmp = dir.join(format!(".{name}.tmp"));
+    let mut opts = OpenOptions::new();
+    opts.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    let mut f = opts.open(&tmp)?;
+    let written = f.write_all(payload).and_then(|_| f.sync_all());
+    drop(f);
+    let finish = written.and_then(|_| {
+        let dest = dir.join(&name);
+        if dest.exists() {
+            return Err(std::io::Error::new(std::io::ErrorKind::AlreadyExists, format!("{name} exists")));
+        }
+        std::fs::rename(&tmp, &dest)
+    });
+    if let Err(e) = finish {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(e);
+    }
+    Ok(name)
+}
+
 /// Log line format.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum LogFormat {
@@ -507,6 +540,24 @@ pub fn check_health(addr: &str, timeout: Duration) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn saved_payloads_are_never_overwritten() {
+        let d = std::env::temp_dir().join(format!("pg-save-{}", crate::util::hex(&crate::util::random::<6>())));
+        std::fs::create_dir_all(&d).unwrap();
+        let sha = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        let a = save_payload(&d, 1_700_000_000, 1, sha, b"first").unwrap();
+        assert_eq!(a, "payload-1700000000-000001-0123456789abcdef.bin");
+        assert!(save_payload(&d, 1_700_000_000, 1, sha, b"second").is_err());
+        assert_eq!(std::fs::read(d.join(&a)).unwrap(), b"first");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(std::fs::metadata(d.join(&a)).unwrap().permissions().mode() & 0o777, 0o600);
+        }
+        assert_eq!(std::fs::read_dir(&d).unwrap().count(), 1, "no temporary file left behind");
+        let _ = std::fs::remove_dir_all(&d);
+    }
 
     #[test]
     fn json_escape_controls() {

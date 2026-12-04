@@ -515,7 +515,14 @@ fn cmd_recv(args: &[String]) -> Result<(), String> {
                 &[("n", n.into()), ("bytes", payload.len().into()), ("sha256", digest.as_str().into())],
             );
             if let Some(d) = &save_dir {
-                let _ = std::fs::write(format!("{d}/payload-{n}.bin"), &payload);
+                match service::save_payload(std::path::Path::new(d), SystemClock.unix_secs(), n, &digest, &payload) {
+                    Ok(name) => log.event("saved", &name, &[("n", n.into()), ("file", name.as_str().into())]),
+                    Err(e) => log.event(
+                        "save-failed",
+                        &format!("n={n}: {e}"),
+                        &[("n", n.into()), ("error", e.to_string().into())],
+                    ),
+                }
             }
         },
     )

@@ -7,8 +7,9 @@ measurements named; anything computed rather than measured says so.
 ## 1. Platforms and transport
 
 * **Supported:** Linux on x86_64 and aarch64 (owner decision, session 7). CI builds and tests on x86_64 Linux
-  (GitHub-hosted `ubuntu-latest`) with Rust 1.97 (MSRV) and stable. aarch64 is not built or tested in CI yet; the
-  packaging item adds it. Until then, aarch64 is a target, not a tested platform.
+  (GitHub-hosted `ubuntu-latest`) with Rust 1.97 (MSRV) and stable, and on aarch64 Linux (GitHub-hosted
+  `ubuntu-24.04-arm`) with Rust 1.97 (`test (aarch64)`, from session 8). The container image is built and tested on
+  both (`package.yml`).
 * **Other systems:** the code avoids Linux-only calls except where noted, but macOS and Windows are not built or tested
   and are not supported. The allow-list reload needs SIGHUP, so it is Unix only.
 * **Transport:** TCP only, IPv4 and IPv6. UDP and QUIC are not planned (owner decision). Each message is one frame
@@ -97,8 +98,9 @@ them:
   handshake) and the replay cache (residual in `docs/THREAT_MODEL.md`). There is no clustering or failover; two
   receivers with the same key do not share state.
 * **Log handling.** Logs go to standard output, one line per event; rotation and retention are the service manager's
-  job. Structured (JSON) logs and a metrics endpoint come with the packaging item.
-* **Storage for `--save-dir`.** Delivered payloads are written as files; disk space and cleanup are not managed.
+  job. JSON log lines, a Prometheus metrics endpoint and a health check are described in `docs/DEPLOYMENT.md`.
+* **Storage for `--save-dir`.** Delivered payloads are written as files (never overwritten, `docs/DEPLOYMENT.md`
+  section 6); disk space and cleanup are not managed.
 * **Canary service hosting** if canaries are used (section 4), with its own key and state directory.
 
 ## 6. What these limits do not cover
