@@ -33,6 +33,11 @@ jobs:
           echo "$(opam var --switch=pv bin)" >> "$GITHUB_PATH"
       - name: Run every scenario
         run: bash formal/run.sh
+      - name: Summary and ProVerif version
+        if: always()
+        run: |
+          cat formal/out/summary.txt
+          grep -h -E '^(Verification summary|Query)' -A0 formal/out/s0_baseline.txt | head -20 || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

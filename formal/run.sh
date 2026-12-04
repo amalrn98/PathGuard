@@ -4,7 +4,7 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 mkdir -p out; : > out/summary.txt; fail=0
-proverif -help 2>&1 | head -1 >> out/summary.txt || true
+{ printf "proverif: "; command -v proverif; opam list --switch=pv proverif 2>/dev/null | tail -1; } >> out/summary.txt || true
 for f in s*.pv; do
   s=${f%.pv}
   t0=$(date +%s); timeout 1800 proverif -lib pathguard "$f" > "out/$s.txt" 2>&1; rc=$?; echo "$s: $(( $(date +%s) - t0 )) s" >> out/summary.txt
