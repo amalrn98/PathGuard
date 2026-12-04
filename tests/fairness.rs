@@ -183,3 +183,21 @@ fn messages_other_than_hello_are_unaffected() {
     }
     assert_eq!(decoded, 300 * 16, "every flood hello gets a well-formed answer");
 }
+
+#[test]
+fn a_returning_sender_is_not_throttled_by_the_pair_budget() {
+    // Regression found by bench run 47286893390: with a per-pair cap that also applied to
+    // known-good pairs, a sender making more than 16 handshakes per window got Busy from send 17 on.
+    let (mut recv, alice) = alice_receiver();
+    let home = v4(1);
+    for i in 0..40 {
+        // A full send closes its session, so the per-sender session cap is not what is tested here.
+        let h = make_hello(&alice, &recv.public());
+        let (sid, bytes) = (h.session_id, h.bytes.clone());
+        let keys = h.finish(&recv.handle_from(&bytes, Some(home))).unwrap_or_else(|| panic!("handshake {i} refused"));
+        let close = Message::Close { session_id: sid, mac: pathguard::receiver::close_mac(&keys.probe, &sid) };
+        recv.handle_from(&close.encode(), Some(home));
+    }
+    assert_eq!(recv.stats().rejected_rate_limited, 0);
+    assert_eq!(recv.stats().admitted_known_good, 39);
+}

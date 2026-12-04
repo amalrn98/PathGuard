@@ -1,0 +1,2 @@
+1796368897 flood target=10.10.2.2:9403 rate=600/s secs=3600 sources=200 claim=false (TEST TOOL)
+1796368933 flood-result sent=8785 busy=1098 other_reject=7687 no_answer=0

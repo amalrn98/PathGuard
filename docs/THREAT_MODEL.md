@@ -116,9 +116,12 @@ A new route with correct authentication is not an attack. PathGuard never treats
       size cannot lock out a sender from an address it has used before. Only the key holder can create such a pair.
     * **Residual 1:** a permitted sender making **first contact** from a new address while an attacker exhausts the global
       cap with copied public keys from more than 128 addresses (2048 / 16) gets `Busy` until the window rolls.
+      Measured (run 47290039294, 600 hellos/s from 200 addresses): 10 of 30 first-contact sends delivered on clean, 25 of 30
+      on wan; returning senders 30 of 30 in every variant (`assets/tests/dflood-README.md`).
     * **Residual 2:** a receiver running **`--allow-any`** has no allow-list, so random identities pass authorization;
-      a flood above the global cap from more than 128 addresses locks out first-contact senders. Use an allow-list where
-      availability matters.
+      a flood above the global cap locks out first-contact senders (measured: 11 of 30 on clean, 26 of 30 on wan; returning
+      senders unaffected). Use an allow-list where availability matters: with one, the same flood of strangers locked out
+      nobody (30 of 30 for both classes on both profiles).
     * Deployments still need upstream protection for volumes the receiver should not see at all: firewall or provider
       filtering, connection limits in front of the listener. The receiver bounds its own CPU and memory, not link capacity.
   * Senders **behind one NAT address share** one budget, so a busy NAT can be throttled by its own honest users. Raise the limit

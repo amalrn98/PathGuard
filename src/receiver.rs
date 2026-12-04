@@ -44,8 +44,8 @@ pub struct ReceiverConfig {
     /// (identity, source) pair. Further such hellos get `Busy` until the window rolls. Sized for CPU:
     /// an unauthenticated hello costs about 60 us (assets/tests/handshake-cost-47277848506).
     pub max_handshakes_per_window: u32,
-    /// Hellos per window for one (claimed identity, source group) pair. Source groups are IPv4
-    /// addresses and IPv6 /56 prefixes (`source::SourceGroup`).
+    /// Hellos per window for one (claimed identity, source group) pair that is not known-good.
+    /// Source groups are IPv4 addresses and IPv6 /56 prefixes (`source::SourceGroup`).
     pub max_handshakes_per_pair: u32,
     /// How long a pair that completed a signed handshake stays known-good. Known-good pairs are not
     /// counted against the global cap, so a flood cannot lock out senders that have succeeded before.
@@ -489,25 +489,28 @@ impl Receiver {
                     self.window_count = 0;
                     self.pair_counts.clear();
                 }
+                //    Known-good pairs skip both: their rate is bounded by the transport's per-source limit,
+                //    as before #26 (bench run 47286893390 showed a per-pair cap of 16 throttling a
+                //    legitimate sender that sent more than 16 messages per window).
                 let pair = (sender_id, group);
-                let used = self.pair_counts.get(&pair).copied().unwrap_or(0);
-                if used >= self.config.max_handshakes_per_pair
-                    || (used == 0 && self.pair_counts.len() >= MAX_TRACKED_PAIRS)
-                {
-                    self.stats.rejected_rate_limited += 1;
-                    return Err(RejectCode::Busy);
-                }
                 let known_good = self.known_good.get(&pair).is_some_and(|&until| until > now);
-                if !known_good {
+                if known_good {
+                    self.stats.admitted_known_good += 1;
+                } else {
+                    let used = self.pair_counts.get(&pair).copied().unwrap_or(0);
+                    if used >= self.config.max_handshakes_per_pair
+                        || (used == 0 && self.pair_counts.len() >= MAX_TRACKED_PAIRS)
+                    {
+                        self.stats.rejected_rate_limited += 1;
+                        return Err(RejectCode::Busy);
+                    }
                     if self.window_count >= self.config.max_handshakes_per_window {
                         self.stats.rejected_rate_limited += 1;
                         return Err(RejectCode::Busy);
                     }
                     self.window_count += 1;
-                } else {
-                    self.stats.admitted_known_good += 1;
+                    *self.pair_counts.entry(pair).or_insert(0) += 1;
                 }
-                *self.pair_counts.entry(pair).or_insert(0) += 1;
                 // 4. Replay: a hello that was already accepted stays rejected for as
                 //    long as its timestamp is still fresh, even after its session closed.
                 let hi = hello_input(&HelloFields {

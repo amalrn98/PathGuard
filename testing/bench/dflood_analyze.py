@@ -9,7 +9,7 @@ lines = ["# Distributed hello flood (issue #26)", "", (out / "environment.txt").
          "| Variant | Sender | Sends | Delivered | Busy | Other | Median wall ms |", "|---|---|---|---|---|---|---|"]
 for variant in ["allowlist-random", "allowlist-copied", "allowany-random"]:
     for sender in ["returning", "first"]:
-        rs = [r for r in rows if r["variant"] == variant and r["sender"] == sender and r["i"] != "warmup"]
+        rs = [r for r in rows if r["variant"] == variant and r["sender"].split("-")[0] == sender and r["i"] != "warmup"]
         if not rs:
             continue
         d = sum(r["status"] == "delivered" for r in rs)

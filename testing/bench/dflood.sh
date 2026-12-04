@@ -6,8 +6,10 @@
 #
 # Per variant, a fresh receiver with default limits; one warm-up send by the returning sender before
 # the flood; then a flood at RATE hellos/s from 200 addresses for the length of the honest sends, while
-# the returning sender and a first-contact sender (allowed, never connected before) send in turn.
-#   allowlist-random  receiver allow-list (both senders); flood hellos claim random identities
+# the returning sender and first-contact senders send in turn. Every first-contact send uses a fresh
+# identity (allowed in advance), so each is a real first contact (fixed after run 47286893390, where one
+# first-contact identity became known-good after its first send).
+#   allowlist-random  receiver allow-list (all senders); flood hellos claim random identities
 #   allowlist-copied  same receiver; flood hellos copy the returning sender's public keys (bad signatures)
 #   allowany-random   receiver --allow-any; flood hellos claim random identities (documented residual)
 #
@@ -47,6 +49,7 @@ link() { # nsA devA ipA nsB devB ipB
 link pg-m pg-m1 10.10.2.1 pg-r pg-r0 10.10.2.2
 link pg-s pg-s1 10.10.3.1 pg-r pg-r1 10.10.3.2
 for i in $(seq 10 209); do ip netns exec pg-m ip addr add "10.10.2.$i/24" dev pg-m1; done
+ip netns exec pg-s ip addr add 10.10.3.3/24 dev pg-s1   # first-contact senders get their own source address
 
 {
   echo "profile=$PROFILE netem='$NETEM' sends_per_sender=$SENDS flood_rate=$RATE sources=200"
@@ -56,13 +59,17 @@ for i in $(seq 10 209); do ip netns exec pg-m ip addr add "10.10.2.$i/24" dev pg
 
 "$PG" keygen "$KEYS/receiver.key" >/dev/null
 RET=$("$PG" keygen "$KEYS/returning.key" | awk '/public identity/ {print $3}')
-NEW=$("$PG" keygen "$KEYS/first.key" | awk '/public identity/ {print $3}')
+NEWS=()
+for i in $(seq 1 "$SENDS"); do
+  NEWS+=(--allow-sender "$("$PG" keygen "$KEYS/first-$i.key" | awk '/public identity/ {print $3}')")
+done
 
-send() { # variant who i port recv_pub
+send() { # variant who i port recv_pub   (returning sender from 10.10.3.1, first-contact senders from 10.10.3.3)
+  local bind=10.10.3.1; [ "$2" = returning ] || bind=10.10.3.3
   local msg="PGDFLOOD-$1-$2-$3" t0 out code
   t0=$(date +%s%N)
   out=$(ip netns exec pg-s timeout 60 "$PG" send --identity "$KEYS/$2.key" --receiver "$5" --policy baseline \
-        --message "$msg" --path "D=10.10.3.2:$4" 2>&1) && code=0 || code=$?
+        --message "$msg" --bind "$bind" --path "D=10.10.3.2:$4" 2>&1) && code=0 || code=$?
   local res; res=$(printf '%s\n' "$out" | grep '^RESULT ' | tail -1)
   local status; status=$(sed -n 's/.*status=\([^ ]*\).*/\1/p' <<<"$res"); : "${status:=error}"
   local attempts; attempts=$(sed -n 's/.*attempts=\([0-9]*\).*/\1/p' <<<"$res"); : "${attempts:=0}"
@@ -75,7 +82,7 @@ for variant in allowlist-random allowlist-copied allowany-random; do
   port=$((port + 1))
   case "$variant" in
     allowany-*) policy=(--allow-any) ;;
-    *) policy=(--allow-sender "$RET" --allow-sender "$NEW") ;;
+    *) policy=(--allow-sender "$RET" "${NEWS[@]}") ;;
   esac
   ip netns exec pg-r "$PG" recv --identity "$KEYS/receiver.key" --listen "0.0.0.0:$port" "${policy[@]}" \
     --stats-secs 5 > "$OUT/receiver-$variant.log" 2>&1 &
@@ -91,7 +98,11 @@ for variant in allowlist-random allowlist-copied allowany-random; do
   sleep 12   # longer than one 10 s window, so the global cap is exhausted before honest sends start
   for i in $(seq 1 "$SENDS"); do
     send "$variant" returning "$i" "$port" "$RPUB" >> "$OUT/results.csv"
-    send "$variant" first "$i" "$port" "$RPUB" >> "$OUT/results.csv"
+    send "$variant" "first-$i" "$i" "$port" "$RPUB" >> "$OUT/results.csv"
+    # Paced like netbench's flood stage. Runs 47288315141 and 47288737813 had both honest classes on one
+    # address, and their own bursts and retries exceeded the transport's per-IP limit; now they are
+    # on separate addresses (10.10.3.1 returning, 10.10.3.3 first contact).
+    sleep 0.4
   done
   sleep 6   # one more stats line while the flood is still running
   touch "$KEYS/stop-$variant"; wait $FP 2>/dev/null || true

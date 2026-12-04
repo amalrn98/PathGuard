@@ -35,7 +35,7 @@ COMMANDS:
          [--max-handshakes-per-pair N] [--known-good-ttl-secs S]
                                                   Run a receiver on TCP. Prints its public identity at startup
     send --receiver HEX --path NAME=ADDR[@HOP,HOP] ... (--message TEXT | --file FILE)
-         [--identity FILE] [--policy NAME|FILE] [--reply-window-ms N]
+         [--identity FILE] [--policy NAME|FILE] [--reply-window-ms N] [--bind ADDR]
                                                   Verify the paths, then send. Exit 0 delivered, 3 withheld,
                                                   4 unconfirmed, 5 handshake failed, 6 receiver busy, 2 usage error
     relay --listen ADDR --upstream ADDR [--mode MODE]
@@ -274,6 +274,10 @@ fn cmd_send(args: &[String]) -> Result<ExitCode, String> {
         _ => return Err("give exactly one of --message TEXT or --file FILE".into()),
     };
     let window = flag(args, "--reply-window-ms").and_then(|s| s.parse::<u64>().ok());
+    let bind: Option<std::net::IpAddr> = match flag(args, "--bind") {
+        Some(b) => Some(b.parse().map_err(|_| format!("--bind '{b}' must be an IP address"))?),
+        None => None,
+    };
     let mut paths: Vec<Box<dyn Path>> = Vec::new();
     for spec in flags(args, "--path") {
         let (name, rest) =
@@ -283,6 +287,9 @@ fn cmd_send(args: &[String]) -> Result<ExitCode, String> {
             None => (rest, Vec::new()),
         };
         let mut p = TcpPath::new(name, addr, hops);
+        if let Some(b) = bind {
+            p = p.with_bind(b);
+        }
         if let Some(ms) = window {
             p = p.with_extra_reply_window(std::time::Duration::from_millis(ms));
         }
