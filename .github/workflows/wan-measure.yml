@@ -1,0 +1,306 @@
+name: WAN measurements
+
+# Issue #22: PathGuard over a real wide-area path. Each round is three GitHub-hosted runners on different machines:
+# a receiver and a canary service, each exposed through its own free public TCP tunnel (Pinggy, no account), and a
+# sender that reaches both through those tunnels. Hostile relay modes run on the sender's machine in front of the
+# tunnel. The tunnel servers terminate TCP: every result is "via relay". Rounds differ in the impairment added on the
+# sender's egress (none, 1% loss, jitter, a 2 Mbit/s bottleneck with a competing bulk flow). Each round restarts the
+# receiver's tunnel halfway (new address, a route change). Jobs meet through artifacts of this run
+# (testing/wan/rendezvous.sh). Results are published to a wan-<run id> branch, to be archived in assets/tests/.
+# Started by hand (workflow_dispatch) on a branch off main. Free tunnels last 60 minutes, so each phase is kept short.
+on:
+  workflow_dispatch:
+    inputs:
+      profiles:
+        description: 'JSON list of impairment profiles (none, loss, jitter, congest), one round each'
+        type: string
+        default: '["none","loss","jitter","congest"]'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: wan-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: "1.97.0"
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  canary:
+    name: canary service (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ${{ fromJSON(inputs.profiles) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master as of 2026-11-15
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build release binary
+        run: cargo build --release --locked
+      - name: Start canary service and tunnel
+        run: |
+          set -euo pipefail
+          mkdir -p out rv
+          PG=$PWD/target/release/pathguard
+          { echo "role=canary profile=${{ matrix.profile }} date_utc=$(date -u +%FT%TZ)"; uname -a; "$PG" version
+            curl -s --max-time 10 https://ipinfo.io/json | grep -E '"(city|region|country|org)"' || true; } > out/environment.txt
+          "$PG" canary-keygen canary.key > /dev/null
+          nohup "$PG" canary-serve --listen 0.0.0.0:8099 --key-file canary.key > out/canary.log 2>&1 &
+          sleep 1
+          t=$(bash testing/wan/tunnel.sh 8099 out canary)
+          echo "$t" | tee -a out/environment.txt
+          # Throwaway reporting key for this run only: it travels in a short-lived artifact and is never committed.
+          { echo "$t"; echo "key=$(cat canary.key)"; } > rv/crv.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: crv-${{ matrix.profile }}
+          path: rv/crv.txt
+          retention-days: 1
+      - name: Serve until the sender is done
+        run: |
+          bash testing/wan/rendezvous.sh wait "done-${{ matrix.profile }}" done 6000 || echo "sender never finished" >> out/environment.txt
+          kill "$(cat out/canary.pid)" 2>/dev/null || true
+          rm -f canary.key
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: logs-canary-${{ matrix.profile }}
+          path: |
+            out/*.log
+            out/environment.txt
+          retention-days: 30
+
+  receiver:
+    name: receiver (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ${{ fromJSON(inputs.profiles) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master as of 2026-11-15
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build release binary
+        run: cargo build --release --locked
+      - name: Start receiver and first tunnel
+        run: |
+          set -euo pipefail
+          mkdir -p out rv
+          PG=$PWD/target/release/pathguard
+          { echo "role=receiver profile=${{ matrix.profile }} date_utc=$(date -u +%FT%TZ)"; uname -a; "$PG" version
+            curl -s --max-time 10 https://ipinfo.io/json | grep -E '"(city|region|country|org)"' || true; } > out/environment.txt
+          bash testing/wan/rendezvous.sh wait "sid-${{ matrix.profile }}" sid 1500
+          sid=$(cat sid/sid.txt)
+          "$PG" keygen receiver.key > /dev/null
+          # Default limits, as deployed: everything through the tunnel arrives from 127.0.0.1, so the per-IP hello
+          # limit (64 per 10 s) covers all of it. The sender is allow-listed.
+          nohup "$PG" recv --identity receiver.key --listen 0.0.0.0:9100 --allow-sender "$sid" --stats-secs 30 > out/receiver.log 2>&1 &
+          for _ in $(seq 1 50); do grep -q "public identity" out/receiver.log && break; sleep 0.1; done
+          pub=$(awk '/public identity/ {print $3}' out/receiver.log)
+          t=$(bash testing/wan/tunnel.sh 9100 out recv)
+          echo "tunnel1 $t" >> out/environment.txt
+          { echo "$t"; echo "pub=$pub"; } > rv/rv.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rv-${{ matrix.profile }}-1
+          path: rv/rv.txt
+          retention-days: 1
+      - name: Route change - restart the tunnel when the sender finishes phase 1
+        run: |
+          set -euo pipefail
+          bash testing/wan/rendezvous.sh wait "p1done-${{ matrix.profile }}" p1 6000
+          kill "$(cat out/recv.pid)" 2>/dev/null || true
+          echo "$(date -u +%FT%TZ) $(date +%s%3N) stop tunnel 1" >> out/recv.tunnel-events.log
+          sleep 5
+          pub=$(awk '/public identity/ {print $3}' out/receiver.log)
+          t=$(bash testing/wan/tunnel.sh 9100 out recv)
+          echo "tunnel2 $t" >> out/environment.txt
+          { echo "$t"; echo "pub=$pub"; } > rv/rv.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rv-${{ matrix.profile }}-2
+          path: rv/rv.txt
+          retention-days: 1
+      - name: Serve until the sender is done
+        run: |
+          bash testing/wan/rendezvous.sh wait "done-${{ matrix.profile }}" done 6000 || echo "sender never finished" >> out/environment.txt
+          sleep 3
+          rm -f receiver.key
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: logs-recv-${{ matrix.profile }}
+          path: |
+            out/*.log
+            out/environment.txt
+          retention-days: 30
+
+  sender:
+    name: sender (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ${{ fromJSON(inputs.profiles) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master as of 2026-11-15
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build release binary
+        run: cargo build --release --locked
+      - name: Sender identity
+        run: |
+          set -euo pipefail
+          mkdir -p sid out
+          target/release/pathguard keygen sender.key | awk '/public identity/ {print $3}' > sid/sid.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq tcpdump > /dev/null
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sid-${{ matrix.profile }}
+          path: sid/sid.txt
+          retention-days: 1
+      - name: Wait for receiver and canary, apply the impairment profile
+        run: |
+          set -euo pipefail
+          PG=$PWD/target/release/pathguard
+          bash testing/wan/rendezvous.sh wait "rv-${{ matrix.profile }}-1" rv1 1500
+          bash testing/wan/rendezvous.sh wait "crv-${{ matrix.profile }}" crv 1500
+          dev=$(ip route get 1.1.1.1 | awk '{for (i = 1; i < NF; i++) if ($i == "dev") print $(i + 1)}')
+          case "${{ matrix.profile }}" in
+            none) netem="" ;;
+            loss) netem="loss 1%" ;;
+            jitter) netem="delay 15ms 10ms" ;;
+            congest) netem="rate 2mbit" ;;
+            *) echo "unknown profile"; exit 2 ;;
+          esac
+          [ -n "$netem" ] && sudo tc qdisc add dev "$dev" root netem $netem
+          { echo "role=sender profile=${{ matrix.profile }} date_utc=$(date -u +%FT%TZ)"; uname -a; "$PG" version
+            echo "rustc=$(rustc --version)"; echo "egress=$dev netem='$netem'"; tc qdisc show dev "$dev"
+            curl -s --max-time 10 https://ipinfo.io/json | grep -E '"(city|region|country|org)"' || true
+            cat testing/wan/wan.conf | grep -E '^[A-Z_]+=' ; } > out/environment.txt
+          echo "dev=$dev" > out/dev.txt
+      - name: Phase 1 (honest and hostile-relay cells on tunnel address 1)
+        run: |
+          set -euo pipefail
+          export PG=$PWD/target/release/pathguard ROUND=${{ github.run_id }} PROFILE=${{ matrix.profile }} SENDER_KEY=$PWD/sender.key
+          source <(bash testing/wan/addr.sh rv1/rv.txt crv/crv.txt 19100 18099 out/phase1)
+          cat out/phase1/addresses.txt
+          dev=$(sed 's/dev=//' out/dev.txt)
+          # Plaintext check (V4): capture everything the sender's machine sends to the tunnels during phase 1.
+          sudo tcpdump -i "$dev" -U -s 0 -w phase1.pcap "tcp and not port 443 and not port 22" > /dev/null 2>&1 & echo $! > td.pid
+          sleep 1
+          host=${TUN%:*}; port=${TUN##*:}
+          python3 -c "import socket,sys; s=socket.create_connection((sys.argv[1], int(sys.argv[2])), timeout=8); s.sendall(b'PGMARKER-CONTROL-PLAINTEXT'); s.close()" "$host" "$port" || true
+          bash testing/wan/bulk.sh start "${{ matrix.profile }}" out/phase1
+          bash testing/wan/wan_cells.sh 1 out/phase1 2>&1 | tee -a out/console.log
+          bash testing/wan/bulk.sh stop "${{ matrix.profile }}" out/phase1
+          sleep 1; sudo kill "$(cat td.pid)" || true; sleep 1
+          echo "control_marker_hits=$(sudo grep -c -a PGMARKER-CONTROL-PLAINTEXT phase1.pcap || true)" > out/phase1/control.txt
+          echo "payload_marker_hits=$(sudo grep -a -o 'PGMARKER-[0-9]*-' phase1.pcap | wc -l)" >> out/phase1/control.txt
+          sudo rm -f phase1.pcap
+          cat out/phase1/control.txt
+      - name: Signal end of phase 1
+        if: always()
+        run: mkdir -p sig && date +%s%3N > sig/p1done.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: p1done-${{ matrix.profile }}
+          path: sig/p1done.txt
+          retention-days: 1
+      - name: Route change, then phase 2 (canary and snooping cells on tunnel address 2)
+        run: |
+          set -euo pipefail
+          export PG=$PWD/target/release/pathguard ROUND=${{ github.run_id }} PROFILE=${{ matrix.profile }} SENDER_KEY=$PWD/sender.key
+          source <(bash testing/wan/addr.sh rv1/rv.txt crv/crv.txt 19100 18099 out/switch)
+          export RV_NEXT="rv-${{ matrix.profile }}-2"
+          bash testing/wan/wan_cells.sh switch out/switch 2>&1 | tee -a out/console.log
+          bash testing/wan/rendezvous.sh wait "$RV_NEXT" rv2 600
+          source <(bash testing/wan/addr.sh rv2/rv.txt crv/crv.txt 19102 18099 out/phase2)
+          cat out/phase2/addresses.txt
+          bash testing/wan/bulk.sh start "${{ matrix.profile }}" out/phase2
+          bash testing/wan/wan_cells.sh 2 out/phase2 2>&1 | tee -a out/console.log
+          bash testing/wan/bulk.sh stop "${{ matrix.profile }}" out/phase2
+      - name: Signal done, remove the impairment
+        if: always()
+        run: |
+          mkdir -p sig && date +%s%3N > sig/done.txt
+          dev=$(sed 's/dev=//' out/dev.txt 2>/dev/null || true)
+          [ -n "$dev" ] && sudo tc qdisc del dev "$dev" root 2>/dev/null || true
+          rm -f sender.key
+          find out -name '*.key' -delete
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: done-${{ matrix.profile }}
+          path: sig/done.txt
+          retention-days: 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: logs-send-${{ matrix.profile }}
+          path: out/
+          retention-days: 30
+
+  publish:
+    name: analyze and publish
+    needs: [canary, receiver, sender]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write   # only to publish this run's results to a wan-* branch
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Collect logs of every round
+        run: |
+          set -uo pipefail
+          mkdir -p wan
+          for p in $(echo '${{ inputs.profiles }}' | tr -d '[]" ' | tr ',' ' '); do
+            for role in send recv canary; do
+              gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n "logs-$role-$p" -D "wan/$p/$role" || echo "missing logs-$role-$p" | tee -a wan/missing.txt
+            done
+          done
+          find wan -name '*.key' -delete
+          find wan -name 'crv.txt' -delete
+      - name: Analyze
+        run: |
+          python3 testing/wan/analyze_wan.py wan wan/report | tee wan/analysis.txt
+          cat wan/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Publish results to a branch
+        if: always()
+        run: |
+          set -euo pipefail
+          branch="wan-${GITHUB_RUN_ID}"
+          cd wan
+          git init -q -b "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "WAN measurements: run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"

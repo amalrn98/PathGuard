@@ -36,8 +36,12 @@ COMMANDS:
                                                   Run a receiver on TCP. Prints its public identity at startup
     send --receiver HEX --path NAME=ADDR[@HOP,HOP] ... (--message TEXT | --file FILE)
          [--identity FILE] [--policy NAME|FILE] [--reply-window-ms N] [--bind ADDR]
+         [--canary ADDR --canary-key FILE [--bait-base URL] [--late-poll-secs S]]
                                                   Verify the paths, then send. Exit 0 delivered, 3 withheld,
-                                                  4 unconfirmed, 5 handshake failed, 6 receiver busy, 2 usage error
+                                                  4 unconfirmed, 5 handshake failed, 6 receiver busy, 2 usage error.
+                                                  --canary watches tokens through a canary service; --late-poll-secs
+                                                  keeps polling after the send (until the first touch) and
+                                                  prints LATE lines
     relay --listen ADDR --upstream ADDR [--mode MODE]
                                                   TEST TOOL: hostile or faulty on-path node. MODE is one of
                                                   transparent, tamper-payload, tamper-probe, forge-reply,
@@ -298,7 +302,23 @@ fn cmd_send(args: &[String]) -> Result<ExitCode, String> {
     if paths.is_empty() {
         return Err("give at least one --path NAME=ADDR".into());
     }
-    let sender = Sender::new(identity, receiver, policy);
+    let mut sender = Sender::new(identity, receiver, policy);
+    let canary_addr = flag(args, "--canary");
+    if let Some(addr) = &canary_addr {
+        let key_file = flag(args, "--canary-key").ok_or("--canary needs --canary-key FILE")?;
+        let key_hex = std::fs::read_to_string(&key_file).map_err(|e| format!("cannot read '{key_file}': {e}"))?;
+        let key = util::from_hex::<32>(key_hex.trim()).ok_or("canary key file must contain 64 hex characters")?;
+        let remote = pathguard::canary_service::RemoteCanary::new(addr.clone(), key, Arc::new(SystemClock));
+        sender = sender.with_canary_source(Arc::new(remote));
+    }
+    if let Some(base) = flag(args, "--bait-base") {
+        sender = sender.with_bait_base_url(base);
+    }
+    let late_secs: u64 = match flag(args, "--late-poll-secs") {
+        Some(v) if canary_addr.is_some() => v.parse().map_err(|_| "--late-poll-secs must be a number")?,
+        Some(_) => return Err("--late-poll-secs needs --canary".into()),
+        None => 0,
+    };
     let (status, code, report) = match sender.send(&payload, &mut paths) {
         Ok(r) => ("delivered", 0u8, Some(r)),
         Err(SendError::Policy(m)) => return Err(m),
@@ -329,18 +349,43 @@ fn cmd_send(args: &[String]) -> Result<ExitCode, String> {
                 join(&p.connect_samples_ms)
             );
         }
+        let count = |k: FindingKind| r.findings.iter().filter(|f| f.kind == k).count();
         println!(
-            "RESULT status={status} attempts={} released={} delivered={} findings={} score={:.2} alerts={} quality={}",
+            "RESULT status={status} attempts={} released={} delivered={} findings={} score={:.2} alerts={} quality={} canary={:?} canary_hits={} canary_fail={}",
             r.attempts,
             r.released,
             r.delivered,
             r.findings.len(),
             r.score,
             r.alerts(),
-            r.quality_notes()
+            r.quality_notes(),
+            r.canary_status,
+            count(FindingKind::CanaryTriggered),
+            count(FindingKind::CanarySourceFailure)
         );
     } else {
         println!("RESULT status={status}");
+    }
+    // Canary touches after the send: poll every 500 ms until the first event (or the time is up), print each event
+    // once with the local time it was seen.
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(late_secs);
+    while std::time::Instant::now() < until {
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        let now_ms =
+            || std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
+        match sender.collect_late_events() {
+            Ok(events) => {
+                let seen = !events.is_empty();
+                for e in events {
+                    println!("LATE unix_ms={} token={} label={} source={}", now_ms(), e.token, e.label, e.source);
+                }
+                if seen {
+                    break;
+                }
+            }
+            Err(e) => println!("LATE-ERROR unix_ms={} {e}", now_ms()),
+        }
+        let _ = std::io::stdout().flush();
     }
     Ok(ExitCode::from(code))
 }

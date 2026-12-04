@@ -4,6 +4,19 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added (2026-12-04, session 5, issue #22: WAN measurement harness)
+
+- `wan-measure.yml` and `testing/wan/`: PathGuard between GitHub-hosted runners on different machines, joined by free
+  Pinggy TCP tunnels (no account). Per round: receiver, canary service and sender on three runners; an impairment
+  profile on the sender's egress (none, 1% loss, jitter, 2 Mbit/s bottleneck with a competing flow); hostile relay modes in
+  front of the tunnel; a planned tunnel restart between two phases (route change); snooping and honest canary cells.
+  Rendezvous through artifacts of the run; Pinggy host key pinned to its published fingerprint; Cloudflare quick tunnel as
+  an untested fallback. Every result is labelled "via relay". Method, free-tier limits and sources: `docs/WAN.md`.
+- `pathguard relay --mode snoop-bait[:MS]` (test tool): forwards unchanged, fetches the bait URLs it reads in probe bodies.
+- `pathguard send --canary ADDR --canary-key FILE [--bait-base URL] [--late-poll-secs S]`: remote canary service from the
+  command line; `LATE` lines for touches after the send. `RESULT` gains `canary=`, `canary_hits=`, `canary_fail=`.
+- Tests `tests/snoop_relay.rs` (4).
+
 ### Docs (2026-12-04, end of session 4)
 
 - README, roadmap, deployment checkpoint, handoff, testing, evaluation, network bench and security policy brought up to
