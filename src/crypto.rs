@@ -2,7 +2,9 @@
 //!
 //! Only well-reviewed primitives from the RustCrypto and dalek projects are
 //! used: Ed25519 signatures, X25519 key agreement, HKDF-SHA256, HMAC-SHA256
-//! and ChaCha20-Poly1305. No custom primitives are implemented here.
+//! and ChaCha20-Poly1305, plus ML-KEM-768 (FIPS 203) from libcrux for the
+//! hybrid key agreement of protocol version 2. No custom primitives are
+//! implemented here.
 
 use crate::error::{Error, Result};
 use crate::util;
@@ -11,6 +13,7 @@ use chacha20poly1305::{ChaCha20Poly1305, Key, Nonce};
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use hkdf::Hkdf;
 use hmac::{Hmac, Mac};
+use libcrux_ml_kem::mlkem768;
 use rand::rngs::SysRng;
 use sha2::{Digest, Sha256};
 use x25519_dalek::{EphemeralSecret, PublicKey};
@@ -97,6 +100,67 @@ impl Ephemeral {
     }
 }
 
+/// ML-KEM-768 encapsulation key length (FIPS 203).
+pub const KEM_EK_LEN: usize = 1184;
+/// ML-KEM-768 ciphertext length (FIPS 203).
+pub const KEM_CT_LEN: usize = 1088;
+/// ML-KEM shared secret length.
+pub const KEM_SS_LEN: usize = 32;
+
+/// One-shot ML-KEM-768 key pair. The decapsulation key never leaves this value.
+pub struct KemEphemeral {
+    pair: mlkem768::MlKem768KeyPair,
+}
+
+impl KemEphemeral {
+    /// Generate a fresh key pair from the OS CSPRNG.
+    pub fn generate() -> Self {
+        Self::from_seed(util::random::<64>())
+    }
+    /// Deterministic key generation from the FIPS 203 seed `d || z` (known-answer tests only).
+    pub fn from_seed(seed: [u8; 64]) -> Self {
+        Self { pair: mlkem768::generate_key_pair(seed) }
+    }
+    /// Encapsulation key to send to the peer.
+    pub fn public(&self) -> [u8; KEM_EK_LEN] {
+        *self.pair.public_key().as_slice()
+    }
+    /// Decapsulation key bytes (known-answer tests only).
+    pub fn private_bytes(&self) -> [u8; 2400] {
+        *self.pair.private_key().as_slice()
+    }
+    /// Recover the shared secret. ML-KEM uses implicit rejection: a modified ciphertext yields an
+    /// unrelated secret rather than an error, so a tampered exchange shows up as a key mismatch.
+    pub fn decapsulate(self, ct: &[u8; KEM_CT_LEN]) -> [u8; KEM_SS_LEN] {
+        mlkem768::decapsulate(self.pair.private_key(), &mlkem768::MlKem768Ciphertext::from(ct))
+    }
+}
+
+/// Decapsulate with raw key bytes (known-answer tests only).
+pub fn kem_decapsulate_raw(dk: &[u8; 2400], ct: &[u8; KEM_CT_LEN]) -> [u8; KEM_SS_LEN] {
+    mlkem768::decapsulate(&mlkem768::MlKem768PrivateKey::from(dk), &mlkem768::MlKem768Ciphertext::from(ct))
+}
+
+/// Check an encapsulation key as FIPS 203 requires before use (modulus check).
+pub fn kem_validate(ek: &[u8; KEM_EK_LEN]) -> bool {
+    mlkem768::validate_public_key(&mlkem768::MlKem768PublicKey::from(ek))
+}
+
+/// Encapsulate to a peer's key with fresh randomness. Rejects keys that fail the FIPS 203 check.
+pub fn kem_encapsulate(ek: &[u8; KEM_EK_LEN]) -> Result<([u8; KEM_CT_LEN], [u8; KEM_SS_LEN])> {
+    kem_encapsulate_with(ek, util::random::<32>())
+}
+
+/// Encapsulate with given randomness `m` (known-answer tests only).
+pub fn kem_encapsulate_with(ek: &[u8; KEM_EK_LEN], m: [u8; 32]) -> Result<([u8; KEM_CT_LEN], [u8; KEM_SS_LEN])> {
+    let pk = mlkem768::MlKem768PublicKey::from(ek);
+    if !mlkem768::validate_public_key(&pk) {
+        return Err(Error::Crypto("invalid ML-KEM encapsulation key"));
+    }
+    let (ct, ss) = mlkem768::encapsulate(&pk, m);
+    Ok((*ct.as_slice(), ss))
+}
+
 /// Independent keys derived for one session. Zeroized on drop.
 #[derive(Zeroize, ZeroizeOnDrop)]
 pub struct SessionKeys {
@@ -110,8 +174,12 @@ pub struct SessionKeys {
     pub canary: [u8; 32],
 }
 
-/// Derive session keys from the DH output and the handshake transcript hash.
-pub fn derive_session_keys(shared: &[u8; 32], transcript: &[u8; 32]) -> SessionKeys {
+/// Derive session keys from the key-agreement secret and the handshake transcript hash.
+///
+/// Version 1: `shared` is the X25519 output. Version 2: `shared` is `X25519 output || ML-KEM secret`
+/// (concatenation, as in the TLS hybrid design); the transcript binds both ephemeral X25519 keys, the
+/// ML-KEM encapsulation key and the ciphertext, so the result stays secret while either secret does.
+pub fn derive_session_keys(shared: &[u8], transcript: &[u8; 32]) -> SessionKeys {
     let hk = Hkdf::<Sha256>::new(Some(transcript), shared);
     let mut k = SessionKeys { payload: [0; 32], probe: [0; 32], decoy: [0; 32], canary: [0; 32] };
     hk.expand(b"pathguard/v1/payload", &mut k.payload).expect("32 bytes is a valid HKDF output length");
@@ -205,6 +273,27 @@ mod tests {
         assert!(open(&key, &n, b"other", &ct).is_err());
         ct[0] ^= 1;
         assert!(open(&key, &n, b"aad", &ct).is_err());
+    }
+
+    #[test]
+    fn kem_roundtrip_and_implicit_rejection() {
+        let kp = KemEphemeral::generate();
+        let ek = kp.public();
+        assert!(kem_validate(&ek));
+        let (mut ct, ss) = kem_encapsulate(&ek).unwrap();
+        ct[0] ^= 1;
+        let kp2 = KemEphemeral::generate();
+        assert_ne!(kp2.decapsulate(&ct), ss, "fresh key cannot decapsulate");
+        ct[0] ^= 1;
+        assert_eq!(kp.decapsulate(&ct), ss);
+    }
+
+    #[test]
+    fn kem_rejects_out_of_range_key() {
+        // Every coefficient 0xFFF is above q = 3329: fails the FIPS 203 modulus check.
+        let ek = [0xFF; KEM_EK_LEN];
+        assert!(!kem_validate(&ek));
+        assert!(kem_encapsulate(&ek).is_err());
     }
 
     #[test]

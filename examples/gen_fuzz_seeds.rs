@@ -23,6 +23,7 @@ fn main() {
                 session_id: [1; 16],
                 timestamp: 1_700_000_000,
                 sender_eph: [2; 32],
+                kem_ek: None,
                 sender_id: [3; 32],
                 recipient: [4; 32],
                 sig: [5; 64],
@@ -30,7 +31,14 @@ fn main() {
         ),
         (
             "hello_ack",
-            Message::HelloAck { version: 1, session_id: [1; 16], recv_eph: [2; 32], recv_id: [3; 32], sig: [5; 64] },
+            Message::HelloAck {
+                version: 1,
+                session_id: [1; 16],
+                recv_eph: [2; 32],
+                kem_ct: None,
+                recv_id: [3; 32],
+                sig: [5; 64],
+            },
         ),
         (
             "probe",
@@ -48,6 +56,31 @@ fn main() {
         ("payload_ack", Message::PayloadAck { session_id: [1; 16], seq: 1, mac: [7; 32] }),
         ("close", Message::Close { session_id: [1; 16], mac: [7; 32] }),
         ("reject", Message::Reject { code: RejectCode::Stale }),
+        (
+            "hello_v2",
+            Message::Hello {
+                version: 2,
+                max_version: 2,
+                session_id: [1; 16],
+                timestamp: 1_700_000_000,
+                sender_eph: [2; 32],
+                kem_ek: Some(Box::new([6; pathguard::crypto::KEM_EK_LEN])),
+                sender_id: [3; 32],
+                recipient: [4; 32],
+                sig: [5; 64],
+            },
+        ),
+        (
+            "hello_ack_v2",
+            Message::HelloAck {
+                version: 2,
+                session_id: [1; 16],
+                recv_eph: [2; 32],
+                kem_ct: Some(Box::new([7; pathguard::crypto::KEM_CT_LEN])),
+                recv_id: [3; 32],
+                sig: [5; 64],
+            },
+        ),
         ("version_reject", Message::VersionReject { versions: vec![1, 2] }),
     ];
     for (name, m) in &messages {

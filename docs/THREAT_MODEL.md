@@ -118,7 +118,10 @@ A new route with correct authentication is not an attack. PathGuard never treats
     which an on-path attacker can do anyway by dropping packets.
 * **Clock dependence:** hello freshness needs loosely synchronized clocks (default window 120 s). An attacker who can move the receiver's clock can widen the replay window. Within the window, replay is blocked by the replay cache.
 * **Replay cache is in memory:** a receiver restart forgets it. Hellos older than the skew window are still rejected as stale, so after a restart a captured hello is replayable only for the remaining part of its window if the receiver restarts inside it.
-* **Post-quantum:** key agreement is classical X25519.
+* **Post-quantum:** since protocol version 2 (default) the key agreement is hybrid X25519 + ML-KEM-768, so recorded
+  sessions stay confidential if either holds. Identities and signatures are still classical Ed25519: a quantum attacker
+  at the time of the handshake could impersonate a peer. Hybrid signatures are issue #24 step 3. The ML-KEM code
+  (`libcrux-ml-kem 0.0.12`) is pre-release; NIST ACVP vectors are checked in `tests/hybrid.rs`.
 * **No audit:** protocol and code have not been reviewed by third parties.
 
 ## Assumptions

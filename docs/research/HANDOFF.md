@@ -37,12 +37,17 @@ WAN tests via Pinggy, labelled "via relay"; keep `docs/DEPLOYMENT_CHECKPOINT.md`
 **Session 4 (2026-12-04), in progress.** #24 step 1 done on branch `feat/pq-version-negotiation`: hello carries signed
 `version` and `max_version`, ack carries signed `version`, `VersionReject` (tag 9) lists accepted versions, `Downgrade`
 reject code (8), sender retries once, `min_version` on both sides (`src/version.rs`, `tests/version.rs`, `docs/PROTOCOL.md` 3.1).
-152 tests; CI green on PR #41. Crate re-check recorded in `docs/PQ_PLAN.md` (versions, advisories, sources; libcrux-ml-dsa had
+152 tests; PR #41 merged 2026-12-04 (merge `5ec545c`), branch deleted automatically on merge. Crate re-check recorded in `docs/PQ_PLAN.md` (versions, advisories, sources; libcrux-ml-dsa had
 two verification bypasses in 2026; libcrux MSRV 1.95 per its README). Owner decided 2026-12-04: `libcrux-ml-kem` (KEM) +
 RustCrypto `ml-dsa` (signatures), MSRV raised to 1.97.
+#24 step 2 done on branch `feat/pq-hybrid-kem` (PR #42 pending): protocol version 2 (X25519 + ML-KEM-768, default and minimum on both
+sides), all 70 NIST ACVP ML-KEM-768 vectors pass, MSRV 1.97, 166 tests. Hello 1371 bytes, ack 1234 bytes: re-check the
+DoS budgets (#26) against these sizes. Note for research runs: `pathguard rtt` hellos are now 1371 bytes (were 187),
+still one TCP segment, so RTT numbers from before and after this change are not strictly comparable.
 
 **Next, in order.**
-1. #24 post-quantum: hybrid KEM as version 2 (with the MSRV rise), then hybrid signatures; per `docs/PQ_PLAN.md`.
+1. #24 post-quantum step 3: hybrid signatures Ed25519 + ML-DSA-65 (RustCrypto `ml-dsa =0.1.2`), combined pin and identity
+   file format, ACVP/Wycheproof vectors; then #26 DoS budget re-check against the larger handshake.
 2. #26 DoS, #22 real-WAN runs over Pinggy, #25 canary persistence, #23 padding. #21 stays open until an audit.
 3. Research: proofs for S1, S3b, S6; draft paper sections 1 to 3; manual proceedings search before any novelty claim.
    Exp. 1 could be re-run with single-segment frames for clean absolute numbers (not needed for its conclusions).
@@ -275,8 +280,8 @@ Next research steps after session 2:
 ## Practical notes for the next session
 
 - Clone with push access through the session's repo tool (`add_repo` with push access), shallow clone, then fetch the branches you need.
-- Build: `cargo build --release --locked`; tests: `cargo test --release --locked` (152 pass); lint: `cargo clippy --all-targets --locked -- -D warnings`;
-  `bash scripts/check-pinned-actions.sh` must pass (all actions pinned to SHAs). MSRV 1.88 is tested in `ci.yml`; benches pin 1.97.0.
+- Build: `cargo build --release --locked`; tests: `cargo test --release --locked` (166 pass); lint: `cargo clippy --all-targets --locked -- -D warnings`;
+  `bash scripts/check-pinned-actions.sh` must pass (all actions pinned to SHAs). MSRV 1.97 is tested in `ci.yml` (raised from 1.88 for libcrux, 2026-12-04); benches pin 1.97.0.
 - The sandbox has no `ip`, `tc` or Docker: namespace experiments only run in GitHub Actions (`sudo` in the workflow).
 - All bench and research workflows are `workflow_dispatch` only (PR #38): start them on the working branch with
   `gh api -X POST repos/amalrn98/pathguard/actions/workflows/<file>/dispatches -f ref=<branch>`; bench takes

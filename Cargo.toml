@@ -2,7 +2,7 @@
 name = "pathguard"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.88"
+rust-version = "1.97"
 description = "Experimental decoy-assisted, authenticated data transmission protocol: verify the path, then release the payload."
 license = "Apache-2.0"
 repository = "https://github.com/amalrn98/PathGuard"
@@ -22,6 +22,9 @@ path = "src/main.rs"
 chacha20poly1305 = "0.11"
 ed25519-dalek = { version = "3", features = ["rand_core"] }
 x25519-dalek = "3"
+# ML-KEM-768 for the hybrid key agreement (protocol version 2). Pinned exactly: pre-release crate,
+# chosen for its formally verified code (docs/PQ_PLAN.md, owner decision 2026-12-04).
+libcrux-ml-kem = { version = "=0.0.12", default-features = false, features = ["mlkem768"] }
 hkdf = "0.13"
 hmac = "0.13"
 sha2 = "0.11"

@@ -7,9 +7,11 @@
 
 use crate::canary::{CanaryError, CanaryIssuer, CanarySource, Honeypot};
 use crate::clock::{Clock, SystemClock};
-use crate::crypto::{self, derive_session_keys, sha256, Ephemeral, Identity, PublicIdentity, SessionKeys};
+use crate::crypto::{
+    self, derive_session_keys, sha256, Ephemeral, Identity, KemEphemeral, PublicIdentity, SessionKeys,
+};
 use crate::detect::{security_score, summarize, Detector, Finding, FindingKind, Severity};
-use crate::handshake::{ack_input, hello_input, transcript};
+use crate::handshake::{ack_input, hello_input, transcript, HelloFields};
 use crate::limits::{MAX_PATHS, MAX_PROBES_PER_PATH};
 use crate::message::{Message, ProbeId, ProbeKind, RejectCode, SessionId};
 use crate::multipath::min_pairwise_diversity;
@@ -486,7 +488,19 @@ impl Sender {
         let me = self.identity.public().0;
         let timestamp = self.clock.unix_secs();
         let max_version = version::LATEST;
-        let hi = hello_input(ver, max_version, &session_id, timestamp, &eph_pub, &me, &self.recipient.0);
+        // Version 2 adds a one-shot ML-KEM-768 key pair next to the X25519 key.
+        let kem = (ver >= version::V2).then(KemEphemeral::generate);
+        let kem_ek = kem.as_ref().map(|k| Box::new(k.public()));
+        let hi = hello_input(&HelloFields {
+            version: ver,
+            max_version,
+            session_id: &session_id,
+            timestamp,
+            sender_eph: &eph_pub,
+            kem_ek: kem_ek.as_deref().map(|k| &k[..]),
+            sender_id: &me,
+            recipient: &self.recipient.0,
+        });
         let sig = self.identity.sign(&hi);
         let req = Message::Hello {
             version: ver,
@@ -494,6 +508,7 @@ impl Sender {
             session_id,
             timestamp,
             sender_eph: eph_pub,
+            kem_ek,
             sender_id: me,
             recipient: self.recipient.0,
             sig,
@@ -502,7 +517,7 @@ impl Sender {
         let resp = path.exchange(&req).map_err(|e| HandshakeError::Unreachable(format!("transport: {e}")))?;
         let first = resp.replies.first().ok_or_else(|| HandshakeError::Unreachable("no reply to hello".to_string()))?;
         match Message::decode(first) {
-            Ok(Message::HelloAck { version: av, session_id: sid, recv_eph, recv_id, sig }) => {
+            Ok(Message::HelloAck { version: av, session_id: sid, recv_eph, kem_ct, recv_id, sig }) => {
                 if sid != session_id {
                     return Err("session id mismatch in hello ack".to_string().into());
                 }
@@ -517,11 +532,30 @@ impl Sender {
                     )
                     .into());
                 }
-                let ai = ack_input(ver, &sha256(&[&hi]), &session_id, &recv_eph, &recv_id);
+                let ai = ack_input(
+                    ver,
+                    &sha256(&[&hi]),
+                    &session_id,
+                    &recv_eph,
+                    kem_ct.as_deref().map(|c| &c[..]),
+                    &recv_id,
+                );
                 if !self.recipient.verify(&ai, &sig) {
                     return Err("receiver signature invalid".to_string().into());
                 }
-                let mut shared = eph.agree(&recv_eph).map_err(|e| HandshakeError::from(e.to_string()))?;
+                let mut dh = eph.agree(&recv_eph).map_err(|e| HandshakeError::from(e.to_string()))?;
+                let mut shared = Vec::with_capacity(64);
+                shared.extend_from_slice(&dh);
+                dh.zeroize();
+                match (kem, kem_ct) {
+                    (Some(k), Some(ct)) => {
+                        let mut ss = k.decapsulate(&ct);
+                        shared.extend_from_slice(&ss);
+                        ss.zeroize();
+                    }
+                    (None, None) => {}
+                    _ => return Err("hello ack does not match the hello's key agreement".to_string().into()),
+                }
                 let keys = derive_session_keys(&shared, &transcript(&hi, &ai));
                 shared.zeroize();
                 Ok(Ok(Session { id: session_id, version: ver, keys, probe_seq: 0 }))

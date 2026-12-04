@@ -11,7 +11,7 @@ By contributing you agree that your contribution is licensed under Apache-2.0 (s
 
 ## Setup
 
-You need Rust 1.88 or newer.
+You need Rust 1.97 or newer.
 
 ```bash
 git clone https://github.com/amalrn98/PathGuard.git

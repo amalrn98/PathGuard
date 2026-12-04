@@ -7,7 +7,7 @@
 | Job (check name) | What it verifies |
 |---|---|
 | `test (stable)` | Build all targets and run every test (unit, integration, property tests, deterministic fuzz smoke test, doc tests) on the latest stable Rust. |
-| `test (1.88)` | The same on the **minimum supported Rust version**, 1.88. |
+| `test (1.97)` | The same on the **minimum supported Rust version**, 1.97. |
 | `lint` | Actions are SHA-pinned, `cargo fmt --check`, `cargo clippy -D warnings`, `cargo doc` with warnings as errors. |
 | `audit` | `cargo deny`: security advisories, banned and yanked crates, allowed sources and licenses. |
 | `fuzz targets build` | The `cargo-fuzz` crate in `fuzz/` still compiles. |
@@ -18,7 +18,7 @@
 ### Supported Rust versions
 
 * **stable**: always tested.
-* **1.88**: the minimum, declared as `rust-version` in `Cargo.toml`. Raising it is a deliberate change: update `Cargo.toml`, the matrix in `ci.yml`, and this file together.
+* **1.97**: the minimum (raised from 1.88 on 2026-12-04 for `libcrux-ml-kem`, owner decision), declared as `rust-version` in `Cargo.toml`. Raising it is a deliberate change: update `Cargo.toml`, the matrix in `ci.yml`, and this file together.
 
 ## Actions are pinned to commit SHAs
 
@@ -42,7 +42,7 @@ Status: **`main` is protected since 2026-12-03** (issue #19): pull request requi
 Recommended settings for `main` (Settings, Branches, Add rule, or a ruleset):
 
 * Require a pull request before merging, with at least one approving review (this repository has a CODEOWNERS file).
-* Require status checks to pass before merging, and require branches to be up to date. Required checks: `ci-success`. If you prefer them individually: `test (stable)`, `test (1.88)`, `lint`, `audit`, `fuzz targets build`.
+* Require status checks to pass before merging, and require branches to be up to date. Required checks: `ci-success`. If you prefer them individually: `test (stable)`, `test (1.97)`, `lint`, `audit`, `fuzz targets build`.
 * Dismiss stale approvals when new commits are pushed.
 * Block force pushes and branch deletion.
 * Optionally require signed commits and linear history.
