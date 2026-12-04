@@ -20,23 +20,22 @@ The project status is tracked by evidence, not by feel. The criteria are the sam
 * **Beta:** stage 2 complete (wire-format freeze, key management, traffic-analysis options, packaging, release process, operational limits).
 * **Stable:** an independent review (issue #21) with published fixes, then final checks; release and packaging decided then.
 
-Redefined by the owner on 2026-12-04. UDP and QUIC transports are not in stage 1 or 2; whether to add them is open.
+Redefined by the owner on 2026-12-04. In session 7 the owner decided that UDP and QUIC transports are not planned (TCP only) and that the independent review gates stable, not beta.
 
 ## Next up
 
-- [ ] Real transports: UDP and QUIC `Path` implementations (TCP transport and `pathguard recv` exist)
 - [x] Receiver session expiry, caps and rate limits (session lifetime, per-sender caps, handshake rate limit)
 - [x] `cargo-fuzz` targets for the decoder, receiver, policy parser and canary service (scheduled in CI)
 - [x] Long coverage-guided fuzz runs and triage of results (run 47335213266: 5.5 h per target, no findings)
-- [ ] Traffic padding and timing obfuscation options
+- [ ] Traffic padding: opt-in length padding to fixed buckets (stage 2, #23); timing obfuscation not planned
 - [x] Network namespace test bench with `tc netem` (`testing/bench/`, first results in `assets/tests/test-2/`)
 - [x] Make the probe layer usable on lossy links (0% honest false alerts at 0.5% and 5% loss since the alert classes; `assets/tests/test-4/`)
 - [x] Group IPv6 sources by prefix in the per-IP hello limit (/56, issue #26)
 - [x] Handshake fairness under distributed floods (issue #26; `assets/tests/dflood-README.md`)
 - [x] Real wide-area measurements (issue #22; via relay, `assets/tests/wan-README.md`, `geo-README.md`)
-- [ ] Structured audit output (JSON) and OpenTelemetry export
+- [ ] Structured logs (JSON) and a Prometheus metrics endpoint (stage 2); OpenTelemetry not planned
 - [ ] Hop discovery helpers (traceroute and ASN lookup) feeding diversity scoring
 - [ ] Noise Protocol Framework handshake option and TLS 1.3 transport option
 - [x] Post-quantum hybrid key establishment (X25519 plus ML-KEM-768) and hybrid identities (Ed25519 plus ML-DSA-65), issue #24
-- [ ] Formal model of the handshake (Tamarin or ProVerif)
+- [x] Formal model of the handshake (ProVerif, symbolic; `docs/FORMAL.md`)
 - [ ] External cryptographic and implementation audit

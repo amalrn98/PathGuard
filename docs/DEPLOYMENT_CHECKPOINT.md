@@ -4,12 +4,12 @@ The big picture for anyone picking up PathGuard: where it stands, the engineerin
 deployment-ready, and every automated workflow. Updated at each milestone. For session-level detail (runs in
 flight, exact next steps) see `docs/research/HANDOFF.md`.
 
-**Checkpoint: 2026-12-04, end of session 6** (PRs up to #66). Version 0.1.0, labelled **alpha** (owner, 2026-12-04).
+**Checkpoint: 2026-12-04, start of session 7** (PRs up to #67). Version 0.1.0, labelled **alpha** (owner, 2026-12-04).
 Stage 1 progress: 7 of 7 items done (TransportSplit fix, post-quantum hybrid, DoS hardening, real-network measurements,
 long fuzzing, formal model, canary persistence); #54 fixed and confirmed over the WAN. Stage 1 is complete and the
-label moved to alpha. Issues #24 and #26 were audited against their acceptance criteria and closed. Next: stage 2, which
-starts with the owner's decisions listed under "Open questions for stage 2". The independent security review
-(issue #21) is a separate, external gate and is left out of this page on purpose.
+label moved to alpha. Issues #24 and #26 were audited against their acceptance criteria and closed. Session 7: the owner
+answered the stage 2 questions (see "Stage 2 decisions" and "Standing decisions"); stage 2 starts with #23. The
+independent security review (issue #21) is the gate to stable, not to beta, and is left out of the counts on this page.
 
 ## What PathGuard is, on current evidence
 
@@ -58,33 +58,28 @@ Exit: all of the above merged, bench and WAN results archived, no open critical 
 
 ### Stage 2: deployment-ready (exit: beta)
 
-- [ ] **Wire-format freeze** with versioning, after post-quantum. Compatibility tests between versions.
-- [ ] **Key management.** Identity generation, storage, rotation, revocation and pin updates, documented and tested.
-- [ ] **Traffic-analysis options (#23).** Padding and timing options, with the residual limits documented.
-- [ ] **Deployment packaging.** A configurable receiver service (config file, service unit or container), structured logs (JSON), metrics, health checks, and a deployment guide with required environment protections.
+In the owner's order (session 7). #23 comes first because it adds a padding field that must be in the frozen format.
+
+- [ ] **Traffic-analysis options (#23).** Opt-in length padding to fixed buckets inside the encryption; residual leakage (timing, probe shape, session metadata) measured and documented.
+- [ ] **Wire-format freeze** with versioning. First a small extension mechanism (optional, signed, length-prefixed fields) and the padding field, then every message frozen with byte-exact golden vectors and compatibility tests. A receiver accepts the current and the previous version during a deprecation window set by `min_version`.
+- [ ] **Key management.** Optional passphrase-encrypted identity file (Argon2id, ChaCha20-Poly1305; the plain file stays); sender pin sets (primary plus offline backup); signed revocation statements handed to senders as files; allow-list file reloaded on SIGHUP. Documented and tested.
+- [ ] **Operational limits documented.** Resource ceilings, supported platforms (Linux x86_64 and aarch64), TCP only, what the deployment must provide (firewalling, rate limiting upstream).
+- [ ] **Deployment packaging.** A configurable receiver service: config file, systemd unit and container image (GitHub Container Registry), JSON logs, a Prometheus text metrics endpoint, health checks, and a deployment guide with required environment protections.
 - [ ] **Release process.** Versioned releases with changelog and reproducible builds; the security policy exists (`SECURITY.md`), so add a tested response process (advisories, fix releases).
-- [ ] **Operational limits documented.** Resource ceilings, supported platforms, what the deployment must provide (firewalling, rate limiting upstream).
 
 Exit: a deployment guide someone outside the project can follow, every claim in the README backed by evidence in `assets/`.
 The owner then moves the label to beta.
 
 ### After stage 2: stable
 
-Final checks, then stable. The independent review (#21) is the working gate (to confirm with the owner). Whether and how
-to publish a release or package is discussed at the end, not before.
+Final checks and the independent review (#21, owner decision 2026-12-04, session 7), then stable. Whether and how to
+publish a release or package is discussed at the end of stage 2, not before.
 
-### Open questions for stage 2 (ask the owner at the start of session 7)
+### Stage 2 decisions (owner, session 7, 2026-12-04)
 
-1. Order of stage 2 items. #23 (traffic analysis) can change the wire format, so it is decided before the freeze.
-2. Traffic analysis (#23): document only; opt-in size padding; padding plus timing jitter or cover traffic; whether the
-   plaintext probe marker stays.
-3. Wire-format freeze: what is frozen (handshake only, or every message); extension room (reserved fields or TLV
-   extensions); how many protocol versions a receiver accepts at once.
-4. Key management: identity storage at rest; how senders learn a rotated receiver key; revocation; allow-list reload.
-5. Packaging and operations: service form (systemd unit, container, both); metrics; supported platforms.
-6. Scope checks: UDP or QUIC transports (not in stage 1 or 2); where the independent review (#21) sits.
-
-The session 7 prompt in `docs/research/HANDOFF.md` lists the options for each question.
+The six questions listed here at the end of session 6 were asked at the start of session 7. Every answer is recorded
+under "Standing decisions" below; the options offered are kept in `docs/research/HANDOFF.md` (session 6 start-here
+record).
 
 ## Progress and estimate (2026-12-04, session 6)
 
@@ -166,3 +161,25 @@ bench run on the same branch cancels the first (an `only_split` run has its own 
   alternatives (namespaces, local VMs, containers) may be used, labelled as such. Signups need the owner's approval.
 - WAN tests run over free, account-free tunnels (Pinggy first, Cloudflare quick tunnel as fallback); every result is
   labelled "via relay" (2026-12-04).
+- Stage 2 decisions (session 7, 2026-12-04; the owner chose the option the agent recommended in each case):
+  - Order: #23 first, then wire-format freeze, key management, operational limits, packaging, release process.
+  - Traffic analysis (#23): opt-in length padding to fixed buckets (for example 256 B, 1 KiB, 4 KiB, 16 KiB, then the
+    maximum), padded inside the encryption. No timing options, and the plaintext probe marker stays; both are documented
+    as residual leakage.
+  - Freeze scope: add a small extension mechanism (optional, signed, length-prefixed fields) and the padding field,
+    then freeze every message with byte-exact golden vectors and compatibility tests.
+  - Versions at once: a receiver accepts the current and the previous protocol version during a deprecation window set
+    by `min_version`; the downgrade check stays.
+  - Identity storage: optional passphrase-encrypted identity file (Argon2id, ChaCha20-Poly1305); the plain mode 0600
+    file stays available for automation.
+  - Receiver key rotation: pin sets. Senders pin a primary and a backup key (backup kept offline); no signed rotation
+    statements.
+  - Revocation: a signed revocation statement for a receiver key, handed to senders as a file; senders refuse a revoked
+    pin. No online service.
+  - Allow-list: a file reloaded on SIGHUP; removals close live sessions as `revoke_sender` does. No admin socket.
+  - Service form: systemd unit with config file, and a container image on GitHub Container Registry.
+  - Observability: JSON logs and a Prometheus text metrics endpoint; no OpenTelemetry.
+  - Platforms: Linux x86_64 and aarch64.
+  - UDP or QUIC: not planned; TCP only, documented as a limit.
+  - Independent review (#21): the gate to stable, not to beta. Beta stays labelled unaudited. (Replaces the 2026-12-03
+    comment on #21 that tied the review to any label above alpha.)

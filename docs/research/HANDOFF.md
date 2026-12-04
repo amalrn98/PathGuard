@@ -37,8 +37,12 @@ Label: **alpha**. Tests: 209, all passing.
    Stale lines fixed: `docs/PQ_PLAN.md` status (now states the hybrid is supported and mandatory), `docs/THREAT_MODEL.md`
    (global cap 2048, not 256; the stateless-cookie decision written down where it belongs).
 
+**Session 7 progress (2026-12-04).** The owner answered all 13 stage 2 questions (every answer was the recommended
+option); recorded under "Standing decisions" in `docs/DEPLOYMENT_CHECKPOINT.md` (branch `docs/stage2-decisions`).
+Work order: #23, freeze, key management, operational limits, packaging, release process. #21 gates stable.
+
 **Next steps.**
-1. Session 7 starts by asking the owner the stage 2 questions below (with `AskUserQuestion`, at most 4 questions per
+1. (Done in session 7.) Session 7 starts by asking the owner the stage 2 questions below (with `AskUserQuestion`, at most 4 questions per
    call, 4 options each; the owner can always answer "Other"). Record every answer under "Standing decisions" in
    `docs/DEPLOYMENT_CHECKPOINT.md` before starting work.
 2. Then stage 2 in the order the owner picks. Each item: plan, PR, evidence in `assets/`, docs, checkpoint estimate.
