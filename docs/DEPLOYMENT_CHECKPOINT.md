@@ -76,8 +76,8 @@ The owner then moves the label to beta.
 
 ### After stage 2: stable
 
-Final checks and the independent review (#21, owner decision 2026-12-04, session 7), then stable. Whether and how to
-publish a release or package is discussed at the end of stage 2, not before.
+Final checks and the independent review (#21, owner decision 2026-12-04, session 7), then stable. Publication was
+decided in session 8: container image on GHCR, and a GitHub release with binaries for beta (see "Standing decisions").
 
 ### Stage 2 decisions (owner, session 7, 2026-12-04)
 
@@ -186,3 +186,10 @@ bench run on the same branch cancels the first (an `only_split` run has its own 
   - UDP or QUIC: not planned; TCP only, documented as a limit.
   - Independent review (#21): the gate to stable, not to beta. Beta stays labelled unaudited. (Replaces the 2026-12-03
     comment on #21 that tied the review to any label above alpha.)
+- Publication (session 8, 2026-12-04; the owner chose the option the agent recommended in each case):
+  - Container image: the agent may push the receiver image to GitHub Container Registry as a public package under
+    this repository (`ghcr.io/amalrn98/pathguard`) once the image build workflow passes.
+  - Beta release: when stage 2 is done, beta comes with a published GitHub release: a tag, the changelog, binaries for
+    Linux x86_64 and aarch64, and `SHA256SUMS`. It is marked as a pre-release and labelled unaudited.
+  - Within these two answers the agent may push and publish without asking again; anything beyond them needs the
+    owner.
