@@ -1,4 +1,6 @@
 //! Hybrid X25519 + ML-KEM-768 key agreement, protocol version 2 (issue #24, step 2).
+//! Version 1 (classical) was retired in step 3; downgrade logic between two implemented
+//! versions is covered by the unit tests in `src/version.rs`.
 
 use pathguard::crypto::{self, Identity, KemEphemeral, KEM_CT_LEN, KEM_EK_LEN};
 use pathguard::message::{Message, RejectCode, TAG_HELLO};
@@ -103,10 +105,7 @@ fn default_handshake_is_hybrid() {
     assert_eq!(h.bytes[1], version::V2);
     let ack = recv.handle(&h.bytes);
     match Message::decode(&ack).unwrap() {
-        Message::HelloAck { version, kem_ct, .. } => {
-            assert_eq!(version, version::V2);
-            assert!(kem_ct.is_some());
-        }
+        Message::HelloAck { version, .. } => assert_eq!(version, version::V2),
         other => panic!("expected an ack, got {other:?}"),
     }
     assert!(h.finish(&ack).is_some());
@@ -126,20 +125,13 @@ fn classical_only_hello_is_refused_by_default() {
 }
 
 #[test]
-fn classical_hello_works_only_where_an_operator_allows_it() {
+fn version_1_is_retired_even_where_min_version_allows_it() {
     let mut recv = receiver_with_min(version::V1);
     let h = make_hello_versioned(&Identity::generate(), &recv.public(), NOW, version::V1, version::V1);
-    let ack = recv.handle(&h.bytes);
-    assert!(h.finish(&ack).is_some(), "a v1-only sender still works at a receiver with min_version 1");
-}
-
-#[test]
-fn downgrade_is_detected_on_the_wire() {
-    // Both sides implement version 2; the hello is in version 1 (as after a forged VersionReject).
-    let mut recv = receiver_with_min(version::V1);
-    let h = make_hello_versioned(&Identity::generate(), &recv.public(), NOW, version::V1, version::V2);
-    assert_eq!(reject(&recv.handle(&h.bytes)), Some(RejectCode::Downgrade));
-    assert_eq!(recv.stats().rejected_downgrade, 1);
+    match Message::decode(&recv.handle(&h.bytes)).unwrap() {
+        Message::VersionReject { versions } => assert_eq!(versions, vec![version::V2]),
+        other => panic!("expected VersionReject, got {other:?}"),
+    }
     assert_eq!(recv.session_count(), 0);
 }
 
@@ -181,8 +173,8 @@ fn invalid_kem_key_is_refused_without_a_session() {
         session_id: &sid,
         timestamp: NOW,
         sender_eph: &eph,
-        kem_ek: Some(&ek),
-        sender_id: &sender.public().0,
+        kem_ek: &ek,
+        sender_pk: &sender.public_keys().to_bytes()[..],
         recipient: &recv.public().0,
     });
     let bytes = Message::Hello {
@@ -191,8 +183,8 @@ fn invalid_kem_key_is_refused_without_a_session() {
         session_id: sid,
         timestamp: NOW,
         sender_eph: eph,
-        kem_ek: Some(Box::new(ek)),
-        sender_id: sender.public().0,
+        kem_ek: Box::new(ek),
+        sender_pk: sender.public_keys().to_bytes(),
         recipient: recv.public().0,
         sig: sender.sign(&hi),
     }
@@ -218,11 +210,10 @@ fn handshake_sizes() {
     recv.allow_any_authenticated_sender();
     let h = make_hello(&Identity::generate(), &recv.public());
     let ack = recv.handle(&h.bytes);
-    assert_eq!(h.bytes.len(), 1 + 2 + 16 + 8 + 32 + KEM_EK_LEN + 32 + 32 + 64);
-    assert_eq!(ack.len(), 1 + 1 + 16 + 32 + KEM_CT_LEN + 32 + 64);
-    assert_eq!((h.bytes.len(), ack.len()), (1371, 1234));
-    let v1 = make_hello_versioned(&Identity::generate(), &recv.public(), NOW, version::V1, version::V1);
-    assert_eq!(v1.bytes.len(), 187);
+    use pathguard::crypto::{HYBRID_SIG_LEN, PUBLIC_KEYS_LEN};
+    assert_eq!(h.bytes.len(), 1 + 2 + 16 + 8 + 32 + KEM_EK_LEN + PUBLIC_KEYS_LEN + 32 + HYBRID_SIG_LEN);
+    assert_eq!(ack.len(), 1 + 1 + 16 + 32 + KEM_CT_LEN + PUBLIC_KEYS_LEN + HYBRID_SIG_LEN);
+    assert_eq!((h.bytes.len(), ack.len()), (6632, 6495));
 }
 
 // ---------------------------------------------------------------- sender fallback
@@ -254,39 +245,22 @@ impl Path for ForgeV2 {
 }
 
 #[test]
-fn forged_version_reject_cannot_downgrade_two_hybrid_peers() {
-    // The sender allows version 1, the receiver accepts 1 and 2, and an attacker answers the first
-    // hello with "VersionReject [1]". The sender retries in version 1 with max_version 2, and the
-    // receiver's downgrade check refuses it. Nothing is delivered.
-    let recv = Arc::new(Mutex::new(receiver_with_min(version::V1)));
-    let recipient = recv.lock().unwrap().public();
-    let sender = Sender::new(Identity::generate(), recipient, Policy::baseline()).with_min_version(version::V1);
-    let seen = Arc::new(Mutex::new(Vec::new()));
-    let forged = Message::VersionReject { versions: vec![version::V1] }.encode();
-    let mut paths: Vec<Box<dyn Path>> =
-        vec![Box::new(ForgeV2 { forged: forged.clone(), recv: recv.clone(), seen: seen.clone() })];
-    let r = sender.send(b"secret", &mut paths);
-    assert!(r.is_err(), "send must fail");
-    let seen = seen.lock().unwrap();
-    assert!(seen.len() >= 2);
-    assert_eq!((seen[0][0], seen[0][1], seen[0][2]), (TAG_HELLO, version::V2, version::V2));
-    assert_eq!((seen[1][0], seen[1][1], seen[1][2]), (TAG_HELLO, version::V1, version::V2), "retry keeps max_version");
-    let v1_hellos = seen.iter().filter(|req| req[1] == version::V1).count() as u64;
-    let recv = recv.lock().unwrap();
-    assert!(v1_hellos >= 1);
-    assert_eq!(recv.stats().rejected_downgrade, v1_hellos, "every downgraded hello was refused");
-    assert_eq!(recv.session_count(), 0);
-}
-
-#[test]
-fn sender_with_default_minimum_ignores_a_reject_offering_only_classical() {
-    let recv = Arc::new(Mutex::new(receiver_with_min(version::V1)));
-    let recipient = recv.lock().unwrap().public();
-    let sender = Sender::new(Identity::generate(), recipient, Policy::baseline());
-    let seen = Arc::new(Mutex::new(Vec::new()));
-    let forged = Message::VersionReject { versions: vec![version::V1] }.encode();
-    let mut paths: Vec<Box<dyn Path>> =
-        vec![Box::new(ForgeV2 { forged: forged.clone(), recv: recv.clone(), seen: seen.clone() })];
-    assert!(sender.send(b"secret", &mut paths).is_err());
-    assert!(seen.lock().unwrap().iter().all(|req| req[1] == version::V2), "no classical hello is ever sent");
+fn forged_version_reject_never_causes_a_classical_hello() {
+    // An attacker answers every hello with "VersionReject [1]". Version 1 is retired, so even a
+    // sender whose minimum allows 1 has nothing to fall back to: it fails closed, and every hello
+    // it sends is in version 2.
+    for min in [version::V1, version::V2] {
+        let recv = Arc::new(Mutex::new(receiver_with_min(version::V1)));
+        let recipient = recv.lock().unwrap().public();
+        let sender = Sender::new(Identity::generate(), recipient, Policy::baseline()).with_min_version(min);
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let forged = Message::VersionReject { versions: vec![version::V1] }.encode();
+        let mut paths: Vec<Box<dyn Path>> =
+            vec![Box::new(ForgeV2 { forged: forged.clone(), recv: recv.clone(), seen: seen.clone() })];
+        assert!(sender.send(b"secret", &mut paths).is_err());
+        let seen = seen.lock().unwrap();
+        assert!(!seen.is_empty());
+        assert!(seen.iter().all(|req| req[0] == TAG_HELLO && req[1] == version::V2 && req[2] == version::V2));
+        assert_eq!(recv.lock().unwrap().session_count(), 0);
+    }
 }

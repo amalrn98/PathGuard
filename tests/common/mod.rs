@@ -3,7 +3,7 @@
 #![allow(dead_code)]
 
 use pathguard::clock::ManualClock;
-use pathguard::crypto::{self, Ephemeral, Identity, KemEphemeral, PublicIdentity, SessionKeys};
+use pathguard::crypto::{self, Ephemeral, Identity, KemEphemeral, PublicIdentity, PublicKeys, SessionKeys};
 use pathguard::handshake::{ack_input, hello_input, transcript, HelloFields};
 use pathguard::message::{Message, RejectCode, SessionId};
 use pathguard::{util, version, Receiver};
@@ -22,7 +22,7 @@ pub struct PendingHello {
     pub session_id: SessionId,
     version: u8,
     eph: Ephemeral,
-    kem: Option<KemEphemeral>,
+    kem: KemEphemeral,
     hello_in: Vec<u8>,
     recipient: PublicIdentity,
 }
@@ -38,7 +38,7 @@ pub fn make_hello_at(sender: &Identity, recipient: &PublicIdentity, timestamp: u
     make_hello_versioned(sender, recipient, timestamp, version::LATEST, version::LATEST)
 }
 
-/// A hello in protocol `ver` from a sender whose highest version is `max_version`.
+/// A hello with the given version bytes (layout of version 2) from a sender whose highest version is `max_version`.
 pub fn make_hello_versioned(
     sender: &Identity,
     recipient: &PublicIdentity,
@@ -48,16 +48,17 @@ pub fn make_hello_versioned(
 ) -> PendingHello {
     let session_id = util::random::<16>();
     let eph = Ephemeral::generate();
-    let kem = (ver >= version::V2).then(KemEphemeral::generate);
-    let kem_ek = kem.as_ref().map(|k| Box::new(k.public()));
+    let kem = KemEphemeral::generate();
+    let kem_ek = Box::new(kem.public());
+    let sender_pk = sender.public_keys().to_bytes();
     let hello_in = hello_input(&HelloFields {
         version: ver,
         max_version,
         session_id: &session_id,
         timestamp,
         sender_eph: &eph.public,
-        kem_ek: kem_ek.as_deref().map(|k| &k[..]),
-        sender_id: &sender.public().0,
+        kem_ek: &kem_ek[..],
+        sender_pk: &sender_pk[..],
         recipient: &recipient.0,
     });
     let bytes = Message::Hello {
@@ -67,7 +68,7 @@ pub fn make_hello_versioned(
         timestamp,
         sender_eph: eph.public,
         kem_ek,
-        sender_id: sender.public().0,
+        sender_pk,
         recipient: recipient.0,
         sig: sender.sign(&hello_in),
     }
@@ -79,8 +80,9 @@ impl PendingHello {
     /// Verify the receiver's ack and derive the session keys.
     pub fn finish(self, ack: &[u8]) -> Option<SessionKeys> {
         match Message::decode(ack).ok()? {
-            Message::HelloAck { version, session_id, recv_eph, kem_ct, recv_id, sig } => {
-                if session_id != self.session_id || recv_id != self.recipient.0 || version != self.version {
+            Message::HelloAck { version, session_id, recv_eph, kem_ct, recv_pk, sig } => {
+                let keys = PublicKeys::from_bytes(&recv_pk);
+                if session_id != self.session_id || keys.id() != self.recipient || version != self.version {
                     return None;
                 }
                 let ai = ack_input(
@@ -88,18 +90,14 @@ impl PendingHello {
                     &crypto::sha256(&[&self.hello_in]),
                     &session_id,
                     &recv_eph,
-                    kem_ct.as_deref().map(|c| &c[..]),
-                    &recv_id,
+                    &kem_ct[..],
+                    &recv_pk[..],
                 );
-                if !self.recipient.verify(&ai, &sig) {
+                if !keys.verify(&ai, &sig) {
                     return None;
                 }
                 let mut shared = self.eph.agree(&recv_eph).ok()?.to_vec();
-                match (self.kem, kem_ct) {
-                    (Some(k), Some(ct)) => shared.extend_from_slice(&k.decapsulate(&ct)),
-                    (None, None) => {}
-                    _ => return None,
-                }
+                shared.extend_from_slice(&self.kem.decapsulate(&kem_ct));
                 Some(crypto::derive_session_keys(&shared, &transcript(&self.hello_in, &ai)))
             }
             _ => None,

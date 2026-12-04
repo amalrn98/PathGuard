@@ -238,17 +238,15 @@ pub fn flood(target: &str, recipient: [u8; 32], rate: u32, secs: u64) -> FloodRe
             scope.spawn(|| {
                 let mut next = std::time::Instant::now();
                 while started.elapsed() < Duration::from_secs(secs) {
-                    let mut sig = [0u8; 64];
-                    sig[..32].copy_from_slice(&util::random::<32>());
-                    sig[32..].copy_from_slice(&util::random::<32>());
+                    let sig = Box::new(util::random::<{ crate::crypto::HYBRID_SIG_LEN }>());
                     let hello = M::Hello {
                         version: crate::version::LATEST,
                         max_version: crate::version::LATEST,
                         session_id: util::random::<16>(),
                         timestamp: crate::clock::Clock::unix_secs(&crate::clock::SystemClock),
                         sender_eph: util::random::<32>(),
-                        kem_ek: Some(Box::new(util::random::<{ crate::crypto::KEM_EK_LEN }>())),
-                        sender_id: util::random::<32>(),
+                        kem_ek: Box::new(util::random::<{ crate::crypto::KEM_EK_LEN }>()),
+                        sender_pk: Box::new(util::random::<{ crate::crypto::PUBLIC_KEYS_LEN }>()),
                         recipient,
                         sig,
                     }
@@ -313,10 +311,10 @@ pub fn rtt_stream(target: &str, recipient: [u8; 32], n: u32, gap: Duration, mut 
             session_id: util::random::<16>(),
             timestamp: crate::clock::Clock::unix_secs(&crate::clock::SystemClock),
             sender_eph: util::random::<32>(),
-            kem_ek: Some(Box::new(util::random::<{ crate::crypto::KEM_EK_LEN }>())),
-            sender_id: util::random::<32>(),
+            kem_ek: Box::new(util::random::<{ crate::crypto::KEM_EK_LEN }>()),
+            sender_pk: Box::new(util::random::<{ crate::crypto::PUBLIC_KEYS_LEN }>()),
             recipient,
-            sig: [0u8; 64],
+            sig: Box::new([0u8; crate::crypto::HYBRID_SIG_LEN]),
         }
         .encode();
         let c0 = std::time::Instant::now();

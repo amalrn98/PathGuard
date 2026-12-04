@@ -17,7 +17,7 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 
 | Area | State | Evidence |
 |---|---|---|
-| Protocol core: pinned-identity handshake, X25519, HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 166 tests |
+| Protocol core: pinned-identity handshake, X25519, HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 172 tests |
 | TCP transport, `pathguard recv` / `send` | Done | `tests/tcp_transport.rs`, issue #20 closed |
 | Safety invariants under clean, 0.5% and 5% loss (no altered payload delivered, no plaintext on the wire) | Passing | `assets/tests/test-2/`, `test-3/` |
 | Active-tampering detection (tampered, forged, replayed, duplicated replies; payload tampering) | Done, measured | `assets/tests/test-2/` |
@@ -25,6 +25,7 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 | Single-source hello flood | Mitigated: per-IP limit, 100% honest delivery under flood | `assets/tests/test-3/` |
 | TransportSplit diagnostic (TCP-terminating relay) | Fixed (PR #37): threshold scaled to measured jitter, 10 samples; two endpoint timing bugs fixed (2 ms polling accept, two-segment frames). Direct-link false notes 0% on wan (were 7.5 to 35%), 0 to 2.5% on lossy (were 20 to 60%); relay noted 100% on wan, 81 to 92% on lossy; costs about 2x send latency while on, so it is off by default and on in `paranoid` (owner decision 2026-12-04); a relay adding under the 5 ms floor (clean) is not noted | `assets/tests/test-5/`, `docs/research/08` |
 | Canary service | Works, single instance, in memory | `docs/CANARY_SERVICE.md` |
+| Hybrid identities Ed25519 + ML-DSA-65 (both signatures required; pin = hash of both keys) | Done (issue #24 step 3) | `tests/identity.rs`, NIST ACVP and Wycheproof vectors |
 | Hybrid key agreement X25519 + ML-KEM-768 (protocol version 2, default; classical hello refused) | Done (issue #24 step 2) | `tests/hybrid.rs`, NIST ACVP vectors |
 | Protocol versioning: signed version bytes, `VersionReject`, downgrade check, `min_version` on both sides | Done (issue #24 step 1) | `docs/PROTOCOL.md` 3.1, `tests/version.rs` |
 | CI: tests on MSRV and stable, lint, audit, fuzz build, pinned actions; `main` protected | Done | `docs/CI.md`, issue #19 closed |
@@ -37,8 +38,8 @@ Each item closes when its PR merges with evidence in `assets/`. Order matters wh
 ### Stage 1: alpha
 
 - [x] **TransportSplit noise fix.** Scale the threshold to measured jitter, use more probes; bench shows a low false-positive rate on direct links. (PR #37, `assets/tests/test-5/`)
-- [ ] **Post-quantum hybrid (#24).** Version field and negotiation (**step 1 done**, signed `version`/`max_version`, `VersionReject`, downgrade check; `docs/PROTOCOL.md` 3.1), then X25519 + ML-KEM-768 (**step 2 done**: protocol version 2, default; ACVP vectors pass), then Ed25519 + ML-DSA-65 (`docs/PQ_PLAN.md`). Must land before the wire-format freeze.
-- [ ] **DoS hardening (#26).** Distributed floods, IPv6 prefix grouping, stateless cookies before signature work, load tests. Re-check budgets after the post-quantum handshake grows to 4 to 7 KB per message.
+- [ ] **Post-quantum hybrid (#24).** Version field and negotiation (**step 1 done**, signed `version`/`max_version`, `VersionReject`, downgrade check; `docs/PROTOCOL.md` 3.1), then X25519 + ML-KEM-768 (**step 2 done**: protocol version 2, default; ACVP vectors pass), then Ed25519 + ML-DSA-65 (**step 3 done**: hybrid identities, id = hash of both keys, ACVP and Wycheproof vectors pass) (`docs/PQ_PLAN.md`). Must land before the wire-format freeze.
+- [ ] **DoS hardening (#26).** Distributed floods, IPv6 prefix grouping, stateless cookies before signature work, load tests. Re-check budgets after the post-quantum handshake grew to 6.5 KB per message (hello 6632, ack 6495 bytes); `examples/handshake_cost.rs` measures receiver work per hello.
 - [ ] **Real-network measurements (#22).** Honest and attack cells over the WAN path, route changes, canary access, time to detection, with confidence intervals.
 - [ ] **Long fuzzing.** Hours per target instead of 60 seconds; triage and fix findings.
 - [ ] **Formal model of the handshake.** Tamarin or ProVerif, including the hybrid key exchange.

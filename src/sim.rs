@@ -105,7 +105,7 @@ impl SimPath {
                 timestamp,
                 sender_eph,
                 kem_ek,
-                sender_id,
+                sender_pk,
                 recipient,
                 ..
             }) => {
@@ -116,28 +116,26 @@ impl SimPath {
                     session_id: &session_id,
                     timestamp,
                     sender_eph: &sender_eph,
-                    kem_ek: kem_ek.as_deref().map(|k| &k[..]),
-                    sender_id: &sender_id,
+                    kem_ek: &kem_ek[..],
+                    sender_pk: &sender_pk[..],
                     recipient: &recipient,
                 });
-                let rid = att.public().0;
+                let rpk = att.public_keys().to_bytes();
                 // The impersonator completes the hybrid key agreement honestly; only its identity is wrong.
-                let kem_ct = kem_ek.and_then(|ek| crate::crypto::kem_encapsulate(&ek).ok()).map(|(ct, _)| Box::new(ct));
-                let ai = ack_input(
-                    version,
-                    &sha256(&[&hi]),
-                    &session_id,
-                    &eph.public,
-                    kem_ct.as_deref().map(|c| &c[..]),
-                    &rid,
-                );
-                Message::HelloAck {
-                    version,
-                    session_id,
-                    recv_eph: eph.public,
-                    kem_ct,
-                    recv_id: rid,
-                    sig: att.sign(&ai),
+                match crate::crypto::kem_encapsulate(&kem_ek) {
+                    Ok((ct, _)) => {
+                        let kem_ct = Box::new(ct);
+                        let ai = ack_input(version, &sha256(&[&hi]), &session_id, &eph.public, &kem_ct[..], &rpk[..]);
+                        Message::HelloAck {
+                            version,
+                            session_id,
+                            recv_eph: eph.public,
+                            kem_ct,
+                            recv_pk: rpk,
+                            sig: att.sign(&ai),
+                        }
+                    }
+                    Err(_) => Message::Reject { code: crate::message::RejectCode::BadRequest },
                 }
             }
             _ => Message::Reject { code: crate::message::RejectCode::UnknownSession },
@@ -257,7 +255,7 @@ impl Path for SimPath {
 pub struct World {
     receiver: Arc<Mutex<Receiver>>,
     recipient: PublicIdentity,
-    sender_seed: [u8; 32],
+    sender_seed: [u8; crate::crypto::IDENTITY_SEED_LEN],
     clock: ManualClock,
     honeypot: Honeypot,
     toucher: Arc<Mutex<Option<Toucher>>>,

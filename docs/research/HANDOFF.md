@@ -44,10 +44,17 @@ RustCrypto `ml-dsa` (signatures), MSRV raised to 1.97.
 sides), all 70 NIST ACVP ML-KEM-768 vectors pass, MSRV 1.97, 166 tests. Hello 1371 bytes, ack 1234 bytes: re-check the
 DoS budgets (#26) against these sizes. Note for research runs: `pathguard rtt` hellos are now 1371 bytes (were 187),
 still one TCP segment, so RTT numbers from before and after this change are not strictly comparable.
+#24 step 3 done on branch `feat/pq-hybrid-sig` (stacked on #42; PR after #42 merges): hybrid identities Ed25519 + ML-DSA-65,
+pin and allow-list = 32-byte identity id (SHA-256 of both public keys), identity files 128 hex characters (old ones refused),
+version 1 retired, all ACVP and 210 Wycheproof ML-DSA-65 vectors pass, 172 tests, CLI send over TCP checked by hand.
+Hello now 6632 bytes, ack 6495 bytes (five TCP segments each): `pathguard rtt` probes are now multi-segment, so timing
+experiments after this change are not comparable with earlier runs. Indicative sandbox costs (shared CPU, not archived):
+accepted hello about 1.2 ms (ML-DSA sign about 1 ms), unauthenticated hello about 60 us.
 
 **Next, in order.**
-1. #24 post-quantum step 3: hybrid signatures Ed25519 + ML-DSA-65 (RustCrypto `ml-dsa =0.1.2`), combined pin and identity
-   file format, ACVP/Wycheproof vectors; then #26 DoS budget re-check against the larger handshake.
+1. Merge PR #42 (step 2), then open the step 3 PR from `feat/pq-hybrid-sig` rebased on `main`.
+2. #26: run `examples/handshake_cost.rs` on GitHub Actions, archive the output in `assets/`, re-check the per-IP and
+   global hello budgets and the frame limit against 6.6 KB hellos and about 1 ms of receiver signing per accepted hello.
 2. #26 DoS, #22 real-WAN runs over Pinggy, #25 canary persistence, #23 padding. #21 stays open until an audit.
 3. Research: proofs for S1, S3b, S6; draft paper sections 1 to 3; manual proceedings search before any novelty claim.
    Exp. 1 could be re-run with single-segment frames for clean absolute numbers (not needed for its conclusions).
@@ -280,7 +287,7 @@ Next research steps after session 2:
 ## Practical notes for the next session
 
 - Clone with push access through the session's repo tool (`add_repo` with push access), shallow clone, then fetch the branches you need.
-- Build: `cargo build --release --locked`; tests: `cargo test --release --locked` (166 pass); lint: `cargo clippy --all-targets --locked -- -D warnings`;
+- Build: `cargo build --release --locked`; tests: `cargo test --release --locked` (172 pass); lint: `cargo clippy --all-targets --locked -- -D warnings`;
   `bash scripts/check-pinned-actions.sh` must pass (all actions pinned to SHAs). MSRV 1.97 is tested in `ci.yml` (raised from 1.88 for libcrux, 2026-12-04); benches pin 1.97.0.
 - The sandbox has no `ip`, `tc` or Docker: namespace experiments only run in GitHub Actions (`sudo` in the workflow).
 - All bench and research workflows are `workflow_dispatch` only (PR #38): start them on the working branch with

@@ -1,7 +1,8 @@
 # Post-quantum plan
 
 Status: decided 2026-12-03 (owner): add post-quantum protection **before** the wire format is frozen, not as a
-later migration. Tracks issue #24. Steps 1 (versions) and 2 (hybrid KEM) done; step 3 (hybrid signatures) next.
+later migration. Tracks issue #24. Steps 1 (versions), 2 (hybrid KEM) and 3 (hybrid signatures) done; step 4 (bench, sizes) partly done;
+step 5 (freeze) waits for #26 and the formal model.
 
 ## What changes
 
@@ -83,6 +84,17 @@ receiver's work (issue #26).
    encapsulation, decapsulation incl. modified ciphertexts, encapsulation-key check), classical hello refused,
    downgrade on the wire, forged `VersionReject` against two hybrid peers, signatures covering `kem_ek` and `kem_ct`,
    invalid key refused without a session. Hello 1371 bytes, ack 1234 bytes.
-3. Hybrid signature and the combined pin format; key generation and file format for identities.
+3. Hybrid signature and the combined pin format; key generation and file format for identities. **Done** (2026-12-04,
+   branch `feat/pq-hybrid-sig`): identities are Ed25519 + ML-DSA-65 from one 64-byte seed; signatures are
+   `Ed25519 || ML-DSA-65` (context `"pathguard/v2"`, hedged), both must verify, Ed25519 first; the pin and the
+   allow-list hold a 32-byte identity id, the SHA-256 of both public keys, so pinning covers both halves; hellos and acks
+   carry the full public keys. Identity files are 128 hex characters; old 64-character files are refused. Version 1
+   (classical) retired: its layout cannot carry a hybrid identity. `ml-dsa =0.1.2`. Tests in `tests/identity.rs`: NIST
+   ACVP keyGen (25) and sigVer (15, external, pure) for ML-DSA-65, all 210 Wycheproof `mldsa_65_verify` cases (vector
+   file header records both source commits and file hashes), both halves required in hellos and acks, substituted
+   ML-DSA key caught by the pin, allow-list by hybrid id. Hello 6632 bytes, ack 6495 bytes.
+   Design note: pinning a hash of the public keys rather than the keys themselves is the usual fingerprint approach
+   (SSH, Signal safety numbers); its security rests on SHA-256 second-preimage resistance.
 4. Update `docs/PROTOCOL.md`, the formal model (when it exists) and the bench; measure handshake size and time.
+   Protocol doc and sizes done; `examples/handshake_cost.rs` measures receiver work per hello (run on Actions under #26).
 5. Only then freeze the wire format.
