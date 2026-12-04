@@ -4,7 +4,69 @@ Written so a fresh session can continue without the earlier conversation. For th
 work to deployment-ready, every workflow), read `docs/DEPLOYMENT_CHECKPOINT.md`. Then read **Start here** below;
 everything after it is the detailed record. For research context, read `07-c1-outline.md` next.
 
-## Start here: end of session 6, for session 7 (2026-12-04)
+## Start here: end of session 7, for session 8 (2026-12-04)
+
+**Repository.** `main` (PR #73 or later); protected (PR, `ci-success`, up to date). One branch besides `main` remains:
+`traffic-shape-47406656326`, already archived (`assets/branch-archive.md`, files in
+`assets/tests/traffic-shape-47406656326/`); the session could not delete it, so the owner runs
+`git push origin --delete traffic-shape-47406656326`. Open issue: #21 (independent review, gate to stable).
+Label: **alpha**. Tests: 252, all passing.
+
+**Done in session 7.**
+1. **Stage 2 decisions (PR #68).** The owner answered all 13 questions (all recommended options); recorded under
+   "Standing decisions" in `docs/DEPLOYMENT_CHECKPOINT.md`. UDP and QUIC not planned; #21 gates stable.
+2. **#23 traffic analysis (PRs #69, #70), issue closed.** Opt-in payload padding to buckets inside the encryption
+   (TLS 1.3 inner-plaintext layout), on in `paranoid`; `docs/TRAFFIC_ANALYSIS.md`; Actions run 47406656326 (loopback):
+   about +1 ms worst case. Timing and the probe marker stay visible (owner decision).
+3. **Wire-format freeze (PR #71).** Signed extension block in hello and ack (critical bit, reject code 9); protocol
+   version 2 frozen by 45 golden vectors (`tests/vectors/wire_v2.txt`, including a recorded signed hello every build
+   must accept) and `tests/compat.rs`; freeze rules and deprecation window in `docs/PROTOCOL.md` 2.2. Hello and ack grew
+   by one byte, so builds before PR #71 do not interoperate with later ones; the version stays 2 (no deployed peers).
+4. **Key management (PR #72).** Encrypted identity file (Argon2id, ChaCha20-Poly1305), sender pin sets with backups,
+   signed revocation files, `recv --allow-file` re-read on SIGHUP; `docs/KEY_MANAGEMENT.md`; new fuzz target
+   `key_files` (not yet in a long run).
+5. **Operational limits (PR #73).** `docs/OPERATIONS.md`: platforms, size and receiver limits with ceilings, computed
+   memory budget, what the deployment must provide. aarch64 is decided but not yet built or tested in CI.
+
+Stage 2 is 4 of 6. Remaining: deployment packaging, release process.
+
+**Next steps.**
+1. **Deployment packaging** (decided: systemd unit with config file, container image on GitHub Container Registry,
+   JSON logs, Prometheus text metrics endpoint, health checks, Linux x86_64 and aarch64). Suggested order: a receiver
+   config file (TOML, the `recv` flags plus `--allow-file`, `--passphrase-file`); JSON log lines behind a flag; a
+   metrics and health listener on a separate local port (`Receiver::stats()` already has the counters); aarch64 build
+   and test job in CI (a GitHub-hosted arm64 runner, free for public repositories; check first); systemd unit with
+   hardening options and `LoadCredential=` for the passphrase; Dockerfile and a workflow that builds the image. Pushing
+   the image to GHCR publishes a package: the owner deferred publication decisions to the end of stage 2, so build the
+   image in CI but ask before the first push.
+2. **Release process.** Versioned releases with the changelog, reproducible builds (check two builds give identical
+   binaries), and a tested response process for `SECURITY.md` (advisory draft, fix release dry run). Ask the owner
+   before publishing any release.
+3. Then the end-of-stage-2 questions: beta label, and whether and how to publish releases and packages.
+4. A long fuzz run including `key_files` (dispatch `fuzz.yml`; about 5.5 h per target).
+
+### Session 8 prompt (the owner pastes this into a fresh session)
+
+```text
+PathGuard session 8. Repository amalrn98/PathGuard. Follow CLAUDE.md. Read, in order:
+docs/DEPLOYMENT_CHECKPOINT.md (whole file), docs/research/HANDOFF.md from "Start here" to the next "##" heading and
+"Practical notes for the next session", then issue #21 with its comments.
+
+State: alpha since 2026-12-04. Stage 1 is complete (7 of 7). Stage 2 (exit: beta) is 4 of 6: #23 padding, the
+wire-format freeze, key management and operational limits are done. Remaining: deployment packaging, then the release
+process, as decided in "Standing decisions". Before pushing any container image or publishing any release, ask me.
+
+Working agreement, unchanged: you decide implementation details; I decide strategy. Zero cost, ask before any signup.
+Short branch off freshly fetched origin/main per change, PR opened as ready, CI must pass. Before merging, post the PR
+number and link, what changed, every check and its result, workflow runs and their status, anything left open; then
+merge. Branch hygiene after each merge (archive, record in assets/branch-archive.md, delete; if refused, give me the
+one-line delete command). Evidence in assets/ with a README, blob-hash checked, negative and void runs kept. Label
+every result by test bed. No novelty claims without a prior-art comparison; use Firecrawl alongside native search.
+Keep the checkpoint (with the progress estimate), the handoff and CHANGELOG current, and rewrite the handoff's
+"Start here" and the next session's prompt at the end of the session.
+```
+
+## Session 7 start-here (kept for the record)
 
 **Repository.** `main` (PR #66 or later) is the only branch; protected (PR, `ci-success`, up to date). No result
 branches remain. Open issues: #21 (independent review, external gate) and #23 (traffic analysis, stage 2).
@@ -47,7 +109,7 @@ Work order: #23, freeze, key management, operational limits, packaging, release 
    `docs/DEPLOYMENT_CHECKPOINT.md` before starting work.
 2. Then stage 2 in the order the owner picks. Each item: plan, PR, evidence in `assets/`, docs, checkpoint estimate.
 
-### Session 7 prompt (the owner pastes this into a fresh session)
+### Session 7 prompt (kept for the record)
 
 ```text
 PathGuard session 7. Repository amalrn98/PathGuard. Follow CLAUDE.md. Read, in order:
@@ -572,6 +634,14 @@ Next research steps after session 2:
 
 ## Practical notes for the next session
 
+- (Session 7) Golden vectors: `tests/vectors/wire_v2.txt` is frozen; never regenerate it for version 2. A version 3
+  gets its own file (`PATHGUARD_WRITE_VECTORS=1` writes; see `tests/wire_vectors.rs`).
+- (Session 7) `cargo run --release --example gen_fuzz_seeds` rewrites every seed; hello seeds carry hedged signatures,
+  so restore unrelated corpus files with `git checkout` if only one target changed. `fuzz/Cargo.lock` must be updated
+  (`cargo check --manifest-path fuzz/Cargo.toml`) whenever the main dependencies change; CI checks it with `--locked`.
+- (Session 7) GitHub deletes merged PR branches itself, sometimes a few seconds after the merge; the session's own
+  deletes are refused (403), so result branches (for example `traffic-shape-<run>`) need the owner's delete command.
+- (Session 7) Tests: 252. The CLI tests in `tests/key_management.rs` run the real binary and send it SIGHUP with `kill`.
 - (Session 6) The container cannot download workflow artifacts (blob storage blocked) or install ProVerif (opam and
   inria blocked); print results to the job log and read them with `gh api .../actions/jobs/<id>/logs`, or publish a
   result branch. Foreground `sleep` is blocked; wait with background until-loops.
