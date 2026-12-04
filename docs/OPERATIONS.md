@@ -38,7 +38,8 @@ application, and each part is a separate send with its own handshake.
 ## 3. Receiver limits
 
 Defaults and the hard ceilings a configuration may not exceed (`ReceiverConfig`, `src/receiver.rs`; `ServeConfig`,
-`src/transport.rs`). The `recv` command exposes the ones marked with a flag.
+`src/transport.rs`). The `recv` command exposes the ones marked with a flag; a configuration file (`recv --config`, `[limits]` table,
+`docs/DEPLOYMENT.md`) can set every one of them, within the same ceilings.
 
 | Setting | Default | Ceiling | Flag |
 |---|---|---|---|

@@ -193,3 +193,4 @@ hash for every file; no key files present). The PR branches of #50 to #53 were d
 | `feat/key-management` (PR #72) | merge `c4b0fdf` | Tip in `main`'s history | Deleted by GitHub on merge |
 | `docs/operational-limits` (PR #73) | merge `3b63393` | Tip in `main`'s history | Deleted by GitHub on merge |
 | `docs/session7-close` (PR #74) | merge `4b01c83` | Tip in `main`'s history | Deleted by GitHub on merge |
+| `docs/session8-decisions` (PR #75) | merge `31e8c35` | Tip in `main`'s history | Deleted by GitHub on merge |
