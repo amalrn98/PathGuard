@@ -23,7 +23,10 @@ post-quantum implementations, which are younger than the classical ones.
 | `x-wing` (RustCrypto, X25519 + ML-KEM-768 combiner) | 0.1.1 | Same warning |
 | `libcrux-ml-kem`, `libcrux-ml-dsa` (Cryspen) | 0.0.12 | ML-KEM formally verified with hax and F*; presented with Google at Real World Crypto 2025. A public report in 2025 described incorrect ML-DSA output on one platform, so formal verification of the spec does not cover every build |
 
-### Re-check (2026-12-04, session 4): status **proposed, awaiting the owner**
+### Re-check (2026-12-04, session 4): **decided by the owner 2026-12-04**
+
+Decision: `libcrux-ml-kem =0.0.12` for the KEM and RustCrypto `ml-dsa =0.1.2` for signatures (the proposal below). The owner
+also approved raising the minimum Rust version; it becomes 1.97 (the version the benches already pin; covers libcrux's 1.95).
 
 Versions from the crates.io API (via Firecrawl's crates-io provider), READMEs fetched live, advisories from RustSec/OSV.
 
@@ -44,7 +47,7 @@ the failure that matters for a pinned identity. RustCrypto `ml-dsa`'s verificati
 forgery. On the KEM side neither crate has a known advisory of its own; libcrux's portable ML-KEM code carries the strongest
 assurance available, at the cost of a pre-release dependency tree and probably an MSRV rise to 1.95.
 
-Proposal (unchanged from 2026-12-03, now with the evidence above): `libcrux-ml-kem =0.0.12` (portable code verified; KEM is
+Proposal, accepted (unchanged from 2026-12-03, now with the evidence above): `libcrux-ml-kem =0.0.12` (portable code verified; KEM is
 the urgent part) and RustCrypto `ml-dsa =0.1.2`; pinned exactly; NIST ACVP and Wycheproof vectors in the tests; both inside
 hybrids. Alternative: RustCrypto for both (one ecosystem, MSRV stays 1.88, no formal verification anywhere). X-Wing is not
 used: PathGuard binds both shared secrets through HKDF over the full transcript itself, and X-Wing is still a draft.

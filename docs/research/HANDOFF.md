@@ -38,11 +38,11 @@ WAN tests via Pinggy, labelled "via relay"; keep `docs/DEPLOYMENT_CHECKPOINT.md`
 `version` and `max_version`, ack carries signed `version`, `VersionReject` (tag 9) lists accepted versions, `Downgrade`
 reject code (8), sender retries once, `min_version` on both sides (`src/version.rs`, `tests/version.rs`, `docs/PROTOCOL.md` 3.1).
 152 tests; CI green on PR #41. Crate re-check recorded in `docs/PQ_PLAN.md` (versions, advisories, sources; libcrux-ml-dsa had
-two verification bypasses in 2026; libcrux MSRV 1.95 per its README). Reported to the owner before locking the crate choice
-(owner's instruction); awaiting the answer.
+two verification bypasses in 2026; libcrux MSRV 1.95 per its README). Owner decided 2026-12-04: `libcrux-ml-kem` (KEM) +
+RustCrypto `ml-dsa` (signatures), MSRV raised to 1.97.
 
 **Next, in order.**
-1. #24 post-quantum: crate choice (owner to confirm), then hybrid KEM as version 2, then hybrid signatures; per `docs/PQ_PLAN.md`.
+1. #24 post-quantum: hybrid KEM as version 2 (with the MSRV rise), then hybrid signatures; per `docs/PQ_PLAN.md`.
 2. #26 DoS, #22 real-WAN runs over Pinggy, #25 canary persistence, #23 padding. #21 stays open until an audit.
 3. Research: proofs for S1, S3b, S6; draft paper sections 1 to 3; manual proceedings search before any novelty claim.
    Exp. 1 could be re-run with single-segment frames for clean absolute numbers (not needed for its conclusions).

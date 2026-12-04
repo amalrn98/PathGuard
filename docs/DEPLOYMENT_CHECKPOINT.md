@@ -89,5 +89,7 @@ bench run on the same branch cancels the first (an `only_split` run has its own 
 - Loss and delay must never produce alerts.
 - `main` is the only long-lived branch (`dev` and `operational-prototype` retired 2026-12-04).
 - TransportSplit diagnostic off by default, on in `paranoid` (latency cost; 2026-12-04).
+- Post-quantum crates: `libcrux-ml-kem` for ML-KEM-768, RustCrypto `ml-dsa` for ML-DSA-65, pinned exactly; minimum Rust
+  version raised to 1.97 (2026-12-04; evidence in `docs/PQ_PLAN.md`).
 - Claims stay as narrow as the evidence; no novelty claims without a documented prior-art comparison.
 - The maturity label changes only by the owner's decision.
