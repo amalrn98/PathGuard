@@ -42,7 +42,8 @@ COMMANDS:
                                                   TEST TOOL: hostile or faulty on-path node. MODE is one of
                                                   transparent, tamper-payload, tamper-probe, forge-reply,
                                                   replay-probe-reply, drop-probes:PCT, duplicate-reply, delay:MS
-    flood --target ADDR --recipient HEX [--rate N] [--secs S]
+    flood --target ADDR --recipient HEX [--rate N] [--secs S] [--sources FIRST-LAST] [--claim-identity FILE]
+          [--stop-file FILE]
                                                   TEST TOOL: send unsigned hellos to measure rate-limit behaviour
     version                                       Print the version
     help                                          Print this help
@@ -343,13 +344,41 @@ fn cmd_flood(args: &[String]) -> Result<(), String> {
         .ok_or("--recipient must be 64 hex characters")?;
     let rate = flag(args, "--rate").and_then(|s| s.parse::<u32>().ok()).unwrap_or(100);
     let secs = flag(args, "--secs").and_then(|s| s.parse::<u64>().ok()).unwrap_or(10);
-    log_line("flood", &format!("target={target} rate={rate}/s secs={secs} (TEST TOOL)"));
-    let r = relay::flood(&target, recipient, rate, secs);
+    let mut opts = relay::FloodOptions::default();
+    if let Some(range) = flag(args, "--sources") {
+        opts.sources = parse_v4_range(&range).ok_or("--sources must be FIRST-LAST, two IPv4 addresses")?;
+    }
+    if let Some(file) = flag(args, "--stop-file") {
+        opts.stop_file = Some(file.into());
+    }
+    if let Some(file) = flag(args, "--claim-identity") {
+        opts.claim = Some(load_identity(&file)?.public_keys().to_bytes());
+    }
+    log_line(
+        "flood",
+        &format!(
+            "target={target} rate={rate}/s secs={secs} sources={} claim={} (TEST TOOL)",
+            opts.sources.len().max(1),
+            opts.claim.is_some()
+        ),
+    );
+    let r = relay::flood_with(&target, recipient, rate, secs, &opts);
     log_line(
         "flood-result",
         &format!("sent={} busy={} other_reject={} no_answer={}", r.sent, r.busy, r.other_reject, r.no_answer),
     );
     Ok(())
+}
+
+/// `FIRST-LAST`, both IPv4, at most 65 536 addresses.
+fn parse_v4_range(s: &str) -> Option<Vec<std::net::IpAddr>> {
+    let (a, b) = s.split_once('-')?;
+    let (a, b): (std::net::Ipv4Addr, std::net::Ipv4Addr) = (a.trim().parse().ok()?, b.trim().parse().ok()?);
+    let (a, b) = (u32::from(a), u32::from(b));
+    if b < a || b - a >= 65_536 {
+        return None;
+    }
+    Some((a..=b).map(|n| std::net::IpAddr::V4(n.into())).collect())
 }
 
 fn cmd_rtt(args: &[String]) -> Result<(), String> {

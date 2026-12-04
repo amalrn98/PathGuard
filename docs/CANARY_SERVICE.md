@@ -65,11 +65,20 @@ A touch after release cannot undo a delivery. `Sender::collect_late_events()` po
 
 * Events hold the token, a timestamp and a source label. The label is the literal `external` unless `--log-source` is set.
 * Events and registrations expire after the TTL. Held registrations (100 000) and events (10 000) are capped; the oldest events go first.
+  At most 8 events are stored per token; later hits on the same token are counted (`hits_collapsed`), not stored, so someone
+  who holds one bait token cannot flood it to push other sessions' events out before their senders poll (issue #26).
 * Tokens are random-looking and carry no payload, identity or session data.
 
 ## Limits
 
-* The HTTP server is deliberately small (standard library only, 64 concurrent connections, 3 s timeouts, 16 KiB head, 256 KiB body). Put it behind a real proxy for anything public.
+* The HTTP server is deliberately small (standard library only, 64 concurrent connections, at most 8 of them from one source
+  group (IPv4 address or IPv6 /56), a 5 s deadline for each whole request plus 3 s per read, 16 KiB head, 256 KiB body).
+  Refused connections get `503` and are counted (`connections_refused`). Put it behind a real proxy for anything public.
+* Load behaviour (`tests/canary_load.rs`): a ninth connection from one source is refused while other sources are served;
+  a peer dripping one byte at a time is cut at the deadline (before, a per-read timeout let it hold a slot indefinitely);
+  64 slow connections from 8 sources fill the service until the deadline, after which it recovers by itself. That last
+  case is the residual: about 8 sources can keep the service busy by reconnecting every 5 s, which needs a proxy or
+  upstream connection limits to stop.
 * Token limits: at most 4,096 tokens per registration (POST body) and per poll on the service side. `RemoteCanary` polls in batches of 453 tokens so the `GET /events` request line stays under the 16 KiB head limit; a request that still exceeds it gets `431`. Tested at 500, 1,024 and 4,096 tokens (`tests/canary_service.rs`).
 * The reporting key is symmetric and shared by the service and every sender it serves. Rotate it by deploying a new key to both sides.
 * The service is a single instance with in-memory state. A restart forgets registrations and events.

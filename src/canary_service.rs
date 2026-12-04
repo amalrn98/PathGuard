@@ -33,6 +33,7 @@
 use crate::canary::{is_valid_token, CanaryError, CanarySource, HoneypotHit};
 use crate::clock::Clock;
 use crate::crypto::{mac, mac_verify};
+use crate::source::SourceGroup;
 use crate::util;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::io::{Read, Write};
@@ -50,6 +51,17 @@ const MAX_TOKENS_PER_REQUEST: usize = 4096;
 /// a 4096-token poll used to build a 143 KB request line and fail with 431).
 const MAX_TOKENS_PER_POLL: usize = (MAX_HEAD - 512) / (crate::canary::TOKEN_LEN + 1);
 const MAX_RESPONSE: usize = 1 << 20;
+/// Connections served at once.
+const MAX_CONNECTIONS: usize = 64;
+/// Connections served at once from one source group (IPv4 address, IPv6 /56), so a few sources
+/// cannot hold every slot.
+const MAX_CONNECTIONS_PER_SOURCE: usize = 8;
+/// Whole-request deadline. Each read also times out, but a peer dripping one byte per read
+/// could otherwise hold a connection indefinitely.
+const REQUEST_DEADLINE: Duration = Duration::from_secs(5);
+/// Events kept per token. Later hits on the same token are counted, not stored, so flooding one
+/// known token cannot push other tokens' events out of the bounded store.
+const MAX_EVENTS_PER_TOKEN: usize = 8;
 
 /// Service settings.
 #[derive(Clone)]
@@ -95,6 +107,10 @@ pub struct ServiceStats {
     pub auth_failures: u64,
     /// Requests refused as malformed or oversized.
     pub bad_requests: u64,
+    /// Hits on a registered token that already had `MAX_EVENTS_PER_TOKEN` events (counted, not stored).
+    pub hits_collapsed: u64,
+    /// Connections refused because the service or one source was at its connection limit.
+    pub connections_refused: u64,
 }
 
 struct StoredEvent {
@@ -103,10 +119,23 @@ struct StoredEvent {
     source: String,
 }
 
+impl Inner {
+    fn forget_one(per_token: &mut HashMap<String, usize>, token: &str) {
+        if let Some(n) = per_token.get_mut(token) {
+            *n -= 1;
+            if *n == 0 {
+                per_token.remove(token);
+            }
+        }
+    }
+}
+
 #[derive(Default)]
 struct Inner {
     registered: HashMap<String, u64>,
     events: VecDeque<StoredEvent>,
+    /// Stored events per token (bounded by `MAX_EVENTS_PER_TOKEN`).
+    per_token: HashMap<String, usize>,
     stats: ServiceStats,
     last_prune: u64,
 }
@@ -195,7 +224,14 @@ impl CanaryService {
         inner.last_prune = now;
         let ttl = self.cfg.event_ttl_secs;
         inner.registered.retain(|_, exp| *exp > now);
-        inner.events.retain(|e| e.observed_at.saturating_add(ttl) > now);
+        let per_token = &mut inner.per_token;
+        inner.events.retain(|e| {
+            let keep = e.observed_at.saturating_add(ttl) > now;
+            if !keep {
+                Inner::forget_one(per_token, &e.token);
+            }
+            keep
+        });
     }
 
     /// Answer one complete HTTP request. Returns the full response bytes.
@@ -232,9 +268,17 @@ impl CanaryService {
         if inner.registered.get(token).is_some_and(|exp| *exp > now) {
             let source =
                 if self.cfg.log_source { sanitize_source(peer.unwrap_or("unknown")) } else { "external".to_string() };
+            let stored = inner.per_token.get(token).copied().unwrap_or(0);
+            if stored >= MAX_EVENTS_PER_TOKEN {
+                inner.stats.hits_collapsed += 1;
+                return ok;
+            }
             inner.events.push_back(StoredEvent { token: token.to_string(), observed_at: now, source });
+            *inner.per_token.entry(token.to_string()).or_insert(0) += 1;
             while inner.events.len() > self.cfg.max_events {
-                inner.events.pop_front();
+                if let Some(old) = inner.events.pop_front() {
+                    Inner::forget_one(&mut inner.per_token, &old.token);
+                }
             }
             inner.stats.hits_recorded += 1;
         } else {
@@ -324,36 +368,50 @@ impl CanaryService {
         response(200, "OK", &body)
     }
 
-    /// Serve on `listener` until `stop` is set. Each connection is handled on its own
-    /// thread, at most 64 at once, with short read timeouts.
+    /// Serve on `listener` until `stop` is set. Each connection is handled on its own thread, at most
+    /// 64 at once and 8 per source group (IPv4 address, IPv6 /56), with a 5 s deadline per request.
     pub fn serve(self: Arc<Self>, listener: TcpListener, stop: Arc<AtomicBool>) -> std::io::Result<()> {
-        listener.set_nonblocking(true)?;
         let active = Arc::new(AtomicUsize::new(0));
-        while !stop.load(Ordering::SeqCst) {
-            match listener.accept() {
-                Ok((stream, peer)) => {
-                    if active.load(Ordering::SeqCst) >= 64 {
-                        let _ = (&stream).write_all(&response(503, "Service Unavailable", ""));
-                        continue;
-                    }
+        let per_source: Arc<Mutex<HashMap<SourceGroup, usize>>> = Arc::new(Mutex::new(HashMap::new()));
+        crate::transport::accept_until(&listener, &stop, |stream, peer| {
+            let group = SourceGroup::of(peer.ip());
+            let admitted = {
+                let mut ps = per_source.lock().unwrap_or_else(|e| e.into_inner());
+                let n = ps.get(&group).copied().unwrap_or(0);
+                if active.load(Ordering::SeqCst) >= MAX_CONNECTIONS || n >= MAX_CONNECTIONS_PER_SOURCE {
+                    false
+                } else {
+                    ps.insert(group, n + 1);
                     active.fetch_add(1, Ordering::SeqCst);
-                    let (svc, active) = (self.clone(), active.clone());
-                    std::thread::spawn(move || {
-                        let _ = svc.serve_one(stream, &peer.ip().to_string());
-                        active.fetch_sub(1, Ordering::SeqCst);
-                    });
+                    true
                 }
-                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => std::thread::sleep(Duration::from_millis(10)),
-                Err(e) => return Err(e),
+            };
+            if !admitted {
+                if let Ok(mut inner) = self.inner.lock() {
+                    inner.stats.connections_refused += 1;
+                }
+                let _ = (&stream).write_all(&response(503, "Service Unavailable", ""));
+                return;
             }
-        }
-        Ok(())
+            let (svc, active, per_source) = (self.clone(), active.clone(), per_source.clone());
+            std::thread::spawn(move || {
+                let _ = svc.serve_one(stream, &peer.ip().to_string());
+                active.fetch_sub(1, Ordering::SeqCst);
+                let mut ps = per_source.lock().unwrap_or_else(|e| e.into_inner());
+                if let Some(n) = ps.get_mut(&group) {
+                    *n -= 1;
+                    if *n == 0 {
+                        ps.remove(&group);
+                    }
+                }
+            });
+        })
     }
 
     fn serve_one(&self, mut stream: TcpStream, peer: &str) -> std::io::Result<()> {
         stream.set_nonblocking(false)?;
-        stream.set_read_timeout(Some(Duration::from_secs(3)))?;
         stream.set_write_timeout(Some(Duration::from_secs(3)))?;
+        let started = std::time::Instant::now();
         let mut buf = Vec::new();
         let mut chunk = [0u8; 4096];
         loop {
@@ -365,6 +423,11 @@ impl CanaryService {
             } else if buf.len() > MAX_HEAD {
                 break;
             }
+            let left = REQUEST_DEADLINE.saturating_sub(started.elapsed());
+            if left.is_zero() {
+                return Err(std::io::Error::new(std::io::ErrorKind::TimedOut, "request deadline"));
+            }
+            stream.set_read_timeout(Some(left.min(Duration::from_secs(3))))?;
             let n = stream.read(&mut chunk)?;
             if n == 0 {
                 break;
