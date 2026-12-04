@@ -4,6 +4,13 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Docs (2026-12-04, end of session 5)
+
+- Owner decisions recorded: #22 closed; #54 to be fixed with option 2 (retries avoid paths that carried touched bait).
+  Handoff, deployment checkpoint and a new `CLAUDE.md` set out the session 6 working agreement for Claude Code: PR details
+  posted before each merge, branch recording and deletion by the agent, GitHub Actions as default and fallback test bed with
+  free local alternatives allowed.
+
 ### Measured (2026-12-04, session 5, issue #22: WAN results)
 
 - Four `wan-measure.yml` runs archived (`assets/tests/wan-README.md`, combined report in `assets/tests/wan-combined/`),

@@ -4,9 +4,9 @@ The big picture for anyone picking up PathGuard: where it stands, the engineerin
 deployment-ready, and every automated workflow. Updated at each milestone. For session-level detail (runs in
 flight, exact next steps) see `docs/research/HANDOFF.md`.
 
-**Checkpoint: 2026-12-04, end of session 5** (PRs up to #55). Version 0.1.0, labelled **research prototype**.
+**Checkpoint: 2026-12-04, end of session 5** (PRs up to #56). Version 0.1.0, labelled **research prototype**.
 Stage 1 progress: 4 of 7 items done (TransportSplit fix, post-quantum hybrid, DoS hardening, real-network measurements);
-open from #22: the canary-retry finding (#54), an owner decision. The independent security review
+#22 closed. Next: #54 (owner chose option 2: retries avoid paths that carried touched bait), then fuzzing, formal model, #25. The independent security review
 (issue #21) is a separate, external gate and is left out of this page on purpose.
 
 ## What PathGuard is, on current evidence
@@ -44,7 +44,7 @@ Each item closes when its PR merges with evidence in `assets/`. Order matters wh
 - [x] **TransportSplit noise fix.** Scale the threshold to measured jitter, use more probes; bench shows a low false-positive rate on direct links. (PR #37, `assets/tests/test-5/`)
 - [x] **Post-quantum hybrid (#24).** Done 2026-12-04: PRs #41 (version field and negotiation), #42 (X25519 + ML-KEM-768, NIST ACVP vectors), #43 (Ed25519 + ML-DSA-65 identities, pin = hash of both keys, ACVP and Wycheproof vectors). Protocol version 2 only (`docs/PQ_PLAN.md`). Formal model and wire-format freeze still to come.
 - [x] **DoS hardening (#26).** Done 2026-12-04 (PRs #44 to #47): authorization before signature work, budgets per (identity, source group) with IPv6 /56 grouping, known-good pairs, global cap sized for CPU (run 47277848506); stateless cookies dropped (TCP already proves the source address; owner decision); canary service slow-drip deadline, per-source connection cap, per-token event cap (`tests/canary_load.rs`); distributed-flood bench: returning senders 180/180 delivered under 200-source floods, first contact 100% against strangers with an allow-list, 33 to 87% in the documented residual (`assets/tests/dflood-README.md`). Residuals in `docs/THREAT_MODEL.md`.
-- [x] **Real-network measurements (#22).** Done 2026-12-04 (PRs #50 to #53, archive PR #55): four `wan-measure.yml` runs, all labelled via relay; honest, attack, route-change and canary cells under four impairment profiles, time to verdict and detection, Wilson intervals (`assets/tests/wan-README.md`). Run 1 partly void, run 2 with an outage, both kept. Follow-up: #54 (canary alert does not stop the retry), owner decision; closing #22 is the owner's call.
+- [x] **Real-network measurements (#22).** Done 2026-12-04 (PRs #50 to #53, archive PR #55): four `wan-measure.yml` runs, all labelled via relay; honest, attack, route-change and canary cells under four impairment profiles, time to verdict and detection, Wilson intervals (`assets/tests/wan-README.md`). Run 1 partly void, run 2 with an outage, both kept. Follow-up: #54 (canary alert does not stop the retry); owner chose option 2. #22 closed by the owner's decision.
 - [ ] **Long fuzzing.** Hours per target instead of 60 seconds; triage and fix findings.
 - [ ] **Formal model of the handshake.** Tamarin or ProVerif, including the hybrid key exchange.
 - [ ] **Canary service (#25).** Persistent, bounded event storage across restarts, or documented as optional and single-instance.
@@ -73,7 +73,7 @@ These are estimates by the agent session, not measurements; revisit them at each
 
 | Remaining | Size | Sessions (rough) |
 |---|---|---|
-| Canary retry fix (#54), if option 1 or 2 is chosen, plus a WAN re-run of the snoop cells | Small | under 1 |
+| Canary retry fix (#54, option 2: retries avoid tainted paths) plus a re-run of the snoop cells | Small | under 1 |
 | Long fuzzing and triage | Small to medium | 1, can overlap with other work (mostly runner time) |
 | Formal model of the handshake | Large | 1 to 3, the biggest unknown |
 | Canary persistence (#25) | Small | under 1 |
@@ -107,10 +107,11 @@ bench run on the same branch cancels the first (an `only_split` run has its own 
 ## How work moves
 
 1. `main` is the only long-lived branch. Work happens on a short branch off `main`, one per change.
-2. Bench and study workflows are started by hand (`workflow_dispatch`) on that branch; their result branches are reviewed,
-   copied into `assets/` with a README, checked file by file, and then deleted by the owner (the agent session cannot delete
-   branches).
-3. A pull request to `main` must pass `ci-success`; the owner merges or names the PR for the agent to merge.
+2. Bench and study workflows are started by hand (`workflow_dispatch`) on that branch (or on `main`); their result branches
+   are reviewed, copied into `assets/` with a README, checked file by file, recorded in `assets/branch-archive.md`, and then
+   deleted (by the agent where its credentials allow, otherwise by the owner from a one-line command).
+3. A pull request to `main` must pass `ci-success`. From session 6 the agent posts the PR details (changes, every check,
+   workflow runs) in the session before merging, then merges; the owner reviews afterwards.
 4. Issues close only when the work is done; each open issue carries a status comment.
 
 ## Standing decisions (owner)
@@ -127,5 +128,9 @@ bench run on the same branch cancels the first (an `only_split` run has its own 
   version raised to 1.97 (2026-12-04; evidence in `docs/PQ_PLAN.md`).
 - Claims stay as narrow as the evidence; no novelty claims without a documented prior-art comparison.
 - The maturity label changes only by the owner's decision.
+- #54 (2026-12-04): a canary alert taints the paths that carried the touched bait; retries avoid them, and the send is
+  withheld when too few clean paths remain (option 2).
+- From session 6 work continues in Claude Code; GitHub Actions stays the default and fallback test bed, and free local
+  alternatives (namespaces, local VMs, containers) may be used, labelled as such. Signups need the owner's approval.
 - WAN tests run over free, account-free tunnels (Pinggy first, Cloudflare quick tunnel as fallback); every result is
   labelled "via relay" (2026-12-04).
