@@ -78,4 +78,13 @@ fn main() {
         write("canary_service_request", name, req.as_bytes());
     }
     write("canary_scan", "token", b"x pg-canary-0123456789abcdef01234567 y");
+    let id = pathguard::Identity::from_seed([5; 64]);
+    write("key_files", "identity_plain", pathguard::identity_file::to_plain(&id).as_bytes());
+    let fast = pathguard::identity_file::KdfParams { m_kib: pathguard::identity_file::MIN_M_KIB, t: 1, p: 1 };
+    let enc = pathguard::identity_file::encrypt(&id, b"seed passphrase", fast).expect("encrypt");
+    write("key_files", "identity_encrypted", enc.as_bytes());
+    let rev =
+        pathguard::pinning::Revocation::sign(&id, id.public(), pathguard::pinning::RevocationReason::Compromised, 1);
+    write("key_files", "revocation", rev.to_text().as_bytes());
+    write("key_files", "allowlist", format!("# senders\n{} # a\n", id.public().to_hex()).as_bytes());
 }

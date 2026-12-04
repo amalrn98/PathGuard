@@ -39,7 +39,7 @@ On the wire, an unauthorized sender and a forged signature produce the same `Rej
 
 ## Provisioning
 
-1. The sender runs `pathguard keygen sender.key` and keeps the seed file private (mode 0600). The file holds a 64-byte
+1. The sender runs `pathguard keygen sender.key` (add `--passphrase-file FILE` to encrypt it) and keeps the seed file private (mode 0600). The file holds a 64-byte
    hybrid seed (128 hex characters: Ed25519 seed, then ML-DSA-65 seed). The command prints the public identity, which is
    the 32-byte identity id (SHA-256 of both public keys, `docs/PROTOCOL.md` section 1), and a short fingerprint.
    Identity files from before protocol version 2 (64 hex characters, Ed25519 only) are refused; generate a new one.
@@ -52,6 +52,9 @@ PathGuard does not provide a PKI, certificate chain or trust-on-first-use. Both 
 ## Rotation and revocation
 
 * **Rotation:** generate a new key, allow it on the receiver, switch the sender, then revoke the old one.
+* **Receiver keys, identity files and the allow-list file:** sender pin sets with backup keys, signed revocation
+  statements, the passphrase-encrypted identity file and `recv --allow-file` (re-read on SIGHUP) are described in
+  [KEY_MANAGEMENT.md](KEY_MANAGEMENT.md).
 * **Revocation:** `revoke_sender` removes the identity and closes its sessions immediately. Payloads already delivered are not affected.
-* The policy lives in memory. A deployment that needs it persisted must load it at start-up from its own configuration store.
+* The policy lives in memory. The command line loads it from `--allow-file` at start-up and on SIGHUP; library users load it from their own configuration store.
 * There is no revocation list distributed between receivers. Each receiver is authoritative for itself.
