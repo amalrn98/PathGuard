@@ -23,7 +23,11 @@ You will get an acknowledgement within 7 days. This is a volunteer project with 
 ## Known and intentionally out of scope
 
 * Relay attacks are undetectable by design and documented in the [threat model](docs/THREAT_MODEL.md). They do not expose the payload.
-* Traffic analysis, endpoint compromise, denial of service by a network attacker, post-quantum attacks.
+* Traffic analysis, endpoint compromise, volumetric denial of service (link saturation) by a network attacker.
+  Resource-exhaustion bugs and lockouts reachable through the protocol are in scope; known residuals are listed in the
+  [threat model](docs/THREAT_MODEL.md).
+* Post-quantum attacks are in scope since protocol version 2 (hybrid X25519 + ML-KEM-768 and Ed25519 + ML-DSA-65); an
+  attack that needs both a classical and a post-quantum break is the expected limit, not a finding.
 * Findings that only apply to the in-memory simulator.
 
 ## Supported versions

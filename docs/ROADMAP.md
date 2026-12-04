@@ -28,11 +28,13 @@ The project status is tracked by evidence, not by feel. The criteria are the sam
 - [ ] Long coverage-guided fuzz runs and triage of results
 - [ ] Traffic padding and timing obfuscation options
 - [x] Network namespace test bench with `tc netem` (`testing/bench/`, first results in `assets/tests/test-2/`)
-- [ ] Make the probe layer usable on lossy links (false alerts at 5% loss are 12 to 25% under `balanced`; see `assets/tests/test-2/`)
-- [ ] Group IPv6 sources by prefix in the per-IP hello limit
+- [x] Make the probe layer usable on lossy links (0% honest false alerts at 0.5% and 5% loss since the alert classes; `assets/tests/test-4/`)
+- [x] Group IPv6 sources by prefix in the per-IP hello limit (/56, issue #26)
+- [x] Handshake fairness under distributed floods (issue #26; `assets/tests/dflood-README.md`)
+- [ ] Real wide-area measurements (issue #22; free path via a TCP tunnel, labelled "via relay")
 - [ ] Structured audit output (JSON) and OpenTelemetry export
 - [ ] Hop discovery helpers (traceroute and ASN lookup) feeding diversity scoring
 - [ ] Noise Protocol Framework handshake option and TLS 1.3 transport option
-- [ ] Post-quantum hybrid key establishment (X25519 plus ML-KEM)
+- [x] Post-quantum hybrid key establishment (X25519 plus ML-KEM-768) and hybrid identities (Ed25519 plus ML-DSA-65), issue #24
 - [ ] Formal model of the handshake (Tamarin or ProVerif)
 - [ ] External cryptographic and implementation audit

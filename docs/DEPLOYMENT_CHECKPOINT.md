@@ -4,7 +4,8 @@ The big picture for anyone picking up PathGuard: where it stands, the engineerin
 deployment-ready, and every automated workflow. Updated at each milestone. For session-level detail (runs in
 flight, exact next steps) see `docs/research/HANDOFF.md`.
 
-**Checkpoint: 2026-12-04.** Version 0.1.0, labelled **research prototype**. The independent security review
+**Checkpoint: 2026-12-04, end of session 4** (PRs up to #48). Version 0.1.0, labelled **research prototype**.
+Stage 1 progress: 3 of 7 items done (TransportSplit fix, post-quantum hybrid, DoS hardening); next is #22. The independent security review
 (issue #21) is a separate, external gate and is left out of this page on purpose.
 
 ## What PathGuard is, on current evidence
@@ -17,7 +18,7 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 
 | Area | State | Evidence |
 |---|---|---|
-| Protocol core: pinned-identity handshake, X25519, HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 172 tests |
+| Protocol core: pinned-identity handshake (hybrid, protocol version 2), HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 187 tests |
 | TCP transport, `pathguard recv` / `send` | Done | `tests/tcp_transport.rs`, issue #20 closed |
 | Safety invariants under clean, 0.5% and 5% loss (no altered payload delivered, no plaintext on the wire) | Passing | `assets/tests/test-2/`, `test-3/` |
 | Active-tampering detection (tampered, forged, replayed, duplicated replies; payload tampering) | Done, measured | `assets/tests/test-2/` |
@@ -25,12 +26,13 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 | Single-source hello flood | Mitigated: per-IP limit, 100% honest delivery under flood | `assets/tests/test-3/` |
 | Distributed hello flood (200 sources) | Mitigated: returning senders 180/180 delivered; first contact 100% with an allow-list against strangers, 33 to 87% with copied keys or `--allow-any` (documented residual) | `assets/tests/dflood-README.md` |
 | TransportSplit diagnostic (TCP-terminating relay) | Fixed (PR #37): threshold scaled to measured jitter, 10 samples; two endpoint timing bugs fixed (2 ms polling accept, two-segment frames). Direct-link false notes 0% on wan (were 7.5 to 35%), 0 to 2.5% on lossy (were 20 to 60%); relay noted 100% on wan, 81 to 92% on lossy; costs about 2x send latency while on, so it is off by default and on in `paranoid` (owner decision 2026-12-04); a relay adding under the 5 ms floor (clean) is not noted | `assets/tests/test-5/`, `docs/research/08` |
-| Canary service | Works, single instance, in memory | `docs/CANARY_SERVICE.md` |
+| Canary service | Works, single instance, in memory; load limits (5 s request deadline, 8 connections per source, 8 events per token) | `docs/CANARY_SERVICE.md`, `tests/canary_load.rs` |
+| Handshake cost after post-quantum | Measured: unauthenticated hello at most about 60 us, accepted hello about 1.5 ms (p90 about 3 ms) | `assets/tests/handshake-cost-47277848506/` |
 | Hybrid identities Ed25519 + ML-DSA-65 (both signatures required; pin = hash of both keys) | Done (issue #24 step 3) | `tests/identity.rs`, NIST ACVP and Wycheproof vectors |
 | Hybrid key agreement X25519 + ML-KEM-768 (protocol version 2, default; classical hello refused) | Done (issue #24 step 2) | `tests/hybrid.rs`, NIST ACVP vectors |
 | Protocol versioning: signed version bytes, `VersionReject`, downgrade check, `min_version` on both sides | Done (issue #24 step 1) | `docs/PROTOCOL.md` 3.1, `tests/version.rs` |
 | CI: tests on MSRV and stable, lint, audit, fuzz build, pinned actions; `main` protected | Done | `docs/CI.md`, issue #19 closed |
-| Real-network testing | Free WAN path found (Pinggy tunnel, via relay); runs not yet done | `.github/workflows/wan-probe.yml` |
+| Real-network testing (#22) | Free WAN path found (Pinggy tunnel, via relay; feasibility run 47148112256); measurement runs not started. Next session | `.github/workflows/wan-probe.yml` |
 
 ## Engineering work to deployment-ready (excluding the external review)
 

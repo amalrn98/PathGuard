@@ -176,9 +176,11 @@ PathGuard is a **research prototype** (version 0.1.x). The wire format and the A
 What is missing today, concretely:
 
 * No one outside this project has reviewed the protocol or the code.
-* All detection results come from a simulator. None are measured on real networks, and the false-positive rate is unknown.
+* Detection and false-positive results come from a simulator and from a network-namespace bench on one machine with
+  synthetic loss and delay (`assets/tests/`). None are measured on real wide-area networks yet (issue #22, next).
 * Coverage-guided fuzzing has only run briefly.
-* There is no real network transport yet.
+* The only transport is TCP; there is no UDP or QUIC transport.
+* The handshake has no formal model yet, and the wire format is not frozen.
 
 The status moves up only when the evidence in the second column exists, not when the code feels ready. See the [roadmap](docs/ROADMAP.md) for the work that gets there.
 
@@ -190,8 +192,9 @@ Read these before drawing any conclusion from this project.
 * **Detection signals are evidence, not verdicts.** Timing and duplication are weak. Canaries only fire if someone touches them.
 * **Path diversity is an input, not a discovery.** You supply hop identifiers (ASNs, routers). Wrong data gives a wrong diversity score. Unknown hops count as no diversity.
 * **Canary service is basic.** It is a small standard-library HTTP listener with a shared-key protocol. See [CANARY_SERVICE.md](docs/CANARY_SERVICE.md).
-* **Simulation only.** The current results come from a deterministic in-memory simulator. No real-network measurements exist yet.
-* **Not implemented yet:** traffic padding and timing obfuscation, real transports, post-quantum key establishment, Noise or TLS 1.3 integration, an independent audit. See the [threat model](docs/THREAT_MODEL.md).
+* **No wide-area measurements yet.** Results come from a deterministic in-memory simulator and a network-namespace bench with synthetic loss and delay (`assets/tests/`), not from real internet paths.
+* **Post-quantum code is young.** The hybrid handshake uses `libcrux-ml-kem` (pre-release) and RustCrypto `ml-dsa` (never independently audited). Both are checked against NIST and Wycheproof vectors, and each is paired with a classical algorithm so a flaw in one alone does not break a session.
+* **Not implemented yet:** traffic padding and timing obfuscation, UDP or QUIC transports, Noise or TLS 1.3 integration, a formal model of the handshake, an independent audit. See the [threat model](docs/THREAT_MODEL.md).
 
 ## Repository layout
 
@@ -232,7 +235,8 @@ policies/        example policies
 * [Testing and fuzzing](docs/TESTING.md)
 * [Network bench](docs/NETWORK_BENCH.md)
 * [Deployment checkpoint](docs/DEPLOYMENT_CHECKPOINT.md): where the project stands, engineering work left, all workflows
-* [Evidence archive](assets/README.md): validation runs (test 1, live network; test 2, network bench), research experiment data, branch archive
+* [Evidence archive](assets/README.md): validation runs (test 1 to test 5: simulator, live TCP and network bench), handshake cost, distributed floods, research experiment data, branch archive
+* [Post-quantum plan and crate choice](docs/PQ_PLAN.md)
 * [Research: what endpoints can and cannot establish about a path](docs/research/07-c1-outline.md) (outline, experiments 1 to 3, prior art)
 * [CI and branch protection](docs/CI.md)
 * [Roadmap](docs/ROADMAP.md)

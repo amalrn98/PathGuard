@@ -4,6 +4,12 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Docs (2026-12-04, end of session 4)
+
+- README, roadmap, deployment checkpoint, handoff, testing, evaluation, network bench and security policy brought up to
+  date with the post-quantum handshake (#24) and the DoS work (#26). `SECURITY.md`: post-quantum attacks are now in scope;
+  only volumetric denial of service stays out. Handoff rewritten to start session 5 on #22 (real-network measurements).
+
 ### Fixed (2026-12-04, issue #26: found by the distributed-flood bench)
 
 - The per-(identity, source) budget of 16 hellos per window also applied to known-good pairs, so a legitimate sender
