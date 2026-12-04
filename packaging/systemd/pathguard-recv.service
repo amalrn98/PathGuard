@@ -1,0 +1,66 @@
+# PathGuard receiver as a systemd service. Install and use as described in docs/DEPLOYMENT.md.
+# PathGuard is alpha software and has not had an independent security review.
+[Unit]
+Description=PathGuard receiver (unaudited)
+Documentation=https://github.com/amalrn98/PathGuard/blob/main/docs/DEPLOYMENT.md
+Wants=network-online.target time-sync.target
+After=network-online.target time-sync.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/pathguard recv --config /etc/pathguard/recv.toml
+# Re-reads the allow-list file (allow_file); a file that does not parse keeps the current list.
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=2s
+
+# The receiver runs as an unprivileged user that exists only while the service runs.
+DynamicUser=yes
+# /var/lib/pathguard (save_dir) and /etc/pathguard (read-only config, allow-list).
+StateDirectory=pathguard
+StateDirectoryMode=0700
+ConfigurationDirectory=pathguard
+# The identity file stays root-only (0600) on disk; systemd hands the service a private copy under
+# /run/credentials/pathguard-recv.service/ (see `identity` in recv.toml).
+LoadCredential=identity:/etc/pathguard/receiver.key
+# For an encrypted identity file, also uncomment this line and `passphrase_file` in recv.toml.
+#LoadCredential=passphrase:/etc/pathguard/passphrase
+
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateUsers=yes
+ProtectProc=invisible
+ProcSubset=pid
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+DevicePolicy=closed
+
+# Resource ceilings sized from docs/OPERATIONS.md (about 150 MiB with the default limits; 256 connection
+# threads plus a few service threads).
+MemoryMax=512M
+TasksMax=512
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

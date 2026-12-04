@@ -1,0 +1,114 @@
+name: Package
+
+# Deployment packaging (docs/DEPLOYMENT.md): the systemd unit is installed and tested on a runner, and the
+# container image is built and tested on amd64 and arm64. On a push to main or a v* tag, the tested images are
+# pushed to GitHub Container Registry as ghcr.io/amalrn98/pathguard (owner decision, session 8): per-architecture
+# tags first, then one multi-architecture tag per commit, plus `main` or the release version.
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - packaging/**
+      - src/**
+      - Cargo.toml
+      - Cargo.lock
+      - .github/workflows/package.yml
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  IMAGE: ghcr.io/amalrn98/pathguard
+
+jobs:
+  systemd:
+    name: systemd unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master as of 2026-11-15
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo build --release --locked --bin pathguard
+      - name: Install and test the unit
+        run: sudo packaging/test/systemd-smoke.sh target/release/pathguard out
+      - name: Evidence
+        if: always()
+        run: |
+          for f in out/*; do echo "----- $f"; cat "$f"; done
+          { echo '### systemd unit'; echo '```'; tail -n 1 out/security.txt 2>/dev/null; cat out/process.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  image:
+    name: image (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write   # used only on a push to main or a v* tag
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          docker build --pull --build-arg "VERSION=$version" --build-arg "REVISION=$GITHUB_SHA" -t pathguard:test .
+      - name: Test the image
+        run: packaging/test/container-smoke.sh pathguard:test out
+      - name: Evidence
+        if: always()
+        run: for f in out/*; do echo "----- $f"; cat "$f"; done
+      - name: Push the tested image (per architecture)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag pathguard:test "$IMAGE:sha-$GITHUB_SHA-$ARCH"
+          docker push "$IMAGE:sha-$GITHUB_SHA-$ARCH"
+          docker logout ghcr.io
+
+  manifest:
+    name: multi-architecture tag
+    if: github.event_name == 'push'
+    needs: [systemd, image]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Join the architectures under one tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tags=(-t "$IMAGE:sha-$GITHUB_SHA")
+          case "$GITHUB_REF" in
+            refs/heads/main) tags+=(-t "$IMAGE:main") ;;
+            refs/tags/v*) tags+=(-t "$IMAGE:${GITHUB_REF#refs/tags/v}") ;;
+          esac
+          docker buildx imagetools create "${tags[@]}" "$IMAGE:sha-$GITHUB_SHA-amd64" "$IMAGE:sha-$GITHUB_SHA-arm64"
+          docker buildx imagetools inspect "$IMAGE:sha-$GITHUB_SHA" | tee manifest.txt
+          { echo '### Image'; echo '```'; cat manifest.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          docker logout ghcr.io

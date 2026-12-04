@@ -1,0 +1,48 @@
+----- out/metrics.txt
+# HELP pathguard_uptime_seconds Seconds since the receiver started.
+# TYPE pathguard_uptime_seconds gauge
+pathguard_uptime_seconds 0
+# HELP pathguard_sessions Live sessions.
+# TYPE pathguard_sessions gauge
+pathguard_sessions 0
+# HELP pathguard_delivered_waiting Delivered payloads not yet handed to the application.
+# TYPE pathguard_delivered_waiting gauge
+pathguard_delivered_waiting 0
+# HELP pathguard_replay_cache_entries Hellos held in the replay cache.
+# TYPE pathguard_replay_cache_entries gauge
+pathguard_replay_cache_entries 1
+# HELP pathguard_connections_accepted_total TCP connections accepted.
+# TYPE pathguard_connections_accepted_total counter
+pathguard_connections_accepted_total 3
+# HELP pathguard_connections_refused_total TCP connections dropped at the connection cap.
+# TYPE pathguard_connections_refused_total counter
+pathguard_connections_refused_total 0
+# HELP pathguard_hellos_busy_per_source_total Hellos answered Busy by the per-source limit.
+# TYPE pathguard_hellos_busy_per_source_total counter
+pathguard_hellos_busy_per_source_total 0
+# HELP pathguard_payloads_delivered_total Payloads delivered.
+# TYPE pathguard_payloads_delivered_total counter
+pathguard_payloads_delivered_total 1
+# HELP pathguard_payload_bytes_delivered_total Payload bytes delivered.
+# TYPE pathguard_payload_bytes_delivered_total counter
+pathguard_payload_bytes_delivered_total 15
+# HELP pathguard_hellos_rejected_total Hellos refused by the receiver, by reason.
+# TYPE pathguard_hellos_rejected_total counter
+pathguard_hellos_rejected_total{reason="unauthorized"} 0
+pathguard_hellos_rejected_total{reason="version"} 0
+pathguard_hellos_rejected_total{reason="downgrade"} 0
+pathguard_hellos_rejected_total{reason="stale"} 0
+pathguard_hellos_rejected_total{reason="replayed_hello"} 0
+pathguard_hellos_rejected_total{reason="bad_signature"} 0
+pathguard_hellos_rejected_total{reason="rate_limited"} 0
+pathguard_hellos_rejected_total{reason="capacity"} 0
+# HELP pathguard_hellos_admitted_known_good_total Hellos admitted past the global cap as known-good pairs.
+# TYPE pathguard_hellos_admitted_known_good_total counter
+pathguard_hellos_admitted_known_good_total 0
+# HELP pathguard_sessions_expired_total Sessions reclaimed after their lifetime.
+# TYPE pathguard_sessions_expired_total counter
+pathguard_sessions_expired_total 0
+# HELP pathguard_version_info Build version.
+# TYPE pathguard_version_info gauge
+pathguard_version_info{version="0.1.0"} 1
+----- out/process.txt

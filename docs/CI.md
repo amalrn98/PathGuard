@@ -8,12 +8,15 @@
 |---|---|
 | `test (stable)` | Build all targets and run every test (unit, integration, property tests, deterministic fuzz smoke test, doc tests) on the latest stable Rust. |
 | `test (1.97)` | The same on the **minimum supported Rust version**, 1.97. |
+| `test (aarch64)` | The same with Rust 1.97 on a GitHub-hosted arm64 runner (`ubuntu-24.04-arm`, free for public repositories). |
 | `lint` | Actions are SHA-pinned, `cargo fmt --check`, `cargo clippy -D warnings`, `cargo doc` with warnings as errors. |
 | `audit` | `cargo deny`: security advisories, banned and yanked crates, allowed sources and licenses. |
 | `fuzz targets build` | The `cargo-fuzz` crate in `fuzz/` still compiles. |
 | `ci-success` | Aggregates the jobs above. Fails if any of them did not succeed. |
 
 `.github/workflows/fuzz.yml` runs the coverage-guided fuzz targets on nightly Rust every Monday and on demand (`Actions` tab, "Run workflow"). It needs nightly, so it is not part of the required checks. Crashing inputs are uploaded as artifacts. A manual run takes `seconds` per target (1 to 19800, so up to 5.5 hours) and also publishes each target's log excerpt, final stats, corpus size and crashing inputs to a `fuzz-<run>-<target>` branch, archived in `assets/tests/` like the bench results.
+
+`.github/workflows/package.yml` tests the deployment packaging (`docs/DEPLOYMENT.md`): the systemd unit on an Ubuntu runner and the container image on amd64 and arm64 runners, with the scripts in `packaging/test/`. It runs on pull requests that touch the packaging, the source or the lock file, on pushes to `main`, on `v*` tags and on demand. On a push to `main` or a tag it pushes the tested images to `ghcr.io/amalrn98/pathguard` (owner decision, session 8). It is not a required check. Base images in the `Dockerfile` are pinned by digest; Dependabot (ecosystem `docker`) proposes updates.
 
 `.github/workflows/proverif.yml` runs the ProVerif model of the handshake (`formal/`, `docs/FORMAL.md`) on pushes to `main` and pull requests that touch `formal/` or the workflow, and on demand. It installs ProVerif 2.05 with opam (about 4 minutes) and fails if any query result differs from `formal/expected.txt`. It is not a required check.
 

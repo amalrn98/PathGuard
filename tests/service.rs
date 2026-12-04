@@ -268,7 +268,10 @@ fn recv_with_config_file_json_logs_and_health() {
     let line = r.wait_for("\"event\":\"delivered\"");
     assert!(line.starts_with("{\"ts\":") && line.ends_with('}'), "{line}");
     assert!(line.contains("\"n\":1,\"bytes\":13,\"sha256\":\""), "{line}");
-    assert_eq!(std::fs::read(d.join("inbox/payload-1.bin")).unwrap(), b"hello service");
+    let saved = r.wait_for("\"event\":\"saved\"");
+    let name = saved.split("\"file\":\"").nth(1).unwrap().split('"').next().unwrap().to_string();
+    assert!(name.starts_with("payload-") && name.contains("-000001-") && name.ends_with(".bin"), "{name}");
+    assert_eq!(std::fs::read(d.join("inbox").join(&name)).unwrap(), b"hello service");
     drop(r);
     // Once the receiver is gone the health check fails.
     let (ok, out) = run(&["health", &admin, "--timeout-secs", "1"]);

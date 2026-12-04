@@ -1,0 +1,31 @@
+# /etc/pathguard/recv.toml: PathGuard receiver configuration for the systemd unit.
+# Every key is described in docs/DEPLOYMENT.md. Unknown keys are refused.
+
+# The private copy systemd makes of /etc/pathguard/receiver.key (LoadCredential=identity:...).
+identity = "/run/credentials/pathguard-recv.service/identity"
+# For an encrypted identity file (also uncomment the second LoadCredential= line in the unit):
+#passphrase_file = "/run/credentials/pathguard-recv.service/passphrase"
+
+listen = "0.0.0.0:9100"
+
+# Exactly one of allow_file, allow_senders or allow_any = true.
+# One sender identity (64 hex characters) per line; re-read on `systemctl reload pathguard-recv`.
+allow_file = "/etc/pathguard/allow.txt"
+
+# Delivered payloads are written here as payload-<n>.bin (StateDirectory=pathguard).
+save_dir = "/var/lib/pathguard/inbox"
+
+log_format = "json"
+stats_secs = 300
+
+[admin]
+# GET /metrics and GET /healthz. No authentication: keep it on loopback.
+listen = "127.0.0.1:9101"
+
+[limits]
+# Absent keys keep their defaults (docs/OPERATIONS.md section 3). Values can be lowered freely;
+# values above the hard ceilings are refused.
+#max_sessions = 1024
+#max_handshakes_per_window = 2048
+#per_ip_hellos = 64
+#max_connections = 256

@@ -1,0 +1,16 @@
+# /etc/pathguard/recv.toml inside the container image. Mount a directory with this file, receiver.key
+# and allow.txt at /etc/pathguard (read-only), and a writable volume at /var/lib/pathguard.
+# The container runs as uid 65532: the key file must be readable by that uid (docs/DEPLOYMENT.md).
+
+identity = "/etc/pathguard/receiver.key"
+#passphrase_file = "/run/secrets/pathguard-passphrase"
+
+listen = "0.0.0.0:9100"
+allow_file = "/etc/pathguard/allow.txt"
+save_dir = "/var/lib/pathguard/inbox"
+log_format = "json"
+stats_secs = 300
+
+[admin]
+# Loopback inside the container: the image's HEALTHCHECK uses it; it is not published.
+listen = "127.0.0.1:9101"

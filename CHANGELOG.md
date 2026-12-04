@@ -4,6 +4,24 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Deployment packaging (2026-12-04, session 8)
+
+- `docs/DEPLOYMENT.md`: a deployment guide for someone outside the project (keys, systemd, container, configuration
+  reference, logs, metrics, health, senders, operations, what is tested).
+- `packaging/systemd/pathguard-recv.service`: dynamic unprivileged user, no capabilities, read-only system, system
+  call filter and the other hardening options; identity (and passphrase) handed over with `LoadCredential`; reload
+  re-reads the allow-list; memory and task ceilings. `packaging/systemd/recv.toml` to go with it.
+- `Dockerfile`: Rust 1.97.1 build stage, distroless `cc-debian12:nonroot` runtime (uid 65532), both pinned by digest;
+  `HEALTHCHECK` through `pathguard health`. `packaging/container/recv.toml`. Dependabot watches the base images.
+- `.github/workflows/package.yml`: installs and tests the systemd unit on a runner (`packaging/test/systemd-smoke.sh`)
+  and builds and tests the image on amd64 and arm64 (`packaging/test/container-smoke.sh`); on pushes to `main` and
+  `v*` tags it pushes the tested images to `ghcr.io/amalrn98/pathguard` (per-architecture tags, then one
+  multi-architecture tag per commit plus `main` or the version).
+- CI: `test (aarch64)` on `ubuntu-24.04-arm`, part of `ci-success`.
+- `save_dir` files are now `payload-<unix secs>-<n>-<sha256 prefix>.bin`, written to a temporary file and renamed,
+  mode 0600, never overwritten. Before, the counter restarted at 1 after a restart and overwrote earlier payloads.
+  Write failures are logged (`save-failed`) instead of ignored; each save is logged (`saved`).
+
 ### Receiver service: config file, JSON logs, metrics and health (2026-12-04, session 8)
 
 - `recv --config FILE`: a TOML file with every `recv` option and every receiver and transport limit (`[limits]`),

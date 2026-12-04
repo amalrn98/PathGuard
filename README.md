@@ -136,7 +136,7 @@ pathguard send --receiver <PUBLIC_IDENTITY_HEX> \
   --policy paranoid --message "hello"
 ```
 
-`send` exits 0 on delivery, 3 if the policy withheld the payload, 4 if the payload was sent but not acknowledged, 5 if the receiver could not be authenticated. `--allow-any` is for tests: use `--allow-sender <HEX>` to restrict who may send. `pathguard relay` is a **test tool** that plays a hostile on-path node, see the [network bench](docs/NETWORK_BENCH.md).
+`send` exits 0 on delivery, 3 if the policy withheld the payload, 4 if the payload was sent but not acknowledged, 5 if the receiver could not be authenticated. To run a receiver as a service (configuration file, systemd unit, container image `ghcr.io/amalrn98/pathguard`, JSON logs, metrics and health), see the [deployment guide](docs/DEPLOYMENT.md). `--allow-any` is for tests: use `--allow-sender <HEX>` to restrict who may send. `pathguard relay` is a **test tool** that plays a hostile on-path node, see the [network bench](docs/NETWORK_BENCH.md).
 
 ## Policy
 
@@ -247,6 +247,7 @@ policies/        example policies
 * [Research: what endpoints can and cannot establish about a path](docs/research/07-c1-outline.md) (outline, experiments 1 to 3, prior art)
 * [CI and branch protection](docs/CI.md)
 * [Operational limits](docs/OPERATIONS.md): platforms, size and resource limits, what a deployment must provide
+* [Deployment guide](docs/DEPLOYMENT.md): systemd unit, container image, configuration file, logs, metrics and health
 * [Key management](docs/KEY_MANAGEMENT.md): encrypted identity files, pin sets, revocation files, allow-list reload
 * [Roadmap](docs/ROADMAP.md)
 * [Original proposal](docs/PROPOSAL.md)

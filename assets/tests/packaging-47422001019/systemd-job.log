@@ -1,0 +1,905 @@
+﻿2026-12-04T20:46:37.6473379Z Current runner version: '2.338.2'
+2026-12-04T20:46:37.6498313Z ##[group]Runner Image Provisioner
+2026-12-04T20:46:37.6499212Z Hosted Compute Agent
+2026-12-04T20:46:37.6499760Z Version: 20261111.635
+2026-12-04T20:46:37.6500333Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T20:46:37.6501097Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T20:46:37.6501758Z Worker ID: {4f36d5b3-8b6d-407b-9985-4769470d59cc}
+2026-12-04T20:46:37.6502883Z Region: westcentralus
+2026-12-04T20:46:37.6503431Z Cloud: Azure
+2026-12-04T20:46:37.6503916Z ##[endgroup]
+2026-12-04T20:46:37.6505310Z ##[group]Operating System
+2026-12-04T20:46:37.6505879Z Ubuntu
+2026-12-04T20:46:37.6506379Z 26.04.1
+2026-12-04T20:46:37.6506864Z LTS
+2026-12-04T20:46:37.6507344Z ##[endgroup]
+2026-12-04T20:46:37.6507884Z ##[group]Runner Image
+2026-12-04T20:46:37.6508599Z Image: ubuntu-26.04
+2026-12-04T20:46:37.6509266Z Version: 20261129.15.1
+2026-12-04T20:46:37.6510805Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T20:46:37.6512615Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-04T20:46:37.6513565Z ##[endgroup]
+2026-12-04T20:46:37.6514610Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T20:46:37.6517013Z Contents: read
+2026-12-04T20:46:37.6517590Z Metadata: read
+2026-12-04T20:46:37.6518116Z ##[endgroup]
+2026-12-04T20:46:37.6520458Z Secret source: Actions
+2026-12-04T20:46:37.6521549Z Cache mode: write
+2026-12-04T20:46:37.6522860Z Prepare workflow directory
+2026-12-04T20:46:37.6901294Z Prepare all required actions
+2026-12-04T20:46:37.6970306Z Getting action download info
+2026-12-04T20:46:37.9890286Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T20:46:38.0726673Z Download action repository 'dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc' (SHA:df2a88e9fe4098bad09cb42c3dec7187f15861fc)
+2026-12-04T20:46:38.3455287Z Download action repository 'Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0' (SHA:d1527c8f67ef9af357290475d4af4b0fab8f12e0)
+2026-12-04T20:46:39.0722577Z Complete job name: systemd unit
+2026-12-04T20:46:39.1555961Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T20:46:39.1557148Z with:
+2026-12-04T20:46:39.1557727Z   persist-credentials: false
+2026-12-04T20:46:39.1558432Z   repository: amalrn98/PathGuard
+2026-12-04T20:46:39.1563032Z   token: ***
+2026-12-04T20:46:39.1563886Z   ssh-strict: true
+2026-12-04T20:46:39.1564523Z   ssh-user: git
+2026-12-04T20:46:39.1565071Z   clean: true
+2026-12-04T20:46:39.1565684Z   sparse-checkout-cone-mode: true
+2026-12-04T20:46:39.1566341Z   fetch-depth: 1
+2026-12-04T20:46:39.1566957Z   fetch-tags: false
+2026-12-04T20:46:39.1567541Z   show-progress: true
+2026-12-04T20:46:39.1568120Z   lfs: false
+2026-12-04T20:46:39.1568685Z   submodules: false
+2026-12-04T20:46:39.1569274Z   set-safe-directory: true
+2026-12-04T20:46:39.1569898Z   allow-unsafe-pr-checkout: false
+2026-12-04T20:46:39.1570904Z env:
+2026-12-04T20:46:39.1571451Z   CARGO_TERM_COLOR: always
+2026-12-04T20:46:39.1572107Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:46:39.1573149Z ##[endgroup]
+2026-12-04T20:46:39.4310989Z Syncing repository: amalrn98/PathGuard
+2026-12-04T20:46:39.4314478Z ##[group]Getting Git version info
+2026-12-04T20:46:39.4315793Z Working directory is '/home/runner/work/PathGuard/PathGuard'
+2026-12-04T20:46:39.4317764Z [command]/usr/bin/git version
+2026-12-04T20:46:39.4318826Z git version 2.56.1
+2026-12-04T20:46:39.4322714Z ##[endgroup]
+2026-12-04T20:46:39.4334023Z Temporarily overriding HOME='/home/runner/work/_temp/295c0049-e632-42ca-af26-85e54646b2d7' before making global git config changes
+2026-12-04T20:46:39.4336869Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T20:46:39.4339732Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PathGuard/PathGuard
+2026-12-04T20:46:39.4403974Z Deleting the contents of '/home/runner/work/PathGuard/PathGuard'
+2026-12-04T20:46:39.4406620Z ##[group]Determining repository object format
+2026-12-04T20:46:39.4408482Z ##[endgroup]
+2026-12-04T20:46:39.4409980Z ##[group]Initializing the repository
+2026-12-04T20:46:39.4413649Z [command]/usr/bin/git init /home/runner/work/PathGuard/PathGuard
+2026-12-04T20:46:39.4510743Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T20:46:39.4513036Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T20:46:39.4515101Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T20:46:39.4516607Z hint: call:
+2026-12-04T20:46:39.4517680Z hint:
+2026-12-04T20:46:39.4518926Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T20:46:39.4520249Z hint:
+2026-12-04T20:46:39.4521528Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T20:46:39.4523682Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T20:46:39.4525368Z hint:
+2026-12-04T20:46:39.4526386Z hint: 	git branch -m <name>
+2026-12-04T20:46:39.4527433Z hint:
+2026-12-04T20:46:39.4528880Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T20:46:39.4530972Z Initialized empty Git repository in /home/runner/work/PathGuard/PathGuard/.git/
+2026-12-04T20:46:39.4535020Z [command]/usr/bin/git remote add origin https://github.com/amalrn98/PathGuard
+2026-12-04T20:46:39.4586181Z ##[endgroup]
+2026-12-04T20:46:39.4587632Z ##[group]Disabling automatic garbage collection
+2026-12-04T20:46:39.4588875Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T20:46:39.4622475Z ##[endgroup]
+2026-12-04T20:46:39.4624585Z ##[group]Setting up auth
+2026-12-04T20:46:39.4625718Z Removing SSH command configuration
+2026-12-04T20:46:39.4627330Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T20:46:39.4662330Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T20:46:39.5129247Z Removing HTTP extra header
+2026-12-04T20:46:39.5137259Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T20:46:39.5179819Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T20:46:39.5407295Z Removing includeIf entries pointing to credentials config files
+2026-12-04T20:46:39.5411483Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T20:46:39.5439156Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T20:46:39.5655564Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-a6ea286b-0aca-4f8c-bbbd-71ce8c951cc1.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T20:46:39.5690599Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/PathGuard/PathGuard/.git.path /home/runner/work/_temp/git-credentials-a6ea286b-0aca-4f8c-bbbd-71ce8c951cc1.config
+2026-12-04T20:46:39.5720538Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/PathGuard/PathGuard/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-a6ea286b-0aca-4f8c-bbbd-71ce8c951cc1.config
+2026-12-04T20:46:39.5752935Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-a6ea286b-0aca-4f8c-bbbd-71ce8c951cc1.config
+2026-12-04T20:46:39.5782772Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-a6ea286b-0aca-4f8c-bbbd-71ce8c951cc1.config
+2026-12-04T20:46:39.5811717Z ##[endgroup]
+2026-12-04T20:46:39.5813882Z ##[group]Fetching the repository
+2026-12-04T20:46:39.5819210Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +14758ee035da4d6fffb1459768d20522deed88a5:refs/remotes/pull/77/merge
+2026-12-04T20:46:40.5543885Z From https://github.com/amalrn98/PathGuard
+2026-12-04T20:46:40.5546010Z  * [new ref]         14758ee035da4d6fffb1459768d20522deed88a5 -> pull/77/merge
+2026-12-04T20:46:40.5552833Z ##[endgroup]
+2026-12-04T20:46:40.5554630Z ##[group]Determining the checkout info
+2026-12-04T20:46:40.5556176Z ##[endgroup]
+2026-12-04T20:46:40.5558523Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T20:46:40.5614736Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T20:46:40.5645689Z ##[group]Checking out the ref
+2026-12-04T20:46:40.5648490Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/77/merge
+2026-12-04T20:46:40.9577903Z Note: switching to 'refs/remotes/pull/77/merge'.
+2026-12-04T20:46:40.9580186Z 
+2026-12-04T20:46:40.9581191Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T20:46:40.9583990Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T20:46:40.9586573Z state without impacting any branches by switching back to a branch.
+2026-12-04T20:46:40.9588107Z 
+2026-12-04T20:46:40.9589123Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T20:46:40.9591504Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T20:46:40.9593045Z 
+2026-12-04T20:46:40.9593488Z   git switch -c <new-branch-name>
+2026-12-04T20:46:40.9594220Z 
+2026-12-04T20:46:40.9594692Z Or undo this operation with:
+2026-12-04T20:46:40.9595434Z 
+2026-12-04T20:46:40.9595852Z   git switch -
+2026-12-04T20:46:40.9596467Z 
+2026-12-04T20:46:40.9597584Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T20:46:40.9599493Z 
+2026-12-04T20:46:40.9601611Z HEAD is now at 14758ee Merge 1e089774a5eb1f4ba2fd38ddb3dd692c1720e797 into 3962df0871c8f58053a51d94141739cada39b7c7
+2026-12-04T20:46:40.9607472Z ##[endgroup]
+2026-12-04T20:46:40.9654870Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T20:46:40.9677588Z 14758ee035da4d6fffb1459768d20522deed88a5
+2026-12-04T20:46:40.9685634Z ##[group]Removing auth
+2026-12-04T20:46:40.9686825Z Removing SSH command configuration
+2026-12-04T20:46:40.9689804Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T20:46:40.9717741Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T20:46:40.9951931Z Removing HTTP extra header
+2026-12-04T20:46:40.9956034Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T20:46:40.9984218Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T20:46:41.0211157Z Removing includeIf entries pointing to credentials config files
+2026-12-04T20:46:41.0214381Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T20:46:41.0233503Z includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git.path
+2026-12-04T20:46:41.0235809Z includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git/worktrees/*.path
+2026-12-04T20:46:41.0237703Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T20:46:41.0239359Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T20:46:41.0243767Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git.path
+2026-12-04T20:46:41.0258893Z /home/runner/work/_temp/git-credentials-a6ea286b-0aca-4f8c-bbbd-71ce8c951cc1.config
+2026-12-04T20:46:41.0270894Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-a6ea286b\-0aca\-4f8c\-bbbd\-71ce8c951cc1\.config
+2026-12-04T20:46:41.0310537Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git/worktrees/*.path
+2026-12-04T20:46:41.0330559Z /home/runner/work/_temp/git-credentials-a6ea286b-0aca-4f8c-bbbd-71ce8c951cc1.config
+2026-12-04T20:46:41.0339377Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-a6ea286b\-0aca\-4f8c\-bbbd\-71ce8c951cc1\.config
+2026-12-04T20:46:41.0370493Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T20:46:41.0389231Z /github/runner_temp/git-credentials-a6ea286b-0aca-4f8c-bbbd-71ce8c951cc1.config
+2026-12-04T20:46:41.0397462Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-a6ea286b\-0aca\-4f8c\-bbbd\-71ce8c951cc1\.config
+2026-12-04T20:46:41.0431193Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T20:46:41.0451690Z /github/runner_temp/git-credentials-a6ea286b-0aca-4f8c-bbbd-71ce8c951cc1.config
+2026-12-04T20:46:41.0460172Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-a6ea286b\-0aca\-4f8c\-bbbd\-71ce8c951cc1\.config
+2026-12-04T20:46:41.0491196Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T20:46:41.0724723Z Removing credentials config '/home/runner/work/_temp/git-credentials-a6ea286b-0aca-4f8c-bbbd-71ce8c951cc1.config'
+2026-12-04T20:46:41.0735770Z ##[endgroup]
+2026-12-04T20:46:41.1366106Z ##[group]Run dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
+2026-12-04T20:46:41.1367509Z with:
+2026-12-04T20:46:41.1368217Z   toolchain: stable
+2026-12-04T20:46:41.1368969Z env:
+2026-12-04T20:46:41.1369667Z   CARGO_TERM_COLOR: always
+2026-12-04T20:46:41.1370554Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:46:41.1371478Z ##[endgroup]
+2026-12-04T20:46:41.1456054Z ##[start-action display=Parse toolchain version;id=__dtolnay_rust-toolchain.parse]
+2026-12-04T20:46:41.1567417Z ##[group]Run if [[ -z $toolchain ]]; then
+2026-12-04T20:46:41.1568630Z if [[ -z $toolchain ]]; then
+2026-12-04T20:46:41.1570457Z   # GitHub does not enforce `required: true` inputs itself. https://github.com/actions/runner/issues/1070
+2026-12-04T20:46:41.1572577Z   echo "'toolchain' is a required input" >&2
+2026-12-04T20:46:41.1573717Z   exit 1
+2026-12-04T20:46:41.1575001Z elif [[ $toolchain =~ ^stable' '[0-9]+' '(year|month|week|day)s?' 'ago$ ]]; then
+2026-12-04T20:46:41.1576483Z   if [[ Linux == macOS ]]; then
+2026-12-04T20:46:41.1578296Z     echo "toolchain=1.$((($(date -v-$(sed 's/stable \([0-9]*\) \(.\).*/\1\2/' <<< $toolchain) +%s)/60/60/24-16569)/7/6))" >> $GITHUB_OUTPUT
+2026-12-04T20:46:41.1580119Z   else
+2026-12-04T20:46:41.1581564Z     echo "toolchain=1.$((($(date --date "${toolchain#stable }" +%s)/60/60/24-16569)/7/6))" >> $GITHUB_OUTPUT
+2026-12-04T20:46:41.1583321Z   fi
+2026-12-04T20:46:41.1584409Z elif [[ $toolchain =~ ^stable' 'minus' '[0-9]+' 'releases?$ ]]; then
+2026-12-04T20:46:41.1586281Z   echo "toolchain=1.$((($(date +%s)/60/60/24-16569)/7/6-${toolchain//[^0-9]/}))" >> $GITHUB_OUTPUT
+2026-12-04T20:46:41.1587931Z elif [[ $toolchain =~ ^1\.[0-9]+$ ]]; then
+2026-12-04T20:46:41.1589801Z   echo "toolchain=1.$((i=${toolchain#1.}, c=($(date +%s)/60/60/24-16569)/7/6, i+9*i*(10*i<=c)+90*i*(100*i<=c)))" >> $GITHUB_OUTPUT
+2026-12-04T20:46:41.1591573Z else
+2026-12-04T20:46:41.1592420Z   delimiter=EOF
+2026-12-04T20:46:41.1593567Z   while [[ $toolchain == *$delimiter* ]]; do delimiter+=_; done
+2026-12-04T20:46:41.1595603Z   printf 'toolchain<<%s\n%s\n%s\n' "$delimiter" "$toolchain" "$delimiter" >> $GITHUB_OUTPUT
+2026-12-04T20:46:41.1597135Z fi
+2026-12-04T20:46:41.1627949Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T20:46:41.1629184Z env:
+2026-12-04T20:46:41.1629990Z   CARGO_TERM_COLOR: always
+2026-12-04T20:46:41.1630943Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:46:41.1631944Z   toolchain: stable
+2026-12-04T20:46:41.1632853Z ##[endgroup]
+2026-12-04T20:46:41.1756446Z ##[end-action id=__dtolnay_rust-toolchain.parse;outcome=success;conclusion=success;duration_ms=29]
+2026-12-04T20:46:41.1766276Z ##[start-action display=Set $CARGO_HOME;id=__dtolnay_rust-toolchain.__run]
+2026-12-04T20:46:41.1830854Z ##[group]Run echo CARGO_HOME=${CARGO_HOME:-"$HOME/.cargo"} >> $GITHUB_ENV
+2026-12-04T20:46:41.1832701Z echo CARGO_HOME=${CARGO_HOME:-"$HOME/.cargo"} >> $GITHUB_ENV
+2026-12-04T20:46:41.1858373Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T20:46:41.1859592Z env:
+2026-12-04T20:46:41.1860342Z   CARGO_TERM_COLOR: always
+2026-12-04T20:46:41.1861289Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:46:41.1862538Z ##[endgroup]
+2026-12-04T20:46:41.1928950Z ##[end-action id=__dtolnay_rust-toolchain.__run;outcome=success;conclusion=success;duration_ms=16]
+2026-12-04T20:46:41.1935377Z ##[start-action display=Install rustup if needed;id=__dtolnay_rust-toolchain.__run_2]
+2026-12-04T20:46:41.2041181Z ##[group]Run if ! command -v rustup &>/dev/null; then
+2026-12-04T20:46:41.2042634Z if ! command -v rustup &>/dev/null; then
+2026-12-04T20:46:41.2045132Z   curl --proto '=https' --tlsv1.2 --retry 10 --retry-connrefused --location --silent --show-error --fail https://sh.rustup.rs | sh -s -- --default-toolchain none -y
+2026-12-04T20:46:41.2047791Z   echo "$CARGO_HOME/bin" >> $GITHUB_PATH
+2026-12-04T20:46:41.2048845Z fi
+2026-12-04T20:46:41.2072309Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T20:46:41.2073585Z env:
+2026-12-04T20:46:41.2074337Z   CARGO_TERM_COLOR: always
+2026-12-04T20:46:41.2075271Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:46:41.2076293Z   CARGO_HOME: /home/runner/.cargo
+2026-12-04T20:46:41.2077307Z ##[endgroup]
+2026-12-04T20:46:41.2141179Z ##[end-action id=__dtolnay_rust-toolchain.__run_2;outcome=success;conclusion=success;duration_ms=20]
+2026-12-04T20:46:41.2147517Z ##[start-action display=Install rustup if needed on windows;id=__dtolnay_rust-toolchain.__run_3]
+2026-12-04T20:46:41.2161432Z ##[end-action id=__dtolnay_rust-toolchain.__run_3;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-04T20:46:41.2179262Z ##[start-action display=rustup toolchain install stable;id=__dtolnay_rust-toolchain.__run_4]
+2026-12-04T20:46:41.2226183Z ##[group]Run set -f  # split targets and components on commas and whitespace, without glob expansion
+2026-12-04T20:46:41.2228399Z set -f  # split targets and components on commas and whitespace, without glob expansion
+2026-12-04T20:46:41.2229952Z flags=()
+2026-12-04T20:46:41.2230942Z for t in ${targets//,/ }; do flags+=(--target "$t"); done
+2026-12-04T20:46:41.2232497Z for c in ${components//,/ }; do flags+=(--component "$c"); done
+2026-12-04T20:46:41.2234343Z if [[ $toolchain == nightly && -n $components ]]; then flags+=(--allow-downgrade); fi
+2026-12-04T20:46:41.2235814Z log=$(mktemp)
+2026-12-04T20:46:41.2236639Z trap 'rm -f "$log"' EXIT
+2026-12-04T20:46:41.2237569Z for attempt in 1 2 3 4 5; do
+2026-12-04T20:46:41.2239507Z   if rustup toolchain install "$toolchain" "${flags[@]}" --profile minimal --no-self-update --force-non-host 2>&1 | tee "$log"; then
+2026-12-04T20:46:41.2241445Z     break
+2026-12-04T20:46:41.2242308Z   else
+2026-12-04T20:46:41.2243062Z     status=$?
+2026-12-04T20:46:41.2243866Z   fi
+2026-12-04T20:46:41.2245076Z   if [[ $attempt == 5 ]] || ! grep -Fq 'checksum failed for ' "$log" \
+2026-12-04T20:46:41.2247024Z       || ! grep -Fq 'this is likely due to an ongoing update of the official release server' "$log"; then
+2026-12-04T20:46:41.2248738Z     exit "$status"
+2026-12-04T20:46:41.2249658Z   fi
+2026-12-04T20:46:41.2251361Z   echo "Retrying rustup toolchain install in 30 seconds (retry $attempt of 4)" >&2
+2026-12-04T20:46:41.2253187Z   sleep 30
+2026-12-04T20:46:41.2253948Z done
+2026-12-04T20:46:41.2277160Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T20:46:41.2278321Z env:
+2026-12-04T20:46:41.2279052Z   CARGO_TERM_COLOR: always
+2026-12-04T20:46:41.2279992Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:46:41.2281005Z   CARGO_HOME: /home/runner/.cargo
+2026-12-04T20:46:41.2281940Z   toolchain: stable
+2026-12-04T20:46:41.2282865Z   targets: 
+2026-12-04T20:46:41.2283573Z   components: 
+2026-12-04T20:46:41.2284354Z   RUSTUP_PERMIT_COPY_RENAME: 1
+2026-12-04T20:46:41.2285249Z ##[endgroup]
+2026-12-04T20:46:42.3346789Z info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+2026-12-04T20:46:42.5176805Z 
+2026-12-04T20:46:42.5249793Z   stable-x86_64-unknown-linux-gnu unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+2026-12-04T20:46:42.5250156Z 
+2026-12-04T20:46:42.5291016Z ##[end-action id=__dtolnay_rust-toolchain.__run_4;outcome=success;conclusion=success;duration_ms=1310]
+2026-12-04T20:46:42.5297703Z ##[start-action display=rustup default stable;id=__dtolnay_rust-toolchain.__run_5]
+2026-12-04T20:46:42.5319425Z ##[group]Run rustup default "$toolchain" --force-non-host
+2026-12-04T20:46:42.5319872Z rustup default "$toolchain" --force-non-host
+2026-12-04T20:46:42.5340772Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T20:46:42.5341118Z env:
+2026-12-04T20:46:42.5341489Z   CARGO_TERM_COLOR: always
+2026-12-04T20:46:42.5341749Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:46:42.5342028Z   CARGO_HOME: /home/runner/.cargo
+2026-12-04T20:46:42.5342523Z   toolchain: stable
+2026-12-04T20:46:42.5342758Z ##[endgroup]
+2026-12-04T20:46:42.5425330Z info: using existing install for stable-x86_64-unknown-linux-gnu
+2026-12-04T20:46:42.5441082Z info: default toolchain set to stable-x86_64-unknown-linux-gnu
+2026-12-04T20:46:42.5441366Z 
+2026-12-04T20:46:42.5508791Z   stable-x86_64-unknown-linux-gnu unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+2026-12-04T20:46:42.5509128Z 
+2026-12-04T20:46:42.5522048Z ##[end-action id=__dtolnay_rust-toolchain.__run_5;outcome=success;conclusion=success;duration_ms=22]
+2026-12-04T20:46:42.5525705Z ##[start-action display=Create cachekey;id=__dtolnay_rust-toolchain.rustc-version]
+2026-12-04T20:46:42.5545477Z ##[group]Run DATE=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p')
+2026-12-04T20:46:42.5546328Z DATE=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p')
+2026-12-04T20:46:42.5547018Z HASH=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-hash: //p')
+2026-12-04T20:46:42.5547535Z echo "cachekey=$(echo $DATE$HASH | head -c12)" >> $GITHUB_OUTPUT
+2026-12-04T20:46:42.5566307Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T20:46:42.5566669Z env:
+2026-12-04T20:46:42.5566889Z   CARGO_TERM_COLOR: always
+2026-12-04T20:46:42.5567186Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:46:42.5567487Z   CARGO_HOME: /home/runner/.cargo
+2026-12-04T20:46:42.5567745Z   toolchain: stable
+2026-12-04T20:46:42.5567964Z ##[endgroup]
+2026-12-04T20:46:42.6040736Z ##[end-action id=__dtolnay_rust-toolchain.rustc-version;outcome=success;conclusion=success;duration_ms=51]
+2026-12-04T20:46:42.6043607Z ##[start-action display=Disable incremental compilation;id=__dtolnay_rust-toolchain.__run_6]
+2026-12-04T20:46:42.6064964Z ##[group]Run if [ -z "${CARGO_INCREMENTAL+set}" ]; then
+2026-12-04T20:46:42.6065456Z if [ -z "${CARGO_INCREMENTAL+set}" ]; then
+2026-12-04T20:46:42.6065773Z   echo CARGO_INCREMENTAL=0 >> $GITHUB_ENV
+2026-12-04T20:46:42.6066049Z fi
+2026-12-04T20:46:42.6084638Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T20:46:42.6084986Z env:
+2026-12-04T20:46:42.6085206Z   CARGO_TERM_COLOR: always
+2026-12-04T20:46:42.6085460Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:46:42.6085739Z   CARGO_HOME: /home/runner/.cargo
+2026-12-04T20:46:42.6085990Z ##[endgroup]
+2026-12-04T20:46:42.6126506Z ##[end-action id=__dtolnay_rust-toolchain.__run_6;outcome=success;conclusion=success;duration_ms=8]
+2026-12-04T20:46:42.6128737Z ##[start-action display=Enable colors in Cargo output;id=__dtolnay_rust-toolchain.__run_7]
+2026-12-04T20:46:42.6149473Z ##[group]Run if [ -z "${CARGO_TERM_COLOR+set}" ]; then
+2026-12-04T20:46:42.6149879Z if [ -z "${CARGO_TERM_COLOR+set}" ]; then
+2026-12-04T20:46:42.6150218Z   echo CARGO_TERM_COLOR=always >> $GITHUB_ENV
+2026-12-04T20:46:42.6150535Z fi
+2026-12-04T20:46:42.6167949Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T20:46:42.6168291Z env:
+2026-12-04T20:46:42.6168502Z   CARGO_TERM_COLOR: always
+2026-12-04T20:46:42.6168754Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:46:42.6169027Z   CARGO_HOME: /home/runner/.cargo
+2026-12-04T20:46:42.6169277Z   CARGO_INCREMENTAL: 0
+2026-12-04T20:46:42.6169493Z ##[endgroup]
+2026-12-04T20:46:42.6208745Z ##[end-action id=__dtolnay_rust-toolchain.__run_7;outcome=success;conclusion=success;duration_ms=7]
+2026-12-04T20:46:42.6212454Z ##[start-action display=Enable Cargo sparse registry;id=__dtolnay_rust-toolchain.__run_8]
+2026-12-04T20:46:42.6233364Z ##[group]Run # implemented in 1.66, stabilized in 1.68, made default in 1.70
+2026-12-04T20:46:42.6234005Z # implemented in 1.66, stabilized in 1.68, made default in 1.70
+2026-12-04T20:46:42.6234662Z if [ -z "${CARGO_REGISTRIES_CRATES_IO_PROTOCOL+set}" -o -f "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol ]; then
+2026-12-04T20:46:42.6235367Z   if rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.6[89]\.'; then
+2026-12-04T20:46:42.6235926Z     touch "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol || true
+2026-12-04T20:46:42.6236469Z     echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse >> $GITHUB_ENV
+2026-12-04T20:46:42.6236965Z   elif rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.6[67]\.'; then
+2026-12-04T20:46:42.6237517Z     touch "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol || true
+2026-12-04T20:46:42.6237997Z     echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=git >> $GITHUB_ENV
+2026-12-04T20:46:42.6238334Z   fi
+2026-12-04T20:46:42.6238536Z fi
+2026-12-04T20:46:42.6255105Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T20:46:42.6255440Z env:
+2026-12-04T20:46:42.6255651Z   CARGO_TERM_COLOR: always
+2026-12-04T20:46:42.6255895Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:46:42.6256169Z   CARGO_HOME: /home/runner/.cargo
+2026-12-04T20:46:42.6256412Z   CARGO_INCREMENTAL: 0
+2026-12-04T20:46:42.6256624Z   toolchain: stable
+2026-12-04T20:46:42.6256826Z ##[endgroup]
+2026-12-04T20:46:42.6506125Z ##[end-action id=__dtolnay_rust-toolchain.__run_8;outcome=success;conclusion=success;duration_ms=29]
+2026-12-04T20:46:42.6509282Z ##[start-action display=Work around spurious network errors in curl 8.0;id=__dtolnay_rust-toolchain.__run_9]
+2026-12-04T20:46:42.6527646Z ##[group]Run # https://rust-lang.zulipchat.com/#narrow/stream/246057-t-cargo/topic/timeout.20investigation
+2026-12-04T20:46:42.6528335Z # https://rust-lang.zulipchat.com/#narrow/stream/246057-t-cargo/topic/timeout.20investigation
+2026-12-04T20:46:42.6528925Z if rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.7[01]\.'; then
+2026-12-04T20:46:42.6529365Z   echo CARGO_HTTP_MULTIPLEXING=false >> $GITHUB_ENV
+2026-12-04T20:46:42.6529782Z fi
+2026-12-04T20:46:42.6545830Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T20:46:42.6546175Z env:
+2026-12-04T20:46:42.6546406Z   CARGO_TERM_COLOR: always
+2026-12-04T20:46:42.6546668Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:46:42.6546954Z   CARGO_HOME: /home/runner/.cargo
+2026-12-04T20:46:42.6547387Z   CARGO_INCREMENTAL: 0
+2026-12-04T20:46:42.6547629Z   toolchain: stable
+2026-12-04T20:46:42.6547846Z ##[endgroup]
+2026-12-04T20:46:42.6695177Z ##[end-action id=__dtolnay_rust-toolchain.__run_9;outcome=success;conclusion=success;duration_ms=18]
+2026-12-04T20:46:42.6699209Z ##[start-action display=rustc +stable --version --verbose;id=__dtolnay_rust-toolchain.__run_10]
+2026-12-04T20:46:42.6717881Z ##[group]Run rustc +"$toolchain" --version --verbose
+2026-12-04T20:46:42.6718262Z rustc +"$toolchain" --version --verbose
+2026-12-04T20:46:42.6734908Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T20:46:42.6735260Z env:
+2026-12-04T20:46:42.6735466Z   CARGO_TERM_COLOR: always
+2026-12-04T20:46:42.6735719Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:46:42.6736000Z   CARGO_HOME: /home/runner/.cargo
+2026-12-04T20:46:42.6736247Z   CARGO_INCREMENTAL: 0
+2026-12-04T20:46:42.6736465Z   toolchain: stable
+2026-12-04T20:46:42.6736672Z ##[endgroup]
+2026-12-04T20:46:42.6862286Z rustc 1.100.1 (20ddd0171 2026-11-25)
+2026-12-04T20:46:42.6862909Z binary: rustc
+2026-12-04T20:46:42.6863411Z commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+2026-12-04T20:46:42.6863820Z commit-date: 2026-11-25
+2026-12-04T20:46:42.6864147Z host: x86_64-unknown-linux-gnu
+2026-12-04T20:46:42.6864469Z release: 1.100.1
+2026-12-04T20:46:42.6864824Z LLVM version: 23.1.5
+2026-12-04T20:46:42.6878698Z ##[end-action id=__dtolnay_rust-toolchain.__run_10;outcome=success;conclusion=success;duration_ms=17]
+2026-12-04T20:46:42.7016542Z ##[group]Run Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+2026-12-04T20:46:42.7017007Z with:
+2026-12-04T20:46:42.7017336Z   prefix-key: v0-rust
+2026-12-04T20:46:42.7017656Z   add-job-id-key: true
+2026-12-04T20:46:42.7018046Z   add-rust-environment-hash-key: true
+2026-12-04T20:46:42.7018425Z   cache-targets: true
+2026-12-04T20:46:42.7018713Z   cache-all-crates: false
+2026-12-04T20:46:42.7019081Z   cache-workspace-crates: false
+2026-12-04T20:46:42.7019406Z   save-if: true
+2026-12-04T20:46:42.7019703Z   cache-provider: github
+2026-12-04T20:46:42.7020044Z   cache-bin: true
+2026-12-04T20:46:42.7020335Z   lookup-only: false
+2026-12-04T20:46:42.7020647Z   cmd-format: {0}
+2026-12-04T20:46:42.7020958Z env:
+2026-12-04T20:46:42.7021240Z   CARGO_TERM_COLOR: always
+2026-12-04T20:46:42.7021601Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:46:42.7021952Z   CARGO_HOME: /home/runner/.cargo
+2026-12-04T20:46:42.7022473Z   CARGO_INCREMENTAL: 0
+2026-12-04T20:46:42.7022882Z ##[endgroup]
+2026-12-04T20:46:44.4930600Z ##[group]Cache Configuration
+2026-12-04T20:46:44.4931189Z Cache Provider:
+2026-12-04T20:46:44.4931652Z     github
+2026-12-04T20:46:44.4932088Z Workspaces:
+2026-12-04T20:46:44.4932726Z     /home/runner/work/PathGuard/PathGuard
+2026-12-04T20:46:44.4933249Z Cache Paths:
+2026-12-04T20:46:44.4933732Z     /home/runner/.cargo/bin
+2026-12-04T20:46:44.4934234Z     /home/runner/.cargo/.crates.toml
+2026-12-04T20:46:44.4934833Z     /home/runner/.cargo/.crates2.json
+2026-12-04T20:46:44.4935383Z     /home/runner/.cargo/registry
+2026-12-04T20:46:44.4935850Z     /home/runner/.cargo/git
+2026-12-04T20:46:44.4936419Z     /home/runner/work/PathGuard/PathGuard/target
+2026-12-04T20:46:44.4936969Z Restore Key:
+2026-12-04T20:46:44.4937454Z     v0-rust-systemd-Linux-x64-0c0b627b
+2026-12-04T20:46:44.4938012Z Cache Key:
+2026-12-04T20:46:44.4938476Z     v0-rust-systemd-Linux-x64-0c0b627b-9547d19a
+2026-12-04T20:46:44.4939059Z .. Prefix:
+2026-12-04T20:46:44.4939491Z   - v0-rust-systemd-Linux-x64
+2026-12-04T20:46:44.4940068Z .. Environment considered:
+2026-12-04T20:46:44.4940562Z   - Rust Versions:
+2026-12-04T20:46:44.4941507Z     - 1.100.1 x86_64-unknown-linux-gnu 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+2026-12-04T20:46:44.4942521Z   - CARGO_HOME
+2026-12-04T20:46:44.4942981Z   - CARGO_INCREMENTAL
+2026-12-04T20:46:44.4943273Z   - CARGO_TERM_COLOR
+2026-12-04T20:46:44.4943664Z .. Lockfiles considered:
+2026-12-04T20:46:44.4944030Z   - /home/runner/work/PathGuard/PathGuard/Cargo.lock
+2026-12-04T20:46:44.4944475Z   - /home/runner/work/PathGuard/PathGuard/Cargo.toml
+2026-12-04T20:46:44.4945165Z ##[endgroup]
+2026-12-04T20:46:44.4952711Z 
+2026-12-04T20:46:44.4953110Z ... Restoring cache ...
+2026-12-04T20:46:44.6856177Z No cache found.
+2026-12-04T20:46:44.6949608Z ##[group]Run cargo build --release --locked --bin pathguard
+2026-12-04T20:46:44.6950142Z cargo build --release --locked --bin pathguard
+2026-12-04T20:46:44.6972851Z shell: /usr/bin/bash -e {0}
+2026-12-04T20:46:44.6973200Z env:
+2026-12-04T20:46:44.6973526Z   CARGO_TERM_COLOR: always
+2026-12-04T20:46:44.6973872Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:46:44.6974239Z   CARGO_HOME: /home/runner/.cargo
+2026-12-04T20:46:44.6974636Z   CARGO_INCREMENTAL: 0
+2026-12-04T20:46:44.6974944Z   CACHE_ON_FAILURE: false
+2026-12-04T20:46:44.6975258Z ##[endgroup]
+2026-12-04T20:46:45.0889027Z     Updating crates.io index
+2026-12-04T20:46:45.6828139Z  Downloading crates ...
+2026-12-04T20:46:45.7600978Z   Downloaded base64ct v1.8.3
+2026-12-04T20:46:45.7755542Z   Downloaded autocfg v1.5.1
+2026-12-04T20:46:45.7766633Z   Downloaded argon2 v0.6.0
+2026-12-04T20:46:45.7868088Z   Downloaded blake2 v0.11.0
+2026-12-04T20:46:45.7886689Z   Downloaded aead v0.6.1
+2026-12-04T20:46:45.8020754Z   Downloaded serde v1.0.229
+2026-12-04T20:46:45.8057979Z   Downloaded spki v0.8.1
+2026-12-04T20:46:45.8156997Z   Downloaded toml_datetime v1.1.3+spec-1.1.0
+2026-12-04T20:46:45.8188556Z   Downloaded block-buffer v0.12.1
+2026-12-04T20:46:45.8197102Z   Downloaded libcrux-traits v0.0.10
+2026-12-04T20:46:45.8209765Z   Downloaded phc v0.6.1
+2026-12-04T20:46:45.8220070Z   Downloaded signal-hook v0.4.6
+2026-12-04T20:46:45.8235868Z   Downloaded serde_spanned v1.1.3
+2026-12-04T20:46:45.8243793Z   Downloaded cpufeatures v0.3.1
+2026-12-04T20:46:45.8256123Z   Downloaded const-oid v0.10.3
+2026-12-04T20:46:45.8328261Z   Downloaded errno v0.3.15
+2026-12-04T20:46:45.8337494Z   Downloaded libcrux-intrinsics v0.0.10
+2026-12-04T20:46:45.8345090Z   Downloaded zeroize_derive v1.5.0
+2026-12-04T20:46:45.8363420Z   Downloaded crypto-common v0.2.2
+2026-12-04T20:46:45.8374657Z   Downloaded libcrux-platform v0.0.4
+2026-12-04T20:46:45.8380505Z   Downloaded inout v0.2.6
+2026-12-04T20:46:45.8389710Z   Downloaded curve25519-dalek-derive v0.1.1
+2026-12-04T20:46:45.8406037Z   Downloaded subtle v2.6.1
+2026-12-04T20:46:45.8414696Z   Downloaded cfg-if v1.0.5
+2026-12-04T20:46:45.8423882Z   Downloaded sponge-cursor v0.1.0
+2026-12-04T20:46:45.8496622Z   Downloaded password-hash v0.6.1
+2026-12-04T20:46:45.8503714Z   Downloaded rustc_version v0.4.1
+2026-12-04T20:46:45.8510747Z   Downloaded toml_writer v1.2.0+spec-1.1.0
+2026-12-04T20:46:45.8523859Z   Downloaded keccak v0.2.2
+2026-12-04T20:46:45.8536580Z   Downloaded module-lattice v0.2.4
+2026-12-04T20:46:45.8548897Z   Downloaded universal-hash v0.6.1
+2026-12-04T20:46:45.8556217Z   Downloaded digest v0.11.3
+2026-12-04T20:46:45.8573402Z   Downloaded equivalent v1.0.3
+2026-12-04T20:46:45.8580128Z   Downloaded libcrux-secrets v0.0.8
+2026-12-04T20:46:45.8589506Z   Downloaded signal-hook-registry v1.4.8
+2026-12-04T20:46:45.8598506Z   Downloaded thiserror-impl v2.0.21
+2026-12-04T20:46:45.8608083Z   Downloaded rand v0.10.4
+2026-12-04T20:46:45.8632522Z   Downloaded rand_core v0.10.1
+2026-12-04T20:46:45.8641528Z   Downloaded cmov v0.5.4
+2026-12-04T20:46:45.8653334Z   Downloaded ed25519 v3.0.0
+2026-12-04T20:46:45.8664163Z   Downloaded signature v3.0.0
+2026-12-04T20:46:45.8677334Z   Downloaded zeroize v1.9.2
+2026-12-04T20:46:45.8688350Z   Downloaded ctutils v0.4.8
+2026-12-04T20:46:45.8706818Z   Downloaded pkcs8 v0.11.0
+2026-12-04T20:46:45.8731508Z   Downloaded quote v1.0.47
+2026-12-04T20:46:45.8756272Z   Downloaded unicode-ident v1.0.27
+2026-12-04T20:46:45.8772311Z   Downloaded cipher v0.5.2
+2026-12-04T20:46:45.8785486Z   Downloaded semver v1.0.28
+2026-12-04T20:46:45.8798549Z   Downloaded thiserror v2.0.21
+2026-12-04T20:46:45.8828085Z   Downloaded hybrid-array v0.4.15
+2026-12-04T20:46:45.8841217Z   Downloaded poly1305 v0.9.1
+2026-12-04T20:46:45.8856201Z   Downloaded chacha20 v0.10.2
+2026-12-04T20:46:45.8870572Z   Downloaded sha2 v0.11.3
+2026-12-04T20:46:45.8889331Z   Downloaded toml_parser v1.1.7+spec-1.1.0
+2026-12-04T20:46:45.8905758Z   Downloaded toml v1.2.3+spec-1.1.0
+2026-12-04T20:46:45.8930329Z   Downloaded serde_derive v1.0.229
+2026-12-04T20:46:45.8948895Z   Downloaded socket2 v0.6.5
+2026-12-04T20:46:45.8962865Z   Downloaded serde_core v1.0.229
+2026-12-04T20:46:45.8980171Z   Downloaded hmac v0.13.0
+2026-12-04T20:46:45.8992937Z   Downloaded libcrux-sha3 v0.0.12
+2026-12-04T20:46:45.9011824Z   Downloaded num-traits v0.2.19
+2026-12-04T20:46:45.9027537Z   Downloaded getrandom v0.4.3
+2026-12-04T20:46:45.9049226Z   Downloaded ml-dsa v0.1.2
+2026-12-04T20:46:45.9068257Z   Downloaded proc-macro2 v1.0.107
+2026-12-04T20:46:45.9086595Z   Downloaded x25519-dalek v3.0.0
+2026-12-04T20:46:45.9099210Z   Downloaded chacha20poly1305 v0.11.0
+2026-12-04T20:46:45.9111645Z   Downloaded ed25519-dalek v3.0.0
+2026-12-04T20:46:45.9133208Z   Downloaded typenum v1.20.1
+2026-12-04T20:46:45.9158561Z   Downloaded der v0.8.3
+2026-12-04T20:46:45.9195383Z   Downloaded indexmap v2.14.2
+2026-12-04T20:46:45.9222981Z   Downloaded libcrux-ml-kem v0.0.12
+2026-12-04T20:46:45.9259366Z   Downloaded hashbrown v0.17.2
+2026-12-04T20:46:45.9294286Z   Downloaded winnow v1.0.5
+2026-12-04T20:46:45.9349822Z   Downloaded hkdf v0.13.0
+2026-12-04T20:46:45.9368977Z   Downloaded curve25519-dalek v5.1.0
+2026-12-04T20:46:45.9435993Z   Downloaded syn v3.0.10
+2026-12-04T20:46:45.9504851Z   Downloaded shake v0.1.0
+2026-12-04T20:46:45.9518510Z   Downloaded syn v2.0.119
+2026-12-04T20:46:45.9590739Z   Downloaded libc v0.2.191
+2026-12-04T20:46:46.0318750Z    Compiling proc-macro2 v1.0.107
+2026-12-04T20:46:46.0319777Z    Compiling quote v1.0.47
+2026-12-04T20:46:46.0320744Z    Compiling unicode-ident v1.0.27
+2026-12-04T20:46:46.0321413Z    Compiling libc v0.2.191
+2026-12-04T20:46:48.7568343Z    Compiling cmov v0.5.4
+2026-12-04T20:46:49.4103371Z    Compiling ctutils v0.4.8
+2026-12-04T20:46:49.5766014Z    Compiling typenum v1.20.1
+2026-12-04T20:46:50.2405573Z    Compiling cfg-if v1.0.5
+2026-12-04T20:46:50.2577481Z    Compiling getrandom v0.4.3
+2026-12-04T20:46:50.3916845Z    Compiling rand_core v0.10.1
+2026-12-04T20:46:50.4094433Z    Compiling const-oid v0.10.3
+2026-12-04T20:46:50.5249581Z    Compiling cpufeatures v0.3.1
+2026-12-04T20:46:50.5502846Z    Compiling semver v1.0.28
+2026-12-04T20:46:50.7381311Z    Compiling serde_core v1.0.229
+2026-12-04T20:46:50.8400000Z    Compiling rustc_version v0.4.1
+2026-12-04T20:46:50.8654391Z    Compiling autocfg v1.5.1
+2026-12-04T20:46:51.2029206Z    Compiling num-traits v0.2.19
+2026-12-04T20:46:51.2453850Z    Compiling syn v2.0.119
+2026-12-04T20:46:51.2688140Z    Compiling syn v3.0.10
+2026-12-04T20:46:51.2844959Z    Compiling curve25519-dalek v5.1.0
+2026-12-04T20:46:51.5620017Z    Compiling libcrux-intrinsics v0.0.10
+2026-12-04T20:46:51.7256807Z    Compiling subtle v2.6.1
+2026-12-04T20:46:51.8263977Z    Compiling libcrux-sha3 v0.0.12
+2026-12-04T20:46:51.9067593Z    Compiling libcrux-secrets v0.0.8
+2026-12-04T20:46:52.9613656Z    Compiling errno v0.3.15
+2026-12-04T20:46:53.0724683Z    Compiling libcrux-platform v0.0.4
+2026-12-04T20:46:53.1573783Z    Compiling keccak v0.2.2
+2026-12-04T20:46:53.2193972Z    Compiling winnow v1.0.5
+2026-12-04T20:46:53.4963887Z    Compiling signal-hook v0.4.6
+2026-12-04T20:46:53.5551190Z    Compiling libcrux-ml-kem v0.0.12
+2026-12-04T20:46:53.5994144Z    Compiling thiserror v2.0.21
+2026-12-04T20:46:53.6233717Z    Compiling serde v1.0.229
+2026-12-04T20:46:53.6423393Z    Compiling toml_parser v1.1.7+spec-1.1.0
+2026-12-04T20:46:53.7653868Z    Compiling serde_spanned v1.1.3
+2026-12-04T20:46:53.7911510Z    Compiling toml_datetime v1.1.3+spec-1.1.0
+2026-12-04T20:46:53.8223807Z    Compiling serde_derive v1.0.229
+2026-12-04T20:46:54.0803859Z    Compiling thiserror-impl v2.0.21
+2026-12-04T20:46:54.5898375Z    Compiling signal-hook-registry v1.4.8
+2026-12-04T20:46:54.8824153Z    Compiling toml_writer v1.2.0+spec-1.1.0
+2026-12-04T20:46:55.0869368Z    Compiling base64ct v1.8.3
+2026-12-04T20:46:55.1433782Z    Compiling toml v1.2.3+spec-1.1.0
+2026-12-04T20:46:55.4493773Z    Compiling socket2 v0.6.5
+2026-12-04T20:46:55.6443950Z    Compiling zeroize_derive v1.5.0
+2026-12-04T20:46:55.9001503Z    Compiling curve25519-dalek-derive v0.1.1
+2026-12-04T20:46:56.0005137Z    Compiling zeroize v1.9.2
+2026-12-04T20:46:56.1239442Z    Compiling hybrid-array v0.4.15
+2026-12-04T20:46:56.2633970Z    Compiling sponge-cursor v0.1.0
+2026-12-04T20:46:56.9944242Z    Compiling crypto-common v0.2.2
+2026-12-04T20:46:56.9945137Z    Compiling block-buffer v0.12.1
+2026-12-04T20:46:57.0174119Z    Compiling inout v0.2.6
+2026-12-04T20:46:57.0903737Z    Compiling module-lattice v0.2.4
+2026-12-04T20:46:57.5776838Z    Compiling digest v0.11.3
+2026-12-04T20:46:57.5777669Z    Compiling cipher v0.5.2
+2026-12-04T20:46:57.5778313Z    Compiling universal-hash v0.6.1
+2026-12-04T20:46:57.6387294Z    Compiling poly1305 v0.9.1
+2026-12-04T20:46:57.7289835Z    Compiling signature v3.0.0
+2026-12-04T20:46:57.8216457Z    Compiling chacha20 v0.10.2
+2026-12-04T20:46:57.9628183Z    Compiling ed25519 v3.0.0
+2026-12-04T20:46:58.0713767Z    Compiling rand v0.10.4
+2026-12-04T20:46:58.0783680Z    Compiling shake v0.1.0
+2026-12-04T20:46:58.1173516Z    Compiling hmac v0.13.0
+2026-12-04T20:46:58.1399930Z    Compiling blake2 v0.11.0
+2026-12-04T20:46:58.2256850Z    Compiling sha2 v0.11.3
+2026-12-04T20:46:58.4695721Z    Compiling aead v0.6.1
+2026-12-04T20:46:58.5554864Z    Compiling chacha20poly1305 v0.11.0
+2026-12-04T20:46:58.6223683Z    Compiling argon2 v0.6.0
+2026-12-04T20:46:58.7493939Z    Compiling libcrux-traits v0.0.10
+2026-12-04T20:46:59.2824055Z    Compiling ed25519-dalek v3.0.0
+2026-12-04T20:46:59.5163792Z    Compiling x25519-dalek v3.0.0
+2026-12-04T20:46:59.5745107Z    Compiling hkdf v0.13.0
+2026-12-04T20:46:59.6433785Z    Compiling ml-dsa v0.1.2
+2026-12-04T20:47:00.8338568Z    Compiling pathguard v0.1.0 (/home/runner/work/PathGuard/PathGuard)
+2026-12-04T20:47:29.1466103Z     Finished `release` profile [optimized] target(s) in 44.43s
+2026-12-04T20:47:29.1800343Z ##[group]Run sudo packaging/test/systemd-smoke.sh target/release/pathguard out
+2026-12-04T20:47:29.1800973Z sudo packaging/test/systemd-smoke.sh target/release/pathguard out
+2026-12-04T20:47:29.1821847Z shell: /usr/bin/bash -e {0}
+2026-12-04T20:47:29.1822637Z env:
+2026-12-04T20:47:29.1822938Z   CARGO_TERM_COLOR: always
+2026-12-04T20:47:29.1823361Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:47:29.1823755Z   CARGO_HOME: /home/runner/.cargo
+2026-12-04T20:47:29.1824074Z   CARGO_INCREMENTAL: 0
+2026-12-04T20:47:29.1824419Z   CACHE_ON_FAILURE: false
+2026-12-04T20:47:29.1824726Z ##[endgroup]
+2026-12-04T20:47:29.2032609Z == install
+2026-12-04T20:47:29.2086505Z pathguard 0.1.0
+2026-12-04T20:47:29.3727602Z == verify unit
+2026-12-04T20:47:29.4239960Z /usr/lib/systemd/system/xfs_scrub_all.service:26: Support for option CPUAccounting= has been removed and it is ignored
+2026-12-04T20:47:29.4244661Z /usr/lib/systemd/system/system-xfs_scrub.slice:15: Support for option CPUAccounting= has been removed and it is ignored
+2026-12-04T20:47:29.4446339Z /usr/lib/systemd/system/walinuxagent.service:21: Support for option CPUAccounting= has been removed and it is ignored
+2026-12-04T20:47:30.7867557Z main pid 3706 user pathguard-recv
+2026-12-04T20:47:30.7869988Z == deliver from an allowed sender
+2026-12-04T20:47:30.7973604Z send as alice.key -> exit 0
+2026-12-04T20:47:30.8035306Z == refuse a sender that is not on the allow-list
+2026-12-04T20:47:30.8109030Z send as bob.key -> exit 5
+2026-12-04T20:47:30.8228668Z == reload the allow-list
+2026-12-04T20:47:31.4003265Z send as bob.key -> exit 0
+2026-12-04T20:47:31.4039236Z == restart after a crash
+2026-12-04T20:47:34.4252493Z restarted: pid 3706 -> 3772
+2026-12-04T20:47:34.4357896Z send as alice.key -> exit 0
+2026-12-04T20:47:34.4429470Z == metrics
+2026-12-04T20:47:34.4542563Z == logs are JSON
+2026-12-04T20:47:34.4743544Z 15 JSON lines from the receiver, all parse; 3 delivered; 10 other lines (systemd's own)
+2026-12-04T20:47:34.4779616Z == exposure
+2026-12-04T20:47:34.4881761Z → Overall exposure level for pathguard-recv.service: 1.1 OK 🙂
+2026-12-04T20:47:34.5028046Z PASS: systemd smoke test
+2026-12-04T20:47:34.5090999Z ##[group]Run for f in out/*; do echo "----- $f"; cat "$f"; done
+2026-12-04T20:47:34.5091537Z for f in out/*; do echo "----- $f"; cat "$f"; done
+2026-12-04T20:47:34.5092449Z { echo '### systemd unit'; echo '```'; tail -n 1 out/security.txt 2>/dev/null; cat out/process.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+2026-12-04T20:47:34.5114025Z shell: /usr/bin/bash -e {0}
+2026-12-04T20:47:34.5114372Z env:
+2026-12-04T20:47:34.5114743Z   CARGO_TERM_COLOR: always
+2026-12-04T20:47:34.5115117Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-04T20:47:34.5115522Z   CARGO_HOME: /home/runner/.cargo
+2026-12-04T20:47:34.5115879Z   CARGO_INCREMENTAL: 0
+2026-12-04T20:47:34.5116191Z   CACHE_ON_FAILURE: false
+2026-12-04T20:47:34.5116523Z ##[endgroup]
+2026-12-04T20:47:34.5156546Z ----- out/inbox.txt
+2026-12-04T20:47:34.5178393Z total 20
+2026-12-04T20:47:34.5178902Z drwx------ 2 nobody nogroup 4096 Dec  4 20:47 .
+2026-12-04T20:47:34.5179734Z drwx------ 3 nobody nogroup 4096 Dec  4 20:47 ..
+2026-12-04T20:47:34.5180482Z -rw------- 1 nobody nogroup   15 Dec  4 20:47 payload-1796417250-000001-25be6e06a3360f3f.bin
+2026-12-04T20:47:34.5181442Z -rw------- 1 nobody nogroup   15 Dec  4 20:47 payload-1796417251-000002-f93efaec74896804.bin
+2026-12-04T20:47:34.5182416Z -rw------- 1 nobody nogroup   15 Dec  4 20:47 payload-1796417254-000001-479f2b3f81e113ed.bin
+2026-12-04T20:47:34.5183091Z ----- out/journal.txt
+2026-12-04T20:47:34.5203126Z Started pathguard-recv.service - PathGuard receiver (unaudited).
+2026-12-04T20:47:34.5204175Z {"ts":1796417249,"event":"allow-list","msg":"loaded 1 senders from /etc/pathguard/allow.txt","loaded":1,"file":"/etc/pathguard/allow.txt"}
+2026-12-04T20:47:34.5206488Z {"ts":1796417249,"event":"identity","msg":"0688d268577411423c877c4a7249be18b3a0a44c00660b0b7002b7e0de282e19","public_identity":"0688d268577411423c877c4a7249be18b3a0a44c00660b0b7002b7e0de282e19","fingerprint":"6cc9f5696ff90835"}
+2026-12-04T20:47:34.5208073Z {"ts":1796417249,"event":"listening","msg":"0.0.0.0:9100","addr":"0.0.0.0:9100"}
+2026-12-04T20:47:34.5208864Z {"ts":1796417249,"event":"admin","msg":"metrics and health on 127.0.0.1:9101","addr":"127.0.0.1:9101"}
+2026-12-04T20:47:34.5209911Z {"ts":1796417250,"event":"delivered","msg":"n=1 bytes=15 sha256=25be6e06a3360f3fda9e20133ac65cd53b23be28dea79eecef9cf36828cc8849","n":1,"bytes":15,"sha256":"25be6e06a3360f3fda9e20133ac65cd53b23be28dea79eecef9cf36828cc8849"}
+2026-12-04T20:47:34.5211109Z {"ts":1796417250,"event":"saved","msg":"payload-1796417250-000001-25be6e06a3360f3f.bin","n":1,"file":"payload-1796417250-000001-25be6e06a3360f3f.bin"}
+2026-12-04T20:47:34.5211920Z Reloading pathguard-recv.service - PathGuard receiver (unaudited)...
+2026-12-04T20:47:34.5212671Z Reloaded pathguard-recv.service - PathGuard receiver (unaudited).
+2026-12-04T20:47:34.5213578Z {"ts":1796417250,"event":"allow-list","msg":"reloaded /etc/pathguard/allow.txt: 1 added, 0 removed, 0 live sessions closed","added":1,"removed":0,"sessions_closed":0,"file":"/etc/pathguard/allow.txt"}
+2026-12-04T20:47:34.5214875Z {"ts":1796417251,"event":"delivered","msg":"n=2 bytes=15 sha256=f93efaec74896804d0a6a79da3c467cd4d1ef6ae02c0f057e9299bab7d3b15b7","n":2,"bytes":15,"sha256":"f93efaec74896804d0a6a79da3c467cd4d1ef6ae02c0f057e9299bab7d3b15b7"}
+2026-12-04T20:47:34.5216053Z {"ts":1796417251,"event":"saved","msg":"payload-1796417251-000002-f93efaec74896804.bin","n":2,"file":"payload-1796417251-000002-f93efaec74896804.bin"}
+2026-12-04T20:47:34.5216857Z pathguard-recv.service: Sent signal SIGKILL to main process 3706 (pathguard) on client request.
+2026-12-04T20:47:34.5217695Z pathguard-recv.service: Killed unit cgroup '/system.slice/pathguard-recv.service' with SIGKILL on client request.
+2026-12-04T20:47:34.5218413Z pathguard-recv.service: Main process exited, code=killed, status=9/KILL
+2026-12-04T20:47:34.5218908Z pathguard-recv.service: Failed with result 'signal'.
+2026-12-04T20:47:34.5219471Z pathguard-recv.service: Consumed 200ms CPU time over 1.657s wall clock time, 65M memory peak.
+2026-12-04T20:47:34.5220274Z pathguard-recv.service: Scheduled restart job, restart counter is at 1.
+2026-12-04T20:47:34.5220811Z Started pathguard-recv.service - PathGuard receiver (unaudited).
+2026-12-04T20:47:34.5221530Z {"ts":1796417253,"event":"allow-list","msg":"loaded 2 senders from /etc/pathguard/allow.txt","loaded":2,"file":"/etc/pathguard/allow.txt"}
+2026-12-04T20:47:34.5222904Z {"ts":1796417253,"event":"identity","msg":"0688d268577411423c877c4a7249be18b3a0a44c00660b0b7002b7e0de282e19","public_identity":"0688d268577411423c877c4a7249be18b3a0a44c00660b0b7002b7e0de282e19","fingerprint":"6cc9f5696ff90835"}
+2026-12-04T20:47:34.5223870Z {"ts":1796417253,"event":"listening","msg":"0.0.0.0:9100","addr":"0.0.0.0:9100"}
+2026-12-04T20:47:34.5224465Z {"ts":1796417253,"event":"admin","msg":"metrics and health on 127.0.0.1:9101","addr":"127.0.0.1:9101"}
+2026-12-04T20:47:34.5225425Z {"ts":1796417254,"event":"delivered","msg":"n=1 bytes=15 sha256=479f2b3f81e113ed910a2aff5901a091fab6a3c6c69b270575f16fb1a0e599c2","n":1,"bytes":15,"sha256":"479f2b3f81e113ed910a2aff5901a091fab6a3c6c69b270575f16fb1a0e599c2"}
+2026-12-04T20:47:34.5227380Z {"ts":1796417254,"event":"saved","msg":"payload-1796417254-000001-479f2b3f81e113ed.bin","n":1,"file":"payload-1796417254-000001-479f2b3f81e113ed.bin"}
+2026-12-04T20:47:34.5228348Z ----- out/metrics.txt
+2026-12-04T20:47:34.5228891Z # HELP pathguard_uptime_seconds Seconds since the receiver started.
+2026-12-04T20:47:34.5229352Z # TYPE pathguard_uptime_seconds gauge
+2026-12-04T20:47:34.5229704Z pathguard_uptime_seconds 0
+2026-12-04T20:47:34.5230054Z # HELP pathguard_sessions Live sessions.
+2026-12-04T20:47:34.5230507Z # TYPE pathguard_sessions gauge
+2026-12-04T20:47:34.5230985Z pathguard_sessions 0
+2026-12-04T20:47:34.5231460Z # HELP pathguard_delivered_waiting Delivered payloads not yet handed to the application.
+2026-12-04T20:47:34.5231992Z # TYPE pathguard_delivered_waiting gauge
+2026-12-04T20:47:34.5232826Z pathguard_delivered_waiting 0
+2026-12-04T20:47:34.5233243Z # HELP pathguard_replay_cache_entries Hellos held in the replay cache.
+2026-12-04T20:47:34.5233726Z # TYPE pathguard_replay_cache_entries gauge
+2026-12-04T20:47:34.5234088Z pathguard_replay_cache_entries 1
+2026-12-04T20:47:34.5234483Z # HELP pathguard_connections_accepted_total TCP connections accepted.
+2026-12-04T20:47:34.5234974Z # TYPE pathguard_connections_accepted_total counter
+2026-12-04T20:47:34.5235363Z pathguard_connections_accepted_total 3
+2026-12-04T20:47:34.5235904Z # HELP pathguard_connections_refused_total TCP connections dropped at the connection cap.
+2026-12-04T20:47:34.5236412Z # TYPE pathguard_connections_refused_total counter
+2026-12-04T20:47:34.5236783Z pathguard_connections_refused_total 0
+2026-12-04T20:47:34.5237295Z # HELP pathguard_hellos_busy_per_source_total Hellos answered Busy by the per-source limit.
+2026-12-04T20:47:34.5237811Z # TYPE pathguard_hellos_busy_per_source_total counter
+2026-12-04T20:47:34.5238199Z pathguard_hellos_busy_per_source_total 0
+2026-12-04T20:47:34.5238652Z # HELP pathguard_payloads_delivered_total Payloads delivered.
+2026-12-04T20:47:34.5239079Z # TYPE pathguard_payloads_delivered_total counter
+2026-12-04T20:47:34.5239516Z pathguard_payloads_delivered_total 1
+2026-12-04T20:47:34.5239960Z # HELP pathguard_payload_bytes_delivered_total Payload bytes delivered.
+2026-12-04T20:47:34.5240487Z # TYPE pathguard_payload_bytes_delivered_total counter
+2026-12-04T20:47:34.5240922Z pathguard_payload_bytes_delivered_total 15
+2026-12-04T20:47:34.5241393Z # HELP pathguard_hellos_rejected_total Hellos refused by the receiver, by reason.
+2026-12-04T20:47:34.5241888Z # TYPE pathguard_hellos_rejected_total counter
+2026-12-04T20:47:34.5242564Z pathguard_hellos_rejected_total{reason="unauthorized"} 0
+2026-12-04T20:47:34.5242984Z pathguard_hellos_rejected_total{reason="version"} 0
+2026-12-04T20:47:34.5243507Z pathguard_hellos_rejected_total{reason="downgrade"} 0
+2026-12-04T20:47:34.5243921Z pathguard_hellos_rejected_total{reason="stale"} 0
+2026-12-04T20:47:34.5244491Z pathguard_hellos_rejected_total{reason="replayed_hello"} 0
+2026-12-04T20:47:34.5244952Z pathguard_hellos_rejected_total{reason="bad_signature"} 0
+2026-12-04T20:47:34.5245754Z pathguard_hellos_rejected_total{reason="rate_limited"} 0
+2026-12-04T20:47:34.5246350Z pathguard_hellos_rejected_total{reason="capacity"} 0
+2026-12-04T20:47:34.5246933Z # HELP pathguard_hellos_admitted_known_good_total Hellos admitted past the global cap as known-good pairs.
+2026-12-04T20:47:34.5247511Z # TYPE pathguard_hellos_admitted_known_good_total counter
+2026-12-04T20:47:34.5247955Z pathguard_hellos_admitted_known_good_total 0
+2026-12-04T20:47:34.5248431Z # HELP pathguard_sessions_expired_total Sessions reclaimed after their lifetime.
+2026-12-04T20:47:34.5248942Z # TYPE pathguard_sessions_expired_total counter
+2026-12-04T20:47:34.5249347Z pathguard_sessions_expired_total 0
+2026-12-04T20:47:34.5249960Z # HELP pathguard_version_info Build version.
+2026-12-04T20:47:34.5250511Z # TYPE pathguard_version_info gauge
+2026-12-04T20:47:34.5250885Z pathguard_version_info{version="0.1.0"} 1
+2026-12-04T20:47:34.5251264Z ----- out/process.txt
+2026-12-04T20:47:34.5251579Z main pid 3706 user pathguard-recv
+2026-12-04T20:47:34.5251959Z restarted: pid 3706 -> 3772
+2026-12-04T20:47:34.5252850Z ----- out/security.txt
+2026-12-04T20:47:34.5270989Z   NAME                                                        DESCRIPTION                                                                    EXPOSURE
+2026-12-04T20:47:34.5272414Z ✓ SystemCallFilter=~@swap                                     System call allow list defined for service, and @swap is not included          
+2026-12-04T20:47:34.5273728Z ✓ SystemCallFilter=~@resources                                System call allow list defined for service, and @resources is not included     
+2026-12-04T20:47:34.5274667Z ✓ SystemCallFilter=~@reboot                                   System call allow list defined for service, and @reboot is not included        
+2026-12-04T20:47:34.5275538Z ✓ SystemCallFilter=~@raw-io                                   System call allow list defined for service, and @raw-io is not included        
+2026-12-04T20:47:34.5276428Z ✓ SystemCallFilter=~@privileged                               System call allow list defined for service, and @privileged is not included    
+2026-12-04T20:47:34.5277292Z ✓ SystemCallFilter=~@obsolete                                 System call allow list defined for service, and @obsolete is not included      
+2026-12-04T20:47:34.5278147Z ✓ SystemCallFilter=~@mount                                    System call allow list defined for service, and @mount is not included         
+2026-12-04T20:47:34.5279021Z ✓ SystemCallFilter=~@module                                   System call allow list defined for service, and @module is not included        
+2026-12-04T20:47:34.5279877Z ✓ SystemCallFilter=~@debug                                    System call allow list defined for service, and @debug is not included         
+2026-12-04T20:47:34.5280753Z ✓ SystemCallFilter=~@cpu-emulation                            System call allow list defined for service, and @cpu-emulation is not included 
+2026-12-04T20:47:34.5281611Z ✓ SystemCallFilter=~@clock                                    System call allow list defined for service, and @clock is not included         
+2026-12-04T20:47:34.5282635Z ✓ RemoveIPC=                                                  Service user cannot leave SysV IPC objects around                              
+2026-12-04T20:47:34.5283519Z ✗ RootDirectory=/RootImage=                                   Service runs within the host's root directory                                       0.1
+2026-12-04T20:47:34.5284405Z ✓ User=/DynamicUser=                                          Service runs under a transient non-root user identity                          
+2026-12-04T20:47:34.5285227Z ✓ RestrictRealtime=                                           Service realtime scheduling access is restricted                               
+2026-12-04T20:47:34.5286161Z ✓ CapabilityBoundingSet=~CAP_SYS_TIME                         Service processes cannot change the system clock                               
+2026-12-04T20:47:34.5287037Z ✓ NoNewPrivileges=                                            Service processes cannot acquire new privileges                                
+2026-12-04T20:47:34.5287908Z ✓ AmbientCapabilities=                                        Service process does not receive ambient capabilities                          
+2026-12-04T20:47:34.5288822Z ✓ CapabilityBoundingSet=~CAP_BPF                              Service may not load BPF programs                                              
+2026-12-04T20:47:34.5289691Z ✓ SystemCallArchitectures=                                    Service may execute system calls only with native ABI                          
+2026-12-04T20:47:34.5290774Z ✗ RestrictAddressFamilies=~AF_UNIX                            Service may allocate local sockets                                                  0.1
+2026-12-04T20:47:34.5292538Z ✗ RestrictAddressFamilies=~AF_(INET|INET6)                    Service may allocate Internet sockets                                               0.3
+2026-12-04T20:47:34.5293448Z ✓ ProtectSystem=                                              Service has strict read-only access to the OS file hierarchy                   
+2026-12-04T20:47:34.5294481Z ✓ ProtectProc=                                                Service has restricted access to process tree (/proc hidepid=)                 
+2026-12-04T20:47:34.5295285Z ✓ SupplementaryGroups=                                        Service has no supplementary groups                                            
+2026-12-04T20:47:34.5296178Z ✓ CapabilityBoundingSet=~CAP_SYS_RAWIO                        Service has no raw I/O access                                                  
+2026-12-04T20:47:34.5297241Z ✓ CapabilityBoundingSet=~CAP_SYS_PTRACE                       Service has no ptrace() debugging abilities                                    
+2026-12-04T20:47:34.5298206Z ✓ CapabilityBoundingSet=~CAP_SYS_(NICE|RESOURCE)              Service has no privileges to change resource use parameters                    
+2026-12-04T20:47:34.5299128Z ✓ CapabilityBoundingSet=~CAP_NET_ADMIN                        Service has no network configuration privileges                                
+2026-12-04T20:47:34.5300039Z ✓ CapabilityBoundingSet=~CAP_NET_(BIND_SERVICE|BROADCAST|RAW) Service has no elevated networking privileges                                  
+2026-12-04T20:47:34.5300929Z ✓ CapabilityBoundingSet=~CAP_AUDIT_*                          Service has no audit subsystem access                                          
+2026-12-04T20:47:34.5301894Z ✓ CapabilityBoundingSet=~CAP_SYS_ADMIN                        Service has no administrator privileges                                        
+2026-12-04T20:47:34.5303146Z ✓ PrivateTmp=                                                 Service has no access to other software's temporary files                      
+2026-12-04T20:47:34.5303950Z ✓ ProcSubset=                                                 Service has no access to non-process /proc files (/proc subset=)               
+2026-12-04T20:47:34.5304757Z ✓ CapabilityBoundingSet=~CAP_SYSLOG                           Service has no access to kernel logging                                        
+2026-12-04T20:47:34.5305548Z ✓ ProtectHome=                                                Service has no access to home directories                                      
+2026-12-04T20:47:34.5306404Z ✓ PrivateDevices=                                             Service has no access to hardware devices                                      
+2026-12-04T20:47:34.5307209Z ✗ PrivateNetwork=                                             Service has access to the host's network                                            0.5
+2026-12-04T20:47:34.5308047Z ✗ DeviceAllow=                                                Service has a device ACL with some special devices: char-rtc:r                      0.1
+2026-12-04T20:47:34.5308913Z ✓ KeyringMode=                                                Service doesn't share key material with other services                         
+2026-12-04T20:47:34.5309684Z ✓ Delegate=                                                   Service does not maintain its own delegated control group subtree              
+2026-12-04T20:47:34.5310580Z ✓ PrivateUsers=                                               Service does not have access to other users                                    
+2026-12-04T20:47:34.5311516Z ✗ IPAddressDeny=                                              Service does not define an IP address allow list                                    0.2
+2026-12-04T20:47:34.5312494Z ✓ NotifyAccess=                                               Service child processes cannot alter service state                             
+2026-12-04T20:47:34.5313287Z ✓ ProtectClock=                                               Service cannot write to the hardware clock or system clock                     
+2026-12-04T20:47:34.5314213Z ✓ CapabilityBoundingSet=~CAP_SYS_PACCT                        Service cannot use acct()                                                      
+2026-12-04T20:47:34.5315130Z ✓ CapabilityBoundingSet=~CAP_KILL                             Service cannot send UNIX signals to arbitrary processes                        
+2026-12-04T20:47:34.5315992Z ✓ ProtectKernelLogs=                                          Service cannot read from or write to the kernel log ring buffer                
+2026-12-04T20:47:34.5316854Z ✓ CapabilityBoundingSet=~CAP_WAKE_ALARM                       Service cannot program timers that wake up the system                          
+2026-12-04T20:47:34.5317853Z ✓ CapabilityBoundingSet=~CAP_(DAC_*|FOWNER|IPC_OWNER)         Service cannot override UNIX file/IPC permission checks                        
+2026-12-04T20:47:34.5318714Z ✓ ProtectControlGroups=                                       Service cannot modify the control group file system                            
+2026-12-04T20:47:34.5319648Z ✓ CapabilityBoundingSet=~CAP_LINUX_IMMUTABLE                  Service cannot mark files immutable                                            
+2026-12-04T20:47:34.5320593Z ✓ CapabilityBoundingSet=~CAP_IPC_LOCK                         Service cannot lock memory into RAM                                            
+2026-12-04T20:47:34.5321492Z ✓ ProtectKernelModules=                                       Service cannot load or read kernel modules                                     
+2026-12-04T20:47:34.5322599Z ✓ CapabilityBoundingSet=~CAP_SYS_MODULE                       Service cannot load kernel modules                                             
+2026-12-04T20:47:34.5323551Z ✓ CapabilityBoundingSet=~CAP_SYS_TTY_CONFIG                   Service cannot issue vhangup()                                                 
+2026-12-04T20:47:34.5324480Z ✓ CapabilityBoundingSet=~CAP_SYS_BOOT                         Service cannot issue reboot()                                                  
+2026-12-04T20:47:34.5325401Z ✓ CapabilityBoundingSet=~CAP_SYS_CHROOT                       Service cannot issue chroot()                                                  
+2026-12-04T20:47:34.5326289Z ✓ PrivateMounts=                                              Service cannot install system mounts                                           
+2026-12-04T20:47:34.5327165Z ✓ CapabilityBoundingSet=~CAP_BLOCK_SUSPEND                    Service cannot establish wake locks                                            
+2026-12-04T20:47:34.5328079Z ✓ MemoryDenyWriteExecute=                                     Service cannot create writable executable memory mappings                      
+2026-12-04T20:47:34.5329001Z ✓ RestrictNamespaces=~user                                    Service cannot create user namespaces                                          
+2026-12-04T20:47:34.5329873Z ✓ RestrictNamespaces=~pid                                     Service cannot create process namespaces                                       
+2026-12-04T20:47:34.5330997Z ✓ RestrictNamespaces=~net                                     Service cannot create network namespaces                                       
+2026-12-04T20:47:34.5331866Z ✓ RestrictNamespaces=~uts                                     Service cannot create hostname namespaces                                      
+2026-12-04T20:47:34.5332995Z ✓ RestrictNamespaces=~mnt                                     Service cannot create file system namespaces                                   
+2026-12-04T20:47:34.5334131Z ✓ CapabilityBoundingSet=~CAP_LEASE                            Service cannot create file leases                                              
+2026-12-04T20:47:34.5335027Z ✓ CapabilityBoundingSet=~CAP_MKNOD                            Service cannot create device nodes                                             
+2026-12-04T20:47:34.5335944Z ✓ RestrictNamespaces=~cgroup                                  Service cannot create cgroup namespaces                                        
+2026-12-04T20:47:34.5336833Z ✓ RestrictNamespaces=~ipc                                     Service cannot create IPC namespaces                                           
+2026-12-04T20:47:34.5337641Z ✓ ProtectHostname=                                            Service cannot change system host/domainname                                   
+2026-12-04T20:47:34.5338610Z ✓ CapabilityBoundingSet=~CAP_(CHOWN|FSETID|SETFCAP)           Service cannot change file ownership/access mode/capabilities                  
+2026-12-04T20:47:34.5339648Z ✓ CapabilityBoundingSet=~CAP_SET(UID|GID|PCAP)                Service cannot change UID/GID identities/capabilities                          
+2026-12-04T20:47:34.5340664Z ✓ LockPersonality=                                            Service cannot change ABI personality                                          
+2026-12-04T20:47:34.5341662Z ✓ ProtectKernelTunables=                                      Service cannot alter kernel tunables (/proc/sys, …)                            
+2026-12-04T20:47:34.5342792Z ✓ RestrictAddressFamilies=~AF_PACKET                          Service cannot allocate packet sockets                                         
+2026-12-04T20:47:34.5343805Z ✓ RestrictAddressFamilies=~AF_NETLINK                         Service cannot allocate netlink sockets                                        
+2026-12-04T20:47:34.5344746Z ✓ RestrictAddressFamilies=~…                                  Service cannot allocate exotic sockets                                         
+2026-12-04T20:47:34.5346132Z ✓ CapabilityBoundingSet=~CAP_MAC_*                            Service cannot adjust SMACK MAC                                                
+2026-12-04T20:47:34.5347143Z ✓ RestrictSUIDSGID=                                           SUID/SGID file creation by service is restricted                               
+2026-12-04T20:47:34.5347985Z ✓ UMask=                                                      Files created by service are accessible only by service's own user by default  
+2026-12-04T20:47:34.5348414Z 
+2026-12-04T20:47:34.5348760Z → Overall exposure level for pathguard-recv.service: 1.1 OK 🙂
+2026-12-04T20:47:34.5349213Z ----- out/send.txt
+2026-12-04T20:47:34.5349678Z policy=baseline attempts=1 released=true delivered=true score=0.00
+2026-12-04T20:47:34.5350197Z   canary source: NotUsed
+2026-12-04T20:47:34.5350556Z   audit:
+2026-12-04T20:47:34.5350905Z      1. attempt 1: handshake via 'a'
+2026-12-04T20:47:34.5351428Z      2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+2026-12-04T20:47:34.5352210Z      3. attempt 1: no verification mechanisms enabled
+2026-12-04T20:47:34.5352972Z      4. attempt 1: policy satisfied, releasing payload via 'a'
+2026-12-04T20:47:34.5353574Z      5. attempt 1: payload acknowledged by authenticated receiver
+2026-12-04T20:47:34.5353891Z 
+2026-12-04T20:47:34.5354442Z RESULT status=delivered attempts=1 released=true delivered=true findings=0 score=0.00 alerts=0 quality=0 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=a
+2026-12-04T20:47:34.5355340Z send as alice.key -> exit 0
+2026-12-04T20:47:34.5355820Z policy=baseline attempts=3 released=false delivered=false score=0.00
+2026-12-04T20:47:34.5356302Z   canary source: NotUsed
+2026-12-04T20:47:34.5356943Z   ALERT (x3) [Critical] HandshakeFailure on a: every pinned receiver key was refused (6cc9f5696ff90835: receiver rejected hello: AuthFailed)
+2026-12-04T20:47:34.5357614Z   audit:
+2026-12-04T20:47:34.5357925Z      1. attempt 1: handshake via 'a'
+2026-12-04T20:47:34.5358545Z      2. attempt 1: handshake failed on 'a': every pinned receiver key was refused (6cc9f5696ff90835: receiver rejected hello: AuthFailed)
+2026-12-04T20:47:34.5359261Z      3. attempt 2: handshake via 'a'
+2026-12-04T20:47:34.5359920Z      4. attempt 2: handshake failed on 'a': every pinned receiver key was refused (6cc9f5696ff90835: receiver rejected hello: AuthFailed)
+2026-12-04T20:47:34.5360568Z      5. attempt 3: handshake via 'a'
+2026-12-04T20:47:34.5361188Z      6. attempt 3: handshake failed on 'a': every pinned receiver key was refused (6cc9f5696ff90835: receiver rejected hello: AuthFailed)
+2026-12-04T20:47:34.5361659Z 
+2026-12-04T20:47:34.5362500Z RESULT status=handshake-failed attempts=3 released=false delivered=false findings=3 score=0.00 alerts=3 quality=0 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+2026-12-04T20:47:34.5363341Z send as bob.key -> exit 5
+2026-12-04T20:47:34.5363766Z policy=baseline attempts=1 released=true delivered=true score=0.00
+2026-12-04T20:47:34.5364205Z   canary source: NotUsed
+2026-12-04T20:47:34.5364588Z   audit:
+2026-12-04T20:47:34.5364905Z      1. attempt 1: handshake via 'a'
+2026-12-04T20:47:34.5365521Z      2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+2026-12-04T20:47:34.5366072Z      3. attempt 1: no verification mechanisms enabled
+2026-12-04T20:47:34.5366521Z      4. attempt 1: policy satisfied, releasing payload via 'a'
+2026-12-04T20:47:34.5367013Z      5. attempt 1: payload acknowledged by authenticated receiver
+2026-12-04T20:47:34.5367348Z 
+2026-12-04T20:47:34.5367856Z RESULT status=delivered attempts=1 released=true delivered=true findings=0 score=0.00 alerts=0 quality=0 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=a
+2026-12-04T20:47:34.5368652Z send as bob.key -> exit 0
+2026-12-04T20:47:34.5369056Z policy=baseline attempts=1 released=true delivered=true score=0.00
+2026-12-04T20:47:34.5369491Z   canary source: NotUsed
+2026-12-04T20:47:34.5369827Z   audit:
+2026-12-04T20:47:34.5370182Z      1. attempt 1: handshake via 'a'
+2026-12-04T20:47:34.5370702Z      2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+2026-12-04T20:47:34.5371245Z      3. attempt 1: no verification mechanisms enabled
+2026-12-04T20:47:34.5371667Z      4. attempt 1: policy satisfied, releasing payload via 'a'
+2026-12-04T20:47:34.5372323Z      5. attempt 1: payload acknowledged by authenticated receiver
+2026-12-04T20:47:34.5372722Z 
+2026-12-04T20:47:34.5373251Z RESULT status=delivered attempts=1 released=true delivered=true findings=0 score=0.00 alerts=0 quality=0 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=a
+2026-12-04T20:47:34.5373999Z send as alice.key -> exit 0
+2026-12-04T20:47:34.5374341Z ----- out/unit-changes.diff
+2026-12-04T20:47:34.5374641Z 27c27
+2026-12-04T20:47:34.5375022Z < #LoadCredential=passphrase:/etc/pathguard/passphrase
+2026-12-04T20:47:34.5375439Z ---
+2026-12-04T20:47:34.5375771Z > LoadCredential=passphrase:/etc/pathguard/passphrase
+2026-12-04T20:47:34.5376179Z ----- out/verify.txt
+2026-12-04T20:47:34.5376755Z /usr/lib/systemd/system/xfs_scrub_all.service:26: Support for option CPUAccounting= has been removed and it is ignored
+2026-12-04T20:47:34.5377612Z /usr/lib/systemd/system/system-xfs_scrub.slice:15: Support for option CPUAccounting= has been removed and it is ignored
+2026-12-04T20:47:34.5378472Z /usr/lib/systemd/system/walinuxagent.service:21: Support for option CPUAccounting= has been removed and it is ignored
+2026-12-04T20:47:34.5379090Z ----- out/version.txt
+2026-12-04T20:47:34.5379523Z pathguard 0.1.0
+2026-12-04T20:47:34.5507378Z Post job cleanup.
+2026-12-04T20:47:34.6718764Z ##[group]Cache Configuration
+2026-12-04T20:47:34.6719301Z Cache Provider:
+2026-12-04T20:47:34.6719791Z     github
+2026-12-04T20:47:34.6720320Z Workspaces:
+2026-12-04T20:47:34.6720649Z     /home/runner/work/PathGuard/PathGuard
+2026-12-04T20:47:34.6721047Z Cache Paths:
+2026-12-04T20:47:34.6721365Z     /home/runner/.cargo/bin
+2026-12-04T20:47:34.6721712Z     /home/runner/.cargo/.crates.toml
+2026-12-04T20:47:34.6722520Z     /home/runner/.cargo/.crates2.json
+2026-12-04T20:47:34.6723027Z     /home/runner/.cargo/registry
+2026-12-04T20:47:34.6723530Z     /home/runner/.cargo/git
+2026-12-04T20:47:34.6723899Z     /home/runner/work/PathGuard/PathGuard/target
+2026-12-04T20:47:34.6724263Z Restore Key:
+2026-12-04T20:47:34.6724599Z     v0-rust-systemd-Linux-x64-0c0b627b
+2026-12-04T20:47:34.6724955Z Cache Key:
+2026-12-04T20:47:34.6725284Z     v0-rust-systemd-Linux-x64-0c0b627b-9547d19a
+2026-12-04T20:47:34.6725703Z .. Prefix:
+2026-12-04T20:47:34.6726109Z   - v0-rust-systemd-Linux-x64
+2026-12-04T20:47:34.6726552Z .. Environment considered:
+2026-12-04T20:47:34.6726912Z   - Rust Versions:
+2026-12-04T20:47:34.6727463Z     - 1.100.1 x86_64-unknown-linux-gnu 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+2026-12-04T20:47:34.6727984Z   - CARGO_HOME
+2026-12-04T20:47:34.6728287Z   - CARGO_INCREMENTAL
+2026-12-04T20:47:34.6728683Z   - CARGO_TERM_COLOR
+2026-12-04T20:47:34.6729036Z .. Lockfiles considered:
+2026-12-04T20:47:34.6729453Z   - /home/runner/work/PathGuard/PathGuard/Cargo.lock
+2026-12-04T20:47:34.6729943Z   - /home/runner/work/PathGuard/PathGuard/Cargo.toml
+2026-12-04T20:47:34.6731016Z ##[endgroup]
+2026-12-04T20:47:34.6731188Z 
+2026-12-04T20:47:35.1776794Z ... Cleaning /home/runner/work/PathGuard/PathGuard/target ...
+2026-12-04T20:47:35.1860043Z ... Cleaning cargo registry (cache-all-crates: false) ...
+2026-12-04T20:47:35.5377209Z ... Cleaning cargo/bin ...
+2026-12-04T20:47:35.5413179Z ... Cleaning cargo git cache ...
+2026-12-04T20:47:35.5416556Z ... Saving cache ...
+2026-12-04T20:47:35.5567648Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/PathGuard/PathGuard --files-from manifest.txt --use-compress-program zstdmt
+2026-12-04T20:47:37.1171651Z Sent 42401792 of 46990697 (90.2%), 40.4 MBs/sec
+2026-12-04T20:47:37.3320346Z Sent 46990697 of 46990697 (100.0%), 36.9 MBs/sec
+2026-12-04T20:47:37.5766891Z Post job cleanup.
+2026-12-04T20:47:37.6635638Z [command]/usr/bin/git version
+2026-12-04T20:47:37.6686789Z git version 2.56.1
+2026-12-04T20:47:37.6728062Z Temporarily overriding HOME='/home/runner/work/_temp/4b5f91b3-c4d2-4d6f-a9d8-873fbd3e39a3' before making global git config changes
+2026-12-04T20:47:37.6729566Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T20:47:37.6733597Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PathGuard/PathGuard
+2026-12-04T20:47:37.6767506Z Removing SSH command configuration
+2026-12-04T20:47:37.6774975Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T20:47:37.6808558Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T20:47:37.7099494Z Removing HTTP extra header
+2026-12-04T20:47:37.7104899Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T20:47:37.7139631Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T20:47:37.7415556Z Removing includeIf entries pointing to credentials config files
+2026-12-04T20:47:37.7426760Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T20:47:37.7463296Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T20:47:37.7865438Z Cleaning up orphan processes
