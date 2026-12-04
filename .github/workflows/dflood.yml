@@ -1,0 +1,72 @@
+name: Distributed flood
+
+# Issue #26: a hello flood from 200 source addresses against a receiver with default limits, while a
+# returning sender and a first-contact sender send (testing/bench/dflood.sh). Results are published to a
+# dflood-<run id>-<profile> branch, to be archived in assets/tests/.
+# Started by hand (workflow_dispatch) on a branch off main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dflood-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: "1.97.0"
+
+jobs:
+  dflood:
+    name: distributed flood (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write   # only to publish this job's results to a dflood-* branch
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [clean, wan]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master as of 2026-11-15
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build release binary
+        run: cargo build --release --locked
+      - name: Install tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq iproute2
+      - name: Run distributed flood
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          sudo env "PATH=$PATH" PG="$PWD/target/release/pathguard" RUSTC_VERSION="$(rustc --version)" \
+            bash testing/bench/dflood.sh "${{ matrix.profile }}" "out/${{ matrix.profile }}" 30 600 \
+            2>&1 | tee "out/${{ matrix.profile }}.console.log"
+      - name: Show report
+        if: always()
+        run: cat "out/${{ matrix.profile }}/report.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Publish results to a branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          branch="dflood-${GITHUB_RUN_ID}-${PROFILE}"
+          rm -rf publish && mkdir publish
+          cp -r "out/${PROFILE}" "publish/${PROFILE}"
+          cp "out/${PROFILE}.console.log" publish/ 2>/dev/null || true
+          find publish -name '*.key' -delete
+          cd publish
+          git init -q -b "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Distributed flood results: run ${GITHUB_RUN_ID}, profile ${PROFILE}, commit ${GITHUB_SHA}"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"

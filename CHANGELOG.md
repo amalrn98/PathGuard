@@ -4,6 +4,19 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Changed (2026-12-04, issue #26: canary service under load, distributed-flood bench)
+
+- Fixed: the canary service applied its 3 s timeout per read, so a peer dripping one byte at a time could hold a
+  connection slot indefinitely (64 such peers blocked bait hits and polls). Requests now have a 5 s whole-request deadline.
+- Canary service: at most 8 concurrent connections per source group (IPv4 address, IPv6 /56) within the 64; at most 8
+  stored events per token, so flooding one known token cannot evict other sessions' events; blocking accept
+  (`transport::accept_until`) instead of 10 ms polling; new stats `connections_refused`, `hits_collapsed`.
+- New `transport::connect_from` (bind a source address; `socket2 0.6`, new dependency). Flood tool: `--sources FIRST-LAST`
+  rotates source addresses, `--claim-identity FILE` copies a sender's public keys, `--stop-file FILE` ends cleanly.
+- New bench stage `testing/bench/dflood.sh` and workflow `dflood.yml`: 200-source hello floods against allow-list and
+  allow-any receivers with a returning and a first-contact sender.
+- Tests: `tests/canary_load.rs`.
+
 ### Changed (2026-12-04, issue #26: handshake fairness under distributed floods)
 
 - The receiver checks authorization by identity id **before** any signature work, so hellos naming identities it does

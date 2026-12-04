@@ -39,7 +39,7 @@ Each item closes when its PR merges with evidence in `assets/`. Order matters wh
 
 - [x] **TransportSplit noise fix.** Scale the threshold to measured jitter, use more probes; bench shows a low false-positive rate on direct links. (PR #37, `assets/tests/test-5/`)
 - [x] **Post-quantum hybrid (#24).** Done 2026-12-04: PRs #41 (version field and negotiation), #42 (X25519 + ML-KEM-768, NIST ACVP vectors), #43 (Ed25519 + ML-DSA-65 identities, pin = hash of both keys, ACVP and Wycheproof vectors). Protocol version 2 only (`docs/PQ_PLAN.md`). Formal model and wire-format freeze still to come.
-- [ ] **DoS hardening (#26).** Distributed floods and IPv6 prefix grouping **done** (authorization before signature work, budgets per (identity, source group), known-good pairs; `tests/fairness.rs`). Stateless cookies dropped: TCP already proves the source address (owner decision 2026-12-04). Budgets re-checked after the post-quantum handshake (run 47277848506). Still open: canary service load tests, a distributed-flood stage in the bench.
+- [ ] **DoS hardening (#26).** Distributed floods and IPv6 prefix grouping **done** (authorization before signature work, budgets per (identity, source group), known-good pairs; `tests/fairness.rs`). Stateless cookies dropped: TCP already proves the source address (owner decision 2026-12-04). Budgets re-checked after the post-quantum handshake (run 47277848506). Canary service load tests and fixes done (slow-drip deadline, per-source connection cap, per-token event cap; `tests/canary_load.rs`). Distributed-flood bench stage written (`dflood.yml`); first run pending.
 - [ ] **Real-network measurements (#22).** Honest and attack cells over the WAN path, route changes, canary access, time to detection, with confidence intervals.
 - [ ] **Long fuzzing.** Hours per target instead of 60 seconds; triage and fix findings.
 - [ ] **Formal model of the handshake.** Tamarin or ProVerif, including the hybrid key exchange.
@@ -70,6 +70,7 @@ Exit: a deployment guide someone outside the project can follow, every claim in 
 | Cross-layer study | `crosslayer-study.yml` | Manual, on a branch off `main` | Research Exp. 3: TCP connect time against request/reply time, and a relay that hides the gap | Branch `crosslayer-<run>-...`, then `assets/research-runs/` |
 | WAN probe | `wan-probe.yml` | Manual, on a branch off `main` | Two runners on different machines: direct reachability and public TCP tunnels (Pinggy works) | Job log and step summary only |
 | Handshake cost | `handshake-cost.yml` | Manual, on a branch off `main` | Issue #26: `examples/handshake_cost.rs` three times (receiver work per hello, signing, verification, ML-KEM) | Branch `handshake-cost-<run>`, then `assets/tests/` |
+| Distributed flood | `dflood.yml` | Manual, on a branch off `main` | Issue #26: hello flood from 200 source addresses (random or copied identities) against allow-list and allow-any receivers, with a returning and a first-contact sender; clean and wan | Branch `dflood-<run>-<profile>`, then `assets/tests/` |
 | Dependabot | `.github/dependabot.yml` | Weekly | Dependency update PRs (cryptography crates grouped) | Pull requests |
 
 Bench and study runs take 10 minutes (studies) to about 1 hour (bench, lossy profile, 18 parallel jobs). Starting a second

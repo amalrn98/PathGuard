@@ -227,7 +227,26 @@ pub struct FloodReport {
 /// Each hello carries a current timestamp and random keys and signature, so it passes the cheap checks
 /// and fails authentication. Several worker threads are used so added network delay does not cap the rate.
 pub fn flood(target: &str, recipient: [u8; 32], rate: u32, secs: u64) -> FloodReport {
+    flood_with(target, recipient, rate, secs, &FloodOptions::default())
+}
+
+/// Options for [`flood_with`].
+#[derive(Default, Clone)]
+pub struct FloodOptions {
+    /// Local source addresses to rotate through, one per connection (a distributed flood from one
+    /// host; the addresses must be configured on it). Empty: the kernel picks the source.
+    pub sources: Vec<std::net::IpAddr>,
+    /// Public keys (wire form) to claim in every hello instead of random ones: a flood that copies a
+    /// permitted sender's public identity. The signature stays random, so every hello fails authentication.
+    pub claim: Option<Box<[u8; crate::crypto::PUBLIC_KEYS_LEN]>>,
+    /// Stop early (and still report) once this file exists, checked about every 100 ms.
+    pub stop_file: Option<std::path::PathBuf>,
+}
+
+/// [`flood`] with source rotation and an optional claimed identity (issue #26 bench stage).
+pub fn flood_with(target: &str, recipient: [u8; 32], rate: u32, secs: u64, opts: &FloodOptions) -> FloodReport {
     use crate::message::Message as M;
+    let next_source = AtomicU64::new(0);
     let workers = (rate / 25).clamp(1, 64);
     let gap = Duration::from_secs_f64(f64::from(workers) / f64::from(rate.max(1)));
     let addr = std::net::ToSocketAddrs::to_socket_addrs(target).ok().and_then(|mut a| a.next());
@@ -237,7 +256,16 @@ pub fn flood(target: &str, recipient: [u8; 32], rate: u32, secs: u64) -> FloodRe
         for _ in 0..workers {
             scope.spawn(|| {
                 let mut next = std::time::Instant::now();
+                let mut checked = std::time::Instant::now();
                 while started.elapsed() < Duration::from_secs(secs) {
+                    if let Some(f) = &opts.stop_file {
+                        if checked.elapsed() >= Duration::from_millis(100) {
+                            checked = std::time::Instant::now();
+                            if f.exists() {
+                                break;
+                            }
+                        }
+                    }
                     let sig = Box::new(util::random::<{ crate::crypto::HYBRID_SIG_LEN }>());
                     let hello = M::Hello {
                         version: crate::version::LATEST,
@@ -246,15 +274,22 @@ pub fn flood(target: &str, recipient: [u8; 32], rate: u32, secs: u64) -> FloodRe
                         timestamp: crate::clock::Clock::unix_secs(&crate::clock::SystemClock),
                         sender_eph: util::random::<32>(),
                         kem_ek: Box::new(util::random::<{ crate::crypto::KEM_EK_LEN }>()),
-                        sender_pk: Box::new(util::random::<{ crate::crypto::PUBLIC_KEYS_LEN }>()),
+                        sender_pk: opts
+                            .claim
+                            .clone()
+                            .unwrap_or_else(|| Box::new(util::random::<{ crate::crypto::PUBLIC_KEYS_LEN }>())),
                         recipient,
                         sig,
                     }
                     .encode();
                     sent.fetch_add(1, Ordering::Relaxed);
+                    let source = (!opts.sources.is_empty()).then(|| {
+                        let i = next_source.fetch_add(1, Ordering::Relaxed) as usize;
+                        opts.sources[i % opts.sources.len()]
+                    });
                     let answer = addr
                         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "target address"))
-                        .and_then(|a| TcpStream::connect_timeout(&a, Duration::from_secs(2)))
+                        .and_then(|a| crate::transport::connect_from(source, a, Duration::from_secs(2)))
                         .and_then(|mut s| {
                             s.set_read_timeout(Some(Duration::from_secs(2)))?;
                             write_frame(&mut s, &hello)?;

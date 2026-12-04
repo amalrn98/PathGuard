@@ -204,6 +204,20 @@ impl IpLimiter {
     }
 }
 
+/// Open a TCP connection to `target`, from the local address `source` if given (port chosen by the
+/// kernel). Test and measurement tool: lets one host act as many sources, for example several
+/// 127.0.0.x addresses, or addresses added to a namespace in the bench.
+pub fn connect_from(source: Option<IpAddr>, target: SocketAddr, timeout: Duration) -> io::Result<TcpStream> {
+    let Some(src) = source else {
+        return TcpStream::connect_timeout(&target, timeout);
+    };
+    let domain = if target.is_ipv4() { socket2::Domain::IPV4 } else { socket2::Domain::IPV6 };
+    let sock = socket2::Socket::new(domain, socket2::Type::STREAM, Some(socket2::Protocol::TCP))?;
+    sock.bind(&SocketAddr::new(src, 0).into())?;
+    sock.connect_timeout(&target.into(), timeout)?;
+    Ok(sock.into())
+}
+
 /// Accept connections on `listener` and pass each to `on_conn` until `stop` is set.
 ///
 /// The accept blocks, so a connection is handed over as soon as the kernel has it. (A non-blocking accept

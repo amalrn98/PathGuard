@@ -133,3 +133,4 @@ workflows are started by hand on short branches off `main` (PR #38). The PR bran
 | `feat/pq-hybrid-sig` (PR #43) | `f1c9f9f` is the merge; branch tip in `main`'s history | Tip is in `main`'s history | Automatically on merge |
 | `handshake-cost-47277848506` | `7235a47f60262ea8a3fb9a05b27ea5cc38392c77` | Every file blob-identical to `assets/tests/handshake-cost-47277848506/` | Owner, pending |
 | `chore/dos-budget-26` (PR #44) | `516e3e9` (merge `c2e0c34`) | Tip is in `main`'s history | Automatically on merge |
+| `fix/handshake-fairness-26` (PR #45) | `72daa28` (merge `b3b16d3`) | Tip is in `main`'s history | Automatically on merge |
