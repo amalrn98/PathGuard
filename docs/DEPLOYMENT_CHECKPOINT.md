@@ -61,6 +61,29 @@ Exit: all of the above merged, bench and WAN results archived, no open critical 
 
 Exit: a deployment guide someone outside the project can follow, every claim in the README backed by evidence in `assets/`.
 
+## Progress and estimate (2026-12-04, end of session 4)
+
+These are estimates by the agent session, not measurements; revisit them at each checkpoint.
+
+* **By item count:** 3 of 13 engineering items done (23%). Stage 1: 3 of 7. Stage 2: 0 of 6. The external review (#21)
+  and the research track are not counted.
+* **By effort (rough):** about a third. Two of the three finished items (post-quantum hybrid, DoS hardening) were among
+  the largest.
+
+| Remaining | Size | Sessions (rough) |
+|---|---|---|
+| Real-network measurements (#22) | Medium to large | 1 to 2, depending on how the free tunnel behaves |
+| Long fuzzing and triage | Small to medium | 1, can overlap with other work (mostly runner time) |
+| Formal model of the handshake | Large | 1 to 3, the biggest unknown |
+| Canary persistence (#25) | Small | under 1 |
+| Stage 2 (freeze, key management, padding, packaging, release process, limits) | Mostly medium, ordinary engineering | 3 to 4 |
+
+* **Total:** about 7 to 10 sessions like session 4; 10 to 11 is a safe planning figure, 7 to 8 if the formal model finds
+  nothing.
+* **What could push it past that:** the formal model finding a handshake flaw (protocol change and re-test before the
+  freeze); real-network runs showing false alerts the bench did not (another tuning round). Not included: the external
+  review and its waiting time, and the research track.
+
 ## Workflows
 
 | Workflow | File | Runs on | Purpose | Output |
