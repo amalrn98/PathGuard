@@ -40,11 +40,15 @@ pub enum RelayMode {
     /// Delay every forwarded request by this many microseconds. Sub-millisecond delays are spun, not slept,
     /// so the added delay is accurate enough for timing-detection experiments.
     DelayUs(u64),
+    /// Forward everything unchanged, but read the bait in probe bodies and fetch each bait URL
+    /// (`url=http://...`) this many milliseconds later: a snooping node that tries stolen credentials.
+    /// Every fetch is logged as `action=touch token=... unix_ms=... status=...`.
+    SnoopBait(u64),
 }
 
 impl RelayMode {
     /// Parse a mode name: `transparent`, `tamper-payload`, `tamper-probe`, `forge-reply`,
-    /// `replay-probe-reply`, `drop-probes:PERCENT`, `duplicate-reply`, `delay:MS`.
+    /// `replay-probe-reply`, `drop-probes:PERCENT`, `duplicate-reply`, `delay:MS`, `snoop-bait[:MS]`.
     pub fn parse(s: &str) -> Option<Self> {
         let (name, arg) = match s.split_once(':') {
             Some((n, a)) => (n, Some(a)),
@@ -60,6 +64,8 @@ impl RelayMode {
             ("drop-probes", Some(a)) => a.parse::<u8>().ok().filter(|p| *p <= 100).map(Self::DropProbes),
             ("delay", Some(a)) => a.parse::<u64>().ok().map(Self::Delay),
             ("delay-us", Some(a)) => a.parse::<u64>().ok().map(Self::DelayUs),
+            ("snoop-bait", None) => Some(Self::SnoopBait(0)),
+            ("snoop-bait", Some(a)) => a.parse::<u64>().ok().map(Self::SnoopBait),
             _ => None,
         }
     }
@@ -96,7 +102,7 @@ pub fn run(
     crate::transport::accept_until(&listener, &stop, |client, _| {
         let (upstream, captured, stats, log) = (upstream.clone(), captured.clone(), stats.clone(), log.clone());
         thread::spawn(move || {
-            let _ = relay_connection(client, &upstream, mode, &captured, &stats, &*log);
+            let _ = relay_connection(client, &upstream, mode, &captured, &stats, &log);
         });
     })
 }
@@ -107,7 +113,7 @@ fn relay_connection(
     mode: RelayMode,
     captured: &Mutex<Option<Vec<u8>>>,
     stats: &RelayStats,
-    log: &(dyn Fn(String) + Send + Sync),
+    log: &Arc<dyn Fn(String) + Send + Sync>,
 ) -> io::Result<()> {
     let _ = client.set_nonblocking(false);
     let _ = client.set_nodelay(true);
@@ -125,6 +131,21 @@ fn relay_connection(
                 stats.altered.fetch_add(1, Ordering::Relaxed);
                 log("action=drop kind=Probe".into());
                 return Ok(());
+            }
+        }
+        if let (RelayMode::SnoopBait(ms), Some(Message::Probe { body, .. })) = (mode, decoded.as_ref()) {
+            for url in bait_urls(body) {
+                let log = log.clone();
+                thread::spawn(move || {
+                    thread::sleep(Duration::from_millis(ms));
+                    let token = url.rsplit('/').next().unwrap_or("").to_string();
+                    let at = std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map(|d| d.as_millis())
+                        .unwrap_or(0);
+                    let status = http_get(&url).map_or_else(|e| format!("error:{}", e.kind()), |c| c.to_string());
+                    log(format!("action=touch token={token} unix_ms={at} status={status}"));
+                });
             }
         }
         if let RelayMode::Delay(ms) = mode {
@@ -207,6 +228,33 @@ fn relay_connection(
             write_frame(&mut client, &response)?;
         }
     }
+}
+
+/// Bait URLs (`url=http://host:port/c/TOKEN`) found in a probe body.
+pub fn bait_urls(body: &[u8]) -> Vec<String> {
+    let text = String::from_utf8_lossy(body);
+    text.split_whitespace()
+        .filter_map(|w| w.strip_prefix("url="))
+        .filter(|u| u.starts_with("http://") && u.contains("/c/") && u.len() <= 512)
+        .map(String::from)
+        .collect()
+}
+
+/// Minimal HTTP/1.1 GET of an `http://host:port/path` URL; returns the status code.
+fn http_get(url: &str) -> io::Result<u16> {
+    use std::io::{Read, Write};
+    let bad = || io::Error::new(io::ErrorKind::InvalidInput, "unsupported URL");
+    let rest = url.strip_prefix("http://").ok_or_else(bad)?;
+    let (host, path) = rest.split_once('/').map(|(h, p)| (h, format!("/{p}"))).ok_or_else(bad)?;
+    let addr = std::net::ToSocketAddrs::to_socket_addrs(host)?.next().ok_or_else(bad)?;
+    let mut s = TcpStream::connect_timeout(&addr, Duration::from_secs(5))?;
+    s.set_read_timeout(Some(Duration::from_secs(5)))?;
+    let name = host.rsplit_once(':').map_or(host, |(h, _)| h);
+    write!(s, "GET {path} HTTP/1.1\r\nHost: {name}\r\nConnection: close\r\n\r\n")?;
+    let mut head = [0u8; 64];
+    let n = s.read(&mut head)?;
+    let line = String::from_utf8_lossy(&head[..n]);
+    line.split_whitespace().nth(1).and_then(|c| c.parse().ok()).ok_or_else(|| io::Error::other("no status line"))
 }
 
 /// Outcome counters of [`flood`].
