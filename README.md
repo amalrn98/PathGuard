@@ -185,7 +185,7 @@ What is missing today, concretely:
 * No one outside this project has reviewed the protocol or the code.
 * Wide-area results are via relay (public TCP tunnels between GitHub runners and Vercel Sandbox regions), not direct internet paths.
 * The only transport is TCP; UDP and QUIC are not planned.
-* Key rotation (pin sets), revocation files, an encrypted identity file and a reloadable allow-list are decided but not built yet.
+* Key management (pin sets with backup keys, signed revocation files, an optional passphrase-encrypted identity file, an allow-list file reloaded on SIGHUP; `docs/KEY_MANAGEMENT.md`) is built, but revocations reach senders only as files the operator hands out, and there is no hardware key support.
 * The formal model is symbolic (ProVerif); there is no computational proof.
 
 The status moves up only when the evidence in the second column exists, not when the code feels ready. See the [roadmap](docs/ROADMAP.md) for the work that gets there.

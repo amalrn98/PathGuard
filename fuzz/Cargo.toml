@@ -47,3 +47,10 @@ path = "fuzz_targets/canary_scan.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "key_files"
+path = "fuzz_targets/key_files.rs"
+test = false
+doc = false
+bench = false

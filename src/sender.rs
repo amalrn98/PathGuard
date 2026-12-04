@@ -18,6 +18,7 @@ use crate::message::{Message, ProbeId, ProbeKind, RejectCode, SessionId};
 use crate::multipath::min_pairwise_diversity;
 use crate::padding;
 use crate::path::Path;
+use crate::pinning::PinSet;
 use crate::policy::Policy;
 use crate::receiver::{ack_mac, close_mac, decoy_nonce, payload_aad, reply_mac};
 use crate::util;
@@ -26,6 +27,7 @@ use rand::rngs::SysRng;
 use rand::TryRng;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::fmt;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use zeroize::Zeroize;
 
@@ -240,6 +242,9 @@ enum HandshakeError {
     /// The hello or its answer was lost: an availability event, not evidence of an active party.
     Unreachable(String),
     Failed(String),
+    /// The hello was refused as `AuthFailed`: the receiver does not hold the addressed key (or does not
+    /// allow this sender). Unauthenticated, so it only ever leads to trying the next pinned key.
+    Refused(String),
 }
 
 impl From<String> for HandshakeError {
@@ -250,6 +255,7 @@ impl From<String> for HandshakeError {
 
 struct Session {
     id: SessionId,
+    recipient: PublicIdentity,
     version: u8,
     keys: SessionKeys,
     probe_seq: u64,
@@ -352,7 +358,9 @@ pub struct Sender {
     registry: Mutex<Registry>,
     clock: Arc<dyn Clock>,
     identity: Identity,
-    recipient: PublicIdentity,
+    pins: PinSet,
+    /// Index into `pins.pins()` of the key the last handshake succeeded with; tried first next time.
+    last_pin: AtomicUsize,
     policy: Policy,
     honeypot: Honeypot,
     min_version: u8,
@@ -368,11 +376,23 @@ impl Sender {
             registry: Mutex::new(Registry::default()),
             clock: Arc::new(SystemClock),
             identity,
-            recipient,
+            pins: PinSet::new(recipient),
+            last_pin: AtomicUsize::new(0),
             policy,
             honeypot,
             min_version: version::DEFAULT_MIN,
         }
+    }
+    /// Trust a pin set (a primary receiver key and backups, some possibly revoked) instead of one key.
+    /// See [`crate::pinning`].
+    pub fn with_pins(mut self, pins: PinSet) -> Self {
+        self.pins = pins;
+        self.last_pin = AtomicUsize::new(0);
+        self
+    }
+    /// The receiver keys this sender trusts.
+    pub fn pins(&self) -> &PinSet {
+        &self.pins
     }
     /// Lowest protocol version this sender accepts after a receiver's `VersionReject`.
     /// A value that names no implemented version makes every handshake fail (fail closed).
@@ -466,6 +486,9 @@ impl Sender {
         if payload.len() > MAX_PAYLOAD {
             return Err(SendError::Policy(format!("payload exceeds the {MAX_PAYLOAD} byte protocol limit")));
         }
+        if self.pins.active().is_empty() {
+            return Err(SendError::Policy("every pinned receiver key is revoked".into()));
+        }
         let mut ids = HashSet::new();
         if let Some(dup) = paths.iter().map(|p| p.id()).find(|id| !ids.insert(*id)) {
             return Err(SendError::Policy(format!("path ids must be unique ('{dup}' is used twice)")));
@@ -533,16 +556,42 @@ impl Sender {
         k
     }
 
+    /// Handshake with the pinned keys that are not revoked, the one that last worked first. A hello refused as
+    /// `AuthFailed` moves on to the next key; any other failure ends the attempt.
+    fn handshake(&self, path: &mut dyn Path) -> Result<Session, HandshakeError> {
+        let all = self.pins.pins();
+        let mut order = self.pins.active();
+        if let Some(last) = all.get(self.last_pin.load(Ordering::Relaxed)) {
+            if let Some(i) = order.iter().position(|p| p == last) {
+                order[..=i].rotate_right(1);
+            }
+        }
+        let mut refusals = Vec::new();
+        for pin in &order {
+            match self.handshake_pinned(path, pin) {
+                Ok(s) => {
+                    if let Some(i) = all.iter().position(|p| p == pin) {
+                        self.last_pin.store(i, Ordering::Relaxed);
+                    }
+                    return Ok(s);
+                }
+                Err(HandshakeError::Refused(m)) => refusals.push(format!("{}: {m}", pin.fingerprint())),
+                Err(e) => return Err(e),
+            }
+        }
+        Err(HandshakeError::Failed(format!("every pinned receiver key was refused ({})", refusals.join("; "))))
+    }
+
     /// Handshake in the latest version; after a `VersionReject`, retry once in the highest
     /// version both sides accept (see `crate::version` for the downgrade check).
-    fn handshake(&self, path: &mut dyn Path) -> Result<Session, HandshakeError> {
+    fn handshake_pinned(&self, path: &mut dyn Path, recipient: &PublicIdentity) -> Result<Session, HandshakeError> {
         if version::accepted(self.min_version).is_empty() {
             return Err(format!("sender min_version {} names no implemented protocol version", self.min_version).into());
         }
-        match self.handshake_in(path, version::LATEST)? {
+        match self.handshake_in(path, version::LATEST, recipient)? {
             Ok(session) => Ok(session),
             Err(offered) => match version::fallback(&offered, self.min_version, version::LATEST) {
-                Some(v) => match self.handshake_in(path, v)? {
+                Some(v) => match self.handshake_in(path, v, recipient)? {
                     Ok(session) => Ok(session),
                     Err(again) => Err(format!("receiver refused protocol version {v} after offering {again:?}").into()),
                 },
@@ -557,7 +606,12 @@ impl Sender {
     }
 
     /// One hello in `ver`. `Ok(Err(list))` is a `VersionReject` listing what the receiver accepts.
-    fn handshake_in(&self, path: &mut dyn Path, ver: u8) -> Result<Result<Session, Vec<u8>>, HandshakeError> {
+    fn handshake_in(
+        &self,
+        path: &mut dyn Path,
+        ver: u8,
+        recipient: &PublicIdentity,
+    ) -> Result<Result<Session, Vec<u8>>, HandshakeError> {
         let session_id = util::random::<16>();
         let eph = Ephemeral::generate();
         let eph_pub = eph.public;
@@ -576,7 +630,7 @@ impl Sender {
             sender_eph: &eph_pub,
             kem_ek: &kem_ek[..],
             sender_pk: &my_pk[..],
-            recipient: &self.recipient.0,
+            recipient: &recipient.0,
             extensions: &hello_ext,
         });
         let sig = self.identity.sign(&hi);
@@ -588,7 +642,7 @@ impl Sender {
             sender_eph: eph_pub,
             kem_ek,
             sender_pk: my_pk,
-            recipient: self.recipient.0,
+            recipient: recipient.0,
             extensions: hello_ext,
             sig,
         }
@@ -606,11 +660,11 @@ impl Sender {
                 // The pin is the hash of both public keys, so it covers both halves.
                 let recv_keys = PublicKeys::from_bytes(&recv_pk);
                 let recv_id = recv_keys.id();
-                if !util::ct_eq(&recv_id.0, &self.recipient.0) {
+                if !util::ct_eq(&recv_id.0, &recipient.0) {
                     return Err(format!(
                         "receiver identity mismatch: got {}, expected {}",
                         recv_id.fingerprint(),
-                        self.recipient.fingerprint()
+                        recipient.fingerprint()
                     )
                     .into());
                 }
@@ -631,10 +685,13 @@ impl Sender {
                 ss.zeroize();
                 let keys = derive_session_keys(&shared, &transcript(&hi, &ai));
                 shared.zeroize();
-                Ok(Ok(Session { id: session_id, version: ver, keys, probe_seq: 0 }))
+                Ok(Ok(Session { id: session_id, recipient: *recipient, version: ver, keys, probe_seq: 0 }))
             }
             Ok(Message::VersionReject { versions }) => Ok(Err(versions)),
             Ok(Message::Reject { code: RejectCode::Busy }) => Err(HandshakeError::Busy),
+            Ok(Message::Reject { code: RejectCode::AuthFailed }) => {
+                Err(HandshakeError::Refused("receiver rejected hello: AuthFailed".to_string()))
+            }
             Ok(Message::Reject { code }) => Err(format!("receiver rejected hello: {code:?}").into()),
             _ => Err("unexpected reply to hello".to_string().into()),
         }
@@ -1026,7 +1083,7 @@ impl Sender {
                 ));
                 return AttemptResult::HandshakeFailed;
             }
-            Err(HandshakeError::Failed(e)) => {
+            Err(HandshakeError::Failed(e) | HandshakeError::Refused(e)) => {
                 rep.log(format!("attempt {n}: handshake failed on '{primary_id}': {e}"));
                 rep.findings.push(Finding::new(FindingKind::HandshakeFailure, Severity::Critical, &primary_id, e));
                 return AttemptResult::HandshakeFailed;
@@ -1037,6 +1094,10 @@ impl Sender {
             "attempt {n}: receiver authenticated, fresh session keys derived (protocol version {})",
             session.version
         ));
+        if self.pins.pins().len() > 1 {
+            let which = if Some(&session.recipient) == self.pins.pins().first() { "primary" } else { "backup" };
+            rep.log(format!("attempt {n}: receiver key {} ({which} pin)", session.recipient.fingerprint()));
+        }
 
         let kinds = self.kinds();
         let mut issuer = CanaryIssuer::new(session.keys.canary);
@@ -1121,7 +1182,7 @@ impl Sender {
         rep.log(format!("attempt {n}: policy satisfied, releasing payload via '{primary_id}'"));
 
         let seq = 1u64;
-        let aad = payload_aad(&session.id, &self.recipient.0, seq);
+        let aad = payload_aad(&session.id, &session.recipient.0, seq);
         let padded_len = if self.policy.padding.enabled {
             let t = padding::target_len(payload.len(), &self.policy.padding.buckets);
             rep.log(format!("attempt {n}: payload padded from {} to {t} bytes", payload.len()));

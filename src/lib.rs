@@ -26,6 +26,7 @@
 
 #![deny(unsafe_code)]
 
+pub mod allowlist;
 pub mod canary;
 pub mod canary_journal;
 pub mod canary_service;
@@ -36,11 +37,13 @@ pub mod detect;
 pub mod error;
 pub mod extensions;
 pub mod handshake;
+pub mod identity_file;
 pub mod limits;
 pub mod message;
 pub mod multipath;
 pub mod padding;
 pub mod path;
+pub mod pinning;
 pub mod policy;
 pub mod receiver;
 pub mod relay;

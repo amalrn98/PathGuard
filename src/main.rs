@@ -4,6 +4,9 @@
 use pathguard::canary_service::{CanaryService, ServiceConfig};
 use pathguard::clock::{Clock, SystemClock};
 use pathguard::detect::FindingKind;
+use pathguard::identity_file::{self, KdfParams};
+use pathguard::pinning::{PinSet, Revocation, RevocationReason};
+use pathguard::receiver::SenderPolicy;
 use pathguard::relay::{self, RelayMode, RelayStats};
 use pathguard::sender::SendError;
 use pathguard::sim;
@@ -15,6 +18,7 @@ use std::io::Write;
 use std::process::ExitCode;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
+use zeroize::Zeroizing;
 
 const HELP: &str = "pathguard: decoy-assisted authenticated transmission (alpha)
 
@@ -26,19 +30,32 @@ COMMANDS:
     scenarios                                     List built-in scenarios
     matrix                                        Run every scenario under baseline, balanced and paranoid
     policy [baseline|balanced|paranoid]           Print a policy preset as TOML
-    keygen <FILE>                                 Create a hybrid Ed25519 + ML-DSA-65 identity (seed written to FILE, mode 0600)
+    keygen <FILE> [--passphrase-file FILE] [--revocation-out FILE]
+                                                  Create a hybrid Ed25519 + ML-DSA-65 identity (FILE, mode 0600).
+                                                  With --passphrase-file the seed is encrypted (Argon2id,
+                                                  ChaCha20-Poly1305); --revocation-out also writes a signed
+                                                  revocation of the new key, to keep offline
+    key-encrypt <IN> <OUT> --passphrase-file FILE Write an encrypted copy of a plain identity file
+    key-decrypt <IN> <OUT> --passphrase-file FILE Write a plain copy of an encrypted identity file
+    revoke --identity FILE [--passphrase-file FILE] --out FILE [--key HEX] [--reason compromised|superseded|unspecified]
+                                                  Sign a revocation of this identity's key, or with --key of another
+                                                  key in the same pin set (a backup revoking a lost primary)
     canary-keygen <FILE>                          Create the shared reporting key for a canary service (mode 0600)
     canary-serve --listen ADDR --key-file FILE [--previous-key-file FILE ...] [--state-dir DIR]
                  [--log-source] [--ttl SECS]
                                                   Run the canary listener (bait URLs at /c/<token>)
-    recv --identity FILE --listen ADDR (--allow-sender HEX ... | --allow-any) [--save-dir DIR] [--stats-secs N]
+    recv --identity FILE [--passphrase-file FILE] --listen ADDR (--allow-sender HEX ... | --allow-file FILE | --allow-any)
+         [--save-dir DIR] [--stats-secs N]
          [--max-handshakes N] [--handshake-window-secs S] [--per-ip-hellos N]
          [--max-handshakes-per-pair N] [--known-good-ttl-secs S]
-                                                  Run a receiver on TCP. Prints its public identity at startup
-    send --receiver HEX --path NAME=ADDR[@HOP,HOP] ... (--message TEXT | --file FILE)
-         [--identity FILE] [--policy NAME|FILE] [--reply-window-ms N] [--bind ADDR]
+                                                  Run a receiver on TCP. Prints its public identity at startup.
+                                                  --allow-file is re-read on SIGHUP; removed senders lose their sessions
+    send --receiver HEX [--receiver-backup HEX ...] [--revocation FILE ...] --path NAME=ADDR[@HOP,HOP] ...
+         (--message TEXT | --file FILE) [--identity FILE [--passphrase-file FILE]] [--policy NAME|FILE]
+         [--reply-window-ms N] [--bind ADDR]
          [--canary ADDR --canary-key FILE [--bait-base URL] [--late-poll-secs S]]
-                                                  Verify the paths, then send. Exit 0 delivered, 3 withheld,
+                                                  Verify the paths, then send to the first pinned receiver key that
+                                                  is not revoked and answers. Exit 0 delivered, 3 withheld,
                                                   4 unconfirmed, 5 handshake failed, 6 receiver busy, 2 usage error.
                                                   --canary watches tokens through a canary service; --late-poll-secs
                                                   keeps polling after the send (until the first touch) and
@@ -116,9 +133,7 @@ fn cmd_matrix() {
     println!("payload plaintext ever visible to an on-path observer: {leaked}");
 }
 
-fn cmd_keygen(args: &[String]) -> Result<(), String> {
-    let file = args.first().ok_or("usage: pathguard keygen <FILE>")?;
-    let id = Identity::generate();
+fn create_secret_file(file: &str, text: &str) -> Result<(), String> {
     let mut opts = std::fs::OpenOptions::new();
     opts.write(true).create_new(true);
     #[cfg(unix)]
@@ -127,11 +142,97 @@ fn cmd_keygen(args: &[String]) -> Result<(), String> {
         opts.mode(0o600);
     }
     let mut f = opts.open(file).map_err(|e| format!("cannot create '{file}': {e}"))?;
-    writeln!(f, "{}", util::hex(&id.seed_bytes())).map_err(|e| e.to_string())?;
+    f.write_all(text.as_bytes()).and_then(|_| f.sync_all()).map_err(|e| format!("cannot write '{file}': {e}"))
+}
+
+fn read_passphrase(args: &[String]) -> Result<Option<Zeroizing<Vec<u8>>>, String> {
+    let Some(file) = flag(args, "--passphrase-file") else {
+        return Ok(None);
+    };
+    let bytes = std::fs::read(&file).map_err(|e| format!("cannot read passphrase file '{file}': {e}"))?;
+    identity_file::passphrase_from_file_bytes(bytes).map(Some).map_err(|e| format!("'{file}': {e}"))
+}
+
+fn cmd_keygen(args: &[String]) -> Result<(), String> {
+    let file = args
+        .first()
+        .filter(|a| !a.starts_with("--"))
+        .ok_or("usage: pathguard keygen <FILE> [--passphrase-file FILE] [--revocation-out FILE]")?;
+    let pass = read_passphrase(args)?;
+    let revocation_out = flag(args, "--revocation-out");
+    if revocation_out.as_deref() == Some(file.as_str()) {
+        return Err("--revocation-out must name a different file".into());
+    }
+    let id = Identity::generate();
+    let text = match &pass {
+        Some(p) => Zeroizing::new(identity_file::encrypt(&id, p, KdfParams::default()).map_err(|e| e.to_string())?),
+        None => identity_file::to_plain(&id),
+    };
+    create_secret_file(file, &text)?;
     let public = id.public();
     println!("public identity: {} (hash of the Ed25519 and ML-DSA-65 public keys)", public.to_hex());
     println!("fingerprint:     {}", public.fingerprint());
-    println!("secret seed written to {file} (keep it private)");
+    if pass.is_some() {
+        println!("secret seed written to {file}, encrypted with the passphrase (Argon2id, ChaCha20-Poly1305)");
+    } else {
+        println!("secret seed written to {file} (keep it private)");
+    }
+    if let Some(out) = revocation_out {
+        let r = Revocation::sign(&id, public, RevocationReason::Unspecified, SystemClock.unix_secs());
+        create_secret_file(&out, &r.to_text())?;
+        println!("revocation of this key written to {out}: keep it offline; hand it to senders to retire the key");
+    }
+    Ok(())
+}
+
+fn cmd_key_convert(args: &[String], encrypt: bool) -> Result<(), String> {
+    let usage = if encrypt {
+        "usage: pathguard key-encrypt <IN> <OUT> --passphrase-file FILE"
+    } else {
+        "usage: pathguard key-decrypt <IN> <OUT> --passphrase-file FILE"
+    };
+    let (input, output) = match (args.first(), args.get(1)) {
+        (Some(i), Some(o)) if !i.starts_with("--") && !o.starts_with("--") => (i, o),
+        _ => return Err(usage.into()),
+    };
+    let pass = read_passphrase(args)?.ok_or(usage)?;
+    let text = Zeroizing::new(std::fs::read_to_string(input).map_err(|e| format!("cannot read '{input}': {e}"))?);
+    let id = identity_file::load(&text, if encrypt { None } else { Some(&pass[..]) })
+        .map_err(|e| format!("'{input}': {e}"))?;
+    let out = if encrypt {
+        Zeroizing::new(identity_file::encrypt(&id, &pass, KdfParams::default()).map_err(|e| e.to_string())?)
+    } else {
+        identity_file::to_plain(&id)
+    };
+    create_secret_file(output, &out)?;
+    println!("public identity: {}", id.public().to_hex());
+    println!(
+        "{} copy written to {output}; the original {input} is unchanged",
+        if encrypt { "encrypted" } else { "plain" }
+    );
+    Ok(())
+}
+
+fn cmd_revoke(args: &[String]) -> Result<(), String> {
+    let id_file = flag(args, "--identity").ok_or("--identity FILE is required (the key that signs)")?;
+    let out = flag(args, "--out").ok_or("--out FILE is required")?;
+    let id = load_identity(&id_file, read_passphrase(args)?.as_deref().map(|v| &v[..]))?;
+    let revoked = match flag(args, "--key") {
+        Some(h) => PublicIdentity::from_hex(&h).ok_or("--key must be 64 hex characters")?,
+        None => id.public(),
+    };
+    let reason = match flag(args, "--reason") {
+        Some(r) => RevocationReason::parse(&r).ok_or("--reason must be compromised, superseded or unspecified")?,
+        None => RevocationReason::Unspecified,
+    };
+    let r = Revocation::sign(&id, revoked, reason, SystemClock.unix_secs());
+    create_secret_file(&out, &r.to_text())?;
+    println!(
+        "revocation of {} ({}) signed by {} written to {out}",
+        revoked.to_hex(),
+        reason.as_str(),
+        id.public().fingerprint()
+    );
     Ok(())
 }
 
@@ -207,16 +308,19 @@ fn flags(args: &[String], name: &str) -> Vec<String> {
     out
 }
 
-fn load_identity(file: &str) -> Result<Identity, String> {
-    let text = std::fs::read_to_string(file).map_err(|e| format!("cannot read identity '{file}': {e}"))?;
-    let text = text.trim();
-    if text.len() == 64 {
-        return Err(format!(
-            "identity '{file}' is an Ed25519-only identity from before protocol version 2; create a hybrid one with `pathguard keygen`"
-        ));
+fn load_identity(file: &str, passphrase: Option<&[u8]>) -> Result<Identity, String> {
+    let text =
+        Zeroizing::new(std::fs::read_to_string(file).map_err(|e| format!("cannot read identity '{file}': {e}"))?);
+    #[cfg(unix)]
+    if !identity_file::is_encrypted(&text) {
+        use std::os::unix::fs::PermissionsExt;
+        if let Ok(m) = std::fs::metadata(file) {
+            if m.permissions().mode() & 0o077 != 0 {
+                eprintln!("warning: identity '{file}' is readable by other users; run chmod 600 on it");
+            }
+        }
     }
-    let seed = util::from_hex::<64>(text).ok_or("identity file must contain 128 hex characters (hybrid seed)")?;
-    Ok(Identity::from_seed(seed))
+    identity_file::load(&text, passphrase).map_err(|e| format!("identity '{file}': {e}"))
 }
 
 fn log_line(kind: &str, msg: &str) {
@@ -244,15 +348,28 @@ fn cmd_recv(args: &[String]) -> Result<(), String> {
     if let Some(n) = flag(args, "--per-ip-hellos") {
         serve_cfg.per_ip_hellos_per_window = n.parse().map_err(|_| "--per-ip-hellos must be a number (0 disables)")?;
     }
-    let mut receiver = Receiver::new(load_identity(&id_file)?).with_config(cfg).map_err(|e| e.to_string())?;
+    let pass = read_passphrase(args)?;
+    let identity = load_identity(&id_file, pass.as_deref().map(|v| &v[..]))?;
+    drop(pass);
+    let mut receiver = Receiver::new(identity).with_config(cfg).map_err(|e| e.to_string())?;
     let allowed = flags(args, "--allow-sender");
-    if args.iter().any(|a| a == "--allow-any") {
-        receiver.allow_any_authenticated_sender();
-    } else if allowed.is_empty() {
-        return Err("choose who may send: --allow-sender HEX (repeatable) or --allow-any".into());
-    }
-    for hex in &allowed {
-        receiver.allow_sender(PublicIdentity::from_hex(hex).ok_or_else(|| format!("bad sender key '{hex}'"))?);
+    let allow_file = flag(args, "--allow-file");
+    let allow_any = args.iter().any(|a| a == "--allow-any");
+    match (allowed.is_empty(), &allow_file, allow_any) {
+        (true, None, true) => receiver.allow_any_authenticated_sender(),
+        (false, None, false) => {
+            for hex in &allowed {
+                receiver.allow_sender(PublicIdentity::from_hex(hex).ok_or_else(|| format!("bad sender key '{hex}'"))?);
+            }
+        }
+        (true, Some(f), false) => {
+            let set = read_allow_file(f)?;
+            log_line("allow-list", &format!("loaded {} senders from {f}", set.len()));
+            receiver.set_sender_policy(SenderPolicy::AllowList(set));
+        }
+        _ => {
+            return Err("choose exactly one of: --allow-sender HEX (repeatable), --allow-file FILE, --allow-any".into())
+        }
     }
     let public = receiver.public();
     let save_dir = flag(args, "--save-dir");
@@ -264,6 +381,9 @@ fn cmd_recv(args: &[String]) -> Result<(), String> {
     println!("fingerprint:     {}", public.fingerprint());
     log_line("listening", &listen);
     let receiver = Arc::new(Mutex::new(receiver));
+    if let Some(f) = allow_file {
+        watch_allow_file(receiver.clone(), f)?;
+    }
     if let Some(secs) = flag(args, "--stats-secs").and_then(|s| s.parse::<u64>().ok()).filter(|s| *s > 0) {
         let r = receiver.clone();
         std::thread::spawn(move || loop {
@@ -287,11 +407,72 @@ fn cmd_recv(args: &[String]) -> Result<(), String> {
     .map_err(|e| e.to_string())
 }
 
+fn read_allow_file(file: &str) -> Result<std::collections::HashSet<[u8; 32]>, String> {
+    let text = std::fs::read_to_string(file).map_err(|e| format!("cannot read allow-list '{file}': {e}"))?;
+    pathguard::allowlist::parse(&text).map_err(|e| format!("allow-list '{file}': {e}"))
+}
+
+/// Re-read the allow-list file on SIGHUP. A file that fails to parse keeps the current list.
+#[cfg(unix)]
+fn watch_allow_file(receiver: Arc<Mutex<Receiver>>, file: String) -> Result<(), String> {
+    let hup = Arc::new(AtomicBool::new(false));
+    signal_hook::flag::register(signal_hook::consts::SIGHUP, hup.clone())
+        .map_err(|e| format!("cannot install the SIGHUP handler: {e}"))?;
+    std::thread::spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        if !hup.swap(false, std::sync::atomic::Ordering::Relaxed) {
+            continue;
+        }
+        match read_allow_file(&file) {
+            Ok(set) => {
+                let mut g = receiver.lock().unwrap_or_else(|e| e.into_inner());
+                let before = match g.sender_policy() {
+                    SenderPolicy::AllowList(old) => old.clone(),
+                    _ => Default::default(),
+                };
+                let added = set.difference(&before).count();
+                let removed = before.difference(&set).count();
+                let sessions = g.session_count();
+                g.set_sender_policy(SenderPolicy::AllowList(set));
+                let closed = sessions - g.session_count();
+                drop(g);
+                log_line(
+                    "allow-list",
+                    &format!("reloaded {file}: {added} added, {removed} removed, {closed} live sessions closed"),
+                );
+            }
+            Err(e) => log_line("allow-list", &format!("reload failed, keeping the current list: {e}")),
+        }
+    });
+    Ok(())
+}
+
+#[cfg(not(unix))]
+fn watch_allow_file(_receiver: Arc<Mutex<Receiver>>, _file: String) -> Result<(), String> {
+    Err("--allow-file reload needs SIGHUP (Unix only)".into())
+}
+
 fn cmd_send(args: &[String]) -> Result<ExitCode, String> {
     let receiver_hex = flag(args, "--receiver").ok_or("--receiver HEX is required (printed by `pathguard recv`)")?;
     let receiver = PublicIdentity::from_hex(&receiver_hex).ok_or("--receiver must be 64 hex characters")?;
+    let mut pins = PinSet::new(receiver);
+    for hex in flags(args, "--receiver-backup") {
+        let id = PublicIdentity::from_hex(&hex).ok_or("--receiver-backup must be 64 hex characters")?;
+        pins = pins.with_backup(id).map_err(|e| e.to_string())?;
+    }
+    for f in flags(args, "--revocation") {
+        let text = std::fs::read_to_string(&f).map_err(|e| format!("cannot read revocation '{f}': {e}"))?;
+        let r = Revocation::from_text(&text).map_err(|e| format!("'{f}': {e}"))?;
+        match pins.apply(&r).map_err(|e| format!("'{f}': {e}"))? {
+            true => eprintln!("revocation {f}: pinned key {} revoked ({})", r.revoked.fingerprint(), r.reason.as_str()),
+            false => eprintln!("revocation {f}: key {} is not pinned here; ignored", r.revoked.fingerprint()),
+        }
+    }
+    if pins.active().is_empty() {
+        return Err("every pinned receiver key is revoked; pin a new key with --receiver".into());
+    }
     let identity = match flag(args, "--identity") {
-        Some(f) => load_identity(&f)?,
+        Some(f) => load_identity(&f, read_passphrase(args)?.as_deref().map(|v| &v[..]))?,
         None => Identity::generate(),
     };
     let policy = load_policy(&flag(args, "--policy").unwrap_or_else(|| "balanced".into()))?;
@@ -325,7 +506,7 @@ fn cmd_send(args: &[String]) -> Result<ExitCode, String> {
     if paths.is_empty() {
         return Err("give at least one --path NAME=ADDR".into());
     }
-    let mut sender = Sender::new(identity, receiver, policy);
+    let mut sender = Sender::new(identity, receiver, policy).with_pins(pins);
     let canary_addr = flag(args, "--canary");
     if let Some(addr) = &canary_addr {
         let key_file = flag(args, "--canary-key").ok_or("--canary needs --canary-key FILE")?;
@@ -436,7 +617,7 @@ fn cmd_flood(args: &[String]) -> Result<(), String> {
         opts.stop_file = Some(file.into());
     }
     if let Some(file) = flag(args, "--claim-identity") {
-        opts.claim = Some(load_identity(&file)?.public_keys().to_bytes());
+        opts.claim = Some(load_identity(&file, None)?.public_keys().to_bytes());
     }
     log_line(
         "flood",
@@ -547,6 +728,9 @@ fn main() -> ExitCode {
             }
         }
         "keygen" => cmd_keygen(rest),
+        "key-encrypt" => cmd_key_convert(rest, true),
+        "key-decrypt" => cmd_key_convert(rest, false),
+        "revoke" => cmd_revoke(rest),
         "canary-keygen" => cmd_canary_keygen(rest),
         "canary-serve" => cmd_canary_serve(rest),
         "recv" => cmd_recv(rest),

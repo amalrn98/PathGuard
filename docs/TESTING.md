@@ -54,7 +54,7 @@ cargo +nightly fuzz run message_decode -- -max_total_time=120
 cargo +nightly fuzz list
 ```
 
-Targets: `message_decode`, `receiver_handle`, `policy_toml`, `canary_service_request`, `canary_scan`. A crash is saved under `fuzz/artifacts/<target>/`. Reproduce it with `cargo +nightly fuzz run <target> fuzz/artifacts/<target>/<file>`.
+Targets: `message_decode`, `receiver_handle`, `policy_toml`, `canary_service_request`, `canary_scan`, `key_files` (identity, revocation and allow-list files; added in session 7, not yet in a long run). A crash is saved under `fuzz/artifacts/<target>/`. Reproduce it with `cargo +nightly fuzz run <target> fuzz/artifacts/<target>/<file>`.
 
 CI runs the same targets weekly (`.github/workflows/fuzz.yml`) and uploads crashing inputs as artifacts.
 

@@ -4,6 +4,23 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Key management (2026-12-04, session 7)
+
+- Optional passphrase-encrypted identity file: `keygen FILE --passphrase-file PASS` (Argon2id with the RFC 9106 second
+  recommended parameters, 64 MiB, 3 passes, 4 lanes; ChaCha20-Poly1305 with the header as associated data; hostile
+  parameters refused before any work). `key-encrypt` and `key-decrypt` convert; the plain file stays. `recv`, `send`
+  and `revoke` take `--passphrase-file`. Plain files readable by other users get a warning.
+- Sender pin sets: `send --receiver PRIMARY --receiver-backup HEX` (up to 4 keys). A hello refused as `AuthFailed`
+  moves to the next pinned key; the key that worked is tried first next time. `Sender::with_pins`, `pinning::PinSet`.
+- Signed revocation statements as files: `keygen --revocation-out FILE`, `revoke --identity FILE --out FILE [--key HEX]
+  [--reason R]`, `send --revocation FILE`. Accepted only for a pinned key and a signer in the same pin set; revocation
+  only removes trust. `send` stops before any network use when every pin is revoked.
+- `recv --allow-file FILE`, re-read on SIGHUP: removed senders lose their live sessions; a file that does not parse
+  keeps the current list. New dependencies: `argon2`, `signal-hook` (Unix).
+- New fuzz target `key_files` (identity, revocation and allow-list parsers) with seeds; `docs/KEY_MANAGEMENT.md`;
+  THREAT_MODEL, KEYS_AND_AUTHORIZATION, README, ROADMAP and TESTING updated. 252 tests.
+- `assets/branch-archive.md`: `feat/wire-freeze` (PR #71).
+
 ### Wire-format freeze: protocol version 2 frozen (2026-12-04, session 7)
 
 - **Wire change, last one inside version 2:** Hello and HelloAck carry a signed extension block before the signature

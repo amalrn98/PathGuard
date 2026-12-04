@@ -37,6 +37,12 @@ serde = { version = "1", features = ["derive"] }
 toml = "1.2"
 thiserror = "2"
 socket2 = "0.6"
+# Argon2id for the optional passphrase-encrypted identity file (key management, session 7).
+argon2 = { version = "0.6", default-features = false, features = ["alloc", "zeroize"] }
+
+[target.'cfg(unix)'.dependencies]
+# SIGHUP reloads the receiver's allow-list file (binary only).
+signal-hook = { version = "0.4", default-features = false }
 
 [dev-dependencies]
 proptest = { version = "1", default-features = false, features = ["std"] }

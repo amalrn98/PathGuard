@@ -4,7 +4,7 @@ The big picture for anyone picking up PathGuard: where it stands, the engineerin
 deployment-ready, and every automated workflow. Updated at each milestone. For session-level detail (runs in
 flight, exact next steps) see `docs/research/HANDOFF.md`.
 
-**Checkpoint: 2026-12-04, session 7** (PRs up to #70). Version 0.1.0, labelled **alpha** (owner, 2026-12-04).
+**Checkpoint: 2026-12-04, session 7** (PRs up to #72). Version 0.1.0, labelled **alpha** (owner, 2026-12-04).
 Stage 1 progress: 7 of 7 items done (TransportSplit fix, post-quantum hybrid, DoS hardening, real-network measurements,
 long fuzzing, formal model, canary persistence); #54 fixed and confirmed over the WAN. Stage 1 is complete and the
 label moved to alpha. Issues #24 and #26 were audited against their acceptance criteria and closed. Session 7: the owner
@@ -21,7 +21,7 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 
 | Area | State | Evidence |
 |---|---|---|
-| Protocol core: pinned-identity handshake (hybrid, protocol version 2), HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 234 tests |
+| Protocol core: pinned-identity handshake (hybrid, protocol version 2), HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 252 tests |
 | TCP transport, `pathguard recv` / `send` | Done | `tests/tcp_transport.rs`, issue #20 closed |
 | Safety invariants under clean, 0.5% and 5% loss (no altered payload delivered, no plaintext on the wire) | Passing | `assets/tests/test-2/`, `test-3/` |
 | Traffic analysis (#23): opt-in payload padding to buckets inside the encryption; observer view measured; residual leakage documented | Done (session 7); no traffic-analysis resistance claimed | `docs/TRAFFIC_ANALYSIS.md`, `tests/padding.rs`, `assets/tests/traffic-shape-47406656326/` |
@@ -38,6 +38,7 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 | Hybrid key agreement X25519 + ML-KEM-768 (protocol version 2, default; classical hello refused) | Done (issue #24 step 2) | `tests/hybrid.rs`, NIST ACVP vectors |
 | Protocol versioning: signed version bytes, `VersionReject`, downgrade check, `min_version` on both sides | Done (issue #24 step 1) | `docs/PROTOCOL.md` 3.1, `tests/version.rs` |
 | Wire-format freeze: version 2 frozen, signed extension block, golden vectors, compatibility tests | Done (session 7) | `docs/PROTOCOL.md` 2.1 and 2.2, `tests/wire_vectors.rs`, `tests/compat.rs` |
+| Key management: encrypted identity file, pin sets, revocation files, allow-list reload on SIGHUP | Done (session 7) | `docs/KEY_MANAGEMENT.md`, `tests/key_management.rs` |
 | CI: tests on MSRV and stable, lint, audit, fuzz build, pinned actions; `main` protected | Done | `docs/CI.md`, issue #19 closed |
 | Real-network measurements (#22) | Done, via relay: 4 runs, 7,443 sends between runners on different machines over Pinggy (or Cloudflare) tunnels; invariants pass; honest security alerts 0 of 3,420; attacks withheld 100%, tampered payloads never delivered; route changes raise no alerts; canary false alerts 0 of 165, late detection 758 ms median. Finding: a canary alert did not stop the automatic retry (#54, fixed in #57). Geographic run 1 (Vercel Sandbox, via relay): senders in Frankfurt, Singapore, Sao Paulo and Sydney to a receiver in Washington, D.C.; 312 sends, invariants pass, honest alerts 0 of 140 | `assets/tests/wan-README.md`, `assets/tests/geo-README.md`, `docs/WAN.md`, `docs/GEO.md` |
 
@@ -64,7 +65,7 @@ In the owner's order (session 7). #23 comes first because it adds a padding fiel
 
 - [x] **Traffic-analysis options (#23).** Done 2026-12-04, session 7 (PRs #69, #70): opt-in length padding to fixed buckets inside the encryption (`[padding]`, on in `paranoid`); observer view, cost and six residual leaks in `docs/TRAFFIC_ANALYSIS.md`; runs on a GitHub-hosted runner (47406656326) and in the session container, both loopback: padded payloads show only bucket sizes, bandwidth +0% to +1.9% up to 1 KiB and up to +143% just above a bucket, about +1 ms when padding adds 160 KB. No traffic-analysis resistance claimed.
 - [x] **Wire-format freeze** with versioning. Done 2026-12-04, session 7: signed extension block in hello and ack (up to 8 typed, length-prefixed entries, 1024 bytes, critical bit; reject code 9); padding frame from #23; version 2 frozen by 45 golden vectors (`tests/vectors/wire_v2.txt`: every message, signed inputs, transcript, key schedule, MACs, payload and decoy ciphertext, canary token, and a recorded signed hello every build must accept); compatibility tests in `tests/compat.rs`; freeze rules and the deprecation window (current and previous version, `min_version`) in `docs/PROTOCOL.md` section 2.2.
-- [ ] **Key management.** Optional passphrase-encrypted identity file (Argon2id, ChaCha20-Poly1305; the plain file stays); sender pin sets (primary plus offline backup); signed revocation statements handed to senders as files; allow-list file reloaded on SIGHUP. Documented and tested.
+- [x] **Key management.** Done 2026-12-04, session 7: optional passphrase-encrypted identity file (Argon2id, RFC 9106 second recommended parameters, ChaCha20-Poly1305; the plain file stays; `key-encrypt`, `key-decrypt`); sender pin sets (primary plus up to three backups, the sender moves on after `AuthFailed` and remembers the key that worked); signed revocation statements as files (`keygen --revocation-out`, `revoke`, `send --revocation`; signer must be in the pin set); `recv --allow-file` re-read on SIGHUP, a bad file keeps the current list. `docs/KEY_MANAGEMENT.md`, `tests/key_management.rs` (including the real binary and a real SIGHUP), new fuzz target `key_files`.
 - [ ] **Operational limits documented.** Resource ceilings, supported platforms (Linux x86_64 and aarch64), TCP only, what the deployment must provide (firewalling, rate limiting upstream).
 - [ ] **Deployment packaging.** A configurable receiver service: config file, systemd unit and container image (GitHub Container Registry), JSON logs, a Prometheus text metrics endpoint, health checks, and a deployment guide with required environment protections.
 - [ ] **Release process.** Versioned releases with changelog and reproducible builds; the security policy exists (`SECURITY.md`), so add a tested response process (advisories, fix releases).
@@ -87,19 +88,18 @@ record).
 
 These are estimates by the agent session, not measurements; revisit them at each checkpoint.
 
-* **By item count:** 9 of 13 engineering items done (69%). Stage 1: 7 of 7. Stage 2: 2 of 6 (#23, wire-format freeze). The external review
+* **By item count:** 10 of 13 engineering items done (77%). Stage 1: 7 of 7. Stage 2: 3 of 6 (#23, wire-format freeze, key management). The external review
   (#21, gate to stable) and the research track are not counted.
-* **By effort (rough):** about 70%. The owner's stage 2 decisions removed the open design questions; what remains is
+* **By effort (rough):** about 78%. The owner's stage 2 decisions removed the open design questions; what remains is
   defined work. The decisions add some scope: key management now includes pin sets, signed revocation files, an
   encrypted identity file and a reloadable allow-list; packaging includes a container image, a Prometheus endpoint and
   aarch64 builds.
 
 | Remaining | Size | Sessions (rough) |
 |---|---|---|
-| Key management (passphrase file, pin sets, revocation files, SIGHUP allow-list) | Medium to large | 1 to 1.5 |
 | Operational limits, deployment packaging (systemd, container, JSON logs, Prometheus, aarch64), release process | Medium, ordinary engineering | 1.5 to 2 |
 
-* **Total:** about 2.5 to 3.5 sessions like session 6; 3 is a reasonable planning figure.
+* **Total:** about 1.5 to 2 sessions like session 6; 2 is a reasonable planning figure.
 * **What could push it past that:** a crash found by fuzzing the new parsers (extension block, revocation and identity
   files), or reproducible builds needing more toolchain work than expected. Not included: the external review and its
   waiting time, and the research track.

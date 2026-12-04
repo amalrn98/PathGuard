@@ -38,4 +38,6 @@ Redefined by the owner on 2026-12-04. In session 7 the owner decided that UDP an
 - [ ] Noise Protocol Framework handshake option and TLS 1.3 transport option
 - [x] Post-quantum hybrid key establishment (X25519 plus ML-KEM-768) and hybrid identities (Ed25519 plus ML-DSA-65), issue #24
 - [x] Formal model of the handshake (ProVerif, symbolic; `docs/FORMAL.md`)
+- [x] Wire-format freeze: protocol version 2 frozen with golden vectors and compatibility tests (`docs/PROTOCOL.md` 2.2)
+- [x] Key management: pin sets, signed revocation files, encrypted identity file, allow-list reload on SIGHUP (`docs/KEY_MANAGEMENT.md`)
 - [ ] External cryptographic and implementation audit
