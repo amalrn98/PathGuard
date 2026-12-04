@@ -37,7 +37,9 @@ WAN tests via Pinggy, labelled "via relay"; keep `docs/DEPLOYMENT_CHECKPOINT.md`
 **Session 4 (2026-12-04), in progress.** #24 step 1 done on branch `feat/pq-version-negotiation`: hello carries signed
 `version` and `max_version`, ack carries signed `version`, `VersionReject` (tag 9) lists accepted versions, `Downgrade`
 reject code (8), sender retries once, `min_version` on both sides (`src/version.rs`, `tests/version.rs`, `docs/PROTOCOL.md` 3.1).
-152 tests. Reported to the owner before locking the crate choice (owner's instruction).
+152 tests; CI green on PR #41. Crate re-check recorded in `docs/PQ_PLAN.md` (versions, advisories, sources; libcrux-ml-dsa had
+two verification bypasses in 2026; libcrux MSRV 1.95 per its README). Reported to the owner before locking the crate choice
+(owner's instruction); awaiting the answer.
 
 **Next, in order.**
 1. #24 post-quantum: crate choice (owner to confirm), then hybrid KEM as version 2, then hybrid signatures; per `docs/PQ_PLAN.md`.
