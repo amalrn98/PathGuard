@@ -4,6 +4,16 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Fixed (2026-12-04, issue #26: found by the distributed-flood bench)
+
+- The per-(identity, source) budget of 16 hellos per window also applied to known-good pairs, so a legitimate sender
+  sending more than 16 messages per 10 s from one address got `Busy` (bench run 47286893390, clean profile, every variant).
+  Known-good pairs now skip the per-pair budget as well as the global cap; their rate is bounded by the transport's
+  per-source limit, as before #26. Regression test `a_returning_sender_is_not_throttled_by_the_pair_budget`.
+- `pathguard send --bind ADDR` and `TcpPath::with_bind` choose the local source address.
+- Distributed-flood results archived (`assets/tests/dflood-README.md`): returning senders 180 of 180 delivered under
+  every flood; first contact 100% against an allow-list flood of strangers, 33 to 87% in the documented residual cases.
+
 ### Changed (2026-12-04, issue #26: canary service under load, distributed-flood bench)
 
 - Fixed: the canary service applied its 3 s timeout per read, so a peer dripping one byte at a time could hold a

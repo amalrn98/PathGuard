@@ -57,10 +57,10 @@ accepted hello about 1.2 ms (ML-DSA sign about 1 ms), unauthenticated hello abou
 2. #26 fairness fix on branch `fix/handshake-fairness-26` (PR #45; #44 merged 2026-12-04 as `c2e0c34`): authorization before signature work,
    budgets per (identity, source group), IPv6 /56 grouping, known-good pairs. Owner chose this over cookies, which add
    nothing over TCP. PR #45 merged (`b3b16d3`).
-3. #26 canary load and distributed-flood bench on branch `test/dos-load-26` (PR #46): canary slow-drip fix (5 s request
-   deadline), 8 connections per source group, 8 stored events per token, `tests/canary_load.rs`; flood tool source
-   rotation and copied identity; `dflood.yml`. 186 tests. Next: after #46 merges, start `dflood.yml` on a branch off `main`,
-   archive both profiles in `assets/tests/`, then decide whether #26 can close. Earlier note, kept: start `handshake-cost.yml` on a branch off `main` (it can only be dispatched once it is on `main`), archive the output in `assets/`, re-check the per-IP and
+3. #26 canary load and distributed-flood bench: PR #46 merged (`3d14044`). Four `dflood.yml` runs on branch
+   `chore/dflood-run-26` (PR #47): the first found a regression (per-pair cap throttled known-good senders; fixed), two had a
+   bench flaw (honest classes on one address; fixed with `send --bind`), the fourth (47290039294) is valid. All archived with
+   a README (`assets/tests/dflood-README.md`). 187 tests. #26 has no open engineering item; closing it is the owner's call. Earlier note, kept: start `handshake-cost.yml` on a branch off `main` (it can only be dispatched once it is on `main`), archive the output in `assets/`, re-check the per-IP and
    global hello budgets and the frame limit against 6.6 KB hellos and about 1 ms of receiver signing per accepted hello.
 2. #26 DoS, #22 real-WAN runs over Pinggy, #25 canary persistence, #23 padding. #21 stays open until an audit.
 3. Research: proofs for S1, S3b, S6; draft paper sections 1 to 3; manual proceedings search before any novelty claim.
@@ -294,7 +294,7 @@ Next research steps after session 2:
 ## Practical notes for the next session
 
 - Clone with push access through the session's repo tool (`add_repo` with push access), shallow clone, then fetch the branches you need.
-- Build: `cargo build --release --locked`; tests: `cargo test --release --locked` (186 pass); lint: `cargo clippy --all-targets --locked -- -D warnings`;
+- Build: `cargo build --release --locked`; tests: `cargo test --release --locked` (187 pass); lint: `cargo clippy --all-targets --locked -- -D warnings`;
   `bash scripts/check-pinned-actions.sh` must pass (all actions pinned to SHAs). MSRV 1.97 is tested in `ci.yml` (raised from 1.88 for libcrux, 2026-12-04); benches pin 1.97.0.
 - The sandbox has no `ip`, `tc` or Docker: namespace experiments only run in GitHub Actions (`sudo` in the workflow).
 - All bench and research workflows are `workflow_dispatch` only (PR #38): start them on the working branch with
