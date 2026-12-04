@@ -28,7 +28,8 @@ COMMANDS:
     policy [baseline|balanced|paranoid]           Print a policy preset as TOML
     keygen <FILE>                                 Create a hybrid Ed25519 + ML-DSA-65 identity (seed written to FILE, mode 0600)
     canary-keygen <FILE>                          Create the shared reporting key for a canary service (mode 0600)
-    canary-serve --listen ADDR --key-file FILE [--log-source] [--ttl SECS]
+    canary-serve --listen ADDR --key-file FILE [--previous-key-file FILE ...] [--state-dir DIR]
+                 [--log-source] [--ttl SECS]
                                                   Run the canary listener (bait URLs at /c/<token>)
     recv --identity FILE --listen ADDR (--allow-sender HEX ... | --allow-any) [--save-dir DIR] [--stats-secs N]
          [--max-handshakes N] [--handshake-window-secs S] [--per-ip-hellos N]
@@ -156,16 +157,38 @@ fn cmd_canary_keygen(args: &[String]) -> Result<(), String> {
 fn cmd_canary_serve(args: &[String]) -> Result<(), String> {
     let listen = flag(args, "--listen").unwrap_or_else(|| "127.0.0.1:8099".into());
     let key_file = flag(args, "--key-file").ok_or("--key-file is required")?;
-    let key_hex = std::fs::read_to_string(&key_file).map_err(|e| format!("cannot read '{key_file}': {e}"))?;
-    let key = util::from_hex::<32>(key_hex.trim()).ok_or("key file must contain 64 hex characters")?;
-    let mut cfg = ServiceConfig::new(key);
+    let read_key = |f: &str| -> Result<[u8; 32], String> {
+        let hex = std::fs::read_to_string(f).map_err(|e| format!("cannot read '{f}': {e}"))?;
+        util::from_hex::<32>(hex.trim()).ok_or_else(|| format!("key file '{f}' must contain 64 hex characters"))
+    };
+    let mut cfg = ServiceConfig::new(read_key(&key_file)?);
+    for f in flags(args, "--previous-key-file") {
+        cfg.previous_keys.push(read_key(&f)?);
+    }
+    if cfg.previous_keys.len() >= pathguard::canary_service::MAX_KEYS {
+        return Err(format!("at most {} previous keys", pathguard::canary_service::MAX_KEYS - 1));
+    }
     cfg.log_source = args.iter().any(|a| a == "--log-source");
     if let Some(ttl) = flag(args, "--ttl") {
         cfg.event_ttl_secs = ttl.parse().map_err(|_| "--ttl must be a number of seconds")?;
     }
     let listener = std::net::TcpListener::bind(&listen).map_err(|e| format!("cannot listen on {listen}: {e}"))?;
     println!("canary service listening on {listen} (source logging: {})", cfg.log_source);
-    let svc = std::sync::Arc::new(CanaryService::new(cfg, std::sync::Arc::new(SystemClock)));
+    let clock = std::sync::Arc::new(SystemClock);
+    let svc = match flag(args, "--state-dir") {
+        Some(dir) => {
+            let svc = CanaryService::with_state_dir(cfg, clock, std::path::Path::new(&dir))
+                .map_err(|e| format!("state directory '{dir}': {e}"))?;
+            let st = svc.stats();
+            println!(
+                "state directory {dir}: restored {} records, skipped {} damaged",
+                st.journal_restored, st.journal_bad_records
+            );
+            svc
+        }
+        None => CanaryService::new(cfg, clock),
+    };
+    let svc = std::sync::Arc::new(svc);
     svc.serve(listener, std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false))).map_err(|e| e.to_string())
 }
 

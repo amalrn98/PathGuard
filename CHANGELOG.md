@@ -4,6 +4,18 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Canary service restarts (2026-12-04, session 6, issue #25)
+
+- `canary-serve --state-dir DIR`: registrations and stored events go to an append-only journal (`canary.journal`,
+  synced per record, one checksummed text line each) and are restored on start, so a restart no longer turns a real
+  touch into an authenticated "no events" answer. Replay skips damaged or torn lines, drops expired records and applies
+  the run-time limits; the journal is compacted from the live state (temporary file, sync, rename). A lock file refuses
+  a second process on the same directory. A registration that cannot be written answers `503` (fail closed).
+- Key rotation: `--previous-key-file` (repeatable, up to 3) accepts older reporting keys; `/events` answers carry one tag
+  per key and `RemoteCanary` accepts any tag that verifies under its key.
+- New counters: `journal_restored`, `journal_bad_records`, `journal_write_errors`, `journal_compactions`.
+  Tests: `tests/canary_persistence.rs` (9). Single instance only; see `docs/CANARY_SERVICE.md`.
+
 ### Test bed (2026-12-04, session 6)
 
 - Geographic test bed on Vercel Sandbox (`docs/GEO.md`): `testbed-bin.yml` publishes a checked binary,

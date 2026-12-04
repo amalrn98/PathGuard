@@ -27,6 +27,7 @@
 #![deny(unsafe_code)]
 
 pub mod canary;
+pub mod canary_journal;
 pub mod canary_service;
 pub mod clock;
 pub mod codec;
