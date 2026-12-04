@@ -192,10 +192,10 @@ Read these before drawing any conclusion from this project.
 * **No decoy can prove a path is clean.** A relay attacker can forward probes to the real receiver and forward the answers back. PathGuard relies on endpoint authentication and keys for security, and treats route changes as normal, not as compromise.
 * **Detection signals are evidence, not verdicts.** Timing and duplication are weak. Canaries only fire if someone touches them.
 * **Path diversity is an input, not a discovery.** You supply hop identifiers (ASNs, routers). Wrong data gives a wrong diversity score. Unknown hops count as no diversity.
-* **Canary service is basic.** It is a small standard-library HTTP listener with a shared-key protocol. See [CANARY_SERVICE.md](docs/CANARY_SERVICE.md).
-* **No wide-area measurements yet.** Results come from a deterministic in-memory simulator and a network-namespace bench with synthetic loss and delay (`assets/tests/`), not from real internet paths.
+* **Canary service is basic.** It is a small standard-library HTTP listener with a shared-key protocol, one instance per state directory (`--state-dir` keeps its state across restarts). See [CANARY_SERVICE.md](docs/CANARY_SERVICE.md).
+* **Wide-area measurements are via relay.** Besides the in-memory simulator and the network-namespace bench, real-network runs went between GitHub runners and Vercel Sandbox regions through public TCP tunnels (`assets/tests/wan-README.md`, `geo-README.md`). Those paths include the tunnel provider; they are not direct internet paths, and a probe success never shows a route is free of interception.
 * **Post-quantum code is young.** The hybrid handshake uses `libcrux-ml-kem` (pre-release) and RustCrypto `ml-dsa` (never independently audited). Both are checked against NIST and Wycheproof vectors, and each is paired with a classical algorithm so a flaw in one alone does not break a session.
-* **Not implemented yet:** traffic padding and timing obfuscation, UDP or QUIC transports, Noise or TLS 1.3 integration, a formal model of the handshake, an independent audit. See the [threat model](docs/THREAT_MODEL.md).
+* **Not implemented yet:** traffic padding and timing obfuscation, UDP or QUIC transports, Noise or TLS 1.3 integration, an independent audit. A symbolic ProVerif model of the handshake exists ([FORMAL.md](docs/FORMAL.md)); there is no computational proof. See the [threat model](docs/THREAT_MODEL.md).
 
 ## Repository layout
 
