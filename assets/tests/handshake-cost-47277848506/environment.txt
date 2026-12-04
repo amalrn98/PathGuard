@@ -1,0 +1,4 @@
+commit f1c9f9f8f753ae5e4a5014909fb18e651be4638d
+rustc 1.97.0 (2d8144b78 2026-07-07)
+4
+model name	: AMD EPYC 7763 64-Core Processor

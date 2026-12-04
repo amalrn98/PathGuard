@@ -38,8 +38,8 @@ Each item closes when its PR merges with evidence in `assets/`. Order matters wh
 ### Stage 1: alpha
 
 - [x] **TransportSplit noise fix.** Scale the threshold to measured jitter, use more probes; bench shows a low false-positive rate on direct links. (PR #37, `assets/tests/test-5/`)
-- [ ] **Post-quantum hybrid (#24).** Version field and negotiation (**step 1 done**, signed `version`/`max_version`, `VersionReject`, downgrade check; `docs/PROTOCOL.md` 3.1), then X25519 + ML-KEM-768 (**step 2 done**: protocol version 2, default; ACVP vectors pass), then Ed25519 + ML-DSA-65 (**step 3 done**: hybrid identities, id = hash of both keys, ACVP and Wycheproof vectors pass) (`docs/PQ_PLAN.md`). Must land before the wire-format freeze.
-- [ ] **DoS hardening (#26).** Distributed floods, IPv6 prefix grouping, stateless cookies before signature work, load tests. Re-check budgets after the post-quantum handshake grew to 6.5 KB per message (hello 6632, ack 6495 bytes); `examples/handshake_cost.rs` measures receiver work per hello.
+- [x] **Post-quantum hybrid (#24).** Done 2026-12-04: PRs #41 (version field and negotiation), #42 (X25519 + ML-KEM-768, NIST ACVP vectors), #43 (Ed25519 + ML-DSA-65 identities, pin = hash of both keys, ACVP and Wycheproof vectors). Protocol version 2 only (`docs/PQ_PLAN.md`). Formal model and wire-format freeze still to come.
+- [ ] **DoS hardening (#26).** Distributed floods, IPv6 prefix grouping, stateless cookies before signature work, load tests. Budget re-check after the post-quantum handshake **done** (run 47277848506, `assets/tests/handshake-cost-47277848506/`): unauthenticated hello at most about 60 us, accepted hello about 1.5 ms; no default changed. Distributed floods, IPv6 grouping, cookies and load tests still open.
 - [ ] **Real-network measurements (#22).** Honest and attack cells over the WAN path, route changes, canary access, time to detection, with confidence intervals.
 - [ ] **Long fuzzing.** Hours per target instead of 60 seconds; triage and fix findings.
 - [ ] **Formal model of the handshake.** Tamarin or ProVerif, including the hybrid key exchange.

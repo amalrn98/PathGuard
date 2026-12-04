@@ -4,6 +4,12 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added (2026-12-04, issue #26: budget re-check after the post-quantum handshake)
+
+- `.github/workflows/handshake-cost.yml` run 47277848506 archived in `assets/tests/handshake-cost-47277848506/`:
+  unauthenticated hello at most about 60 us, accepted hello about 1.5 ms (p90 about 3 ms) on a GitHub runner. No limit
+  default changed; `docs/THREAT_MODEL.md` updated.
+
 ### Changed (2026-12-04, issue #24 step 3: hybrid identities)
 
 - Identities are hybrid: Ed25519 + ML-DSA-65 (FIPS 204) from one 64-byte seed. Signatures are `Ed25519 || ML-DSA-65`
