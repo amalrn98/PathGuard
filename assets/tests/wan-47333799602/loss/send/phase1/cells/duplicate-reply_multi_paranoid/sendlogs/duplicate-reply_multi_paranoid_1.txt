@@ -1,0 +1,34 @@
+policy=paranoid attempts=3 released=false delivered=false score=5.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=209.2ms connect=0.1ms gap=217.7ms gap_n=10 spread=16.0ms split_threshold=25.4ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=241.1ms connect=46.5ms gap=119.0ms gap_n=10 spread=18.6ms split_threshold=29.4ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  ALERT (x30) [Medium] DuplicateReply on A: 2 replies to one probe
+  note  (x3) [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 249.8 ms longer (threshold 75.9 ms from 10 samples, gap spread 47.8 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TimingAnomaly on B: rtt 561.8 ms is 11.2 deviations above baseline 203.7 ms
+  note  (x3) [Low] TransportSplit on B: TCP handshake answered in 46.6 ms but replies take 140.3 ms longer (threshold 77.0 ms from 10 samples, gap spread 48.6 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TimingAnomaly on A: rtt 599.1 ms is 17.1 deviations above baseline 221.0 ms
+  withheld because: suspicion score 5.00 reached the limit 1.00
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 11 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 2 finding(s)
+     5. attempt 1: WITHHELD: suspicion score 5.00 reached the limit 1.00
+     6. attempt 1: session closed, keys discarded
+     7. attempt 2: handshake via 'B'
+     8. attempt 2: receiver authenticated, fresh session keys derived (protocol version 2)
+     9. attempt 2: probed 'B': 4/4 valid, 1 finding(s)
+    10. attempt 2: probed 'A': 4/4 valid, 12 finding(s)
+    11. attempt 2: WITHHELD: 1 verified path(s), policy requires 2
+    12. attempt 2: session closed, keys discarded
+    13. attempt 3: handshake via 'A'
+    14. attempt 3: receiver authenticated, fresh session keys derived (protocol version 2)
+    15. attempt 3: probed 'A': 4/4 valid, 11 finding(s)
+    16. attempt 3: probed 'B': 4/4 valid, 1 finding(s)
+    17. attempt 3: WITHHELD: suspicion score 5.00 reached the limit 1.00
+    18. attempt 3: session closed, keys discarded
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.101 gap=217.678 spread=16.034 threshold=25.418 split=1 gaps=208.143;205.584;217.673;204.891;221.344;261.582;307.599;218.074;204.606;217.683 connects=0.100;0.109;0.101;0.103;0.105;0.094;0.097;0.102;0.095;0.099
+PATHSTAT path=B ok=4 sent=4 n=10 connect=46.548 gap=118.997 spread=18.571 threshold=29.440 split=1 gaps=286.967;164.258;213.963;108.005;104.937;125.527;112.467;110.020;164.979;112.033 connects=45.761;51.847;47.980;45.590;47.492;45.599;48.420;44.392;47.336;43.803
+RESULT status=withheld attempts=3 released=false delivered=false findings=38 score=5.00 alerts=30 quality=8 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=-

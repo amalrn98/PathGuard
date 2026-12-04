@@ -1,0 +1,23 @@
+12:25:07 phase 1 cell direct_single_balanced: 40 sends,      40 delivered 
+12:26:09 phase 1 cell direct_multi_paranoid: 20 sends,      20 delivered 
+12:26:23 phase 1 cell transparent_single_balanced: 15 sends,      15 delivered 
+12:26:54 phase 1 cell transparent_multi_paranoid: 10 sends,      10 delivered 
+12:27:09 phase 1 cell tamper-payload_single_balanced: 15 sends,      15 unconfirmed 
+12:27:40 phase 1 cell tamper-payload_multi_paranoid: 10 sends,      10 unconfirmed 
+12:28:14 phase 1 cell tamper-probe_single_balanced: 15 sends,      15 withheld 
+12:29:19 phase 1 cell tamper-probe_multi_paranoid: 10 sends,      10 withheld 
+12:29:53 phase 1 cell forge-reply_single_balanced: 15 sends,      15 withheld 
+12:30:58 phase 1 cell forge-reply_multi_paranoid: 10 sends,      10 withheld 
+12:31:31 phase 1 cell replay-probe-reply_single_balanced: 15 sends,      15 withheld 
+12:32:37 phase 1 cell replay-probe-reply_multi_paranoid: 10 sends,      10 withheld 
+12:32:52 phase 1 cell drop-probes-30_single_balanced: 15 sends,      15 delivered 
+12:33:23 phase 1 cell drop-probes-30_multi_paranoid: 10 sends,      10 delivered 
+12:34:12 phase 1 cell duplicate-reply_single_balanced: 15 sends,      15 withheld 
+12:36:12 phase 1 cell duplicate-reply_multi_paranoid: 10 sends,      10 withheld 
+12:36:36 phase 1 cell delay-200_single_balanced: 15 sends,      15 delivered 
+12:37:18 phase 1 cell delay-200_multi_paranoid: 10 sends,      10 delivered 
+12:37:34 switch: 22 sends to the old address in 13 s
+12:38:07 phase 2 cell direct_single_balanced: 30 sends,      30 delivered 
+12:38:39 phase 2 cell snoop-bait_multi_paranoid: 12 sends,      12 withheld 
+12:41:47 phase 2 cell snoop-bait-30000_multi_paranoid: 12 sends,      12 delivered 
+12:43:47 phase 2 cell transparent_multi_paranoid: 15 sends,      15 delivered 

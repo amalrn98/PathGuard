@@ -1,0 +1,2 @@
+phase=2 tun=kusym-128-85-70-101.run.pinggy-free.link:45373 start=2026-12-04T12:37:35Z
+phase=2 end=2026-12-04T12:43:47Z

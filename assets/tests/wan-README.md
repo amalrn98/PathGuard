@@ -16,7 +16,8 @@ as the tunnel server itself, is invisible to the endpoints.
 | `wan-47318526389/` | `50bf0f0` (PR #52) | Cloudflare quick tunnel (fallback) | all four; none: phase 2 void | none: Cloudflare 429 at the route-change restart, no second tunnel. congest: phase 2 started before the new Cloudflare hostname resolved in DNS, so the first 30 honest sends, 460 bulk sends and 6 snoop sends failed with no answer (an outage, recorded as such; 0 security alerts). Snoop delay 3 s |
 | `wan-47318655055/` | `e712d77` (PR #53 branch) | **Pinggy**, host key pinned | none, loss | Valid. Test of the Pinggy fix before merging. Snoop delay 3 s |
 | `wan-47324211903/` | `8374e77` (main after #53) | **Pinggy**, host key pinned | all four | **Valid, main run.** All 12 tunnels on Pinggy at the first try; snoop delay 30 s with late polling |
-| `wan-combined/` | | | | `analyze_wan.py` over all four runs (`report.md`, `report.json`, `analysis.txt`) |
+| `wan-47333799602/` | `7e5a51d` (main after #57, the #54 fix) | **Pinggy**, host key pinned | all four | **Valid.** Re-run of every cell after the canary taint fix. 1,946 sends. `reanalysis/` holds the same data analysed with the later `analyze_wan.py` (adds the *delivered over a tainted path* column, read from the send logs) |
+| `wan-combined/` | | | | `analyze_wan.py` over the first four runs (`report.md`, `report.json`, `analysis.txt`); it describes the code before the #54 fix |
 
 Each run folder is the `wan-<run id>` result branch, copied whole and checked file by file (same git blob hash for every
 file; no key files present). Runners: Microsoft (AS8075), US regions (Virginia, Arizona, California and others, per round in
@@ -78,11 +79,26 @@ Time to verdict includes retries (each retry is a fresh handshake over the tunne
 | snoop-bait, 30 s delay (run 4) | 48 | 0 (touch after release, by design) | 48 (100%) [92.6, 100] | **758 ms [638, 850]** (n = 48), with 500 ms polling |
 | honest (transparent relay), polling after the send | 165 | 0 | **0 (false alerts 0%)** [0, 2.3] | |
 
-**Finding: a canary alert does not stop the send.** Every snooped send that was seen before release was still **delivered**
-(198 of 198). Attempt 1 is withheld on the canary alert, then the sender retries automatically on a fresh session; the
-snooper's next touch arrives after that attempt's check, and the payload is released (in multi-path sends usually via the
-path without the snooper). The payload stays end-to-end encrypted, so this is a policy gap, not a disclosure. Tracked as issue
-#54; the fix is an owner decision.
+**Finding (runs 1 to 4): a canary alert did not stop the send.** Every snooped send that was seen before release was still
+delivered (198 of 198). Attempt 1 was withheld on the canary alert, then the sender retried on a fresh session; the snooper's
+next touch arrived after that attempt's check, and the payload was released. The payload stayed end-to-end encrypted, so
+this was a policy gap, not a disclosure. Tracked as issue #54.
+
+**After the fix (run `wan-47333799602`, code `7e5a51d`, PR #57).** A canary alert now taints the path that carried the
+touched bait for the rest of the send, and the send is withheld when fewer clean paths remain than the policy needs.
+
+| Cell (paranoid, all four rounds) | n | Seen before release | Delivered | Withheld | Delivered over a tainted path |
+|---|---|---|---|---|---|
+| snoop-bait (immediate) | 48 | 48 (100%) [92.6, 100] | 0 | 48, all on attempt 1 (no retry) | 0 |
+| snoop-bait, 30 s delay | 48 | 0 (touch after release, by design) | 48 | 0 | 0; all 48 seen late, the session marked compromised; detection 493 ms [364, 606] after the touch |
+| honest (transparent relay) | 60 | 0 | 60 | 0 | n/a; 0 false alerts [0, 6.0] |
+
+Every withheld send gives the reason `1 clean path(s) left after canary tokens carried on 'A' were touched; policy requires 2`
+(the relay snoops on path A; paranoid needs two verified paths). Safety invariants V1 to V5: 0 of 20 checks failed.
+Honest traffic: 0 security alerts in 906 balanced and 180 paranoid sends.
+
+The delayed cell is unchanged by design: a touch after release cannot take back a delivered payload; the sender reports it
+as a late event and marks the session compromised (`docs/PROTOCOL.md` section 8).
 
 ## Prior art
 

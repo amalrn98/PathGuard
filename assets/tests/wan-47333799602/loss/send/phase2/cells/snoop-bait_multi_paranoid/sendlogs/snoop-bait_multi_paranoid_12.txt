@@ -1,0 +1,27 @@
+policy=paranoid attempts=1 released=false delivered=false score=300.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=286.1ms connect=0.1ms gap=245.4ms gap_n=10 spread=34.4ms split_threshold=54.5ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=169.7ms connect=45.6ms gap=123.3ms gap_n=10 spread=19.1ms split_threshold=30.2ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  tainted paths (carried touched canary tokens): A
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 245.4 ms longer (threshold 54.5 ms from 10 samples, gap spread 34.4 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 45.6 ms but replies take 123.3 ms longer (threshold 30.2 ms from 10 samples, gap spread 19.1 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  ALERT (x3) [Critical] CanaryTriggered on session: bait token pg-canary-cf5eadbcdf43c6b69e971c0a carried on path 'A' touched by external
+  withheld because: critical finding (x3): [Critical] CanaryTriggered on session: bait token pg-canary-cf5eadbcdf43c6b69e971c0a carried on path 'A' touched by external
+  withheld because: 1 clean path(s) left after canary tokens carried on 'A' were touched; policy requires 2
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: path 'A' tainted (carried a touched canary token); later attempts leave it out
+     6. attempt 1: WITHHELD: critical finding (x3): [Critical] CanaryTriggered on session: bait token pg-canary-cf5eadbcdf43c6b69e971c0a carried on path 'A' touched by external
+     7. attempt 1: session closed, keys discarded
+     8. WITHHELD, no attempt 2: 1 clean path(s) left after canary tokens carried on 'A' were touched; policy requires 2
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.081 gap=245.439 spread=34.395 threshold=54.527 split=1 gaps=392.957;265.009;222.441;263.682;219.493;227.196;330.793;265.591;203.549;222.038 connects=0.097;0.076;0.076;0.061;0.101;0.083;0.081;0.082;0.112;0.078
+PATHSTAT path=B ok=4 sent=4 n=10 connect=45.613 gap=123.279 spread=19.069 threshold=30.230 split=1 gaps=123.161;127.761;125.456;123.398;109.065;167.048;104.052;99.373;109.756;135.479 connects=45.622;44.194;44.650;44.665;52.383;45.604;49.180;53.481;48.890;42.641
+RESULT status=withheld attempts=1 released=false delivered=false findings=5 score=300.00 alerts=3 quality=2 canary=Checked canary_hits=3 canary_fail=0 tainted=A via=-
+LATE unix_ms=1796388377801 token=pg-canary-cf5eadbcdf43c6b69e971c0a label=bait path=A source=external
+LATE unix_ms=1796388377801 token=pg-canary-cbb73bed8e5894a3caf46331 label=bait path=A source=external
+LATE unix_ms=1796388377801 token=pg-canary-fc95c0a7d8e0deda8922bfe8 label=bait path=A source=external

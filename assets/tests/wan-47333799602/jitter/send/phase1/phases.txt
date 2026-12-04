@@ -1,0 +1,2 @@
+phase=1 tun=xfnqc-64-236-153-110.run.pinggy-free.link:43209 start=2026-12-04T12:24:26Z
+phase=1 end=2026-12-04T12:32:02Z

@@ -28,6 +28,9 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
   line prints `tainted=` and `via=`; `LateCanaryEvent` gains `path`; duplicate path ids are refused. Scenario matrix:
   `paranoid` now delivers `snooping-primary` and `snooping-secondary` over the two clean paths. 8 new tests
   (`tests/canary_taint.rs`), 199 in total.
+- WAN re-run `wan-47333799602` on the fix (all four profiles, 1,946 sends, via relay): 48 of 48 immediately snooped
+  sends withheld on attempt 1, 0 delivered over a tainted path; 0 false alerts in 60 honest canary sends. Archived in
+  `assets/tests/wan-47333799602/`.
 
 ### Docs (2026-12-04, end of session 5)
 

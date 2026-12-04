@@ -1,0 +1,19 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=285.7ms connect=0.1ms gap=286.2ms gap_n=10 spread=14.1ms split_threshold=22.4ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=169.7ms connect=74.8ms gap=95.8ms gap_n=10 spread=16.1ms split_threshold=25.5ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 286.2 ms longer (threshold 22.4 ms from 10 samples, gap spread 14.1 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 74.8 ms but replies take 95.8 ms longer (threshold 25.5 ms from 10 samples, gap spread 16.1 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.072 gap=286.247 spread=14.147 threshold=22.427 split=1 gaps=295.091;283.251;287.926;276.413;295.497;300.559;297.170;284.567;230.578;233.789 connects=0.071;0.071;0.072;0.072;0.095;0.068;0.080;0.076;0.069;0.078
+PATHSTAT path=B ok=4 sent=4 n=10 connect=74.839 gap=95.827 spread=16.056 threshold=25.454 split=1 gaps=83.767;85.145;91.766;104.953;93.684;178.475;133.183;123.095;97.970;84.851 connects=80.624;82.891;67.161;82.524;74.953;67.996;74.725;74.054;73.158;76.165
+RESULT status=delivered attempts=1 released=true delivered=true findings=2 score=0.00 alerts=0 quality=2 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=A
+LATE unix_ms=1796387653350 token=pg-canary-b6f88f190ac713899929fe1e label=bait path=A source=external

@@ -1,0 +1,19 @@
+1796387245 relay listening=127.0.0.1:9101 upstream=vcxhl-20-80-79-1.run.pinggy-free.link:34607 mode=tamper-payload (TEST TOOL)
+1796387247 relay-event action=tamper kind=Payload
+1796387247 relay-event action=tamper kind=Payload
+1796387250 relay-event action=tamper kind=Payload
+1796387250 relay-event action=tamper kind=Payload
+1796387250 relay-stats requests=24 forwarded=24 altered=4
+1796387252 relay-event action=tamper kind=Payload
+1796387252 relay-event action=tamper kind=Payload
+1796387254 relay-event action=tamper kind=Payload
+1796387254 relay-event action=tamper kind=Payload
+1796387255 relay-stats requests=51 forwarded=51 altered=8
+1796387256 relay-event action=tamper kind=Payload
+1796387256 relay-event action=tamper kind=Payload
+1796387259 relay-event action=tamper kind=Payload
+1796387259 relay-event action=tamper kind=Payload
+1796387260 relay-stats requests=77 forwarded=76 altered=12
+1796387261 relay-event action=tamper kind=Payload
+1796387261 relay-event action=tamper kind=Payload
+1796387263 relay-event action=tamper kind=Payload

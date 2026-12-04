@@ -1,0 +1,3 @@
+receiver: pinggy xfnqc-64-236-153-110.run.pinggy-free.link:43209 -> xfnqc-64-236-153-110.run.pinggy-free.link:43209
+receiver_pub: 9d560d45dba366e176ca4eb2056a8e0aabab155c3757a9074ef3a44fb131305d
+canary: pinggy glmad-172-171-7-76.run.pinggy-free.link:37213 -> glmad-172-171-7-76.run.pinggy-free.link:37213

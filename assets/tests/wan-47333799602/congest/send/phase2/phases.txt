@@ -1,0 +1,2 @@
+phase=2 tun=wedqz-20-80-79-1.run.pinggy-free.link:39165 start=2026-12-04T12:40:34Z
+phase=2 end=2026-12-04T12:46:35Z
