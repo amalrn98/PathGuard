@@ -97,6 +97,9 @@ for variant in allowlist-random allowlist-copied allowany-random; do
   for i in $(seq 1 "$SENDS"); do
     send "$variant" returning "$i" "$port" "$RPUB" >> "$OUT/results.csv"
     send "$variant" "first-$i" "$i" "$port" "$RPUB" >> "$OUT/results.csv"
+    # Paced like netbench's flood stage: both honest senders share one address, and unpaced bursts on the
+    # clean link exceeded the transport's per-IP limit by themselves (run 47288315141).
+    sleep 0.4
   done
   sleep 6   # one more stats line while the flood is still running
   touch "$KEYS/stop-$variant"; wait $FP 2>/dev/null || true

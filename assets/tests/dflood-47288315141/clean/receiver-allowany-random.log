@@ -1,0 +1,38 @@
+public identity: e390a5b5a5917037a4595ffdffea0cc8df8085e63e1eee860d753adb31f4f820 (hash of the Ed25519 and ML-DSA-65 public keys)
+fingerprint:     a7151de0da82c1de
+1796368866 listening 0.0.0.0:9403
+1796368866 delivered n=1 bytes=41 sha256=ac5039e3a9dfe9b93a8ad65e797b2e166b144a448499f6ddae3676649ccb589d
+1796368871 stats sessions=0 delivered_waiting=0 ReceiverStats { rejected_unauthorized: 0, rejected_version: 0, rejected_downgrade: 0, rejected_stale: 0, rejected_replayed_hello: 0, rejected_bad_signature: 2047, admitted_known_good: 0, rejected_rate_limited: 953, rejected_capacity: 0, sessions_expired: 0 }
+1796368876 stats sessions=0 delivered_waiting=0 ReceiverStats { rejected_unauthorized: 0, rejected_version: 0, rejected_downgrade: 0, rejected_stale: 0, rejected_replayed_hello: 0, rejected_bad_signature: 2599, admitted_known_good: 0, rejected_rate_limited: 3401, rejected_capacity: 0, sessions_expired: 0 }
+1796368878 delivered n=2 bytes=36 sha256=6f01e21c786ea2ac15165a8234291aa7d0d4bd697a357beb57fc2c86fa575b02
+1796368878 delivered n=3 bytes=34 sha256=e42b4cd3b18b1a86695192adb6eca84dba8f8a7b0e17d3cd3778a109f27716d4
+1796368879 delivered n=4 bytes=36 sha256=6754d7df6d1d8bc0f928b27fb477bfb5c30c49b248592ca451305dd84af7c293
+1796368879 delivered n=5 bytes=34 sha256=4829ab858ca367e2f423341a5721c9a102086371f5b101da6a622a5d5a912fee
+1796368879 delivered n=6 bytes=36 sha256=f6152212afad35e947787efac0ca49f021e93a95778ce717ad1c017aef7fce92
+1796368879 delivered n=7 bytes=34 sha256=8759489a8f78c33363d2650910f1ef091646e2c2d62b975891ab5669238dc6bf
+1796368879 delivered n=8 bytes=36 sha256=5f2d4f24bbbdec60e7217044c74cb5d6da14929ecc5b551c35e08fe181f0c727
+1796368879 delivered n=9 bytes=34 sha256=c53e1eee740bb431948e6129b2356473643ddea26b7ca0c103828d26f5933ed6
+1796368879 delivered n=10 bytes=36 sha256=b11cb0770aa11fd98a723e0634e10ddf5317ca436b64bf63696cc6de9d1ef7b8
+1796368879 delivered n=11 bytes=34 sha256=f92e76d483536f478cc1e4e7dffdb5e9e80ee983aa80ed0185b2237d2982befe
+1796368879 delivered n=12 bytes=36 sha256=4ec82ee0308c9af60a136389fc4161224791816ccb874180e00ba3c2445a9675
+1796368879 delivered n=13 bytes=34 sha256=0dcade6a7bde3b5a73bae302289feb0a7fbfd8ef13748e239a0ce2c22b047e7d
+1796368879 delivered n=14 bytes=36 sha256=f111ad7bedc14216c7c87a2dd82220a0f8ec58d1aba1c65dd20d82446ec68748
+1796368879 delivered n=15 bytes=34 sha256=5a08f919e1502f86b0efa4dc0d81138757146fd3f1e2d6fe9e4f8569a516e14c
+1796368879 delivered n=16 bytes=36 sha256=7bb93eff2612b9acaec09f59961a95b5ff30ca960aeec701ac141234d1d84635
+1796368879 delivered n=17 bytes=34 sha256=0354ddffe20c6a64d46bdf95f4711817c4e771aff5c72d4533db6515108ca6f2
+1796368879 delivered n=18 bytes=36 sha256=40aab8dfc54327d194880ef65325bfee97d5e90dd1765be59a50ab0db0a3ea29
+1796368879 delivered n=19 bytes=34 sha256=e677aa8cb245d7ceae04c4f20dbc061bed8f9e30dc57b79b7567d86ee27d7a74
+1796368879 delivered n=20 bytes=37 sha256=448582a2976313085b800bbb838411cf3b133c6598020a580e76063e7691ed91
+1796368879 delivered n=21 bytes=36 sha256=8cf993d02e573942ca33c6d6ce171a55cea02240e6e2b794761db8f0607d08ed
+1796368879 delivered n=22 bytes=37 sha256=29cac0f0d5c3d48a82bc635c295acc30f076069272af4aecf648002647a99702
+1796368879 delivered n=23 bytes=37 sha256=8f22b3b613dd36e8528a686d137dd7dec545c78e415754f2cf2af28d34499f49
+1796368879 delivered n=24 bytes=37 sha256=70adce8f09c5c265950a2f4ef373227a5ec4cf648dfe24e7d9b8b57ccb655513
+1796368879 delivered n=25 bytes=37 sha256=fcf265f167f451c4c436b9f21c5de89ed44676360e3c9db57cc5ce67a6e4a251
+1796368879 delivered n=26 bytes=37 sha256=671e766cb5a62f91eb3d571fc8b4ab0f46b8ac4e4bc7a231353a0d43235775c4
+1796368879 delivered n=27 bytes=37 sha256=97619450ca2eb4c4ca8da232f5ce8a6cf769fc25426b06165aff6e8c1bbf595b
+1796368879 delivered n=28 bytes=37 sha256=fc803bb3c419920a478136255f101560162ea06794aa49f75dd078e1a6b0896a
+1796368879 delivered n=29 bytes=37 sha256=f133bf8681c2fe9932823cfe06efd3ab3e63717860143757348d75d3a7c57dae
+1796368879 delivered n=30 bytes=37 sha256=59188a75446e3249a0e857c65ead40532675292715f6b40822c0c877a0d66fcf
+1796368879 delivered n=31 bytes=37 sha256=06faacb2877c6b09bdb4777e0c07f514b6b28c51867d4a0cf3af8c388d16e0b3
+1796368879 delivered n=32 bytes=37 sha256=b1fb14af9be939a647f8644cda23c34c0f81ba56d013587d69f5ae454125d3e1
+1796368881 stats sessions=0 delivered_waiting=0 ReceiverStats { rejected_unauthorized: 0, rejected_version: 0, rejected_downgrade: 0, rejected_stale: 0, rejected_replayed_hello: 0, rejected_bad_signature: 4085, admitted_known_good: 21, rejected_rate_limited: 4948, rejected_capacity: 0, sessions_expired: 0 }
