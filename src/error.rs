@@ -17,6 +17,9 @@ pub enum Error {
     /// A cryptographic operation failed.
     #[error("cryptographic failure: {0}")]
     Crypto(&'static str),
+    /// A hello was written in a protocol version this build does not implement.
+    #[error("unsupported protocol version {0}")]
+    UnsupportedVersion(u8),
     /// The policy is invalid.
     #[error("invalid policy: {0}")]
     Policy(String),

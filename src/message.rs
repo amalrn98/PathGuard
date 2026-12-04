@@ -3,6 +3,7 @@
 use crate::codec::{Reader, Writer};
 use crate::error::{Error, Result};
 use crate::limits::{MAX_MESSAGE, MAX_PAYLOAD_CIPHERTEXT, MAX_PROBE_BODY};
+use crate::version;
 
 /// Session identifier.
 pub type SessionId = [u8; 16];
@@ -25,6 +26,8 @@ pub const TAG_PAYLOAD_ACK: u8 = 6;
 pub const TAG_CLOSE: u8 = 7;
 /// Tag byte of a rejection.
 pub const TAG_REJECT: u8 = 8;
+/// Tag byte of a version rejection (lists the versions the receiver accepts).
+pub const TAG_VERSION_REJECT: u8 = 9;
 
 /// Kind of probe.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -67,6 +70,8 @@ pub enum RejectCode {
     Stale = 6,
     /// A field exceeded a protocol size limit.
     TooLarge = 7,
+    /// The hello is in an older version although both sides accept a newer one.
+    Downgrade = 8,
 }
 
 impl RejectCode {
@@ -79,6 +84,7 @@ impl RejectCode {
             5 => Ok(Self::Busy),
             6 => Ok(Self::Stale),
             7 => Ok(Self::TooLarge),
+            8 => Ok(Self::Downgrade),
             _ => Err(Error::Malformed("unknown reject code")),
         }
     }
@@ -89,6 +95,10 @@ impl RejectCode {
 pub enum Message {
     /// Sender hello: ephemeral key, identity, named recipient, signature.
     Hello {
+        /// Protocol version this hello is written in. Selects the layout of the remaining fields.
+        version: u8,
+        /// Highest version the sender implements (downgrade check, see `version`).
+        max_version: u8,
         /// Session id chosen by the sender.
         session_id: SessionId,
         /// Sender clock, Unix seconds. Signed, so it gives the hello authenticated
@@ -105,6 +115,8 @@ pub enum Message {
     },
     /// Receiver acknowledgement with its ephemeral key and signature.
     HelloAck {
+        /// Protocol version, equal to the hello's.
+        version: u8,
         /// Session id echoed back.
         session_id: SessionId,
         /// Receiver ephemeral X25519 key.
@@ -170,6 +182,11 @@ pub enum Message {
         /// Reason.
         code: RejectCode,
     },
+    /// The receiver does not accept the hello's version. Unauthenticated, like every rejection.
+    VersionReject {
+        /// Versions the receiver accepts, strictly increasing, nonzero, at most `version::MAX_LISTED`.
+        versions: Vec<u8>,
+    },
 }
 
 impl Message {
@@ -177,8 +194,10 @@ impl Message {
     pub fn encode(&self) -> Vec<u8> {
         let mut w = Writer::new();
         match self {
-            Message::Hello { session_id, timestamp, sender_eph, sender_id, recipient, sig } => {
+            Message::Hello { version, max_version, session_id, timestamp, sender_eph, sender_id, recipient, sig } => {
                 w.u8(TAG_HELLO);
+                w.u8(*version);
+                w.u8(*max_version);
                 w.raw(session_id);
                 w.u64(*timestamp);
                 w.raw(sender_eph);
@@ -186,8 +205,9 @@ impl Message {
                 w.raw(recipient);
                 w.raw(sig);
             }
-            Message::HelloAck { session_id, recv_eph, recv_id, sig } => {
+            Message::HelloAck { version, session_id, recv_eph, recv_id, sig } => {
                 w.u8(TAG_HELLO_ACK);
+                w.u8(*version);
                 w.raw(session_id);
                 w.raw(recv_eph);
                 w.raw(recv_id);
@@ -230,6 +250,11 @@ impl Message {
                 w.u8(TAG_REJECT);
                 w.u8(*code as u8);
             }
+            Message::VersionReject { versions } => {
+                w.u8(TAG_VERSION_REJECT);
+                w.u8(versions.len() as u8);
+                w.raw(versions);
+            }
         }
         w.finish()
     }
@@ -241,16 +266,36 @@ impl Message {
         }
         let mut r = Reader::new(buf);
         let msg = match r.u8()? {
-            TAG_HELLO => Message::Hello {
-                session_id: r.array()?,
-                timestamp: r.u64()?,
-                sender_eph: r.array()?,
-                sender_id: r.array()?,
-                recipient: r.array()?,
-                sig: r.array()?,
-            },
+            TAG_HELLO => {
+                // The version comes first so that a receiver can name the problem (and list
+                // what it accepts) without having to understand the rest of the layout.
+                let version = r.u8()?;
+                if !version::is_implemented(version) {
+                    return Err(Error::UnsupportedVersion(version));
+                }
+                Message::Hello {
+                    version,
+                    max_version: r.u8()?,
+                    session_id: r.array()?,
+                    timestamp: r.u64()?,
+                    sender_eph: r.array()?,
+                    sender_id: r.array()?,
+                    recipient: r.array()?,
+                    sig: r.array()?,
+                }
+            }
             TAG_HELLO_ACK => {
-                Message::HelloAck { session_id: r.array()?, recv_eph: r.array()?, recv_id: r.array()?, sig: r.array()? }
+                let version = r.u8()?;
+                if !version::is_implemented(version) {
+                    return Err(Error::Malformed("unknown protocol version"));
+                }
+                Message::HelloAck {
+                    version,
+                    session_id: r.array()?,
+                    recv_eph: r.array()?,
+                    recv_id: r.array()?,
+                    sig: r.array()?,
+                }
             }
             TAG_PROBE => Message::Probe {
                 session_id: r.array()?,
@@ -271,6 +316,18 @@ impl Message {
             TAG_PAYLOAD_ACK => Message::PayloadAck { session_id: r.array()?, seq: r.u64()?, mac: r.array()? },
             TAG_CLOSE => Message::Close { session_id: r.array()?, mac: r.array()? },
             TAG_REJECT => Message::Reject { code: RejectCode::from_u8(r.u8()?)? },
+            TAG_VERSION_REJECT => {
+                let n = r.u8()? as usize;
+                if n == 0 || n > version::MAX_LISTED {
+                    return Err(Error::Malformed("version list length"));
+                }
+                let versions = r.raw(n)?.to_vec();
+                // Canonical form: nonzero and strictly increasing, so each list has one encoding.
+                if versions[0] == 0 || versions.windows(2).any(|w| w[0] >= w[1]) {
+                    return Err(Error::Malformed("version list order"));
+                }
+                Message::VersionReject { versions }
+            }
             _ => return Err(Error::Malformed("unknown message tag")),
         };
         r.finish()?;
@@ -286,6 +343,8 @@ mod tests {
     fn roundtrip_all() {
         let msgs = vec![
             Message::Hello {
+                version: 1,
+                max_version: 1,
                 session_id: [1; 16],
                 timestamp: 1_700_000_000,
                 sender_eph: [2; 32],
@@ -293,7 +352,7 @@ mod tests {
                 recipient: [4; 32],
                 sig: [5; 64],
             },
-            Message::HelloAck { session_id: [1; 16], recv_eph: [2; 32], recv_id: [3; 32], sig: [5; 64] },
+            Message::HelloAck { version: 1, session_id: [1; 16], recv_eph: [2; 32], recv_id: [3; 32], sig: [5; 64] },
             Message::Probe {
                 session_id: [1; 16],
                 probe_id: [2; 16],
@@ -307,6 +366,9 @@ mod tests {
             Message::PayloadAck { session_id: [1; 16], seq: 1, mac: [7; 32] },
             Message::Close { session_id: [1; 16], mac: [7; 32] },
             Message::Reject { code: RejectCode::Replay },
+            Message::Reject { code: RejectCode::Downgrade },
+            Message::VersionReject { versions: vec![1] },
+            Message::VersionReject { versions: vec![1, 2, 9] },
         ];
         for m in msgs {
             assert_eq!(Message::decode(&m.encode()).unwrap(), m);
@@ -322,5 +384,35 @@ mod tests {
             }
         }
         assert!(Message::decode(&[3, 1, 2]).is_err());
+    }
+
+    #[test]
+    fn unknown_hello_version_is_reported_as_such() {
+        let mut hello = Message::Hello {
+            version: 1,
+            max_version: 1,
+            session_id: [1; 16],
+            timestamp: 1,
+            sender_eph: [2; 32],
+            sender_id: [3; 32],
+            recipient: [4; 32],
+            sig: [5; 64],
+        }
+        .encode();
+        hello[1] = 0;
+        assert!(matches!(Message::decode(&hello), Err(Error::UnsupportedVersion(0))));
+        // A future version may have any layout, so only the version byte is read.
+        assert!(matches!(Message::decode(&[TAG_HELLO, 200]), Err(Error::UnsupportedVersion(200))));
+        assert!(matches!(Message::decode(&[TAG_HELLO_ACK, 200, 0]), Err(Error::Malformed(_))));
+    }
+
+    #[test]
+    fn version_reject_is_canonical_and_bounded() {
+        assert!(Message::decode(&[TAG_VERSION_REJECT, 0]).is_err(), "empty list");
+        assert!(Message::decode(&[TAG_VERSION_REJECT, 2, 2, 1]).is_err(), "not increasing");
+        assert!(Message::decode(&[TAG_VERSION_REJECT, 2, 1, 1]).is_err(), "duplicate");
+        assert!(Message::decode(&[TAG_VERSION_REJECT, 1, 0]).is_err(), "version zero");
+        assert!(Message::decode(&[TAG_VERSION_REJECT, 17]).is_err(), "too long");
+        assert!(Message::decode(&[TAG_VERSION_REJECT, 1, 1, 0]).is_err(), "trailing byte");
     }
 }

@@ -18,6 +18,8 @@ fn main() {
         (
             "hello",
             Message::Hello {
+                version: 1,
+                max_version: 1,
                 session_id: [1; 16],
                 timestamp: 1_700_000_000,
                 sender_eph: [2; 32],
@@ -26,7 +28,10 @@ fn main() {
                 sig: [5; 64],
             },
         ),
-        ("hello_ack", Message::HelloAck { session_id: [1; 16], recv_eph: [2; 32], recv_id: [3; 32], sig: [5; 64] }),
+        (
+            "hello_ack",
+            Message::HelloAck { version: 1, session_id: [1; 16], recv_eph: [2; 32], recv_id: [3; 32], sig: [5; 64] },
+        ),
         (
             "probe",
             Message::Probe {
@@ -43,6 +48,7 @@ fn main() {
         ("payload_ack", Message::PayloadAck { session_id: [1; 16], seq: 1, mac: [7; 32] }),
         ("close", Message::Close { session_id: [1; 16], mac: [7; 32] }),
         ("reject", Message::Reject { code: RejectCode::Stale }),
+        ("version_reject", Message::VersionReject { versions: vec![1, 2] }),
     ];
     for (name, m) in &messages {
         write("message_decode", name, &m.encode());

@@ -11,6 +11,7 @@ use crate::error::{Error, Result};
 use crate::handshake::{ack_input, hello_input, transcript};
 use crate::limits::{AEAD_TAG_LEN, MAX_PAYLOAD_BYTES, MAX_PROBES_PER_SESSION};
 use crate::message::{Message, ProbeId, ProbeKind, RejectCode, SessionId};
+use crate::version;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 use zeroize::Zeroize;
@@ -48,6 +49,8 @@ pub struct ReceiverConfig {
     pub max_delivered_items: usize,
     /// Total delivered plaintext bytes held until taken.
     pub max_delivered_bytes: usize,
+    /// Lowest protocol version accepted. Raising it retires older versions.
+    pub min_version: u8,
 }
 
 impl Default for ReceiverConfig {
@@ -65,6 +68,7 @@ impl Default for ReceiverConfig {
             max_probes_per_session: MAX_PROBES_PER_SESSION,
             max_delivered_items: 64,
             max_delivered_bytes: 8 * 1024 * 1024,
+            min_version: version::DEFAULT_MIN,
         }
     }
 }
@@ -125,6 +129,9 @@ impl ReceiverConfig {
         {
             return bad("max_delivered_bytes must be max_payload_bytes..=67108864");
         }
+        if version::accepted(self.min_version).is_empty() {
+            return bad("min_version must name an implemented protocol version");
+        }
         Ok(())
     }
 }
@@ -183,6 +190,10 @@ impl SenderPolicy {
 pub struct ReceiverStats {
     /// Hellos with a valid signature from an identity the policy does not permit.
     pub rejected_unauthorized: u64,
+    /// Hellos in a version this receiver does not accept (answered with `VersionReject`).
+    pub rejected_version: u64,
+    /// Hellos refused by the downgrade check.
+    pub rejected_downgrade: u64,
     /// Hellos outside the freshness window.
     pub rejected_stale: u64,
     /// Hellos replayed inside the freshness window.
@@ -341,6 +352,10 @@ impl Receiver {
                 Err(code) => Message::Reject { code },
             },
             Err(Error::TooLarge) => Message::Reject { code: RejectCode::TooLarge },
+            Err(Error::UnsupportedVersion(_)) => {
+                self.stats.rejected_version += 1;
+                Message::VersionReject { versions: version::accepted(self.config.min_version) }
+            }
             Err(_) => Message::Reject { code: RejectCode::BadRequest },
         };
         reply.encode()
@@ -348,10 +363,25 @@ impl Receiver {
 
     fn dispatch(&mut self, msg: Message, now: u64) -> std::result::Result<Message, RejectCode> {
         match msg {
-            Message::Hello { session_id, timestamp, sender_eph, sender_id, recipient, sig } => {
+            Message::Hello { version, max_version, session_id, timestamp, sender_eph, sender_id, recipient, sig } => {
                 let me = self.identity.public().0;
                 if recipient != me {
                     return Err(RejectCode::AuthFailed);
+                }
+                // 0. Version. Both bytes are signed, so a hello that passes the signature check
+                //    below carries the versions its sender chose (see `version`).
+                let accepted = version::accepted(self.config.min_version);
+                match version::check_hello(version, max_version, &accepted) {
+                    Ok(()) => {}
+                    Err(version::Refusal::Inconsistent) => return Err(RejectCode::BadRequest),
+                    Err(version::Refusal::Unsupported) => {
+                        self.stats.rejected_version += 1;
+                        return Ok(Message::VersionReject { versions: accepted });
+                    }
+                    Err(version::Refusal::Downgrade) => {
+                        self.stats.rejected_downgrade += 1;
+                        return Err(RejectCode::Downgrade);
+                    }
                 }
                 // Cheap checks first, so unauthenticated traffic costs little.
                 // 1. Freshness: the timestamp is signed, so a captured hello is only
@@ -373,7 +403,7 @@ impl Receiver {
                 self.window_count += 1;
                 // 3. Replay: a hello that was already accepted stays rejected for as
                 //    long as its timestamp is still fresh, even after its session closed.
-                let hi = hello_input(&session_id, timestamp, &sender_eph, &sender_id, &recipient);
+                let hi = hello_input(version, max_version, &session_id, timestamp, &sender_eph, &sender_id, &recipient);
                 let digest = sha256(&[&hi]);
                 if self.sessions.contains_key(&session_id) || self.replay_cache.contains_key(&digest) {
                     self.stats.rejected_replayed_hello += 1;
@@ -403,7 +433,7 @@ impl Receiver {
                 }
                 let eph = Ephemeral::generate();
                 let recv_eph = eph.public;
-                let ai = ack_input(&sha256(&[&hi]), &session_id, &recv_eph, &me);
+                let ai = ack_input(version, &sha256(&[&hi]), &session_id, &recv_eph, &me);
                 let ack_sig = self.identity.sign(&ai);
                 let mut shared = eph.agree(&sender_eph).map_err(|_| RejectCode::AuthFailed)?;
                 let keys = derive_session_keys(&shared, &transcript(&hi, &ai));
@@ -422,7 +452,7 @@ impl Receiver {
                         seen_probes: HashSet::new(),
                     },
                 );
-                Ok(Message::HelloAck { session_id, recv_eph, recv_id: me, sig: ack_sig })
+                Ok(Message::HelloAck { version, session_id, recv_eph, recv_id: me, sig: ack_sig })
             }
             Message::Probe { session_id, probe_id, kind, seq, body, mac: tag } => {
                 let s = self.sessions.get_mut(&session_id).ok_or(RejectCode::UnknownSession)?;

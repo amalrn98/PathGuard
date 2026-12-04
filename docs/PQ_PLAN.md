@@ -36,7 +36,10 @@ receiver's work (issue #26).
 
 ## Order of work
 
-1. Version field and negotiation in the hello, so the format can change once more safely.
+1. Version field and negotiation in the hello, so the format can change once more safely. **Done** (2026-12-04,
+   branch `feat/pq-version-negotiation`): `version` and `max_version` in the signed hello, `version` in the signed ack,
+   `VersionReject`, a downgrade check, `min_version` on both sides (`docs/PROTOCOL.md` section 3.1, `src/version.rs`,
+   `tests/version.rs`). The hybrid becomes version 2.
 2. Hybrid KEM, with transcript binding and tests (including a test that a classical-only hello is refused).
 3. Hybrid signature and the combined pin format; key generation and file format for identities.
 4. Update `docs/PROTOCOL.md`, the formal model (when it exists) and the bench; measure handshake size and time.

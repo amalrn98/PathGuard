@@ -34,9 +34,13 @@ WAN tests via Pinggy, labelled "via relay"; keep `docs/DEPLOYMENT_CHECKPOINT.md`
    the two bugs did to earlier absolute numbers.
 6. C1 outline section 6 (comparison table) filled from `01-prior-art.md`.
 
+**Session 4 (2026-12-04), in progress.** #24 step 1 done on branch `feat/pq-version-negotiation`: hello carries signed
+`version` and `max_version`, ack carries signed `version`, `VersionReject` (tag 9) lists accepted versions, `Downgrade`
+reject code (8), sender retries once, `min_version` on both sides (`src/version.rs`, `tests/version.rs`, `docs/PROTOCOL.md` 3.1).
+152 tests. Reported to the owner before locking the crate choice (owner's instruction).
+
 **Next, in order.**
-1. #24 post-quantum (report to the owner was required before starting it): version field and
-   negotiation, hybrid KEM, hybrid signatures; crate choice per `docs/PQ_PLAN.md`.
+1. #24 post-quantum: crate choice (owner to confirm), then hybrid KEM as version 2, then hybrid signatures; per `docs/PQ_PLAN.md`.
 2. #26 DoS, #22 real-WAN runs over Pinggy, #25 canary persistence, #23 padding. #21 stays open until an audit.
 3. Research: proofs for S1, S3b, S6; draft paper sections 1 to 3; manual proceedings search before any novelty claim.
    Exp. 1 could be re-run with single-segment frames for clean absolute numbers (not needed for its conclusions).
@@ -269,7 +273,7 @@ Next research steps after session 2:
 ## Practical notes for the next session
 
 - Clone with push access through the session's repo tool (`add_repo` with push access), shallow clone, then fetch the branches you need.
-- Build: `cargo build --release --locked`; tests: `cargo test --release --locked` (135 pass); lint: `cargo clippy --all-targets --locked -- -D warnings`;
+- Build: `cargo build --release --locked`; tests: `cargo test --release --locked` (152 pass); lint: `cargo clippy --all-targets --locked -- -D warnings`;
   `bash scripts/check-pinned-actions.sh` must pass (all actions pinned to SHAs). MSRV 1.88 is tested in `ci.yml`; benches pin 1.97.0.
 - The sandbox has no `ip`, `tc` or Docker: namespace experiments only run in GitHub Actions (`sudo` in the workflow).
 - All bench and research workflows are `workflow_dispatch` only (PR #38): start them on the working branch with

@@ -15,30 +15,34 @@ Limits (defined once in `src/limits.rs` and shared by sender, receiver and decod
 
 | Tag | Message | Fields |
 |---|---|---|
-| 1 | Hello | session_id[16], timestamp u64, sender_eph[32], sender_id[32], recipient[32], sig[64] |
-| 2 | HelloAck | session_id[16], recv_eph[32], recv_id[32], sig[64] |
+| 1 | Hello | version u8, max_version u8, session_id[16], timestamp u64, sender_eph[32], sender_id[32], recipient[32], sig[64] |
+| 2 | HelloAck | version u8, session_id[16], recv_eph[32], recv_id[32], sig[64] |
 | 3 | Probe | session_id[16], probe_id[16], kind u8, seq u64, body bytes, mac[32] |
 | 4 | ProbeReply | session_id[16], probe_id[16], seq u64, mac[32] |
 | 5 | Payload | session_id[16], seq u64, ciphertext bytes |
 | 6 | PayloadAck | session_id[16], seq u64, mac[32] |
 | 7 | Close | session_id[16], mac[32] |
-| 8 | Reject | code u8 (1 bad request, 2 unknown session, 3 auth failed, 4 replay, 5 busy, 6 stale, 7 too large) |
+| 8 | Reject | code u8 (1 bad request, 2 unknown session, 3 auth failed, 4 replay, 5 busy, 6 stale, 7 too large, 8 downgrade) |
+| 9 | VersionReject | count u8 (1 to 16), then `count` version bytes, nonzero and strictly increasing |
+
+The fields after `version` in Hello and HelloAck are the layout of that version; the table shows version 1.
 
 Probe kinds: 0 interception, 1 bait, 2 payload-like.
 
 ## 3. Handshake
 
 ```
-hello_input = "pathguard/v1/hello" || session_id || timestamp || sender_eph || sender_id || recipient
+hello_input = "pathguard/v1/hello" || version || max_version || session_id || timestamp || sender_eph || sender_id || recipient
 Hello.sig   = Ed25519(sender_sk, hello_input)
 
-ack_input   = "pathguard/v1/ack" || SHA256(len-prefixed hello_input) || session_id || recv_eph || recv_id
+ack_input   = "pathguard/v1/ack" || version || SHA256(len-prefixed hello_input) || session_id || recv_eph || recv_id
 HelloAck.sig = Ed25519(receiver_sk, ack_input)
 ```
 
 Receiver checks, in this order (cheap checks first, so unauthenticated traffic costs little):
 
 1. `recipient == own id`.
+1a. **Version** (section 3.1): unknown or refused `version` gets `VersionReject`; `max_version < version` gets `BadRequest`; a hello that fails the downgrade check gets `Downgrade`.
 2. **Freshness:** `|timestamp - now| <= max_clock_skew` (default 120 s), else `Stale`. The timestamp is inside the signed input, so it cannot be changed without invalidating the signature.
 3. **Rate limit:** at most `max_handshakes_per_window` hellos per `handshake_window` (default 256 per 10 s), else `Busy`.
 4. **Replay:** the digest of the signed hello must not be in the replay cache and the session id must not be live, else `Replay`. The cache keeps an accepted hello until its timestamp would be rejected as stale anyway, so a captured hello cannot be replayed after its session was closed.
@@ -48,9 +52,29 @@ Receiver checks, in this order (cheap checks first, so unauthenticated traffic c
 
 The replay cache is written only after steps 6 and 7 succeed, so forged hellos cannot fill it. Nothing is allocated for a hello before authorization passes.
 
-Sender checks: session id echoed, `recv_id == pinned id` (constant time), valid receiver signature, X25519 output is contributory (low-order points rejected).
+Sender checks: session id echoed, ack `version` equal to the hello's, `recv_id == pinned id` (constant time), valid receiver signature, X25519 output is contributory (low-order points rejected).
 
 Naming the recipient inside the signed hello stops a hello from being replayed to a different receiver.
+
+### 3.1 Versions and negotiation
+
+Implemented versions: **1** (X25519, Ed25519). Version 0 is invalid. Version 2 is reserved for the post-quantum hybrid
+(`docs/PQ_PLAN.md`). The domain-separation labels stay fixed; the version lives in the signed bytes.
+
+* The sender writes its hello in its latest version, with `max_version` set to the highest version it implements.
+* The decoder reads `version` first. A receiver that does not implement it stops there and answers `VersionReject`
+  with the versions it accepts (implemented and at or above its `min_version`), so a later version may use any layout.
+  An implemented version below the receiver's `min_version` gets the same answer.
+* **Downgrade check.** If the receiver accepts a version `v` with `version < v <= max_version`, it answers `Downgrade`.
+  Both bytes are signed, so in a hello that passes the signature check they are the sender's own choice.
+* On `VersionReject`, the sender retries **once**, with the highest listed version that it implements, that is at or
+  above its own `min_version` and below the version just refused. Otherwise the handshake fails (fail closed).
+* `VersionReject` and `Downgrade` are unauthenticated, like every rejection. Forging `VersionReject` can make a sender
+  retry in an older version only if that version is at or above the sender's minimum, and the downgrade check then
+  refuses the retry at any receiver that accepts a newer version both sides implement. Forging either message can
+  always deny service, as any rejection can.
+* Retiring a version means raising `min_version` (receiver: `ReceiverConfig::min_version`; sender:
+  `Sender::with_min_version`). When version 2 lands, both defaults become 2, so a classical-only hello is refused.
 
 ## 4. Key schedule
 
@@ -151,4 +175,4 @@ Every value may be lowered; `ReceiverConfig::validate` rejects values above the 
 
 **Time dependence.** Hello freshness is the only use of wall-clock time. A sender whose clock is off by more than the skew gets `Stale` and must fix its clock. The `Clock` trait makes the time source injectable.
 
-**Compatibility.** Adding the hello timestamp changed the wire format and the signed input of the draft v1 protocol. There are no released versions yet, so no compatibility shim is provided.
+**Compatibility.** Adding the hello timestamp changed the wire format and the signed input of the draft v1 protocol. Adding the version bytes (issue #24, step 1) changed them again. There are no released versions yet, so no compatibility shim is provided; from here on, format changes go through a new version number (section 3.1).

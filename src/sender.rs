@@ -17,6 +17,7 @@ use crate::path::Path;
 use crate::policy::Policy;
 use crate::receiver::{ack_mac, close_mac, decoy_nonce, payload_aad, reply_mac};
 use crate::util;
+use crate::version;
 use rand::rngs::SysRng;
 use rand::TryRng;
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -232,6 +233,7 @@ impl From<String> for HandshakeError {
 
 struct Session {
     id: SessionId,
+    version: u8,
     keys: SessionKeys,
     probe_seq: u64,
 }
@@ -304,6 +306,7 @@ pub struct Sender {
     recipient: PublicIdentity,
     policy: Policy,
     honeypot: Honeypot,
+    min_version: u8,
 }
 
 impl Sender {
@@ -319,7 +322,14 @@ impl Sender {
             recipient,
             policy,
             honeypot,
+            min_version: version::DEFAULT_MIN,
         }
+    }
+    /// Lowest protocol version this sender accepts after a receiver's `VersionReject`.
+    /// A value that names no implemented version makes every handshake fail (fail closed).
+    pub fn with_min_version(mut self, min_version: u8) -> Self {
+        self.min_version = min_version;
+        self
     }
     /// Use a specific clock (tests and simulation).
     pub fn with_clock(mut self, clock: Arc<dyn Clock>) -> Self {
@@ -445,15 +455,42 @@ impl Sender {
         k
     }
 
+    /// Handshake in the latest version; after a `VersionReject`, retry once in the highest
+    /// version both sides accept (see `crate::version` for the downgrade check).
     fn handshake(&self, path: &mut dyn Path) -> Result<Session, HandshakeError> {
+        if version::accepted(self.min_version).is_empty() {
+            return Err(format!("sender min_version {} names no implemented protocol version", self.min_version).into());
+        }
+        match self.handshake_in(path, version::LATEST)? {
+            Ok(session) => Ok(session),
+            Err(offered) => match version::fallback(&offered, self.min_version, version::LATEST) {
+                Some(v) => match self.handshake_in(path, v)? {
+                    Ok(session) => Ok(session),
+                    Err(again) => Err(format!("receiver refused protocol version {v} after offering {again:?}").into()),
+                },
+                None => Err(format!(
+                    "no common protocol version: receiver accepts {offered:?}, sender implements {:?} from {}",
+                    version::IMPLEMENTED,
+                    self.min_version
+                )
+                .into()),
+            },
+        }
+    }
+
+    /// One hello in `ver`. `Ok(Err(list))` is a `VersionReject` listing what the receiver accepts.
+    fn handshake_in(&self, path: &mut dyn Path, ver: u8) -> Result<Result<Session, Vec<u8>>, HandshakeError> {
         let session_id = util::random::<16>();
         let eph = Ephemeral::generate();
         let eph_pub = eph.public;
         let me = self.identity.public().0;
         let timestamp = self.clock.unix_secs();
-        let hi = hello_input(&session_id, timestamp, &eph_pub, &me, &self.recipient.0);
+        let max_version = version::LATEST;
+        let hi = hello_input(ver, max_version, &session_id, timestamp, &eph_pub, &me, &self.recipient.0);
         let sig = self.identity.sign(&hi);
         let req = Message::Hello {
+            version: ver,
+            max_version,
             session_id,
             timestamp,
             sender_eph: eph_pub,
@@ -465,9 +502,12 @@ impl Sender {
         let resp = path.exchange(&req).map_err(|e| HandshakeError::Unreachable(format!("transport: {e}")))?;
         let first = resp.replies.first().ok_or_else(|| HandshakeError::Unreachable("no reply to hello".to_string()))?;
         match Message::decode(first) {
-            Ok(Message::HelloAck { session_id: sid, recv_eph, recv_id, sig }) => {
+            Ok(Message::HelloAck { version: av, session_id: sid, recv_eph, recv_id, sig }) => {
                 if sid != session_id {
                     return Err("session id mismatch in hello ack".to_string().into());
+                }
+                if av != ver {
+                    return Err(format!("hello ack in protocol version {av}, hello was in {ver}").into());
                 }
                 if !util::ct_eq(&recv_id, &self.recipient.0) {
                     return Err(format!(
@@ -477,15 +517,16 @@ impl Sender {
                     )
                     .into());
                 }
-                let ai = ack_input(&sha256(&[&hi]), &session_id, &recv_eph, &recv_id);
+                let ai = ack_input(ver, &sha256(&[&hi]), &session_id, &recv_eph, &recv_id);
                 if !self.recipient.verify(&ai, &sig) {
                     return Err("receiver signature invalid".to_string().into());
                 }
                 let mut shared = eph.agree(&recv_eph).map_err(|e| HandshakeError::from(e.to_string()))?;
                 let keys = derive_session_keys(&shared, &transcript(&hi, &ai));
                 shared.zeroize();
-                Ok(Session { id: session_id, keys, probe_seq: 0 })
+                Ok(Ok(Session { id: session_id, version: ver, keys, probe_seq: 0 }))
             }
+            Ok(Message::VersionReject { versions }) => Ok(Err(versions)),
             Ok(Message::Reject { code: RejectCode::Busy }) => Err(HandshakeError::Busy),
             Ok(Message::Reject { code }) => Err(format!("receiver rejected hello: {code:?}").into()),
             _ => Err("unexpected reply to hello".to_string().into()),
@@ -863,7 +904,10 @@ impl Sender {
             }
         };
         rep.session_id = session.id;
-        rep.log(format!("attempt {n}: receiver authenticated, fresh session keys derived"));
+        rep.log(format!(
+            "attempt {n}: receiver authenticated, fresh session keys derived (protocol version {})",
+            session.version
+        ));
 
         let kinds = self.kinds();
         let mut issuer = CanaryIssuer::new(session.keys.canary);

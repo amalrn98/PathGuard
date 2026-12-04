@@ -242,6 +242,8 @@ pub fn flood(target: &str, recipient: [u8; 32], rate: u32, secs: u64) -> FloodRe
                     sig[..32].copy_from_slice(&util::random::<32>());
                     sig[32..].copy_from_slice(&util::random::<32>());
                     let hello = M::Hello {
+                        version: crate::version::LATEST,
+                        max_version: crate::version::LATEST,
                         session_id: util::random::<16>(),
                         timestamp: crate::clock::Clock::unix_secs(&crate::clock::SystemClock),
                         sender_eph: util::random::<32>(),
@@ -305,6 +307,8 @@ pub fn rtt_stream(target: &str, recipient: [u8; 32], n: u32, gap: Duration, mut 
     };
     for _ in 0..n {
         let hello = M::Hello {
+            version: crate::version::LATEST,
+            max_version: crate::version::LATEST,
             session_id: util::random::<16>(),
             timestamp: crate::clock::Clock::unix_secs(&crate::clock::SystemClock),
             sender_eph: util::random::<32>(),

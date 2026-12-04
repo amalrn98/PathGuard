@@ -6,7 +6,7 @@ use pathguard::clock::ManualClock;
 use pathguard::crypto::{self, Ephemeral, Identity, PublicIdentity, SessionKeys};
 use pathguard::handshake::{ack_input, hello_input, transcript};
 use pathguard::message::{Message, RejectCode, SessionId};
-use pathguard::{util, Receiver};
+use pathguard::{util, version, Receiver};
 use std::sync::Arc;
 
 pub fn reject(bytes: &[u8]) -> Option<RejectCode> {
@@ -20,6 +20,7 @@ pub fn reject(bytes: &[u8]) -> Option<RejectCode> {
 pub struct PendingHello {
     pub bytes: Vec<u8>,
     pub session_id: SessionId,
+    version: u8,
     eph: Ephemeral,
     hello_in: Vec<u8>,
     recipient: PublicIdentity,
@@ -33,10 +34,23 @@ pub fn make_hello(sender: &Identity, recipient: &PublicIdentity) -> PendingHello
 pub const NOW: u64 = 1_700_000_000;
 
 pub fn make_hello_at(sender: &Identity, recipient: &PublicIdentity, timestamp: u64) -> PendingHello {
+    make_hello_versioned(sender, recipient, timestamp, version::LATEST, version::LATEST)
+}
+
+/// A hello in protocol `ver` from a sender whose highest version is `max_version`.
+pub fn make_hello_versioned(
+    sender: &Identity,
+    recipient: &PublicIdentity,
+    timestamp: u64,
+    ver: u8,
+    max_version: u8,
+) -> PendingHello {
     let session_id = util::random::<16>();
     let eph = Ephemeral::generate();
-    let hello_in = hello_input(&session_id, timestamp, &eph.public, &sender.public().0, &recipient.0);
+    let hello_in = hello_input(ver, max_version, &session_id, timestamp, &eph.public, &sender.public().0, &recipient.0);
     let bytes = Message::Hello {
+        version: ver,
+        max_version,
         session_id,
         timestamp,
         sender_eph: eph.public,
@@ -45,18 +59,18 @@ pub fn make_hello_at(sender: &Identity, recipient: &PublicIdentity, timestamp: u
         sig: sender.sign(&hello_in),
     }
     .encode();
-    PendingHello { bytes, session_id, eph, hello_in, recipient: *recipient }
+    PendingHello { bytes, session_id, version: ver, eph, hello_in, recipient: *recipient }
 }
 
 impl PendingHello {
     /// Verify the receiver's ack and derive the session keys.
     pub fn finish(self, ack: &[u8]) -> Option<SessionKeys> {
         match Message::decode(ack).ok()? {
-            Message::HelloAck { session_id, recv_eph, recv_id, sig } => {
-                if session_id != self.session_id || recv_id != self.recipient.0 {
+            Message::HelloAck { version, session_id, recv_eph, recv_id, sig } => {
+                if session_id != self.session_id || recv_id != self.recipient.0 || version != self.version {
                     return None;
                 }
-                let ai = ack_input(&crypto::sha256(&[&self.hello_in]), &session_id, &recv_eph, &recv_id);
+                let ai = ack_input(version, &crypto::sha256(&[&self.hello_in]), &session_id, &recv_eph, &recv_id);
                 if !self.recipient.verify(&ai, &sig) {
                     return None;
                 }
