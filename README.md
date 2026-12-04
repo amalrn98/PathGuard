@@ -246,6 +246,8 @@ policies/        example policies
 * [Post-quantum plan and crate choice](docs/PQ_PLAN.md)
 * [Research: what endpoints can and cannot establish about a path](docs/research/07-c1-outline.md) (outline, experiments 1 to 3, prior art)
 * [CI and branch protection](docs/CI.md)
+* [Operational limits](docs/OPERATIONS.md): platforms, size and resource limits, what a deployment must provide
+* [Key management](docs/KEY_MANAGEMENT.md): encrypted identity files, pin sets, revocation files, allow-list reload
 * [Roadmap](docs/ROADMAP.md)
 * [Original proposal](docs/PROPOSAL.md)
 

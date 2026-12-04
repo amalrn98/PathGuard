@@ -4,7 +4,7 @@ The big picture for anyone picking up PathGuard: where it stands, the engineerin
 deployment-ready, and every automated workflow. Updated at each milestone. For session-level detail (runs in
 flight, exact next steps) see `docs/research/HANDOFF.md`.
 
-**Checkpoint: 2026-12-04, session 7** (PRs up to #72). Version 0.1.0, labelled **alpha** (owner, 2026-12-04).
+**Checkpoint: 2026-12-04, session 7** (PRs up to #73). Version 0.1.0, labelled **alpha** (owner, 2026-12-04).
 Stage 1 progress: 7 of 7 items done (TransportSplit fix, post-quantum hybrid, DoS hardening, real-network measurements,
 long fuzzing, formal model, canary persistence); #54 fixed and confirmed over the WAN. Stage 1 is complete and the
 label moved to alpha. Issues #24 and #26 were audited against their acceptance criteria and closed. Session 7: the owner
@@ -66,7 +66,7 @@ In the owner's order (session 7). #23 comes first because it adds a padding fiel
 - [x] **Traffic-analysis options (#23).** Done 2026-12-04, session 7 (PRs #69, #70): opt-in length padding to fixed buckets inside the encryption (`[padding]`, on in `paranoid`); observer view, cost and six residual leaks in `docs/TRAFFIC_ANALYSIS.md`; runs on a GitHub-hosted runner (47406656326) and in the session container, both loopback: padded payloads show only bucket sizes, bandwidth +0% to +1.9% up to 1 KiB and up to +143% just above a bucket, about +1 ms when padding adds 160 KB. No traffic-analysis resistance claimed.
 - [x] **Wire-format freeze** with versioning. Done 2026-12-04, session 7: signed extension block in hello and ack (up to 8 typed, length-prefixed entries, 1024 bytes, critical bit; reject code 9); padding frame from #23; version 2 frozen by 45 golden vectors (`tests/vectors/wire_v2.txt`: every message, signed inputs, transcript, key schedule, MACs, payload and decoy ciphertext, canary token, and a recorded signed hello every build must accept); compatibility tests in `tests/compat.rs`; freeze rules and the deprecation window (current and previous version, `min_version`) in `docs/PROTOCOL.md` section 2.2.
 - [x] **Key management.** Done 2026-12-04, session 7: optional passphrase-encrypted identity file (Argon2id, RFC 9106 second recommended parameters, ChaCha20-Poly1305; the plain file stays; `key-encrypt`, `key-decrypt`); sender pin sets (primary plus up to three backups, the sender moves on after `AuthFailed` and remembers the key that worked); signed revocation statements as files (`keygen --revocation-out`, `revoke`, `send --revocation`; signer must be in the pin set); `recv --allow-file` re-read on SIGHUP, a bad file keeps the current list. `docs/KEY_MANAGEMENT.md`, `tests/key_management.rs` (including the real binary and a real SIGHUP), new fuzz target `key_files`.
-- [ ] **Operational limits documented.** Resource ceilings, supported platforms (Linux x86_64 and aarch64), TCP only, what the deployment must provide (firewalling, rate limiting upstream).
+- [x] **Operational limits documented.** Done 2026-12-04, session 7: `docs/OPERATIONS.md` (supported platforms, Linux x86_64 and aarch64, with aarch64 not yet built in CI; TCP only; size limits; receiver defaults and ceilings; canary limits; computed memory budget; what the deployment must provide: firewalling, upstream rate limiting, time sync, secret storage, supervision, log handling). Sustained-load behaviour is not measured.
 - [ ] **Deployment packaging.** A configurable receiver service: config file, systemd unit and container image (GitHub Container Registry), JSON logs, a Prometheus text metrics endpoint, health checks, and a deployment guide with required environment protections.
 - [ ] **Release process.** Versioned releases with changelog and reproducible builds; the security policy exists (`SECURITY.md`), so add a tested response process (advisories, fix releases).
 
@@ -88,16 +88,16 @@ record).
 
 These are estimates by the agent session, not measurements; revisit them at each checkpoint.
 
-* **By item count:** 10 of 13 engineering items done (77%). Stage 1: 7 of 7. Stage 2: 3 of 6 (#23, wire-format freeze, key management). The external review
+* **By item count:** 11 of 13 engineering items done (85%). Stage 1: 7 of 7. Stage 2: 4 of 6 (#23, wire-format freeze, key management, operational limits). The external review
   (#21, gate to stable) and the research track are not counted.
-* **By effort (rough):** about 78%. The owner's stage 2 decisions removed the open design questions; what remains is
+* **By effort (rough):** about 82%. The owner's stage 2 decisions removed the open design questions; what remains is
   defined work. The decisions add some scope: key management now includes pin sets, signed revocation files, an
   encrypted identity file and a reloadable allow-list; packaging includes a container image, a Prometheus endpoint and
   aarch64 builds.
 
 | Remaining | Size | Sessions (rough) |
 |---|---|---|
-| Operational limits, deployment packaging (systemd, container, JSON logs, Prometheus, aarch64), release process | Medium, ordinary engineering | 1.5 to 2 |
+| Deployment packaging (config file, systemd, container, JSON logs, Prometheus, health checks, aarch64), release process | Medium, ordinary engineering | 1.5 to 2 |
 
 * **Total:** about 1.5 to 2 sessions like session 6; 2 is a reasonable planning figure.
 * **What could push it past that:** a crash found by fuzzing the new parsers (extension block, revocation and identity
