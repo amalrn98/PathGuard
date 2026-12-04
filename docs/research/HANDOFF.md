@@ -6,10 +6,9 @@ everything after it is the detailed record. For research context, read `07-c1-ou
 
 ## Start here: end of session 7, for session 8 (2026-12-04)
 
-**Repository.** `main` (PR #73 or later); protected (PR, `ci-success`, up to date). One branch besides `main` remains:
-`traffic-shape-47406656326`, already archived (`assets/branch-archive.md`, files in
-`assets/tests/traffic-shape-47406656326/`); the session could not delete it, so the owner runs
-`git push origin --delete traffic-shape-47406656326`. Open issue: #21 (independent review, gate to stable).
+**Repository.** `main` (PR #74 or later) is the only branch; protected (PR, `ci-success`, up to date). Every
+session 7 branch is archived except `docs/session7-close` (PR #74): record it in `assets/branch-archive.md` in the
+first PR of session 8. Open issue: #21 (independent review, gate to stable).
 Label: **alpha**. Tests: 252, all passing.
 
 **Done in session 7.**

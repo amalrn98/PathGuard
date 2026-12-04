@@ -4,7 +4,7 @@ The big picture for anyone picking up PathGuard: where it stands, the engineerin
 deployment-ready, and every automated workflow. Updated at each milestone. For session-level detail (runs in
 flight, exact next steps) see `docs/research/HANDOFF.md`.
 
-**Checkpoint: 2026-12-04, session 7** (PRs up to #73). Version 0.1.0, labelled **alpha** (owner, 2026-12-04).
+**Checkpoint: 2026-12-04, session 7** (PRs up to #74). Version 0.1.0, labelled **alpha** (owner, 2026-12-04).
 Stage 1 progress: 7 of 7 items done (TransportSplit fix, post-quantum hybrid, DoS hardening, real-network measurements,
 long fuzzing, formal model, canary persistence); #54 fixed and confirmed over the WAN. Stage 1 is complete and the
 label moved to alpha. Issues #24 and #26 were audited against their acceptance criteria and closed. Session 7: the owner
@@ -39,6 +39,7 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 | Protocol versioning: signed version bytes, `VersionReject`, downgrade check, `min_version` on both sides | Done (issue #24 step 1) | `docs/PROTOCOL.md` 3.1, `tests/version.rs` |
 | Wire-format freeze: version 2 frozen, signed extension block, golden vectors, compatibility tests | Done (session 7) | `docs/PROTOCOL.md` 2.1 and 2.2, `tests/wire_vectors.rs`, `tests/compat.rs` |
 | Key management: encrypted identity file, pin sets, revocation files, allow-list reload on SIGHUP | Done (session 7) | `docs/KEY_MANAGEMENT.md`, `tests/key_management.rs` |
+| Operational limits: platforms, size and resource limits, deployment requirements | Done (session 7) | `docs/OPERATIONS.md` |
 | CI: tests on MSRV and stable, lint, audit, fuzz build, pinned actions; `main` protected | Done | `docs/CI.md`, issue #19 closed |
 | Real-network measurements (#22) | Done, via relay: 4 runs, 7,443 sends between runners on different machines over Pinggy (or Cloudflare) tunnels; invariants pass; honest security alerts 0 of 3,420; attacks withheld 100%, tampered payloads never delivered; route changes raise no alerts; canary false alerts 0 of 165, late detection 758 ms median. Finding: a canary alert did not stop the automatic retry (#54, fixed in #57). Geographic run 1 (Vercel Sandbox, via relay): senders in Frankfurt, Singapore, Sao Paulo and Sydney to a receiver in Washington, D.C.; 312 sends, invariants pass, honest alerts 0 of 140 | `assets/tests/wan-README.md`, `assets/tests/geo-README.md`, `docs/WAN.md`, `docs/GEO.md` |
 
