@@ -10,6 +10,7 @@ reports and the record of past branches. Code that produced the data lives in `t
 | [`research-runs/`](research-runs/) | Raw samples, reports and console logs of every research experiment run, one folder per GitHub Actions run id | `docs/research/03` (RTT), `04` (independence), `08` (cross-layer) |
 | [`tests/handshake-cost-47277848506/`](tests/handshake-cost-47277848506/README.md) | Receiver cost per hello after the post-quantum handshake (#24), with the #26 budget check | Its README; `docs/THREAT_MODEL.md` |
 | [`tests/dflood-README.md`](tests/dflood-README.md) | Distributed hello floods from 200 addresses (#26): four runs, one negative (found a regression), two void for one measure (bench flaw), one valid | Its README; `docs/THREAT_MODEL.md` |
+| [`tests/proverif-47342646320/`](tests/proverif-47342646320/) | ProVerif run of the handshake model: all 32 query results as expected | `docs/FORMAL.md` |
 | [`tests/geo-README.md`](tests/geo-README.md) | Geographic run 1 on Vercel Sandbox (via relay): receiver and canary in iad1, senders in fra1, sin1, gru1, syd1; 312 sends, invariants pass, #54 fix holds | Its README; `docs/GEO.md` |
 | [`tests/wan-README.md`](tests/wan-README.md) | WAN measurements (#22): four runs between GitHub runners over free tunnels (via relay), one partly void, with combined report in `tests/wan-combined/` | Its README; `docs/WAN.md` |
 | [`branch-archive.md`](branch-archive.md) | Every branch that existed before consolidation, its tip commit and message, and where its contents went | |

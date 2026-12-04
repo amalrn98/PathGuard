@@ -1,0 +1,7 @@
+(* Sanity: X25519 and ML-KEM both broken. Payload secrecy must fail. *)
+query attacker(payload).
+query sid: bitstring, s: bitstring, r: bitstring, hi: bitstring; event(ReceiverAccept(sid, s, r, hi)) ==> event(SenderHello(sid, s, r, hi)).
+query sid: bitstring, s: bitstring, r: bitstring, tr: bitstring, k: bitstring; inj-event(SenderAccept(sid, s, r, tr, k)) ==> inj-event(ReceiverAck(sid, s, r, tr, k)).
+query sid: bitstring, r: bitstring, m: bitstring; event(ReceiverPayload(sid, r, m)) ==> event(SenderPayload(sid, r, m)).
+
+process System(false, false, true, true, false)

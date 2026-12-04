@@ -169,3 +169,4 @@ hash for every file; no key files present). The PR branches of #50 to #53 were d
 | `fix/canary-taint-54` (PR #57) | merge `7e5a51d` | Tip in `main`'s history | Deleted by the owner |
 | `ci/long-fuzz` (PR #58), `test/geo-harness` (PR #59) | merges `c006af4`, `73f5fc4` | Tips in `main`'s history | Deleted by GitHub on merge (not listed by `git ls-remote` after the merges) |
 | `geo-geo1` | `7ff958c02767482c1b560fe15256d3acc61eec37` | 345 files blob-identical; no key files | `assets/tests/geo-geo1/` |
+| `evidence/wan-47333799602` (PR #60), `evidence/geo1` (PR #62) | merges `e4d6ed2`, `24fef59` | Tips in `main`'s history | `evidence/wan-47333799602` deleted by GitHub on merge; `evidence/geo1` owner to delete |
