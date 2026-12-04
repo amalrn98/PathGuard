@@ -16,6 +16,7 @@ reports and the record of past branches. Code that produced the data lives in `t
 | [`tests/wan-README.md`](tests/wan-README.md) | WAN measurements (#22): four runs between GitHub runners over free tunnels (via relay), one partly void, with combined report in `tests/wan-combined/` | Its README; `docs/WAN.md` |
 | [`tests/traffic-shape-47406656326/`](tests/traffic-shape-47406656326/README.md) | Traffic shape (#23) on a GitHub-hosted runner, loopback: frame sizes per message, payload padding off and on, bandwidth and latency; 1,800 sends | Its README; `docs/TRAFFIC_ANALYSIS.md` |
 | [`tests/traffic-shape-container-1/`](tests/traffic-shape-container-1/README.md) | Traffic shape (#23): what a passive observer sees per message, payload padding off and on, 1,800 sends on loopback in the session container | Its README; `docs/TRAFFIC_ANALYSIS.md` |
+| [`tests/packaging-47422001019/`](tests/packaging-47422001019/README.md) | Packaging test on GitHub-hosted runners (loopback): systemd unit with an encrypted identity (exposure 1.1), container image on amd64 and arm64; all pass | Its README; `docs/DEPLOYMENT.md` |
 | [`branch-archive.md`](branch-archive.md) | Every branch that existed before consolidation, its tip commit and message, and where its contents went | |
 
 Research runs:
