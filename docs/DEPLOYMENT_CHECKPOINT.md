@@ -19,7 +19,7 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 
 | Area | State | Evidence |
 |---|---|---|
-| Protocol core: pinned-identity handshake (hybrid, protocol version 2), HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 187 tests |
+| Protocol core: pinned-identity handshake (hybrid, protocol version 2), HKDF, ChaCha20-Poly1305, replay protection, fail-closed release | Done | `docs/PROTOCOL.md`, 199 tests |
 | TCP transport, `pathguard recv` / `send` | Done | `tests/tcp_transport.rs`, issue #20 closed |
 | Safety invariants under clean, 0.5% and 5% loss (no altered payload delivered, no plaintext on the wire) | Passing | `assets/tests/test-2/`, `test-3/` |
 | Active-tampering detection (tampered, forged, replayed, duplicated replies; payload tampering) | Done, measured | `assets/tests/test-2/` |
@@ -27,6 +27,7 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 | Single-source hello flood | Mitigated: per-IP limit, 100% honest delivery under flood | `assets/tests/test-3/` |
 | Distributed hello flood (200 sources) | Mitigated: returning senders 180/180 delivered; first contact 100% with an allow-list against strangers, 33 to 87% with copied keys or `--allow-any` (documented residual) | `assets/tests/dflood-README.md` |
 | TransportSplit diagnostic (TCP-terminating relay) | Fixed (PR #37): threshold scaled to measured jitter, 10 samples; two endpoint timing bugs fixed (2 ms polling accept, two-segment frames). Direct-link false notes 0% on wan (were 7.5 to 35%), 0 to 2.5% on lossy (were 20 to 60%); relay noted 100% on wan, 81 to 92% on lossy; costs about 2x send latency while on, so it is off by default and on in `paranoid` (owner decision 2026-12-04); a relay adding under the 5 ms floor (clean) is not noted | `assets/tests/test-5/`, `docs/research/08` |
+| Canary alert stops retries over the snooping path (#54, option 2) | Done in code (session 6): touched tokens taint their path for the rest of the send; retries avoid it; withheld when too few clean paths remain. WAN re-run of the snoop cells pending | `tests/canary_taint.rs`, `docs/PROTOCOL.md` section 8 |
 | Canary service | Works, single instance, in memory; load limits (5 s request deadline, 8 connections per source, 8 events per token) | `docs/CANARY_SERVICE.md`, `tests/canary_load.rs` |
 | Handshake cost after post-quantum | Measured: unauthenticated hello at most about 60 us, accepted hello about 1.5 ms (p90 about 3 ms) | `assets/tests/handshake-cost-47277848506/` |
 | Hybrid identities Ed25519 + ML-DSA-65 (both signatures required; pin = hash of both keys) | Done (issue #24 step 3) | `tests/identity.rs`, NIST ACVP and Wycheproof vectors |
@@ -130,6 +131,8 @@ bench run on the same branch cancels the first (an `only_split` run has its own 
 - The maturity label changes only by the owner's decision.
 - #54 (2026-12-04): a canary alert taints the paths that carried the touched bait; retries avoid them, and the send is
   withheld when too few clean paths remain (option 2).
+- #54 follow-up (2026-12-04, session 6): taint lasts one send. A touch after release marks the session compromised and
+  names the path, but does not block the path for later sends (a party that can cause touches could otherwise block it).
 - From session 6 work continues in Claude Code; GitHub Actions stays the default and fallback test bed, and free local
   alternatives (namespaces, local VMs, containers) may be used, labelled as such. Signups need the owner's approval.
 - WAN tests run over free, account-free tunnels (Pinggy first, Cloudflare quick tunnel as fallback); every result is

@@ -4,6 +4,17 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Fixed (2026-12-04, session 6, issue #54)
+
+- A canary alert no longer lets the automatic retry release the payload. Each canary token records the path that carried
+  it; a touch taints that path for the rest of the send, later attempts leave it out of the handshake, probing and
+  release, and the send is withheld when fewer clean paths remain than the policy needs (owner decision: option 2).
+  Every poll covers all tokens of the send, so a touch of an earlier attempt's bait also counts. Taint lasts one send
+  (owner decision); late events name the path. `SendReport` gains `tainted_paths` and `released_via`; the CLI `RESULT`
+  line prints `tainted=` and `via=`; `LateCanaryEvent` gains `path`; duplicate path ids are refused. Scenario matrix:
+  `paranoid` now delivers `snooping-primary` and `snooping-secondary` over the two clean paths. 8 new tests
+  (`tests/canary_taint.rs`), 199 in total.
+
 ### Docs (2026-12-04, end of session 5)
 
 - Owner decisions recorded: #22 closed; #54 to be fixed with option 2 (retries avoid paths that carried touched bait).
