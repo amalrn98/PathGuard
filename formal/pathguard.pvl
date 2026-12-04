@@ -1,0 +1,126 @@
+(* PathGuard handshake, protocol version 2: symbolic model for ProVerif.
+   Source of truth: docs/PROTOCOL.md sections 1, 3, 4, 7 and src/handshake.rs.
+   Abstractions (see formal/README.md): perfect cryptography, Dolev-Yao network, timestamps and budgets left out,
+   one fixed version (2), the hybrid signature as two independent schemes, the hybrid key agreement as X25519
+   (Diffie-Hellman equation) plus an ML-KEM with implicit rejection. *)
+
+free c: channel.
+
+(* Labels (domain separation, docs/PROTOCOL.md section 3 and 4). *)
+const lab_hello, lab_ack, lab_id, lab_payload, lab_probe, lab_dsa_ctx: bitstring.
+const v2: bitstring.
+
+(* Hash and key derivation. *)
+fun h(bitstring): bitstring.
+fun hkdf_extract(bitstring, bitstring): bitstring.  (* salt, ikm *)
+fun hkdf_expand(bitstring, bitstring): bitstring.   (* prk, label *)
+
+(* Ed25519. *)
+fun edpk(bitstring): bitstring.
+fun edsign(bitstring, bitstring): bitstring.
+fun edcheck(bitstring, bitstring, bitstring): bool
+  reduc forall sk: bitstring, m: bitstring; edcheck(edpk(sk), m, edsign(sk, m)) = true
+  otherwise forall pk: bitstring, m: bitstring, s: bitstring; edcheck(pk, m, s) = false.
+
+(* ML-DSA-65, context string "pathguard/v2" bound into the signed message. *)
+fun dsapk(bitstring): bitstring.
+fun dsasign(bitstring, bitstring): bitstring.
+fun dsacheck(bitstring, bitstring, bitstring): bool
+  reduc forall sk: bitstring, m: bitstring; dsacheck(dsapk(sk), m, dsasign(sk, m)) = true
+  otherwise forall pk: bitstring, m: bitstring, s: bitstring; dsacheck(pk, m, s) = false.
+
+(* Identity id: hash of both public keys. *)
+letfun ident(epk: bitstring, dpk: bitstring) = h((lab_id, epk, dpk)).
+
+(* X25519 as Diffie-Hellman. *)
+const g: bitstring [data].
+fun exp(bitstring, bitstring): bitstring.
+equation forall x: bitstring, y: bitstring; exp(exp(g, x), y) = exp(exp(g, y), x).
+
+(* ML-KEM-768 with implicit rejection: a ciphertext not made for this key decapsulates to an unrelated value. *)
+fun kemek(bitstring): bitstring.
+fun kemct(bitstring, bitstring): bitstring.  (* ek, randomness *)
+fun kemss(bitstring, bitstring): bitstring.  (* ek, randomness *)
+fun kemrej(bitstring, bitstring): bitstring [private].
+fun decaps(bitstring, bitstring): bitstring
+  reduc forall dk: bitstring, r: bitstring; decaps(dk, kemct(kemek(dk), r)) = kemss(kemek(dk), r)
+  otherwise forall dk: bitstring, ct: bitstring; decaps(dk, ct) = kemrej(dk, ct).
+
+(* ChaCha20-Poly1305. *)
+fun aenc(bitstring, bitstring, bitstring, bitstring): bitstring.  (* key, nonce, aad, plaintext *)
+fun adec(bitstring, bitstring, bitstring, bitstring): bitstring
+  reduc forall k: bitstring, n: bitstring, a: bitstring, m: bitstring; adec(k, n, a, aenc(k, n, a, m)) = m.
+
+(* The payload the honest sender sends to an honest receiver. *)
+free payload: bitstring [private].
+
+(* Events. Identities are identity ids. *)
+event SenderHello(bitstring, bitstring, bitstring, bitstring).           (* sid, sender id, recipient id, hello_input *)
+event ReceiverAccept(bitstring, bitstring, bitstring, bitstring).        (* sid, sender id, own id, hello_input *)
+event ReceiverAck(bitstring, bitstring, bitstring, bitstring, bitstring).(* sid, sender id, own id, transcript, payload key *)
+event SenderAccept(bitstring, bitstring, bitstring, bitstring, bitstring).
+event SenderPayload(bitstring, bitstring, bitstring).                    (* sid, recipient id, plaintext *)
+event ReceiverPayload(bitstring, bitstring, bitstring).                  (* sid, own id, plaintext *)
+
+(* Sender: pinned receiver id rid. leakDH, leakKEM hand this session's ephemeral secrets to the attacker (a broken
+   X25519, a broken ML-KEM). *)
+let Sender(skE: bitstring, skD: bitstring, rid: bitstring, leakDH: bool, leakKEM: bool) =
+  new sid: bitstring; new x: bitstring; new kdk: bitstring;
+  (if leakDH then out(c, x)) | (if leakKEM then out(c, kdk)) |
+  let spk = (edpk(skE), dsapk(skD)) in
+  let sidn = ident(edpk(skE), dsapk(skD)) in
+  let hi = (lab_hello, v2, v2, sid, exp(g, x), kemek(kdk), spk, rid) in
+  event SenderHello(sid, sidn, rid, hi);
+  out(c, (hi, edsign(skE, hi), dsasign(skD, (lab_dsa_ctx, hi))));
+  in(c, (ai: bitstring, rs1: bitstring, rs2: bitstring));
+  let (=lab_ack, =v2, =h(hi), =sid, y: bitstring, ct: bitstring, (rE: bitstring, rD: bitstring)) = ai in
+  if ident(rE, rD) = rid then
+  if edcheck(rE, ai, rs1) then
+  if dsacheck(rD, (lab_dsa_ctx, ai), rs2) then
+  let tr = h((hi, ai)) in
+  let prk = hkdf_extract(tr, (exp(y, x), decaps(kdk, ct))) in
+  let pk = hkdf_expand(prk, lab_payload) in
+  event SenderAccept(sid, sidn, rid, tr, pk);
+  event SenderPayload(sid, rid, payload);
+  out(c, aenc(pk, sid, (lab_payload, sid, rid), payload)).
+
+(* Receiver with identity (skE, skD); the allow-list holds exactly one sender id, allowed. *)
+let Receiver(skE: bitstring, skD: bitstring, allowed: bitstring, leakDH: bool) =
+  in(c, (hi: bitstring, s1: bitstring, s2: bitstring));
+  let rpk = (edpk(skE), dsapk(skD)) in
+  let own = ident(edpk(skE), dsapk(skD)) in
+  let (=lab_hello, =v2, =v2, sid: bitstring, xe: bitstring, ek: bitstring, (sE: bitstring, sD: bitstring), =own) = hi in
+  let sidn = ident(sE, sD) in
+  if sidn = allowed then
+  if edcheck(sE, hi, s1) then
+  if dsacheck(sD, (lab_dsa_ctx, hi), s2) then
+  event ReceiverAccept(sid, sidn, own, hi);
+  new y: bitstring; new r: bitstring;
+  (if leakDH then out(c, y)) |
+  let ct = kemct(ek, r) in
+  let ai = (lab_ack, v2, h(hi), sid, exp(g, y), ct, rpk) in
+  let tr = h((hi, ai)) in
+  let prk = hkdf_extract(tr, (exp(xe, y), kemss(ek, r))) in
+  let pk = hkdf_expand(prk, lab_payload) in
+  event ReceiverAck(sid, sidn, own, tr, pk);
+  out(c, (ai, edsign(skE, ai), dsasign(skD, (lab_dsa_ctx, ai))));
+  in(c, ctxt: bitstring);
+  let m = adec(pk, sid, (lab_payload, sid, own), ctxt) in
+  event ReceiverPayload(sid, own, m).
+
+(* Two receivers (A pinned by the sender, B another honest receiver that also allows the sender) and one sender,
+   unbounded sessions. Long-term keys can be leaked per signature scheme (leakEd, leakDsa) at the start, or all of them
+   after the sessions (phase 1, forward secrecy). *)
+let System(leakEd: bool, leakDsa: bool, leakDH: bool, leakKEM: bool, leakLater: bool) =
+  new skES: bitstring; new skDS: bitstring;
+  new skEA: bitstring; new skDA: bitstring;
+  new skEB: bitstring; new skDB: bitstring;
+  let sidn = ident(edpk(skES), dsapk(skDS)) in
+  let ridA = ident(edpk(skEA), dsapk(skDA)) in
+  out(c, (edpk(skES), dsapk(skDS), edpk(skEA), dsapk(skDA), edpk(skEB), dsapk(skDB)));
+  (if leakEd then out(c, (skES, skEA, skEB))) |
+  (if leakDsa then out(c, (skDS, skDA, skDB))) |
+  (!Sender(skES, skDS, ridA, leakDH, leakKEM)) |
+  (!Receiver(skEA, skDA, sidn, leakDH)) |
+  (!Receiver(skEB, skDB, sidn, leakDH)) |
+  (if leakLater then phase 1; out(c, (skES, skDS, skEA, skDA, skEB, skDB))).

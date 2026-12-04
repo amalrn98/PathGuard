@@ -1,0 +1,40 @@
+name: ProVerif
+
+# Symbolic model of the version 2 handshake (formal/, docs/FORMAL.md). Every scenario's query results must match
+# formal/expected.txt, including the sanity scenarios where ProVerif must find an attack.
+on:
+  push:
+    branches: [main]
+    paths: ["formal/**", ".github/workflows/proverif.yml"]
+  pull_request:
+    paths: ["formal/**", ".github/workflows/proverif.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proverif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PROVERIF_VERSION: "2.05"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install ProVerif (opam, pinned version)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq opam > /dev/null
+          opam init -y -q --bare --disable-sandboxing > /dev/null
+          opam switch create -y -q pv ocaml-base-compiler.4.14.2 > /dev/null
+          opam install -y -q --switch=pv "proverif.$PROVERIF_VERSION" > /dev/null
+          echo "$(opam var --switch=pv bin)" >> "$GITHUB_PATH"
+      - name: Run every scenario
+        run: bash formal/run.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: proverif-out
+          path: formal/out/

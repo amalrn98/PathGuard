@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Run every scenario with ProVerif and compare each query result with expected.txt. Exit 1 on any difference.
+# Output: out/<scenario>.txt (full ProVerif output) and out/summary.txt.
+set -uo pipefail
+cd "$(dirname "$0")"
+mkdir -p out; : > out/summary.txt; fail=0
+proverif -help 2>&1 | head -1 >> out/summary.txt || true
+for f in s*.pv; do
+  s=${f%.pv}
+  timeout 1800 proverif -lib pathguard "$f" > "out/$s.txt" 2>&1; rc=$?
+  mapfile -t res < <(grep -E '^RESULT ' "out/$s.txt" | sed -E 's/.* is (true|false)\.$/\1/; t; s/.*cannot be proved.*/unknown/')
+  [ $rc -eq 0 ] || { echo "$s: proverif exit $rc" | tee -a out/summary.txt; fail=1; }
+  while read -r es eq ev; do
+    [ "$es" = "$s" ] || continue
+    got=${res[$((eq - 1))]:-missing}
+    st=OK; [ "$got" = "$ev" ] || { st=MISMATCH; fail=1; }
+    echo "$s query $eq expected $ev got $got $st" | tee -a out/summary.txt
+  done < <(grep -v '^#' expected.txt)
+done
+exit $fail
