@@ -45,8 +45,8 @@ Each row is asserted in `tests/scenarios.rs`. The response-attack rows are addit
 | rewritten-reply-ids | The stale reply relabelled with the current probe's ids. The MAC covers the ids, so it fails at **MAC verification** (`ReplyAuthFailure`). This is the "authentic but incorrect response" case. |
 | payload-only-tamper | All probes verify, then only the payload is modified. The receiver's AEAD check rejects it (`PayloadRejected`). Nothing is delivered, the session is closed, no automatic retry. Same result under every policy. |
 | duplicate-replies | `balanced` retries on another path. `paranoid` excludes the noisy secondary and alerts. |
-| snooping-primary | `paranoid` withholds on every attempt because a bait token was touched (session-level). `balanced` moves to another path and delivers. |
-| snooping-secondary | Only policies that probe secondary paths notice. `paranoid` withholds. |
+| snooping-primary | The touched bait taints the snooping path; the next attempt leaves it out (#54). `balanced` delivers over the next path; `paranoid` delivers over the two remaining clean, independent paths (with only one clean path left it withholds, `tests/canary_taint.rs`). |
+| snooping-secondary | Only policies that probe secondary paths notice. `paranoid` withholds attempt 1, then delivers over the two clean paths without the tainted one. |
 | passive-relay | Delivered everywhere, undetected. Plaintext never exposed. Documented limitation. |
 | shared-infrastructure | `paranoid` withholds: diversity 0.0 is below 0.5. |
 

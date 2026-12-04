@@ -6,6 +6,9 @@ everything after it is the detailed record. For research context, read `07-c1-ou
 
 ## Start here: state at the end of session 5 (2026-12-04)
 
+**Session 6 progress (interim, rewritten at the end of the session).** #54 option 2 implemented on
+`fix/canary-taint-54` (see `CHANGELOG.md`); owner decided taint lasts one send. Next: PR, WAN re-run of the snoop cells.
+
 **Repository.** `main` (at the merge of PR #56 or later) is the only long-lived branch; protected (PR, `ci-success`, up
 to date). Result branches still on the remote, already archived and recorded in `assets/branch-archive.md` (safe to
 delete): `wan-47313257032`, `wan-47318526389`, `wan-47318655055`, `wan-47324211903`. The claude.ai session could not

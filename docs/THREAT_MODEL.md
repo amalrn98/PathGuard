@@ -36,7 +36,7 @@ Out of scope: compromise of either endpoint, theft of private keys, denial of se
 | Packet duplication | Duplicate reply finding (frame-level, so TCP retransmission cannot cause it) | Heuristic, weak; an alert |
 | Timing manipulation | RTT baseline z-score | Path-quality note only, never an alert (see Alert classes) |
 | Relay that terminates TCP | TransportSplit diagnostic: connect time against request/reply time | Diagnostic only; evaded by a relay that delays its own handshake replies |
-| Snooping | Canary tokens in bait, honeypot polling | Fires only if the attacker acts on it |
+| Snooping | Canary tokens in bait, honeypot polling; a touched token taints its path for the rest of the send, retries avoid it (#54) | Fires only if the attacker acts on it; a touch after release cannot undo the delivery |
 | Single bad path | Multi-path verification and retry on another path | Depends on real path independence |
 | Session exposure | Close, key discard, fresh handshake on retry | Procedural |
 

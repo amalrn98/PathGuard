@@ -77,8 +77,8 @@ replayed-reply           delivered      delivered x2*  delivered x2*
 rewritten-reply-ids      delivered      delivered x2*  delivered x2* 
 payload-only-tamper      unconfirmed    unconfirmed    unconfirmed   
 duplicate-replies        delivered      delivered x2*  delivered x2* 
-snooping-primary         delivered      delivered x2*  withheld x3   
-snooping-secondary       delivered      delivered      withheld x3   
+snooping-primary         delivered      delivered x2*  delivered x2* 
+snooping-secondary       delivered      delivered      delivered x2* 
 passive-relay            delivered      delivered      delivered     
 shared-infrastructure    delivered      delivered      withheld x3   
 
@@ -93,6 +93,7 @@ How to read it:
 * `tamper-primary`: with `baseline` the tampered payload is sent and rejected by the receiver. With probing it is never sent, and a clean path is used on the next attempt.
 * `passive-relay`: delivered under every policy. A relay that forwards everything verbatim cannot be told apart from a slow honest path. The attacker still learns nothing, because only the authenticated receiver holds the keys. This is a documented, expected result, not a bug.
 * `payload-only-tamper`: every probe passes, then only the payload is modified. Probes cannot protect the payload; the AEAD tag does. The receiver rejects it, nothing reaches the application, and the sender invalidates the session without retrying. See [Threat model](docs/THREAT_MODEL.md).
+* `snooping-*`: a touched canary token taints the path that carried it; retries avoid it and the send completes over clean paths, or is withheld when too few remain (issue #54).
 * `shared-infrastructure`: three paths that share the same hops fail the diversity requirement of `paranoid`.
 
 Walk through one scenario with the full audit trail:

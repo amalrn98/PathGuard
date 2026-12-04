@@ -160,15 +160,25 @@ The receiver requires `seq` to be strictly greater than the last accepted one. B
 ## 8. Sender state machine
 
 ```
+tainted = {}                         -- per send, kept across attempts (issue #54)
 for attempt in 0..=max_retries:
-    path order = rotate(paths, attempt)
+    path order = rotate(paths, attempt) minus tainted
+    if |order| < needed: withhold, stop  -- needed = min_verified_paths with multipath, else 1
     handshake on order[0]            -- failure: record finding, next attempt
-    run probes (primary only, or all paths if multipath)
-    poll honeypot for canary touches
+    run probes (primary only, or all paths if multipath); each canary token records its path
+    poll for touches of every token issued in this send; tainted += path of each touched token
     decide(policy, findings, path reports)
     if allowed: send payload, require valid PayloadAck, send Close
     else:       send Close (best effort), drop keys, next attempt
 ```
+
+**Tainted paths (issue #54).** A touched canary token taints the path that carried it, for the rest of that `send`:
+later attempts do not use it for the handshake, probing or release. A touch of an earlier attempt's token seen during a
+later attempt taints its path too (and withholds that attempt if it uses the path). When fewer clean paths remain than
+the policy needs, the send is withheld without another attempt. Taint does not carry over to later sends (owner decision,
+2026-12-04): a touch after release marks the session compromised (`collect_late_events`, which names the path) and taints
+nothing, so a party that can cause touches cannot block a path for good. `SendReport` lists `tainted_paths` and
+`released_via`. Path ids must be unique within a send.
 
 If the payload was sent but no valid ack arrives, the sender stops and reports `DeliveryUnconfirmed`. It does not retry, because the receiver may already hold the data.
 

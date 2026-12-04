@@ -23,12 +23,13 @@ pub struct CanaryIssuer {
     key: [u8; 32],
     counter: u64,
     issued: HashMap<String, String>,
+    paths: HashMap<String, String>,
 }
 
 impl CanaryIssuer {
     /// New issuer from the session canary key.
     pub fn new(key: [u8; 32]) -> Self {
-        Self { key, counter: 0, issued: HashMap::new() }
+        Self { key, counter: 0, issued: HashMap::new(), paths: HashMap::new() }
     }
     /// Issue a token tagged with a label (for the audit log).
     pub fn issue(&mut self, label: &str) -> String {
@@ -36,6 +37,17 @@ impl CanaryIssuer {
         let token = self.token_for(self.counter);
         self.issued.insert(token.clone(), label.to_string());
         token
+    }
+    /// Issue a token tagged with a label and the id of the path that will carry it. A touch of the
+    /// token then names that path (issue #54: retries avoid paths that carried touched bait).
+    pub fn issue_on(&mut self, label: &str, path: &str) -> String {
+        let token = self.issue(label);
+        self.paths.insert(token.clone(), path.to_string());
+        token
+    }
+    /// Id of the path that carried a token, when it was issued with [`CanaryIssuer::issue_on`].
+    pub fn path_of(&self, token: &str) -> Option<&str> {
+        self.paths.get(token).map(String::as_str)
     }
     /// The tokens the next `n` calls to [`CanaryIssuer::issue`] will return, without
     /// issuing them. Lets a sender register tokens with an external service
@@ -187,6 +199,9 @@ mod tests {
         let text = format!("x {a} y {b} z");
         assert_eq!(scan(text.as_bytes()), vec![a.clone(), b]);
         assert_eq!(i.label_of(&a), Some("bait"));
+        assert_eq!(i.path_of(&a), None);
+        let c = i.issue_on("bait", "path-b");
+        assert_eq!((i.label_of(&c), i.path_of(&c)), (Some("bait"), Some("path-b")));
         assert!(scan(b"pg-canary-nothex!!!!!!!!!!!!!!!!!").is_empty());
     }
 
