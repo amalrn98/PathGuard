@@ -1,0 +1,20 @@
+policy=paranoid attempts=1 released=true delivered=false score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=194.3ms connect=0.1ms gap=222.3ms gap_n=10 spread=55.1ms split_threshold=87.3ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=232.3ms connect=45.3ms gap=167.8ms gap_n=10 spread=55.0ms split_threshold=87.2ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 222.3 ms longer (threshold 87.3 ms from 10 samples, gap spread 55.1 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 45.3 ms but replies take 167.8 ms longer (threshold 87.2 ms from 10 samples, gap spread 55.0 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  ALERT [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload not acknowledged: [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+     7. attempt 1: delivery unconfirmed; session closed, not retried
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.050 gap=222.317 spread=55.099 threshold=87.350 split=1 gaps=181.499;212.303;208.488;174.769;224.255;255.827;468.528;460.899;297.989;220.379 connects=0.049;0.047;0.051;0.051;0.037;0.032;0.040;0.085;0.068;0.052
+PATHSTAT path=B ok=4 sent=4 n=10 connect=45.277 gap=167.761 spread=55.024 threshold=87.230 split=1 gaps=156.796;223.190;178.727;184.596;141.534;212.748;79.526;197.001;82.929;110.995 connects=45.770;44.783;41.833;53.631;42.628;127.427;204.194;42.396;40.553;47.858
+RESULT status=unconfirmed attempts=1 released=true delivered=false findings=3 score=0.00 alerts=1 quality=2 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=A

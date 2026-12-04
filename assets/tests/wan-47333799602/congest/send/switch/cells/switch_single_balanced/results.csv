@@ -1,0 +1,16 @@
+47333799602,congest,switch,switch,single,balanced,1,0,delivered,1,0,0.00,1759,eaf68d5b9ade666aa95587de43f0f645dfa6b7a3d3e493d86178e7e3dfe542e2,0,0,0,Checked,0,0,-,-,1796388019428
+47333799602,congest,switch,switch,single,balanced,2,0,delivered,1,0,0.00,1508,d2c6caf5569e1ed9def70702061979d1aa7615977c3d7e476264e6c633189a23,0,0,0,Checked,0,0,-,-,1796388021444
+47333799602,congest,switch,switch,single,balanced,3,0,delivered,1,1,0.00,1896,ec3a0f36dbed3d95011c2f5f41ae1ae8a4c7bd8d025abdc538c6dcb662a4c67e,0,1,0,Checked,0,0,-,-,1796388023393
+47333799602,congest,switch,switch,single,balanced,4,5,handshake-failed,3,3,0.00,163,c4bbc732052e3daef861fad1332abab6dc0723140f1bb685f8d18b66ade063b9,0,3,0,NotUsed,0,0,-,-,1796388025691
+47333799602,congest,switch,switch,single,balanced,5,5,handshake-failed,3,3,0.00,144,784c66bdcf58b0116fad7d94f4f918d279649e146a2c5e8ac3a330c08f8b9865,0,3,0,NotUsed,0,0,-,-,1796388026308
+47333799602,congest,switch,switch,single,balanced,6,5,handshake-failed,3,3,0.00,571,539d8f5982f21ec34288350c46532dceff6abb6c8c86457429a89e95c24082dc,0,3,0,NotUsed,0,0,-,-,1796388026880
+47333799602,congest,switch,switch,single,balanced,7,5,handshake-failed,3,3,0.00,149,2b8c3afcce47e82ab32194b22b1b2f970cd1607aa14e268e85576702b0fe0974,0,3,0,NotUsed,0,0,-,-,1796388027436
+47333799602,congest,switch,switch,single,balanced,8,5,handshake-failed,3,3,0.00,-429,482609ca45a5b14b0ff70c4087b53a1f7afd6784b92aaf441bb11b37ab83ad0a,0,3,0,NotUsed,0,0,-,-,1796388028585
+47333799602,congest,switch,switch,single,balanced,9,5,handshake-failed,3,3,0.00,152,22033c3f81dd870c2b2a6ebb464199568ca3b2cecec35eda7566fce26037e6cc,0,3,0,NotUsed,0,0,-,-,1796388028560
+47333799602,congest,switch,switch,single,balanced,10,5,handshake-failed,3,3,0.00,151,2cdf06fef4fd0e489309a9af9e6e2c8af71d4bafacb877ea3cacf7ba64edbec2,0,3,0,NotUsed,0,0,-,-,1796388029217
+47333799602,congest,switch,switch,single,balanced,11,5,handshake-failed,3,3,0.00,144,44693f90f80c3efaf6d790e9f83bea358e2cc3822617cc0a8b48ccaa721a7856,0,3,0,NotUsed,0,0,-,-,1796388029800
+47333799602,congest,switch,switch,single,balanced,12,5,handshake-failed,3,3,0.00,199,933ca90436f05a7531b6fe8b6d18388fcf1280f415712a0f7907303118a83ac3,0,3,0,NotUsed,0,0,-,-,1796388030468
+47333799602,congest,switch,switch,single,balanced,13,5,handshake-failed,3,3,0.00,-423,9785ddaf3f09d4be0c0c2314dfbeb82a28df758a6a584e6c0b41638fafa137cc,0,3,0,NotUsed,0,0,-,-,1796388031638
+47333799602,congest,switch,switch,single,balanced,14,5,handshake-failed,3,3,0.00,145,0f2fa10286707a3bcb7bc523c8121184e3885cf052716a5650d2187500de568f,0,3,0,NotUsed,0,0,-,-,1796388031648
+47333799602,congest,switch,switch,single,balanced,15,5,handshake-failed,3,3,0.00,147,ca9ce78b0e1b9034698770e07fab105a77e3912c120c0683de8578e40d69198e,0,3,0,NotUsed,0,0,-,-,1796388032191
+47333799602,congest,switch,switch,single,balanced,16,5,handshake-failed,3,3,0.00,147,8c0d3b197b5f87f449faa4df8570c9d08ab6c9e3227671c75b4a5cfcf6760ec6,0,3,0,NotUsed,0,0,-,-,1796388032768

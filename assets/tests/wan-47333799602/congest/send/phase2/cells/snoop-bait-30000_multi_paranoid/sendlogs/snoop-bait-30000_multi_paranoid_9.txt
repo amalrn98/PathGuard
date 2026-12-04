@@ -1,0 +1,20 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=246.7ms connect=0.1ms gap=97.5ms gap_n=10 spread=25.0ms split_threshold=39.6ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=125.9ms connect=17.3ms gap=42.6ms gap_n=10 spread=16.9ms split_threshold=26.8ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 97.5 ms longer (threshold 39.6 ms from 10 samples, gap spread 25.0 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TimingAnomaly on B: rtt 240.6 ms is 27.0 deviations above baseline 60.4 ms
+  note  [Low] TransportSplit on B: TCP handshake answered in 17.3 ms but replies take 42.6 ms longer (threshold 26.8 ms from 10 samples, gap spread 16.9 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 2 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.064 gap=97.548 spread=24.987 threshold=39.613 split=1 gaps=581.724;183.755;122.102;98.811;83.115;77.981;82.443;107.072;78.946;96.285 connects=0.126;0.074;0.068;0.066;0.061;0.037;0.075;0.051;0.044;0.049
+PATHSTAT path=B ok=4 sent=4 n=10 connect=17.299 gap=42.622 spread=16.891 threshold=26.777 split=1 gaps=33.631;44.348;129.846;-61.123;79.439;54.382;51.961;40.895;26.926;31.596 connects=22.001;20.727;110.738;203.310;15.050;14.622;17.648;16.137;16.094;16.949
+RESULT status=delivered attempts=1 released=true delivered=true findings=3 score=0.00 alerts=0 quality=3 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=A
+LATE unix_ms=1796388248312 token=pg-canary-b083d79752ccc40f7a11c6bb label=bait path=A source=external

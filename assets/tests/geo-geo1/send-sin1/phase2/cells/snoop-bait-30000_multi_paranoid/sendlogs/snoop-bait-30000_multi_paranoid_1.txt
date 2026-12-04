@@ -1,0 +1,19 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=911.0ms connect=0.1ms gap=926.8ms gap_n=10 spread=41.4ms split_threshold=65.6ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=645.8ms connect=174.8ms gap=463.2ms gap_n=10 spread=42.3ms split_threshold=67.1ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 926.8 ms longer (threshold 65.6 ms from 10 samples, gap spread 41.4 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 174.8 ms but replies take 463.2 ms longer (threshold 67.1 ms from 10 samples, gap spread 42.3 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.121 gap=926.835 spread=41.404 threshold=65.638 split=1 gaps=799.354;951.335;990.331;902.087;899.875;902.336;900.584;957.403;972.586;955.728 connects=0.168;0.388;0.130;0.112;0.055;0.065;0.410;0.137;0.058;0.062
+PATHSTAT path=B ok=4 sent=4 n=10 connect=174.783 gap=463.172 spread=42.346 threshold=67.131 split=1 gaps=504.394;456.088;415.075;482.468;428.803;485.927;418.872;472.343;287.278;470.255 connects=178.362;189.502;175.116;182.309;173.833;174.450;173.177;183.405;174.381;173.154
+RESULT status=delivered attempts=1 released=true delivered=true findings=2 score=0.00 alerts=0 quality=2 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=A
+LATE unix_ms=1796389494759 token=pg-canary-ba5fec4a36b303107eca459e label=bait path=A source=external

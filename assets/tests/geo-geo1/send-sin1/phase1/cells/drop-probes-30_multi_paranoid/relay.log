@@ -1,0 +1,11 @@
+1796389219 relay listening=127.0.0.1:9101 upstream=kdnef-34-237-0-147.run.pinggy-free.link:40387 mode=drop-probes:30 (TEST TOOL)
+1796389221 relay-event action=drop kind=Probe
+1796389221 relay-event action=drop kind=Probe
+1796389222 relay-event action=drop kind=Probe
+1796389223 relay-event action=drop kind=Probe
+1796389224 relay-stats requests=16 forwarded=10 altered=4
+1796389227 relay-event action=drop kind=Probe
+1796389227 relay-event action=drop kind=Probe
+1796389229 relay-stats requests=26 forwarded=20 altered=6
+1796389234 relay-stats requests=26 forwarded=20 altered=6
+1796389239 relay-stats requests=28 forwarded=22 altered=6

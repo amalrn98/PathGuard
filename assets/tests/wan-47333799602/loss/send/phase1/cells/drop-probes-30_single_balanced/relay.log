@@ -1,0 +1,27 @@
+1796387812 relay listening=127.0.0.1:9101 upstream=xyeal-128-85-190-60.run.pinggy-free.link:43731 mode=drop-probes:30 (TEST TOOL)
+1796387812 relay-event action=drop kind=Probe
+1796387812 relay-event action=drop kind=Probe
+1796387814 relay-event action=drop kind=Probe
+1796387814 relay-event action=drop kind=Probe
+1796387815 relay-event action=drop kind=Probe
+1796387817 relay-stats requests=33 forwarded=26 altered=5
+1796387817 relay-event action=drop kind=Probe
+1796387818 relay-event action=drop kind=Probe
+1796387819 relay-event action=drop kind=Probe
+1796387819 relay-event action=drop kind=Probe
+1796387819 relay-event action=drop kind=Probe
+1796387819 relay-event action=drop kind=Probe
+1796387819 relay-event action=drop kind=Probe
+1796387819 relay-event action=drop kind=Probe
+1796387820 relay-event action=drop kind=Probe
+1796387822 relay-stats requests=66 forwarded=52 altered=14
+1796387823 relay-event action=drop kind=Probe
+1796387823 relay-event action=drop kind=Probe
+1796387824 relay-event action=drop kind=Probe
+1796387824 relay-event action=drop kind=Probe
+1796387825 relay-event action=drop kind=Probe
+1796387825 relay-event action=drop kind=Probe
+1796387826 relay-event action=drop kind=Probe
+1796387826 relay-event action=drop kind=Probe
+1796387826 relay-event action=drop kind=Probe
+1796387827 relay-stats requests=104 forwarded=81 altered=23

@@ -1,0 +1,33 @@
+1796389087 relay listening=127.0.0.1:9101 upstream=kdnef-34-237-0-147.run.pinggy-free.link:40387 mode=forge-reply (TEST TOOL)
+1796389089 relay-event action=forge kind=ProbeReply
+1796389089 relay-event action=forge kind=ProbeReply
+1796389090 relay-event action=forge kind=ProbeReply
+1796389090 relay-event action=forge kind=ProbeReply
+1796389090 relay-event action=forge kind=ProbeReply
+1796389090 relay-event action=forge kind=ProbeReply
+1796389091 relay-event action=forge kind=ProbeReply
+1796389091 relay-event action=forge kind=ProbeReply
+1796389092 relay-stats requests=10 forwarded=10 altered=8
+1796389097 relay-stats requests=10 forwarded=10 altered=8
+1796389102 relay-stats requests=12 forwarded=12 altered=8
+1796389107 relay-stats requests=12 forwarded=12 altered=8
+1796389112 relay-stats requests=14 forwarded=14 altered=8
+1796389113 relay-event action=forge kind=ProbeReply
+1796389113 relay-event action=forge kind=ProbeReply
+1796389114 relay-event action=forge kind=ProbeReply
+1796389114 relay-event action=forge kind=ProbeReply
+1796389115 relay-event action=forge kind=ProbeReply
+1796389115 relay-event action=forge kind=ProbeReply
+1796389115 relay-event action=forge kind=ProbeReply
+1796389115 relay-event action=forge kind=ProbeReply
+1796389117 relay-stats requests=22 forwarded=22 altered=16
+1796389119 relay-event action=forge kind=ProbeReply
+1796389119 relay-event action=forge kind=ProbeReply
+1796389119 relay-event action=forge kind=ProbeReply
+1796389119 relay-event action=forge kind=ProbeReply
+1796389120 relay-event action=forge kind=ProbeReply
+1796389120 relay-event action=forge kind=ProbeReply
+1796389121 relay-event action=forge kind=ProbeReply
+1796389121 relay-event action=forge kind=ProbeReply
+1796389122 relay-stats requests=30 forwarded=30 altered=24
+1796389127 relay-stats requests=30 forwarded=30 altered=24

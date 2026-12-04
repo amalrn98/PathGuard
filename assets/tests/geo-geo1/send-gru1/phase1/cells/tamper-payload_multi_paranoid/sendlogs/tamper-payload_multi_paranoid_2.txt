@@ -1,0 +1,21 @@
+policy=paranoid attempts=1 released=true delivered=false score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=849.7ms connect=0.3ms gap=915.8ms gap_n=10 spread=141.2ms split_threshold=223.8ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=678.3ms connect=175.2ms gap=495.7ms gap_n=10 spread=57.2ms split_threshold=90.6ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TimingAnomaly on A: rtt 1129.8 ms is 4.9 deviations above baseline 756.4 ms
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.3 ms but replies take 915.8 ms longer (threshold 223.8 ms from 10 samples, gap spread 141.2 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 175.2 ms but replies take 495.7 ms longer (threshold 90.6 ms from 10 samples, gap spread 57.2 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  ALERT [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 2 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload not acknowledged: [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+     7. attempt 1: delivery unconfirmed; session closed, not retried
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.256 gap=915.816 spread=141.196 threshold=223.840 split=1 gaps=800.699;754.160;713.185;1129.716;969.348;954.930;907.799;796.267;923.834;991.170 connects=0.130;0.429;0.505;0.112;0.196;0.109;0.385;0.316;0.114;0.428
+PATHSTAT path=B ok=4 sent=4 n=10 connect=175.228 gap=495.651 spread=57.179 threshold=90.647 split=1 gaps=571.136;506.557;532.439;400.149;465.788;560.901;484.744;468.953;535.997;413.046 connects=175.344;175.818;175.011;176.886;175.537;175.039;175.142;175.313;173.422;174.984
+RESULT status=unconfirmed attempts=1 released=true delivered=false findings=4 score=0.00 alerts=1 quality=3 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=A

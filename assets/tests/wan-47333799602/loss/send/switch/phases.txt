@@ -1,0 +1,2 @@
+phase=switch tun=xyeal-128-85-190-60.run.pinggy-free.link:43731 start=2026-12-04T12:44:16Z
+phase=switch end=2026-12-04T12:44:31Z

@@ -1,0 +1,6 @@
+1796388153 relay listening=127.0.0.1:9101 upstream=xyeal-128-85-190-60.run.pinggy-free.link:43731 mode=delay:200 (TEST TOOL)
+1796388158 relay-stats requests=17 forwarded=16 altered=0
+1796388163 relay-stats requests=36 forwarded=34 altered=0
+1796388168 relay-stats requests=54 forwarded=54 altered=0
+1796388173 relay-stats requests=72 forwarded=71 altered=0
+1796388178 relay-stats requests=88 forwarded=87 altered=0

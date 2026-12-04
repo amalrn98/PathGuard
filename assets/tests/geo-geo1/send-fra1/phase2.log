@@ -1,0 +1,4 @@
+13:02:13 phase 2 cell direct_single_balanced: 8 sends,       8 delivered 
+13:02:45 phase 2 cell snoop-bait_multi_paranoid: 4 sends,       4 withheld 
+13:03:50 phase 2 cell snoop-bait-30000_multi_paranoid: 4 sends,       4 delivered 
+13:04:50 phase 2 cell transparent_multi_paranoid: 4 sends,       4 delivered 

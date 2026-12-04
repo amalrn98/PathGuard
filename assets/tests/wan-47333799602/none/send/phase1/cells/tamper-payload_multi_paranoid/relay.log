@@ -1,0 +1,17 @@
+1796387229 relay listening=127.0.0.1:9101 upstream=gdgig-128-85-70-101.run.pinggy-free.link:37905 mode=tamper-payload (TEST TOOL)
+1796387234 relay-stats requests=22 forwarded=22 altered=0
+1796387234 relay-event action=tamper kind=Payload
+1796387235 relay-event action=tamper kind=Payload
+1796387239 relay-stats requests=48 forwarded=48 altered=2
+1796387241 relay-event action=tamper kind=Payload
+1796387241 relay-event action=tamper kind=Payload
+1796387244 relay-stats requests=73 forwarded=73 altered=4
+1796387247 relay-event action=tamper kind=Payload
+1796387247 relay-event action=tamper kind=Payload
+1796387249 relay-stats requests=89 forwarded=89 altered=6
+1796387253 relay-event action=tamper kind=Payload
+1796387253 relay-event action=tamper kind=Payload
+1796387254 relay-stats requests=106 forwarded=106 altered=8
+1796387259 relay-stats requests=126 forwarded=126 altered=8
+1796387259 relay-event action=tamper kind=Payload
+1796387259 relay-event action=tamper kind=Payload

@@ -1,0 +1,10 @@
+1796387226 relay listening=127.0.0.1:9101 upstream=xyeal-128-85-190-60.run.pinggy-free.link:43731 mode=transparent (TEST TOOL)
+1796387231 relay-stats requests=22 forwarded=22 altered=0
+1796387236 relay-stats requests=22 forwarded=22 altered=0
+1796387241 relay-stats requests=45 forwarded=44 altered=0
+1796387246 relay-stats requests=55 forwarded=55 altered=0
+1796387251 relay-stats requests=64 forwarded=64 altered=0
+1796387256 relay-stats requests=87 forwarded=87 altered=0
+1796387261 relay-stats requests=106 forwarded=106 altered=0
+1796387266 relay-stats requests=121 forwarded=121 altered=0
+1796387271 relay-stats requests=123 forwarded=122 altered=0

@@ -1,0 +1,20 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=257.5ms connect=0.1ms gap=85.2ms gap_n=10 spread=19.0ms split_threshold=30.1ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=108.6ms connect=17.4ms gap=29.0ms gap_n=10 spread=8.3ms split_threshold=13.2ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 85.2 ms longer (threshold 30.1 ms from 10 samples, gap spread 19.0 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TimingAnomaly on B: rtt 225.5 ms is 14.1 deviations above baseline 69.6 ms
+  note  [Low] TransportSplit on B: TCP handshake answered in 17.4 ms but replies take 29.0 ms longer (threshold 13.2 ms from 10 samples, gap spread 8.3 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 2 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.060 gap=85.175 spread=18.988 threshold=30.103 split=1 gaps=251.172;598.479;104.136;75.832;83.070;87.642;87.280;73.139;69.030;71.597 connects=0.036;0.082;0.082;0.049;0.057;0.088;0.069;0.054;0.063;0.055
+PATHSTAT path=B ok=4 sent=4 n=10 connect=17.423 gap=29.023 spread=8.349 threshold=13.236 split=1 gaps=35.762;61.446;57.081;63.369;-72.867;26.546;24.499;28.431;28.960;29.087 connects=21.603;17.472;15.518;162.121;142.399;16.162;18.109;14.276;17.375;17.074
+RESULT status=delivered attempts=1 released=true delivered=true findings=3 score=0.00 alerts=0 quality=3 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=A
+LATE unix_ms=1796388154595 token=pg-canary-824c0a98b1fc92bcfeef905b label=bait path=A source=external

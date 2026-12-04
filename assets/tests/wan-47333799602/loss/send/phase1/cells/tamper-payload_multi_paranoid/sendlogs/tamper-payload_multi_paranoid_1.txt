@@ -1,0 +1,21 @@
+policy=paranoid attempts=1 released=true delivered=false score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=233.7ms connect=0.1ms gap=231.0ms gap_n=10 spread=38.1ms split_threshold=60.4ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=216.7ms connect=45.3ms gap=133.4ms gap_n=10 spread=37.9ms split_threshold=60.1ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 231.0 ms longer (threshold 60.4 ms from 10 samples, gap spread 38.1 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TimingAnomaly on B: rtt 319.9 ms is 9.0 deviations above baseline 168.4 ms
+  note  [Low] TransportSplit on B: TCP handshake answered in 45.3 ms but replies take 133.4 ms longer (threshold 60.1 ms from 10 samples, gap spread 37.9 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  ALERT [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 2 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload not acknowledged: [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+     7. attempt 1: delivery unconfirmed; session closed, not retried
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.087 gap=230.976 spread=38.122 threshold=60.435 split=1 gaps=210.754;224.998;219.714;278.828;266.408;319.911;199.773;287.415;214.591;236.954 connects=0.097;0.088;0.088;0.084;0.086;0.076;0.081;0.088;0.089;0.080
+PATHSTAT path=B ok=4 sent=4 n=10 connect=45.317 gap=133.365 spread=37.919 threshold=60.113 split=1 gaps=115.246;129.333;273.376;164.471;251.942;-933.854;137.398;113.319;187.810;118.479 connects=47.022;45.191;46.555;45.443;43.191;1088.165;44.192;45.046;43.076;46.406
+RESULT status=unconfirmed attempts=1 released=true delivered=false findings=4 score=0.00 alerts=1 quality=3 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=A

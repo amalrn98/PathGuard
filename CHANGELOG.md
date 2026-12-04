@@ -16,6 +16,10 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
   `testing/geo/` runs receiver, canary and per-region senders, `geo-collect.yml` brings results back through GitHub.
   Budget: 80% of the Hobby allowance (90% ceiling), ledger in `assets/vercel-usage.md`. Probe (fra1): root and network
   namespaces yes, `tc netem` no, raw outbound TCP yes.
+- Geographic run 1 (via relay, Vercel Sandbox): receiver and canary service in iad1, senders in fra1, sin1, gru1 and
+  syd1; 312 sends; V1 to V3 and V5 pass; honest security alerts 0 of 140; attacks withheld 100%; 16 of 16 immediately
+  snooped sends withheld, 0 delivered over a tainted path; late detection median 1,079 ms. `testing/geo/arrange.py`
+  splits the shared receiver log per region with a global stray check. Used 0.7% of the monthly CPU allowance.
 - WAN CSV gains `tainted` and `via` columns; `analyze_wan.py` reports snooped sends delivered over a tainted path (#54),
   reading the fields from saved sender logs for earlier runs.
 
@@ -34,6 +38,9 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
   line prints `tainted=` and `via=`; `LateCanaryEvent` gains `path`; duplicate path ids are refused. Scenario matrix:
   `paranoid` now delivers `snooping-primary` and `snooping-secondary` over the two clean paths. 8 new tests
   (`tests/canary_taint.rs`), 199 in total.
+- WAN re-run `wan-47333799602` on the fix (all four profiles, 1,946 sends, via relay): 48 of 48 immediately snooped
+  sends withheld on attempt 1, 0 delivered over a tainted path; 0 false alerts in 60 honest canary sends. Archived in
+  `assets/tests/wan-47333799602/`.
 
 ### Docs (2026-12-04, end of session 5)
 

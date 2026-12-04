@@ -160,3 +160,12 @@ hash for every file; no key files present). The PR branches of #50 to #53 were d
 | `wan-47318655055` | `7843f4d56609205880bde97764803904b637602f` | 433 files blob-identical | `assets/tests/wan-47318655055/` |
 | `wan-47324211903` | `52da3c0d267c39bebd011bb37ef6b151c0a0deab` | 868 files blob-identical | `assets/tests/wan-47324211903/` |
 | `feat/wan-harness-22` (PR #50), `fix/wan-tunnel-diag-22` (#51), `fix/wan-capture-void-22` (#52), `fix/wan-pinggy-pin-22` (#53) | merges `965a4c5`, `2ff233a`, `50bf0f0`, `8374e77` | Tips in `main`'s history | Automatically on merge |
+
+## Session 6 (2026-12-04, issues #54, #22)
+
+| Branch | Tip commit | Check | Contents now in |
+|---|---|---|---|
+| `wan-47333799602` | `e841566dd4bb948ce7fa629d541a777005a33747` | 904 files blob-identical; no key files | `assets/tests/wan-47333799602/` |
+| `fix/canary-taint-54` (PR #57) | merge `7e5a51d` | Tip in `main`'s history | Deleted by the owner |
+| `ci/long-fuzz` (PR #58), `test/geo-harness` (PR #59) | merges `c006af4`, `73f5fc4` | Tips in `main`'s history | Deleted by GitHub on merge (not listed by `git ls-remote` after the merges) |
+| `geo-geo1` | `7ff958c02767482c1b560fe15256d3acc61eec37` | 345 files blob-identical; no key files | `assets/tests/geo-geo1/` |

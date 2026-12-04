@@ -1,0 +1,2 @@
+phase=switch tun=vcxhl-20-80-79-1.run.pinggy-free.link:34607 start=2026-12-04T12:40:19Z
+phase=switch end=2026-12-04T12:40:33Z

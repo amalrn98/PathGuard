@@ -1,0 +1,2 @@
+phase=1 tun=kdnef-34-237-0-147.run.pinggy-free.link:40387 start=2026-12-04T12:53:32Z
+phase=1 end=2026-12-04T13:03:03Z

@@ -1,0 +1,3 @@
+receiver: pinggy xyeal-128-85-190-60.run.pinggy-free.link:43731 -> xyeal-128-85-190-60.run.pinggy-free.link:43731
+receiver_pub: 92d6da9b08ebcaa150e828560d181964c8a52ef5d3e2c63955ed66d93f03e583
+canary: pinggy pgzql-172-184-255-163.run.pinggy-free.link:32907 -> pgzql-172-184-255-163.run.pinggy-free.link:32907

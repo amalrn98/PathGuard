@@ -1,0 +1,19 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=690.4ms connect=0.2ms gap=670.8ms gap_n=10 spread=184.4ms split_threshold=292.3ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=498.4ms connect=150.8ms gap=318.6ms gap_n=10 spread=79.7ms split_threshold=126.3ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.2 ms but replies take 670.8 ms longer (threshold 292.3 ms from 10 samples, gap spread 184.4 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 150.8 ms but replies take 318.6 ms longer (threshold 126.3 ms from 10 samples, gap spread 79.7 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.161 gap=670.825 spread=184.356 threshold=292.262 split=1 gaps=773.736;832.342;587.186;567.524;670.254;823.039;984.129;525.434;429.619;671.397 connects=0.243;0.113;0.457;0.187;0.104;0.206;0.472;0.134;0.103;0.129
+PATHSTAT path=B ok=4 sent=4 n=10 connect=150.814 gap=318.630 spread=79.695 threshold=126.341 split=1 gaps=268.860;542.980;212.004;374.510;266.574;263.180;303.171;367.099;548.227;334.089 connects=150.535;146.750;150.388;147.620;151.093;151.538;148.640;151.422;151.823;151.713
+RESULT status=delivered attempts=1 released=true delivered=true findings=2 score=0.00 alerts=0 quality=2 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=A
+LATE unix_ms=1796389430964 token=pg-canary-28a8af822592e92fe6c031f2 label=bait path=A source=external

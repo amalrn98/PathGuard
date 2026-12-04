@@ -1,0 +1,4 @@
+1796387134 relay listening=127.0.0.1:9101 upstream=xfnqc-64-236-153-110.run.pinggy-free.link:43209 mode=transparent (TEST TOOL)
+1796387139 relay-stats requests=48 forwarded=48 altered=0
+1796387144 relay-stats requests=88 forwarded=87 altered=0
+1796387149 relay-stats requests=127 forwarded=127 altered=0

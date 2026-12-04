@@ -1,0 +1,17 @@
+1796387557 relay listening=127.0.0.1:9101 upstream=gdgig-128-85-70-101.run.pinggy-free.link:37905 mode=drop-probes:30 (TEST TOOL)
+1796387559 relay-event action=drop kind=Probe
+1796387561 relay-event action=drop kind=Probe
+1796387562 relay-stats requests=36 forwarded=34 altered=2
+1796387562 relay-event action=drop kind=Probe
+1796387562 relay-event action=drop kind=Probe
+1796387563 relay-event action=drop kind=Probe
+1796387565 relay-event action=drop kind=Probe
+1796387565 relay-event action=drop kind=Probe
+1796387565 relay-event action=drop kind=Probe
+1796387565 relay-event action=drop kind=Probe
+1796387566 relay-event action=drop kind=Probe
+1796387566 relay-event action=drop kind=Probe
+1796387567 relay-stats requests=75 forwarded=64 altered=11
+1796387568 relay-event action=drop kind=Probe
+1796387569 relay-event action=drop kind=Probe
+1796387569 relay-event action=drop kind=Probe
