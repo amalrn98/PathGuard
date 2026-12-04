@@ -1,5 +1,5 @@
 # PathGuard receiver as a systemd service. Install and use as described in docs/DEPLOYMENT.md.
-# PathGuard is alpha software and has not had an independent security review.
+# PathGuard is beta software and has not had an independent security review.
 [Unit]
 Description=PathGuard receiver (unaudited)
 Documentation=https://github.com/amalrn98/PathGuard/blob/main/docs/DEPLOYMENT.md

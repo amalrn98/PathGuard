@@ -9,13 +9,13 @@ and decoy-based detection of active tampering. Written in Rust.
 
 [![CI](https://github.com/amalrn98/PathGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/amalrn98/PathGuard/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-![Status: alpha](https://img.shields.io/badge/status-alpha-orange)
+![Status: beta](https://img.shields.io/badge/status-beta-yellow)
 ![Rust 1.97+](https://img.shields.io/badge/rust-1.97%2B-informational)
 
 </div>
 
 > [!WARNING]
-> **Alpha. Not independently audited. Do not use it to protect real secrets.**
+> **Beta. Not independently audited. Do not use it to protect real secrets.**
 > Confidentiality and authenticity come from standard primitives. The decoy, canary and multi-path layers add
 > detection signals; whether they add real-world security is what this project measures.
 
@@ -160,8 +160,8 @@ its test bed.
 
 | Level | Requires | |
 |---|---|---|
-| Alpha | Hybrid post-quantum handshake, DoS hardening, real-network measurements, long fuzz runs, formal model | **Current** |
-| Beta | Frozen wire format, key management, traffic-analysis options, operational limits, deployment packaging, reproducible releases | |
+| Alpha | Hybrid post-quantum handshake, DoS hardening, real-network measurements, long fuzz runs, formal model | Done |
+| Beta | Frozen wire format, key management, traffic-analysis options, operational limits, deployment packaging, reproducible releases | **Current** (`0.2.0-beta.1`) |
 | Stable | Independent review of protocol and code ([#21](https://github.com/amalrn98/PathGuard/issues/21)), its findings fixed | |
 
 Known limits: no independent review yet; wide-area results run through public TCP tunnels, not direct internet paths;

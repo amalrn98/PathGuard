@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Print the release notes for VERSION: a fixed header, then the CHANGELOG.md section "## [VERSION]".
-# Fails if the section is missing or empty. Usage: scripts/release-notes.sh VERSION
+# Paragraphs and list items are unwrapped to one line each, because GitHub release pages render single newlines as
+# line breaks. Fails if the section is missing or empty. Usage: scripts/release-notes.sh VERSION
 set -euo pipefail
 v=${1:?version}
 cd "$(dirname "$0")/.."
@@ -13,16 +14,35 @@ if [ -z "$(echo "$section" | tr -d '[:space:]')" ]; then
   echo "CHANGELOG.md has no section '## [$v]'" >&2
   exit 1
 fi
+# Unwrap: a line that continues the previous one (indented continuation of a list item, or a plain paragraph line
+# after a non-blank, non-heading line) is joined to it with a space.
+body=$(echo "$section" | awk '
+  function flush() { if (buf != "") print buf; buf = "" }
+  /^[[:space:]]*$/ { flush(); print ""; next }
+  /^#/ { flush(); print; next }
+  /^- / { flush(); buf = $0; next }
+  { sub(/^[[:space:]]+/, ""); if (buf == "") buf = $0; else buf = buf " " $0 }
+  END { flush() }
+' | cat -s)
 pre=""
-case "$v" in *-*) pre=" This is a pre-release." ;; esac
+case "$v" in *-*) pre=" Pre-release." ;; esac
+repo="https://github.com/amalrn98/PathGuard"
+doc="$repo/blob/v$v"
 cat <<HEAD
-PathGuard $v.$pre **Unaudited**: no independent security review yet (issue #21). Do not use it to protect real
-secrets.
+> [!WARNING]
+> **PathGuard $v.$pre Not independently audited** ([#21]($repo/issues/21)). Do not use it to protect real secrets.
 
-Binaries for Linux x86_64 and aarch64 (glibc 2.36 or later), built twice on separate runners in
-\`rust:1.97.1-slim-bookworm\` (pinned by digest) with identical results; check them with
-\`sha256sum --check --ignore-missing SHA256SUMS\`. How to rebuild them yourself: \`docs/RELEASE.md\`.
-Container image: \`ghcr.io/amalrn98/pathguard:$v\` (linux/amd64 and linux/arm64). Deployment: \`docs/DEPLOYMENT.md\`.
+### Install
 
+Linux x86_64 and aarch64 (glibc 2.36 or later). Each binary was built twice on separate runners in \`rust:1.97.1-slim-bookworm\` (pinned by digest), and both builds were identical ([rebuild it yourself]($doc/docs/RELEASE.md)).
+
+\`\`\`bash
+sha256sum --check --ignore-missing SHA256SUMS
+docker pull ghcr.io/amalrn98/pathguard:$v      # receiver image, linux/amd64 and linux/arm64
+\`\`\`
+
+[Deployment guide]($doc/docs/DEPLOYMENT.md) · [Protocol]($doc/docs/PROTOCOL.md) · [Threat model]($doc/docs/THREAT_MODEL.md) · [Claims and evidence]($doc/assets/CLAIMS.md)
+
+## Changes
 HEAD
-echo "$section"
+echo "$body"

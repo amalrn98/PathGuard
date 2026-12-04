@@ -6,7 +6,9 @@ is separate from the software version ([docs/RELEASE.md](docs/RELEASE.md)).
 
 ## [Unreleased]
 
-Everything since the 0.1.0 prototype. Protocol version 1 is retired: version 2 peers do not talk to 0.1.0.
+## [0.2.0-beta.1] - 2026-12-04
+
+First published release, labelled beta. Everything since the 0.1.0 prototype. Protocol version 1 is retired: version 2 peers do not talk to 0.1.0.
 
 ### Added
 
