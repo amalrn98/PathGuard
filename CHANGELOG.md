@@ -9,7 +9,8 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 - `docs/OPERATIONS.md`: supported platforms (Linux x86_64 and aarch64; aarch64 not yet built in CI), TCP only, size
   limits, receiver defaults and ceilings, canary service limits, a computed (not measured) memory budget, and what a
   deployment must provide. README and ROADMAP link it. Handoff "Start here" and the session 8 prompt rewritten.
-- `assets/branch-archive.md`: `feat/key-management` (PR #72).
+- `assets/branch-archive.md`: `feat/key-management` (PR #72) and `docs/operational-limits` (PR #73); checkpoint status
+  table row for operational limits (PR #74).
 
 ### Key management (2026-12-04, session 7)
 
