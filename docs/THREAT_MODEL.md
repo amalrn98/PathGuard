@@ -98,8 +98,8 @@ A new route with correct authentication is not an attack. PathGuard never treats
 * **Traffic analysis:** probes add traffic with a recognizable shape in plaintext (`pgprobe:` and bait). Padding and timing obfuscation are not implemented. Payload-like decoys match payload size only roughly.
 * **Probe confidentiality:** kinds 0 and 1 are intentionally readable (they are bait). An observer can tell a verification phase is happening.
 * **Honeypot:** the in-process honeypot is for the simulator. Real deployments use the [canary service](CANARY_SERVICE.md). It is a small single-instance service with a shared symmetric key, and an outage lowers confidence (or withholds, with `canary_required`) rather than being treated as clean. Load limits (issue #26): 8 connections per source group, a 5 s whole-request deadline, 8 stored events per token; about 8 reconnecting sources can still keep it busy, so a public deployment needs a proxy in front (`docs/CANARY_SERVICE.md`).
-* **Handshake flood (found by the network bench, run 47100584069).** The receiver's global handshake limit (default 256 hellos
-  per 10 s) counts hellos before they are authenticated. One unauthenticated source could use up that budget and lock out every
+* **Handshake flood (found by the network bench, run 47100584069).** The receiver's global handshake limit (then 256 hellos
+  per 10 s; 2048 since issue #26) counted hellos before they are authenticated. One unauthenticated source could use up that budget and lock out every
   honest sender. The TCP transport now applies a per-source-IP limit first (`--per-ip-hellos`, default 64 per 10 s) and answers
   `Busy` itself; the sender reports this as `SendError::Busy` (CLI exit code 6), not as a handshake failure. What this does and
   does not fix:
@@ -141,10 +141,13 @@ A new route with correct authentication is not an attack. PathGuard never treats
   one of them alone does not break a session.
 * **Handshake cost (measured, run 47277848506, `assets/tests/handshake-cost-47277848506/`):** the hybrid hello is 6632
   bytes. An unauthenticated hello costs the receiver at most about 60 us (it stops at the Ed25519 check); an accepted
-  hello about 1.5 ms (p90 about 3 ms), mostly the ML-DSA signature of the ack, under the receiver lock. At the default
-  global budget (256 hellos per 10 s) that is at most 15 ms of CPU per window for unauthenticated traffic and 0.4 to
-  0.8 s for authorized traffic. There is no amplification: unauthenticated hellos get 2-byte answers. The post-quantum
-  change did not alter which limit binds; the distributed-flood gap below is unchanged.
+  hello about 1.5 ms (p90 about 3 ms), mostly the ML-DSA signature of the ack, under the receiver lock. At the global
+  cap of 2048 hellos per 10 s (raised from 256 under issue #26, sized from this measurement) that is at most about 0.12 s
+  of CPU per window for unauthenticated traffic. There is no amplification: unauthenticated hellos get 2-byte answers.
+* **Stateless cookies: considered, not used (issue #26, owner decision 2026-12-04).** Cookies defer state until a client
+  proves it can receive at its source address. Over TCP the handshake already proves that, and the expensive step
+  (signature work) is deferred instead by authorizing the identity id first and by the per-pair and global budgets
+  above. A UDP or QUIC transport would need this decision revisited.
 * **No audit:** protocol and code have not been reviewed by third parties.
 
 ## Assumptions

@@ -8,12 +8,12 @@ An experimental, open-source, decoy-assisted and authenticated data transmission
 
 [![CI](https://github.com/amalrn98/PathGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/amalrn98/PathGuard/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-![Status: research prototype](https://img.shields.io/badge/status-research%20prototype-orange)
+![Status: alpha](https://img.shields.io/badge/status-alpha-orange)
 ![Rust 1.97+](https://img.shields.io/badge/rust-1.97%2B-informational)
 
 </div>
 
-> **Research prototype. Not audited. Do not use it to protect real secrets.** What that label means, and what would change it, is in [Status and maturity](#status-and-maturity).
+> **Alpha. Not audited. Do not use it to protect real secrets.** What that label means, and what would change it, is in [Status and maturity](#status-and-maturity).
 > The cryptographic guarantees come from standard primitives (hybrid Ed25519 + ML-DSA-65 identities, hybrid X25519 + ML-KEM-768 key agreement, HKDF, ChaCha20-Poly1305). The decoy, canary and multi-path layers add detection signals and have **not** been shown to add real-world security. Measuring whether they do is the point of this project. See [Limitations](#limitations).
 
 ## The idea
@@ -165,23 +165,24 @@ Presets live in [`policies/`](policies/). Unknown keys are rejected, values are 
 
 ## Status and maturity
 
-PathGuard is a **research prototype** (version 0.1.x). The wire format and the API will change without notice.
+PathGuard is **alpha** (version 0.1.x) since 2026-12-04. The wire format and the API can still change; the stage 2 wire-format freeze is the point after which they change only through protocol versions.
 
 | Status | What earns it | Where PathGuard is |
 |---|---|---|
-| **Research prototype** | Working reference implementation, tests, documented limits | **Here** |
-| Alpha | Real transports (UDP or QUIC). Long coverage-guided fuzz runs. First real-network measurements with false-positive rates. A formal model of the handshake. | Not yet |
-| Beta | Independent protocol and code review. A versioned, stable wire format. | Not yet |
-| Stable | A completed external audit and published fixes for its findings. | Not yet |
+| Research prototype | Working reference implementation, tests, documented limits | Done |
+| **Alpha** | Stage 1 of the [deployment checkpoint](docs/DEPLOYMENT_CHECKPOINT.md): hybrid post-quantum handshake, DoS hardening, real-network measurements with false-positive rates (via relay), long coverage-guided fuzz runs with no open findings, a formal (symbolic) model of the handshake, a restart-safe canary service | **Here** |
+| Beta | Stage 2: a frozen, versioned wire format with compatibility tests, key management (rotation, revocation, pin updates), traffic-analysis options, deployment packaging, release process, documented operational limits | Not yet |
+| Stable | An independent review of protocol and code (issue #21) with published fixes for its findings, then final checks. Whether and how to publish releases or packages is decided then | Not yet |
+
+The levels were redefined by the owner on 2026-12-04 to follow the deployment checkpoint (alpha after stage 1, beta after stage 2, stable after final checks). Earlier drafts put UDP or QUIC transports under alpha and the independent review under beta. UDP and QUIC are not in stage 1 or 2, and whether to add them is an open question; placing the independent review before stable is the working assumption until the owner settles it.
 
 What is missing today, concretely:
 
 * No one outside this project has reviewed the protocol or the code.
-* Detection and false-positive results come from a simulator and from a network-namespace bench on one machine with
-  synthetic loss and delay (`assets/tests/`). None are measured on real wide-area networks yet (issue #22, next).
-* Coverage-guided fuzzing has only run briefly.
+* Wide-area results are via relay (public TCP tunnels between GitHub runners and Vercel Sandbox regions), not direct internet paths.
 * The only transport is TCP; there is no UDP or QUIC transport.
-* The handshake has no formal model yet, and the wire format is not frozen.
+* The wire format is not frozen, and key rotation, revocation and pin updates are not designed yet.
+* The formal model is symbolic (ProVerif); there is no computational proof.
 
 The status moves up only when the evidence in the second column exists, not when the code feels ready. See the [roadmap](docs/ROADMAP.md) for the work that gets there.
 

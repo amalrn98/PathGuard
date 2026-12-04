@@ -1,8 +1,14 @@
 # Post-quantum plan
 
 Status: decided 2026-12-03 (owner): add post-quantum protection **before** the wire format is frozen, not as a
-later migration. Tracks issue #24. Steps 1 (versions), 2 (hybrid KEM) and 3 (hybrid signatures) done; step 4 (bench, sizes) partly done;
-step 5 (freeze) waits for #26 and the formal model.
+later migration. Tracks issue #24 (closed 2026-12-04 after an audit against its acceptance criteria). Steps 1 to 4 done:
+versions, hybrid KEM, hybrid signatures, sizes and cost (run 47277848506), and the formal model (`docs/FORMAL.md`).
+Step 5, the wire-format freeze, is a stage 2 item (`docs/DEPLOYMENT_CHECKPOINT.md`).
+
+**Support status:** the hybrid handshake is **supported and mandatory**. Protocol version 2 is the only version; there is
+no classical mode to fall back to and no switch to turn the hybrid off. The project as a whole is **alpha**, unaudited,
+and the post-quantum crates are young (see the library check below). Interoperability is checked against the published
+NIST ACVP and Wycheproof vectors; there is no second implementation of the PathGuard protocol to test against.
 
 ## What changes
 

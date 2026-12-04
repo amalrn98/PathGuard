@@ -1,6 +1,6 @@
 # Instructions for Claude Code on PathGuard
 
-PathGuard is a Rust research prototype: a fail-closed, authenticated data transfer tool with a pinned receiver key,
+PathGuard is a Rust project at alpha (since 2026-12-04): a fail-closed, authenticated data transfer tool with a pinned receiver key,
 a hybrid post-quantum handshake (protocol version 2) and decoy-based detection of active tampering. Owner: Amal Nair
 (GitHub `amalrn98`). It is **not** an interception detector; keep every claim as narrow as the evidence.
 
