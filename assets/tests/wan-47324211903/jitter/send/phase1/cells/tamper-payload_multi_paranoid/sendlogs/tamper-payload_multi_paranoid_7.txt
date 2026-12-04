@@ -1,0 +1,19 @@
+policy=paranoid attempts=1 released=true delivered=false score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=139.8ms connect=0.0ms gap=139.9ms gap_n=10 spread=4.7ms split_threshold=7.5ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=67.8ms connect=57.7ms gap=21.2ms gap_n=10 spread=17.8ms split_threshold=28.2ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.0 ms but replies take 139.9 ms longer (threshold 7.5 ms from 10 samples, gap spread 4.7 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  ALERT [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 0 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload not acknowledged: [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+     7. attempt 1: delivery unconfirmed; session closed, not retried
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.047 gap=139.895 spread=4.707 threshold=7.462 split=1 gaps=123.028;141.081;156.128;138.765;144.352;138.996;138.002;140.793;146.155;126.153 connects=0.059;0.051;0.049;0.046;0.049;0.035;0.051;0.038;0.038;0.036
+PATHSTAT path=B ok=4 sent=4 n=10 connect=57.694 gap=21.217 spread=17.781 threshold=28.189 split=0 gaps=7.096;24.555;2.561;8.056;20.092;3.590;60.847;22.343;27.748;32.042 connects=61.654;50.433;58.831;58.137;51.809;55.653;59.145;61.442;57.250;55.383
+RESULT status=unconfirmed attempts=1 released=true delivered=false findings=2 score=0.00 alerts=1 quality=1 canary=Checked canary_hits=0 canary_fail=0

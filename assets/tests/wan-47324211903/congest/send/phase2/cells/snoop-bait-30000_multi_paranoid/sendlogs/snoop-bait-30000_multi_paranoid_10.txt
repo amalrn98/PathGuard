@@ -1,0 +1,19 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=138.3ms connect=0.1ms gap=148.1ms gap_n=10 spread=28.1ms split_threshold=44.6ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=216.8ms connect=37.6ms gap=66.4ms gap_n=10 spread=18.8ms split_threshold=29.8ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 148.1 ms longer (threshold 44.6 ms from 10 samples, gap spread 28.1 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 37.6 ms but replies take 66.4 ms longer (threshold 29.8 ms from 10 samples, gap spread 18.8 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.075 gap=148.121 spread=28.103 threshold=44.552 split=1 gaps=150.121;119.868;150.025;132.931;125.401;120.114;182.173;146.218;178.004;153.798 connects=0.038;0.085;0.046;0.082;0.073;0.079;0.076;0.089;0.073;0.066
+PATHSTAT path=B ok=4 sent=4 n=10 connect=37.589 gap=66.436 spread=18.808 threshold=29.817 split=1 gaps=183.676;107.810;114.052;113.264;56.178;53.483;54.857;55.147;54.018;76.695 connects=53.810;222.497;32.823;39.401;32.061;51.751;42.698;33.604;34.671;35.777
+RESULT status=delivered attempts=1 released=true delivered=true findings=2 score=0.00 alerts=0 quality=2 canary=Checked canary_hits=0 canary_fail=0
+LATE unix_ms=1796384451429 token=pg-canary-d290b5d01b2df9fe9e4fe664 label=bait source=external

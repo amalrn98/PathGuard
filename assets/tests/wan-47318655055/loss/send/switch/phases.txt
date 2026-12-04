@@ -1,0 +1,2 @@
+phase=switch tun=sgmjw-172-206-95-60.run.pinggy-free.link:37717 start=2026-12-04T11:00:37Z
+phase=switch end=2026-12-04T11:00:52Z

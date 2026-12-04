@@ -1,0 +1,19 @@
+1796383385 relay listening=127.0.0.1:9101 upstream=fkorj-4-249-23-187.run.pinggy-free.link:43265 mode=tamper-payload (TEST TOOL)
+1796383386 relay-event action=tamper kind=Payload
+1796383386 relay-event action=tamper kind=Payload
+1796383388 relay-event action=tamper kind=Payload
+1796383388 relay-event action=tamper kind=Payload
+1796383390 relay-stats requests=26 forwarded=26 altered=4
+1796383390 relay-event action=tamper kind=Payload
+1796383390 relay-event action=tamper kind=Payload
+1796383393 relay-event action=tamper kind=Payload
+1796383394 relay-event action=tamper kind=Payload
+1796383395 relay-stats requests=51 forwarded=51 altered=8
+1796383395 relay-event action=tamper kind=Payload
+1796383396 relay-event action=tamper kind=Payload
+1796383397 relay-event action=tamper kind=Payload
+1796383398 relay-event action=tamper kind=Payload
+1796383399 relay-event action=tamper kind=Payload
+1796383400 relay-stats requests=79 forwarded=78 altered=13
+1796383400 relay-event action=tamper kind=Payload
+1796383402 relay-event action=tamper kind=Payload

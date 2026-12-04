@@ -1,0 +1,3 @@
+receiver: pinggy fkorj-4-249-23-187.run.pinggy-free.link:43265 -> fkorj-4-249-23-187.run.pinggy-free.link:43265
+receiver_pub: 478d2dc4c57255d8ec99f7a48ac9eb934c0d137605c0ce9c970405cbb4afd118
+canary: pinggy qmeen-3-42-157-45.run.pinggy-free.link:34095 -> qmeen-3-42-157-45.run.pinggy-free.link:34095

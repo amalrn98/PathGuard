@@ -1,0 +1,8 @@
+1796384141 relay listening=127.0.0.1:9101 upstream=dljti-3-41-210-75.run.pinggy-free.link:44955 mode=delay:200 (TEST TOOL)
+1796384146 relay-stats requests=22 forwarded=22 altered=0
+1796384151 relay-stats requests=44 forwarded=43 altered=0
+1796384156 relay-stats requests=61 forwarded=60 altered=0
+1796384161 relay-stats requests=76 forwarded=75 altered=0
+1796384166 relay-stats requests=77 forwarded=76 altered=0
+1796384171 relay-stats requests=100 forwarded=99 altered=0
+1796384176 relay-stats requests=116 forwarded=114 altered=0

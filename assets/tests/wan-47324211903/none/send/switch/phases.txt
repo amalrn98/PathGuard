@@ -1,0 +1,2 @@
+phase=switch tun=abjmn-135-119-236-48.run.pinggy-free.link:43089 start=2026-12-04T11:32:25Z
+phase=switch end=2026-12-04T11:32:44Z

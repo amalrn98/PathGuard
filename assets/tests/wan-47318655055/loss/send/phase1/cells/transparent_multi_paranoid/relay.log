@@ -1,0 +1,7 @@
+1796381241 relay listening=127.0.0.1:9101 upstream=sgmjw-172-206-95-60.run.pinggy-free.link:37717 mode=transparent (TEST TOOL)
+1796381246 relay-stats requests=25 forwarded=25 altered=0
+1796381251 relay-stats requests=52 forwarded=52 altered=0
+1796381256 relay-stats requests=82 forwarded=82 altered=0
+1796381261 relay-stats requests=116 forwarded=115 altered=0
+1796381266 relay-stats requests=126 forwarded=126 altered=0
+1796381271 relay-stats requests=126 forwarded=126 altered=0

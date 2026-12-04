@@ -1,0 +1,22 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=171.2ms connect=0.1ms gap=181.2ms gap_n=10 spread=64.7ms split_threshold=102.6ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=100.1ms connect=32.6ms gap=98.3ms gap_n=10 spread=27.8ms split_threshold=44.0ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TimingAnomaly on A: rtt 216.5 ms is 7.1 deviations above baseline 126.8 ms
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 181.2 ms longer (threshold 102.6 ms from 10 samples, gap spread 64.7 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 32.6 ms but replies take 98.3 ms longer (threshold 44.0 ms from 10 samples, gap spread 27.8 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 2 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.053 gap=181.174 spread=64.748 threshold=102.647 split=1 gaps=129.106;124.343;216.450;214.660;209.765;150.540;152.584;435.048;426.575;126.677 connects=0.049;0.094;0.039;0.040;0.050;0.044;0.064;0.079;0.081;0.056
+PATHSTAT path=B ok=4 sent=4 n=10 connect=32.575 gap=98.299 spread=27.758 threshold=44.005 split=1 gaps=88.750;50.817;49.839;58.452;88.057;107.847;116.701;108.259;117.342;122.163 connects=30.405;38.628;50.492;33.037;31.105;33.896;32.113;36.642;30.605;30.547
+RESULT status=delivered attempts=1 released=true delivered=true findings=3 score=0.00 alerts=0 quality=3 canary=Checked canary_hits=0 canary_fail=0
+LATE unix_ms=1796384387616 token=pg-canary-aa8edb243816eacb5866291e label=bait source=external
+LATE unix_ms=1796384387616 token=pg-canary-978b92146e945c78cb234cf4 label=bait source=external
+LATE unix_ms=1796384387616 token=pg-canary-21eed86ba90a85956d78a766 label=bait source=external

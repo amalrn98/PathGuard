@@ -1,0 +1,2 @@
+phase=1 tun=fkorj-4-249-23-187.run.pinggy-free.link:43265 start=2026-12-04T11:20:41Z
+phase=1 end=2026-12-04T11:33:00Z

@@ -1,0 +1,6 @@
+1796383357 relay listening=127.0.0.1:9101 upstream=fkorj-4-249-23-187.run.pinggy-free.link:43265 mode=transparent (TEST TOOL)
+1796383362 relay-stats requests=25 forwarded=24 altered=0
+1796383367 relay-stats requests=51 forwarded=51 altered=0
+1796383372 relay-stats requests=75 forwarded=74 altered=0
+1796383377 relay-stats requests=99 forwarded=99 altered=0
+1796383382 relay-stats requests=127 forwarded=127 altered=0

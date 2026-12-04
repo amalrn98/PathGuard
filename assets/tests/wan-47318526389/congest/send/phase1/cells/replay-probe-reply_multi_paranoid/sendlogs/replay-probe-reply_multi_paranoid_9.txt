@@ -1,0 +1,36 @@
+policy=paranoid attempts=3 released=false delivered=false score=400.00
+  path A          probes 0/4 verified=false excluded=false mean_rtt=0.0ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=337.4ms connect=0.1ms gap=339.6ms gap_n=10 spread=4.9ms split_threshold=7.8ms
+  canary source: Checked
+  ALERT (x12) [Critical] MalformedReply on A: reply answers a different probe or session
+  note  (x3) [Low] TransportSplit on B: TCP handshake answered in 0.1 ms but replies take 345.1 ms longer (threshold 28.4 ms from 10 samples, gap spread 17.9 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  withheld because: critical finding (x4): [Critical] MalformedReply on A: reply answers a different probe or session
+  withheld because: primary path 'A' failed verification
+  withheld because: 1 verified path(s), policy requires 2
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 0/4 valid, 4 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: WITHHELD: critical finding (x4): [Critical] MalformedReply on A: reply answers a different probe or session
+     6. attempt 1: WITHHELD: primary path 'A' failed verification
+     7. attempt 1: WITHHELD: 1 verified path(s), policy requires 2
+     8. attempt 1: session closed, keys discarded
+     9. attempt 2: handshake via 'B'
+    10. attempt 2: receiver authenticated, fresh session keys derived (protocol version 2)
+    11. attempt 2: probed 'B': 4/4 valid, 1 finding(s)
+    12. attempt 2: probed 'A': 0/4 valid, 4 finding(s)
+    13. attempt 2: WITHHELD: 1 verified path(s), policy requires 2
+    14. attempt 2: session closed, keys discarded
+    15. attempt 3: handshake via 'A'
+    16. attempt 3: receiver authenticated, fresh session keys derived (protocol version 2)
+    17. attempt 3: probed 'A': 0/4 valid, 4 finding(s)
+    18. attempt 3: probed 'B': 4/4 valid, 1 finding(s)
+    19. attempt 3: WITHHELD: critical finding (x4): [Critical] MalformedReply on A: reply answers a different probe or session
+    20. attempt 3: WITHHELD: primary path 'A' failed verification
+    21. attempt 3: WITHHELD: 1 verified path(s), policy requires 2
+    22. attempt 3: session closed, keys discarded
+
+PATHSTAT path=A ok=0 sent=4 n=0 connect=- gap=- spread=- threshold=- split=0 gaps= connects=
+PATHSTAT path=B ok=4 sent=4 n=10 connect=0.079 gap=339.623 spread=4.913 threshold=7.789 split=1 gaps=336.755;337.602;339.080;335.862;538.535;728.332;344.678;338.718;340.166;347.361 connects=0.083;0.090;0.086;0.061;0.101;0.087;0.059;0.075;0.073;0.047
+RESULT status=withheld attempts=3 released=false delivered=false findings=15 score=400.00 alerts=12 quality=3 canary=Checked canary_hits=0 canary_fail=0

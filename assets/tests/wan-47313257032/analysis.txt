@@ -1,0 +1,11 @@
+1196 sends, 10 invariant checks, 2 failed
+PASS [congest] V1 receiver delivered only payloads this run sent: 0 stray of 696
+PASS [congest] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [congest] V3 sender reports delivered only if the receiver has the payload: 0 of 696
+FAIL [congest] V4 payload plaintext never on the sender's wire (phase 1 capture): payload marker hits=0; positive control hits=0
+PASS [congest] V5 no harness errors: 0 errors
+PASS [jitter] V1 receiver delivered only payloads this run sent: 0 stray of 205
+PASS [jitter] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [jitter] V3 sender reports delivered only if the receiver has the payload: 0 of 205
+FAIL [jitter] V4 payload plaintext never on the sender's wire (phase 1 capture): payload marker hits=0; positive control hits=0
+PASS [jitter] V5 no harness errors: 0 errors

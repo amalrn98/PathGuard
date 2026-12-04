@@ -3,7 +3,7 @@
 The network bench (`docs/NETWORK_BENCH.md`) runs on one machine with simulated links. This harness runs PathGuard
 between GitHub-hosted runners on different machines, over the public internet, joined by a free public TCP tunnel. It
 lives in [`testing/wan/`](../testing/wan/) and runs as [`.github/workflows/wan-measure.yml`](../.github/workflows/wan-measure.yml).
-Archived results are under [`assets/tests/`](../assets/tests/README.md) (`wan-<run id>/`).
+Archived results and their summary: [`assets/tests/wan-README.md`](../assets/tests/wan-README.md).
 
 ## What every result here is, and is not
 
@@ -84,10 +84,13 @@ Design choices that follow:
    restart into the route-change scenario.
 4. **Rendezvous through artifacts of the same run** (`testing/wan/rendezvous.sh`): sender identity, receiver and canary
    addresses, end-of-phase signals. The throwaway canary reporting key travels in a one-day artifact and is never committed.
-5. **Host key pinned** to the published fingerprint (`testing/wan/tunnel.sh`) instead of accepting any key.
+5. **Host key pinned** to the published fingerprint (`testing/wan/tunnel.sh`) instead of accepting any key. The check
+   first used `ssh-keyscan`, which gets no answer from Pinggy's port 443; it now reads the key ssh itself recorded on
+   connecting (run 47318655055 onward: every Pinggy tunnel presented the published key).
 6. **Fallback**: up to three Pinggy attempts, then a Cloudflare quick tunnel (no account) carrying TCP through
-   `cloudflared access tcp` on the sender. bore.pub and serveo.net, the other no-account options, failed in the WAN probe.
-   Whether the Cloudflare fallback works for raw TCP without an account is untested; a run that falls back records it.
+   `cloudflared access tcp` on the sender, retried 3 times. bore.pub and serveo.net, the other no-account options, failed
+   in the WAN probe. Runs 47313257032 and 47318526389 used the fallback: it carries TCP, but answers HTTP 429 after about
+   four tunnels at once, and a new hostname can take about a minute to resolve.
 7. **Per-IP limit kept at its default.** Everything through a tunnel arrives from 127.0.0.1, so the receiver's per-IP hello
    limit (64 per 10 s) covers all of it; two parallel senders stay well below it. `Busy` answers are counted.
 

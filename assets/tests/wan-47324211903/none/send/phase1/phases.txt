@@ -1,0 +1,2 @@
+phase=1 tun=abjmn-135-119-236-48.run.pinggy-free.link:43089 start=2026-12-04T11:20:40Z
+phase=1 end=2026-12-04T11:32:15Z

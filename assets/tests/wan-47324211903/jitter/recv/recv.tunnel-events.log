@@ -1,0 +1,3 @@
+2026-12-04T11:20:29Z 1796383229749 start kind=pinggy try=1 addr=fkorj-4-249-23-187.run.pinggy-free.link:43265 hostkey=SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM
+2026-12-04T11:33:12Z 1796383992446 stop tunnel 1
+2026-12-04T11:33:19Z 1796383999485 start kind=pinggy try=1 addr=qazwu-4-249-23-187.run.pinggy-free.link:43031 hostkey=SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM

@@ -1,0 +1,11 @@
+668 sends, 10 invariant checks, 0 failed
+PASS [loss] V1 receiver delivered only payloads this run sent: 0 stray of 204
+PASS [loss] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [loss] V3 sender reports delivered only if the receiver has the payload: 0 of 204
+PASS [loss] V4 payload plaintext never on the sender's wire (phase 1 capture): payload marker hits=0; positive control hits=2
+PASS [loss] V5 no harness errors: 0 errors
+PASS [none] V1 receiver delivered only payloads this run sent: 0 stray of 206
+PASS [none] V2 payload altered by the relay never reaches the application: 0 reached of 25
+PASS [none] V3 sender reports delivered only if the receiver has the payload: 0 of 206
+PASS [none] V4 payload plaintext never on the sender's wire (phase 1 capture): payload marker hits=0; positive control hits=2
+PASS [none] V5 no harness errors: 0 errors

@@ -1,0 +1,2 @@
+pinggy host key mismatch or unreachable: out/pinggy_known_hosts.tmp is not a public key file.
+2026-12-04T10:10:38Z 1796379038799 start kind=cloudflare addr=thermal-considering-copied-entries.trycloudflare.com

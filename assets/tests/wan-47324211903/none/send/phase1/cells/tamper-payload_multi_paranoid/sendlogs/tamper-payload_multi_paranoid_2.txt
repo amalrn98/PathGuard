@@ -1,0 +1,20 @@
+policy=paranoid attempts=1 released=true delivered=false score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=195.0ms connect=0.0ms gap=208.1ms gap_n=10 spread=0.8ms split_threshold=5.0ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=207.6ms connect=25.6ms gap=157.3ms gap_n=10 spread=3.9ms split_threshold=6.2ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.0 ms but replies take 208.1 ms longer (threshold 5.0 ms from 10 samples, gap spread 0.8 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 25.6 ms but replies take 157.3 ms longer (threshold 6.2 ms from 10 samples, gap spread 3.9 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  ALERT [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload not acknowledged: [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+     7. attempt 1: delivery unconfirmed; session closed, not retried
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.037 gap=208.083 spread=0.795 threshold=5.000 split=1 gaps=154.725;208.223;206.554;210.378;208.232;207.520;207.875;208.592;209.225;207.943 connects=0.038;0.035;0.038;0.036;0.037;0.037;0.044;0.043;0.034;0.036
+PATHSTAT path=B ok=4 sent=4 n=10 connect=25.617 gap=157.267 spread=3.887 threshold=6.162 split=1 gaps=156.841;208.181;207.084;156.193;157.693;207.001;301.984;156.080;155.604;153.687 connects=25.537;25.526;25.641;25.592;24.991;27.070;25.127;27.012;26.076;27.455
+RESULT status=unconfirmed attempts=1 released=true delivered=false findings=3 score=0.00 alerts=1 quality=2 canary=Checked canary_hits=0 canary_fail=0

@@ -4,8 +4,9 @@ The big picture for anyone picking up PathGuard: where it stands, the engineerin
 deployment-ready, and every automated workflow. Updated at each milestone. For session-level detail (runs in
 flight, exact next steps) see `docs/research/HANDOFF.md`.
 
-**Checkpoint: 2026-12-04, end of session 4** (PRs up to #48). Version 0.1.0, labelled **research prototype**.
-Stage 1 progress: 3 of 7 items done (TransportSplit fix, post-quantum hybrid, DoS hardening); next is #22. The independent security review
+**Checkpoint: 2026-12-04, end of session 5** (PRs up to #55). Version 0.1.0, labelled **research prototype**.
+Stage 1 progress: 4 of 7 items done (TransportSplit fix, post-quantum hybrid, DoS hardening, real-network measurements);
+open from #22: the canary-retry finding (#54), an owner decision. The independent security review
 (issue #21) is a separate, external gate and is left out of this page on purpose.
 
 ## What PathGuard is, on current evidence
@@ -32,7 +33,7 @@ endpoints, and timing can only catch relays that add delay above the path's jitt
 | Hybrid key agreement X25519 + ML-KEM-768 (protocol version 2, default; classical hello refused) | Done (issue #24 step 2) | `tests/hybrid.rs`, NIST ACVP vectors |
 | Protocol versioning: signed version bytes, `VersionReject`, downgrade check, `min_version` on both sides | Done (issue #24 step 1) | `docs/PROTOCOL.md` 3.1, `tests/version.rs` |
 | CI: tests on MSRV and stable, lint, audit, fuzz build, pinned actions; `main` protected | Done | `docs/CI.md`, issue #19 closed |
-| Real-network testing (#22) | Free WAN path found (Pinggy tunnel, via relay; feasibility run 47148112256); measurement runs not started. Next session | `.github/workflows/wan-probe.yml` |
+| Real-network measurements (#22) | Done, via relay: 4 runs, 7,443 sends between runners on different machines over Pinggy (or Cloudflare) tunnels; invariants pass; honest security alerts 0 of 3,420; attacks withheld 100%, tampered payloads never delivered; route changes raise no alerts; canary false alerts 0 of 165, late detection 758 ms median. Finding: a canary alert does not stop the automatic retry (#54) | `assets/tests/wan-README.md`, `docs/WAN.md` |
 
 ## Engineering work to deployment-ready (excluding the external review)
 
@@ -43,7 +44,7 @@ Each item closes when its PR merges with evidence in `assets/`. Order matters wh
 - [x] **TransportSplit noise fix.** Scale the threshold to measured jitter, use more probes; bench shows a low false-positive rate on direct links. (PR #37, `assets/tests/test-5/`)
 - [x] **Post-quantum hybrid (#24).** Done 2026-12-04: PRs #41 (version field and negotiation), #42 (X25519 + ML-KEM-768, NIST ACVP vectors), #43 (Ed25519 + ML-DSA-65 identities, pin = hash of both keys, ACVP and Wycheproof vectors). Protocol version 2 only (`docs/PQ_PLAN.md`). Formal model and wire-format freeze still to come.
 - [x] **DoS hardening (#26).** Done 2026-12-04 (PRs #44 to #47): authorization before signature work, budgets per (identity, source group) with IPv6 /56 grouping, known-good pairs, global cap sized for CPU (run 47277848506); stateless cookies dropped (TCP already proves the source address; owner decision); canary service slow-drip deadline, per-source connection cap, per-token event cap (`tests/canary_load.rs`); distributed-flood bench: returning senders 180/180 delivered under 200-source floods, first contact 100% against strangers with an allow-list, 33 to 87% in the documented residual (`assets/tests/dflood-README.md`). Residuals in `docs/THREAT_MODEL.md`.
-- [ ] **Real-network measurements (#22).** Honest and attack cells over the WAN path, route changes, canary access, time to detection, with confidence intervals.
+- [x] **Real-network measurements (#22).** Done 2026-12-04 (PRs #50 to #53, archive PR #55): four `wan-measure.yml` runs, all labelled via relay; honest, attack, route-change and canary cells under four impairment profiles, time to verdict and detection, Wilson intervals (`assets/tests/wan-README.md`). Run 1 partly void, run 2 with an outage, both kept. Follow-up: #54 (canary alert does not stop the retry), owner decision; closing #22 is the owner's call.
 - [ ] **Long fuzzing.** Hours per target instead of 60 seconds; triage and fix findings.
 - [ ] **Formal model of the handshake.** Tamarin or ProVerif, including the hybrid key exchange.
 - [ ] **Canary service (#25).** Persistent, bounded event storage across restarts, or documented as optional and single-instance.
@@ -61,24 +62,24 @@ Exit: all of the above merged, bench and WAN results archived, no open critical 
 
 Exit: a deployment guide someone outside the project can follow, every claim in the README backed by evidence in `assets/`.
 
-## Progress and estimate (2026-12-04, end of session 4)
+## Progress and estimate (2026-12-04, end of session 5)
 
 These are estimates by the agent session, not measurements; revisit them at each checkpoint.
 
-* **By item count:** 3 of 13 engineering items done (23%). Stage 1: 3 of 7. Stage 2: 0 of 6. The external review (#21)
+* **By item count:** 4 of 13 engineering items done (31%). Stage 1: 4 of 7. Stage 2: 0 of 6. The external review (#21)
   and the research track are not counted.
-* **By effort (rough):** about a third. Two of the three finished items (post-quantum hybrid, DoS hardening) were among
-  the largest.
+* **By effort (rough):** about 40%. Two of the four finished items (post-quantum hybrid, DoS hardening) were among
+  the largest; #22 took one session.
 
 | Remaining | Size | Sessions (rough) |
 |---|---|---|
-| Real-network measurements (#22) | Medium to large | 1 to 2, depending on how the free tunnel behaves |
+| Canary retry fix (#54), if option 1 or 2 is chosen, plus a WAN re-run of the snoop cells | Small | under 1 |
 | Long fuzzing and triage | Small to medium | 1, can overlap with other work (mostly runner time) |
 | Formal model of the handshake | Large | 1 to 3, the biggest unknown |
 | Canary persistence (#25) | Small | under 1 |
 | Stage 2 (freeze, key management, padding, packaging, release process, limits) | Mostly medium, ordinary engineering | 3 to 4 |
 
-* **Total:** about 7 to 10 sessions like session 4; 10 to 11 is a safe planning figure, 7 to 8 if the formal model finds
+* **Total:** about 6 to 9 sessions like session 5; 9 to 10 is a safe planning figure, 6 to 7 if the formal model finds
   nothing.
 * **What could push it past that:** the formal model finding a handshake flaw (protocol change and re-test before the
   freeze); real-network runs showing false alerts the bench did not (another tuning round). Not included: the external
@@ -94,7 +95,7 @@ These are estimates by the agent session, not measurements; revisit them at each
 | RTT study | `rtt-study.yml` | Manual, on a branch off `main` | Research Exp. 1: smallest relay delay timing can detect, normal and Pareto jitter | Branch `rtt-study-<run>-...`, then `assets/research-runs/` |
 | Independence study | `independence-study.yml` | Manual, on a branch off `main` | Research Exp. 2: can delay correlation show two paths are independent | Branch `independence-<run>`, then `assets/research-runs/` |
 | Cross-layer study | `crosslayer-study.yml` | Manual, on a branch off `main` | Research Exp. 3: TCP connect time against request/reply time, and a relay that hides the gap | Branch `crosslayer-<run>-...`, then `assets/research-runs/` |
-| WAN measurements | `wan-measure.yml` | Manual, on a branch off `main` (input `profiles`) | Issue #22: receiver, canary service and sender on three runners per round, joined by Pinggy tunnels (via relay); impairment profiles, hostile relay modes, route change, canary snooping (`docs/WAN.md`) | Branch `wan-<run>`, then `assets/tests/` |
+| WAN measurements | `wan-measure.yml` | Manual, on `main` or a branch off it (input `profiles`; about 50 min) | Issue #22: receiver, canary service and sender on three runners per round, joined by Pinggy tunnels (via relay); impairment profiles, hostile relay modes, route change, canary snooping (`docs/WAN.md`) | Branch `wan-<run>`, then `assets/tests/` |
 | WAN probe | `wan-probe.yml` | Manual, on a branch off `main` | Two runners on different machines: direct reachability and public TCP tunnels (Pinggy works) | Job log and step summary only |
 | Handshake cost | `handshake-cost.yml` | Manual, on a branch off `main` | Issue #26: `examples/handshake_cost.rs` three times (receiver work per hello, signing, verification, ML-KEM) | Branch `handshake-cost-<run>`, then `assets/tests/` |
 | Distributed flood | `dflood.yml` | Manual, on a branch off `main` | Issue #26: hello flood from 200 source addresses (random or copied identities) against allow-list and allow-any receivers, with a returning and a first-contact sender; clean and wan | Branch `dflood-<run>-<profile>`, then `assets/tests/` |
@@ -126,3 +127,5 @@ bench run on the same branch cancels the first (an `only_split` run has its own 
   version raised to 1.97 (2026-12-04; evidence in `docs/PQ_PLAN.md`).
 - Claims stay as narrow as the evidence; no novelty claims without a documented prior-art comparison.
 - The maturity label changes only by the owner's decision.
+- WAN tests run over free, account-free tunnels (Pinggy first, Cloudflare quick tunnel as fallback); every result is
+  labelled "via relay" (2026-12-04).

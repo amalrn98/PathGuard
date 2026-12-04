@@ -1,0 +1,9 @@
+role=receiver profile=loss date_utc=2026-12-04T11:20:25Z
+Linux ip-10-0-138-182 7.0.0-1018-aws #19-Ubuntu SMP PREEMPT Tue Nov 10 20:30:58 UTC 2026 x86_64 GNU/Linux
+pathguard 0.1.0
+  "city": "Ashburn",
+  "region": "Virginia",
+  "country": "US",
+  "org": "AS14618 Amazon.com, Inc.",
+tunnel1 kind=pinggy addr=dljti-3-41-210-75.run.pinggy-free.link:44955
+tunnel2 kind=pinggy addr=mkgkk-3-41-210-75.run.pinggy-free.link:40517

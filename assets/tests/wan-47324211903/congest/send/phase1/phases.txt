@@ -1,0 +1,2 @@
+phase=1 tun=hjucj-52-156-141-252.run.pinggy-free.link:45323 start=2026-12-04T11:20:42Z
+phase=1 end=2026-12-04T11:35:55Z

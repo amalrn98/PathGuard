@@ -1,0 +1,44 @@
+1796381427 relay listening=127.0.0.1:9101 upstream=lpvib-20-169-101-195.run.pinggy-free.link:44229 mode=drop-probes:30 (TEST TOOL)
+1796381428 relay-event action=drop kind=Probe
+1796381428 relay-event action=drop kind=Probe
+1796381428 relay-event action=drop kind=Probe
+1796381428 relay-event action=drop kind=Probe
+1796381428 relay-event action=drop kind=Probe
+1796381428 relay-event action=drop kind=Probe
+1796381428 relay-event action=drop kind=Probe
+1796381428 relay-event action=drop kind=Probe
+1796381432 relay-event action=drop kind=Probe
+1796381432 relay-stats requests=41 forwarded=31 altered=9
+1796381432 relay-event action=drop kind=Probe
+1796381433 relay-event action=drop kind=Probe
+1796381433 relay-event action=drop kind=Probe
+1796381435 relay-event action=drop kind=Probe
+1796381435 relay-event action=drop kind=Probe
+1796381435 relay-event action=drop kind=Probe
+1796381435 relay-event action=drop kind=Probe
+1796381435 relay-event action=drop kind=Probe
+1796381435 relay-event action=drop kind=Probe
+1796381435 relay-event action=drop kind=Probe
+1796381436 relay-event action=drop kind=Probe
+1796381437 relay-stats requests=85 forwarded=65 altered=20
+1796381438 relay-event action=drop kind=Probe
+1796381438 relay-event action=drop kind=Probe
+1796381439 relay-event action=drop kind=Probe
+1796381439 relay-event action=drop kind=Probe
+1796381439 relay-event action=drop kind=Probe
+1796381439 relay-event action=drop kind=Probe
+1796381441 relay-event action=drop kind=Probe
+1796381442 relay-event action=drop kind=Probe
+1796381442 relay-event action=drop kind=Probe
+1796381442 relay-event action=drop kind=Probe
+1796381442 relay-event action=drop kind=Probe
+1796381442 relay-event action=drop kind=Probe
+1796381442 relay-event action=drop kind=Probe
+1796381442 relay-event action=drop kind=Probe
+1796381442 relay-event action=drop kind=Probe
+1796381442 relay-stats requests=137 forwarded=101 altered=35
+1796381443 relay-event action=drop kind=Probe
+1796381444 relay-event action=drop kind=Probe
+1796381445 relay-event action=drop kind=Probe
+1796381445 relay-event action=drop kind=Probe
+1796381445 relay-event action=drop kind=Probe

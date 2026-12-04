@@ -1,0 +1,6 @@
+1796383345 relay listening=127.0.0.1:9101 upstream=abjmn-135-119-236-48.run.pinggy-free.link:43089 mode=transparent (TEST TOOL)
+1796383350 relay-stats requests=25 forwarded=25 altered=0
+1796383355 relay-stats requests=49 forwarded=48 altered=0
+1796383360 relay-stats requests=74 forwarded=74 altered=0
+1796383365 relay-stats requests=100 forwarded=100 altered=0
+1796383370 relay-stats requests=126 forwarded=126 altered=0

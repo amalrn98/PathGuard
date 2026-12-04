@@ -1,0 +1,30 @@
+1796383670 relay listening=127.0.0.1:9101 upstream=abjmn-135-119-236-48.run.pinggy-free.link:43089 mode=drop-probes:30 (TEST TOOL)
+1796383672 relay-event action=drop kind=Probe
+1796383672 relay-event action=drop kind=Probe
+1796383674 relay-event action=drop kind=Probe
+1796383674 relay-event action=drop kind=Probe
+1796383675 relay-event action=drop kind=Probe
+1796383675 relay-stats requests=42 forwarded=36 altered=5
+1796383677 relay-event action=drop kind=Probe
+1796383677 relay-event action=drop kind=Probe
+1796383678 relay-event action=drop kind=Probe
+1796383678 relay-event action=drop kind=Probe
+1796383678 relay-event action=drop kind=Probe
+1796383678 relay-event action=drop kind=Probe
+1796383678 relay-event action=drop kind=Probe
+1796383678 relay-event action=drop kind=Probe
+1796383679 relay-event action=drop kind=Probe
+1796383679 relay-event action=drop kind=Probe
+1796383680 relay-event action=drop kind=Probe
+1796383680 relay-stats requests=89 forwarded=73 altered=16
+1796383680 relay-event action=drop kind=Probe
+1796383680 relay-event action=drop kind=Probe
+1796383681 relay-event action=drop kind=Probe
+1796383681 relay-event action=drop kind=Probe
+1796383682 relay-event action=drop kind=Probe
+1796383683 relay-event action=drop kind=Probe
+1796383683 relay-event action=drop kind=Probe
+1796383684 relay-event action=drop kind=Probe
+1796383684 relay-event action=drop kind=Probe
+1796383685 relay-event action=drop kind=Probe
+1796383685 relay-stats requests=129 forwarded=103 altered=26

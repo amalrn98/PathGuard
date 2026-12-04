@@ -146,3 +146,17 @@ workflows are started by hand on short branches off `main` (PR #38). The PR bran
 | `chore/dflood-run-26` (PR #47) | `9c5e3b7` (merge `4c81c6f`) | Tip is in `main`'s history | Automatically on merge |
 
 After session 4 (2026-12-04) the owner deleted every branch except `main`; checked by listing the remote: only `refs/heads/main` remains.
+
+## Session 5 (2026-12-04, issue #22)
+
+Result branches of `wan-measure.yml`. Each was copied whole into `assets/tests/` and checked file by file (same git blob
+hash for every file; no key files present). The PR branches of #50 to #53 were deleted by GitHub on merge; their tips are in
+`main`'s history.
+
+| Branch | Tip commit | Check | Contents now in |
+|---|---|---|---|
+| `wan-47313257032` | `7a18fc349d04277d8fd0e7dcde231f29ae95bb33` | 495 files blob-identical | `assets/tests/wan-47313257032/` |
+| `wan-47318526389` | `7b2157c6a88276b0ef689b59ff5307ab3184a7b7` | 2,818 files blob-identical | `assets/tests/wan-47318526389/` |
+| `wan-47318655055` | `7843f4d56609205880bde97764803904b637602f` | 433 files blob-identical | `assets/tests/wan-47318655055/` |
+| `wan-47324211903` | `52da3c0d267c39bebd011bb37ef6b151c0a0deab` | 868 files blob-identical | `assets/tests/wan-47324211903/` |
+| `feat/wan-harness-22` (PR #50), `fix/wan-tunnel-diag-22` (#51), `fix/wan-capture-void-22` (#52), `fix/wan-pinggy-pin-22` (#53) | merges `965a4c5`, `2ff233a`, `50bf0f0`, `8374e77` | Tips in `main`'s history | Automatically on merge |

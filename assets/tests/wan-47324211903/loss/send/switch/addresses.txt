@@ -1,0 +1,3 @@
+receiver: pinggy dljti-3-41-210-75.run.pinggy-free.link:44955 -> dljti-3-41-210-75.run.pinggy-free.link:44955
+receiver_pub: de865e7496e454107c7679674583bc9d2af4267606791e694e27c2dca89e2cad
+canary: pinggy ozjfl-20-161-62-153.run.pinggy-free.link:40223 -> ozjfl-20-161-62-153.run.pinggy-free.link:40223

@@ -1,0 +1,24 @@
+role=sender profile=loss date_utc=2026-12-04T10:44:33Z
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+pathguard 0.1.0
+rustc=rustc 1.97.0 (2d8144b78 2026-07-07)
+egress=eth0 netem='loss 1%'
+qdisc netem 8001: root refcnt 65 limit 1000 loss 1% seed 6379899072394813682
+qdisc clsact ffff: parent ffff:fff1 
+  "city": "Phoenix",
+  "region": "Arizona",
+  "country": "US",
+  "org": "AS8075 Microsoft Corporation",
+PAR=${PAR:-2}
+N_HONEST=${N_HONEST:-40}
+N_HONEST_P=${N_HONEST_P:-20}
+N_ATTACK_B=${N_ATTACK_B:-15}
+N_ATTACK_P=${N_ATTACK_P:-10}
+N_SNOOP=${N_SNOOP:-12}
+N_CANARY_HONEST=${N_CANARY_HONEST:-15}
+N_POST=${N_POST:-30}
+LATE_SNOOP=${LATE_SNOOP:-20}
+LATE_HONEST=${LATE_HONEST:-10}
+SNOOP_DELAY_MS=${SNOOP_DELAY_MS:-3000}
+SWITCH_MAX_S=${SWITCH_MAX_S:-300}
+MODES=${MODES-"transparent tamper-payload tamper-probe forge-reply replay-probe-reply drop-probes:30 duplicate-reply delay:200"}

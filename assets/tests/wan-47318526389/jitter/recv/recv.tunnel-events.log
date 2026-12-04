@@ -1,0 +1,9 @@
+2026-12-04T10:43:59Z 1796381039211 pinggy host key scan 1: expected SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM, got: out/pinggy_known_hosts.tmp is not a public key file. free.pinggy.io: Connection closed by remote host 
+2026-12-04T10:44:09Z 1796381049363 pinggy host key scan 2: expected SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM, got: out/pinggy_known_hosts.tmp is not a public key file. free.pinggy.io: Connection closed by remote host 
+2026-12-04T10:44:19Z 1796381059340 pinggy host key scan 3: expected SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM, got: out/pinggy_known_hosts.tmp is not a public key file. free.pinggy.io: Connection closed by remote host 
+2026-12-04T10:44:28Z 1796381068949 start kind=cloudflare addr=promptly-repeat-followed-hydrogen.trycloudflare.com
+2026-12-04T11:05:26Z 1796382326384 stop tunnel 1
+2026-12-04T11:05:36Z 1796382336266 pinggy host key scan 1: expected SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM, got: out/pinggy_known_hosts.tmp is not a public key file. free.pinggy.io: Connection closed by remote host 
+2026-12-04T11:05:46Z 1796382346228 pinggy host key scan 2: expected SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM, got: out/pinggy_known_hosts.tmp is not a public key file. free.pinggy.io: Connection closed by remote host 
+2026-12-04T11:05:56Z 1796382356251 pinggy host key scan 3: expected SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM, got: out/pinggy_known_hosts.tmp is not a public key file. free.pinggy.io: Connection closed by remote host 
+2026-12-04T11:06:05Z 1796382365657 start kind=cloudflare addr=anybody-assign-defence-boston.trycloudflare.com

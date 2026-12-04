@@ -1,0 +1,14 @@
+policy=balanced attempts=1 released=true delivered=false score=0.00
+  path A          probes 3/3 verified=true excluded=false mean_rtt=355.6ms connect=0.1ms gap=354.6ms
+  canary source: Checked
+  ALERT [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 3/3 valid, 0 finding(s)
+     4. attempt 1: policy satisfied, releasing payload via 'A'
+     5. attempt 1: payload not acknowledged: [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+     6. attempt 1: delivery unconfirmed; session closed, not retried
+
+PATHSTAT path=A ok=3 sent=3 n=3 connect=0.084 gap=354.647 spread=- threshold=- split=0 gaps=357.284;354.647;354.524 connects=0.066;0.084;0.086
+RESULT status=unconfirmed attempts=1 released=true delivered=false findings=1 score=0.00 alerts=1 quality=0 canary=Checked canary_hits=0 canary_fail=0

@@ -1,0 +1,21 @@
+1796381352 relay listening=127.0.0.1:9101 upstream=127.0.0.1:19100 mode=tamper-payload (TEST TOOL)
+1796381357 relay-stats requests=22 forwarded=22 altered=0
+1796381361 relay-event action=tamper kind=Payload
+1796381362 relay-event action=tamper kind=Payload
+1796381362 relay-stats requests=25 forwarded=25 altered=2
+1796381367 relay-stats requests=46 forwarded=46 altered=2
+1796381371 relay-event action=tamper kind=Payload
+1796381372 relay-event action=tamper kind=Payload
+1796381372 relay-stats requests=52 forwarded=52 altered=4
+1796381377 relay-stats requests=74 forwarded=74 altered=4
+1796381381 relay-event action=tamper kind=Payload
+1796381382 relay-event action=tamper kind=Payload
+1796381382 relay-stats requests=78 forwarded=78 altered=6
+1796381387 relay-stats requests=98 forwarded=98 altered=6
+1796381391 relay-event action=tamper kind=Payload
+1796381392 relay-event action=tamper kind=Payload
+1796381392 relay-stats requests=104 forwarded=104 altered=8
+1796381397 relay-stats requests=126 forwarded=126 altered=8
+1796381401 relay-event action=tamper kind=Payload
+1796381402 relay-event action=tamper kind=Payload
+1796381402 relay-stats requests=130 forwarded=130 altered=10

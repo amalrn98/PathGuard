@@ -1,0 +1,134 @@
+1796383744 relay listening=127.0.0.1:9101 upstream=dljti-3-41-210-75.run.pinggy-free.link:44955 mode=replay-probe-reply (TEST TOOL)
+1796383745 relay-event action=replay kind=ProbeReply
+1796383745 relay-event action=replay kind=ProbeReply
+1796383745 relay-event action=replay kind=ProbeReply
+1796383745 relay-event action=replay kind=ProbeReply
+1796383745 relay-event action=replay kind=ProbeReply
+1796383745 relay-event action=replay kind=ProbeReply
+1796383745 relay-event action=replay kind=ProbeReply
+1796383749 relay-event action=replay kind=ProbeReply
+1796383749 relay-stats requests=14 forwarded=14 altered=8
+1796383749 relay-event action=replay kind=ProbeReply
+1796383749 relay-event action=replay kind=ProbeReply
+1796383750 relay-event action=replay kind=ProbeReply
+1796383754 relay-stats requests=17 forwarded=16 altered=11
+1796383755 relay-event action=replay kind=ProbeReply
+1796383756 relay-event action=replay kind=ProbeReply
+1796383756 relay-event action=replay kind=ProbeReply
+1796383756 relay-event action=replay kind=ProbeReply
+1796383756 relay-event action=replay kind=ProbeReply
+1796383756 relay-event action=replay kind=ProbeReply
+1796383756 relay-event action=replay kind=ProbeReply
+1796383756 relay-event action=replay kind=ProbeReply
+1796383757 relay-event action=replay kind=ProbeReply
+1796383757 relay-event action=replay kind=ProbeReply
+1796383757 relay-event action=replay kind=ProbeReply
+1796383757 relay-event action=replay kind=ProbeReply
+1796383759 relay-event action=replay kind=ProbeReply
+1796383759 relay-event action=replay kind=ProbeReply
+1796383759 relay-event action=replay kind=ProbeReply
+1796383759 relay-event action=replay kind=ProbeReply
+1796383759 relay-stats requests=38 forwarded=38 altered=27
+1796383760 relay-event action=replay kind=ProbeReply
+1796383760 relay-event action=replay kind=ProbeReply
+1796383760 relay-event action=replay kind=ProbeReply
+1796383760 relay-event action=replay kind=ProbeReply
+1796383764 relay-event action=replay kind=ProbeReply
+1796383764 relay-event action=replay kind=ProbeReply
+1796383764 relay-event action=replay kind=ProbeReply
+1796383764 relay-event action=replay kind=ProbeReply
+1796383764 relay-stats requests=48 forwarded=48 altered=35
+1796383765 relay-event action=replay kind=ProbeReply
+1796383765 relay-event action=replay kind=ProbeReply
+1796383765 relay-event action=replay kind=ProbeReply
+1796383765 relay-event action=replay kind=ProbeReply
+1796383765 relay-event action=replay kind=ProbeReply
+1796383765 relay-event action=replay kind=ProbeReply
+1796383766 relay-event action=replay kind=ProbeReply
+1796383766 relay-event action=replay kind=ProbeReply
+1796383766 relay-event action=replay kind=ProbeReply
+1796383766 relay-event action=replay kind=ProbeReply
+1796383766 relay-event action=replay kind=ProbeReply
+1796383766 relay-event action=replay kind=ProbeReply
+1796383768 relay-event action=replay kind=ProbeReply
+1796383768 relay-event action=replay kind=ProbeReply
+1796383768 relay-event action=replay kind=ProbeReply
+1796383769 relay-event action=replay kind=ProbeReply
+1796383769 relay-stats requests=71 forwarded=71 altered=51
+1796383769 relay-event action=replay kind=ProbeReply
+1796383769 relay-event action=replay kind=ProbeReply
+1796383770 relay-event action=replay kind=ProbeReply
+1796383770 relay-event action=replay kind=ProbeReply
+1796383773 relay-event action=replay kind=ProbeReply
+1796383773 relay-event action=replay kind=ProbeReply
+1796383773 relay-event action=replay kind=ProbeReply
+1796383773 relay-event action=replay kind=ProbeReply
+1796383774 relay-stats requests=82 forwarded=82 altered=59
+1796383774 relay-event action=replay kind=ProbeReply
+1796383774 relay-event action=replay kind=ProbeReply
+1796383775 relay-event action=replay kind=ProbeReply
+1796383775 relay-event action=replay kind=ProbeReply
+1796383775 relay-event action=replay kind=ProbeReply
+1796383775 relay-event action=replay kind=ProbeReply
+1796383775 relay-event action=replay kind=ProbeReply
+1796383775 relay-event action=replay kind=ProbeReply
+1796383776 relay-event action=replay kind=ProbeReply
+1796383779 relay-stats requests=93 forwarded=91 altered=68
+1796383781 relay-event action=replay kind=ProbeReply
+1796383782 relay-event action=replay kind=ProbeReply
+1796383782 relay-event action=replay kind=ProbeReply
+1796383782 relay-event action=replay kind=ProbeReply
+1796383782 relay-event action=replay kind=ProbeReply
+1796383784 relay-stats requests=99 forwarded=98 altered=73
+1796383787 relay-event action=replay kind=ProbeReply
+1796383787 relay-event action=replay kind=ProbeReply
+1796383789 relay-event action=replay kind=ProbeReply
+1796383789 relay-stats requests=104 forwarded=104 altered=76
+1796383789 relay-event action=replay kind=ProbeReply
+1796383789 relay-event action=replay kind=ProbeReply
+1796383790 relay-event action=replay kind=ProbeReply
+1796383793 relay-event action=replay kind=ProbeReply
+1796383793 relay-event action=replay kind=ProbeReply
+1796383793 relay-event action=replay kind=ProbeReply
+1796383793 relay-event action=replay kind=ProbeReply
+1796383794 relay-event action=replay kind=ProbeReply
+1796383794 relay-event action=replay kind=ProbeReply
+1796383794 relay-stats requests=116 forwarded=116 altered=85
+1796383794 relay-event action=replay kind=ProbeReply
+1796383799 relay-stats requests=117 forwarded=116 altered=86
+1796383799 relay-event action=replay kind=ProbeReply
+1796383800 relay-event action=replay kind=ProbeReply
+1796383800 relay-event action=replay kind=ProbeReply
+1796383800 relay-event action=replay kind=ProbeReply
+1796383800 relay-event action=replay kind=ProbeReply
+1796383802 relay-event action=replay kind=ProbeReply
+1796383802 relay-event action=replay kind=ProbeReply
+1796383802 relay-event action=replay kind=ProbeReply
+1796383802 relay-event action=replay kind=ProbeReply
+1796383802 relay-event action=replay kind=ProbeReply
+1796383802 relay-event action=replay kind=ProbeReply
+1796383803 relay-event action=replay kind=ProbeReply
+1796383803 relay-event action=replay kind=ProbeReply
+1796383804 relay-stats requests=133 forwarded=133 altered=99
+1796383806 relay-event action=replay kind=ProbeReply
+1796383806 relay-event action=replay kind=ProbeReply
+1796383806 relay-event action=replay kind=ProbeReply
+1796383807 relay-event action=replay kind=ProbeReply
+1796383807 relay-event action=replay kind=ProbeReply
+1796383807 relay-event action=replay kind=ProbeReply
+1796383807 relay-event action=replay kind=ProbeReply
+1796383809 relay-stats requests=143 forwarded=142 altered=106
+1796383813 relay-event action=replay kind=ProbeReply
+1796383814 relay-event action=replay kind=ProbeReply
+1796383814 relay-event action=replay kind=ProbeReply
+1796383814 relay-event action=replay kind=ProbeReply
+1796383814 relay-event action=replay kind=ProbeReply
+1796383814 relay-stats requests=149 forwarded=149 altered=111
+1796383816 relay-event action=replay kind=ProbeReply
+1796383816 relay-event action=replay kind=ProbeReply
+1796383816 relay-event action=replay kind=ProbeReply
+1796383816 relay-event action=replay kind=ProbeReply
+1796383817 relay-event action=replay kind=ProbeReply
+1796383817 relay-event action=replay kind=ProbeReply
+1796383817 relay-event action=replay kind=ProbeReply
+1796383817 relay-event action=replay kind=ProbeReply

@@ -1,0 +1,3 @@
+receiver: pinggy sgmjw-172-206-95-60.run.pinggy-free.link:37717 -> sgmjw-172-206-95-60.run.pinggy-free.link:37717
+receiver_pub: 32a1f2537f176eafa0317bc4aad5be9f4e23fecebd151b711b7aa3005f1bc64a
+canary: pinggy feyra-172-174-190-235.run.pinggy-free.link:44161 -> feyra-172-174-190-235.run.pinggy-free.link:44161

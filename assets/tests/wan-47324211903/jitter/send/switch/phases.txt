@@ -1,0 +1,2 @@
+phase=switch tun=fkorj-4-249-23-187.run.pinggy-free.link:43265 start=2026-12-04T11:33:04Z
+phase=switch end=2026-12-04T11:33:33Z

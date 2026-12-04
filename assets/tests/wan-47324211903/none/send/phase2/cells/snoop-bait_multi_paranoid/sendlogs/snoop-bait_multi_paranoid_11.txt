@@ -1,0 +1,29 @@
+policy=paranoid attempts=2 released=true delivered=true score=0.00
+  path B          probes 4/4 verified=true excluded=false mean_rtt=182.5ms connect=25.3ms gap=159.0ms gap_n=10 spread=1.6ms split_threshold=5.0ms
+  path A          probes 4/4 verified=true excluded=false mean_rtt=208.8ms connect=0.0ms gap=209.1ms gap_n=10 spread=1.1ms split_threshold=5.0ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TimingAnomaly on A: rtt 300.3 ms is 5.2 deviations above baseline 195.4 ms
+  note  (x2) [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 211.7 ms longer (threshold 52.9 ms from 10 samples, gap spread 33.4 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  (x2) [Low] TransportSplit on B: TCP handshake answered in 25.5 ms but replies take 158.1 ms longer (threshold 5.0 ms from 10 samples, gap spread 2.1 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  ALERT (x3) [Critical] CanaryTriggered on session: bait token pg-canary-846e9f97722949038a9021d9 touched by external
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 2 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: WITHHELD: critical finding (x3): [Critical] CanaryTriggered on session: bait token pg-canary-846e9f97722949038a9021d9 touched by external
+     6. attempt 1: session closed, keys discarded
+     7. attempt 2: handshake via 'B'
+     8. attempt 2: receiver authenticated, fresh session keys derived (protocol version 2)
+     9. attempt 2: probed 'B': 4/4 valid, 1 finding(s)
+    10. attempt 2: probed 'A': 4/4 valid, 1 finding(s)
+    11. attempt 2: policy satisfied, releasing payload via 'B'
+    12. attempt 2: payload acknowledged by authenticated receiver
+
+PATHSTAT path=B ok=4 sent=4 n=10 connect=25.288 gap=159.017 spread=1.594 threshold=5.000 split=1 gaps=113.337;198.621;160.055;154.937;159.597;158.477;158.100;210.530;157.904;159.557 connects=26.399;25.023;25.380;26.173;25.887;24.948;25.101;25.405;25.185;25.195
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.041 gap=209.147 spread=1.053 threshold=5.000 split=1 gaps=208.403;209.365;208.491;208.929;208.163;208.498;210.494;300.506;212.618;209.823 connects=0.052;0.039;0.035;0.037;0.039;0.043;0.039;0.063;0.043;0.048
+RESULT status=delivered attempts=2 released=true delivered=true findings=8 score=0.00 alerts=3 quality=5 canary=Checked canary_hits=3 canary_fail=0
+LATE unix_ms=1796384069496 token=pg-canary-846e9f97722949038a9021d9 label=bait source=external
+LATE unix_ms=1796384069496 token=pg-canary-df17f4287907d17812528ff1 label=bait source=external
+LATE unix_ms=1796384069496 token=pg-canary-b02736d246463ab4818de943 label=bait source=external

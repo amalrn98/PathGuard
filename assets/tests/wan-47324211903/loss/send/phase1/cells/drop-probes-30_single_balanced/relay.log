@@ -1,0 +1,25 @@
+1796383819 relay listening=127.0.0.1:9101 upstream=dljti-3-41-210-75.run.pinggy-free.link:44955 mode=drop-probes:30 (TEST TOOL)
+1796383820 relay-event action=drop kind=Probe
+1796383820 relay-event action=drop kind=Probe
+1796383820 relay-event action=drop kind=Probe
+1796383820 relay-event action=drop kind=Probe
+1796383821 relay-event action=drop kind=Probe
+1796383824 relay-stats requests=25 forwarded=18 altered=5
+1796383828 relay-event action=drop kind=Probe
+1796383829 relay-event action=drop kind=Probe
+1796383829 relay-event action=drop kind=Probe
+1796383829 relay-event action=drop kind=Probe
+1796383829 relay-stats requests=42 forwarded=33 altered=9
+1796383830 relay-event action=drop kind=Probe
+1796383834 relay-stats requests=63 forwarded=51 altered=10
+1796383838 relay-event action=drop kind=Probe
+1796383838 relay-event action=drop kind=Probe
+1796383839 relay-stats requests=72 forwarded=58 altered=12
+1796383844 relay-event action=drop kind=Probe
+1796383844 relay-event action=drop kind=Probe
+1796383844 relay-stats requests=76 forwarded=61 altered=14
+1796383846 relay-event action=drop kind=Probe
+1796383847 relay-event action=drop kind=Probe
+1796383849 relay-stats requests=98 forwarded=80 altered=16
+1796383854 relay-event action=drop kind=Probe
+1796383854 relay-stats requests=111 forwarded=93 altered=17

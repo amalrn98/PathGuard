@@ -1,0 +1,2 @@
+phase=2 tun=ovjvo-52-156-141-252.run.pinggy-free.link:35859 start=2026-12-04T11:36:16Z
+phase=2 end=2026-12-04T11:43:33Z

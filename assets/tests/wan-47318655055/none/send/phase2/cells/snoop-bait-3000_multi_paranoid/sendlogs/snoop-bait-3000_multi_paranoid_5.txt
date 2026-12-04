@@ -1,0 +1,20 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=121.1ms connect=0.1ms gap=127.6ms gap_n=10 spread=21.2ms split_threshold=33.7ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=106.5ms connect=28.1ms gap=55.0ms gap_n=10 spread=3.4ms split_threshold=5.3ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 127.6 ms longer (threshold 33.7 ms from 10 samples, gap spread 21.2 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 28.1 ms but replies take 55.0 ms longer (threshold 5.3 ms from 10 samples, gap spread 3.4 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.072 gap=127.632 spread=21.228 threshold=33.653 split=1 gaps=115.619;137.837;113.254;117.428;112.503;207.007;144.926;113.375;141.728;159.206 connects=0.079;0.049;0.069;0.070;0.072;0.070;0.073;0.076;0.072;0.072
+PATHSTAT path=B ok=4 sent=4 n=10 connect=28.143 gap=54.989 spread=3.366 threshold=5.337 split=1 gaps=83.140;76.974;55.090;91.547;73.523;54.837;54.888;50.599;54.857;54.854 connects=27.968;35.520;27.869;27.698;32.635;28.274;28.007;34.171;29.274;28.012
+RESULT status=delivered attempts=1 released=true delivered=true findings=2 score=0.00 alerts=0 quality=2 canary=Checked canary_hits=0 canary_fail=0
+LATE unix_ms=1796381742359 token=pg-canary-d4431758c8448747cf1bef55 label=bait source=external
+LATE unix_ms=1796381742359 token=pg-canary-ad90999b7bc635bf2a0ffa9f label=bait source=external

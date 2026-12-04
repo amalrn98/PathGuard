@@ -1,0 +1,2 @@
+control_marker_hits=0
+payload_marker_hits=0

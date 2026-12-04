@@ -1,0 +1,8 @@
+1796383943 relay listening=127.0.0.1:9101 upstream=fkorj-4-249-23-187.run.pinggy-free.link:43265 mode=delay:200 (TEST TOOL)
+1796383948 relay-stats requests=22 forwarded=22 altered=0
+1796383953 relay-stats requests=42 forwarded=40 altered=0
+1796383958 relay-stats requests=54 forwarded=54 altered=0
+1796383963 relay-stats requests=74 forwarded=74 altered=0
+1796383968 relay-stats requests=95 forwarded=93 altered=0
+1796383973 relay-stats requests=109 forwarded=107 altered=0
+1796383978 relay-stats requests=126 forwarded=126 altered=0

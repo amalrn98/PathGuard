@@ -1,0 +1,20 @@
+1796381682 relay listening=127.0.0.1:9101 upstream=sgmjw-172-206-95-60.run.pinggy-free.link:37717 mode=drop-probes:30 (TEST TOOL)
+1796381682 relay-event action=drop kind=Probe
+1796381686 relay-event action=drop kind=Probe
+1796381686 relay-event action=drop kind=Probe
+1796381687 relay-stats requests=35 forwarded=32 altered=3
+1796381687 relay-event action=drop kind=Probe
+1796381689 relay-event action=drop kind=Probe
+1796381692 relay-stats requests=51 forwarded=44 altered=5
+1796381695 relay-event action=drop kind=Probe
+1796381695 relay-event action=drop kind=Probe
+1796381695 relay-event action=drop kind=Probe
+1796381696 relay-event action=drop kind=Probe
+1796381696 relay-event action=drop kind=Probe
+1796381696 relay-event action=drop kind=Probe
+1796381697 relay-stats requests=68 forwarded=56 altered=11
+1796381697 relay-event action=drop kind=Probe
+1796381699 relay-event action=drop kind=Probe
+1796381701 relay-event action=drop kind=Probe
+1796381701 relay-event action=drop kind=Probe
+1796381702 relay-stats requests=103 forwarded=88 altered=15

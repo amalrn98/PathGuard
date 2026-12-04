@@ -1,0 +1,19 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=161.4ms connect=0.1ms gap=174.7ms gap_n=10 spread=26.3ms split_threshold=41.8ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=170.0ms connect=32.3ms gap=97.3ms gap_n=10 spread=24.7ms split_threshold=39.2ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 174.7 ms longer (threshold 41.8 ms from 10 samples, gap spread 26.3 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 32.3 ms but replies take 97.3 ms longer (threshold 39.2 ms from 10 samples, gap spread 24.7 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.060 gap=174.686 spread=26.339 threshold=41.756 split=1 gaps=120.472;153.824;189.356;181.647;167.725;182.027;213.122;163.006;150.145;276.870 connects=0.113;0.060;0.077;0.097;0.053;0.060;0.044;0.050;0.043;0.063
+PATHSTAT path=B ok=4 sent=4 n=10 connect=32.295 gap=97.338 spread=24.746 threshold=39.230 split=1 gaps=75.211;100.531;85.570;86.808;115.894;117.040;82.512;144.732;117.613;94.145 connects=227.857;39.462;33.455;31.136;30.606;30.354;35.497;35.642;30.615;30.649
+RESULT status=delivered attempts=1 released=true delivered=true findings=2 score=0.00 alerts=0 quality=2 canary=Checked canary_hits=0 canary_fail=0
+LATE unix_ms=1796384483988 token=pg-canary-fca2666fd21a8fac0b8ae2d2 label=bait source=external

@@ -1,0 +1,2 @@
+pinggy host key mismatch or unreachable: out/pinggy_known_hosts.tmp is not a public key file.
+2026-12-04T10:11:26Z no tunnel could be started

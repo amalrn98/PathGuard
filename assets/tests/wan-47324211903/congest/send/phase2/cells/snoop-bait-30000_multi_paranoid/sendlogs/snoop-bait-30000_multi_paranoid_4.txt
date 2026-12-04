@@ -1,0 +1,19 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=194.4ms connect=0.1ms gap=180.9ms gap_n=10 spread=43.0ms split_threshold=68.1ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=121.2ms connect=33.2ms gap=101.2ms gap_n=10 spread=25.6ms split_threshold=40.6ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 180.9 ms longer (threshold 68.1 ms from 10 samples, gap spread 43.0 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 33.2 ms but replies take 101.2 ms longer (threshold 40.6 ms from 10 samples, gap spread 25.6 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.051 gap=180.913 spread=42.978 threshold=68.133 split=1 gaps=180.473;164.500;225.366;207.006;181.352;121.056;279.012;515.778;173.530;149.029 connects=0.050;0.051;0.038;0.041;0.054;0.065;0.041;0.087;0.072;0.038
+PATHSTAT path=B ok=4 sent=4 n=10 connect=33.169 gap=101.200 spread=25.618 threshold=40.613 split=1 gaps=82.615;128.548;85.227;56.340;100.096;112.647;87.331;124.564;102.304;187.346 connects=35.454;30.111;33.855;32.484;39.170;30.557;30.922;31.387;47.172;124.150
+RESULT status=delivered attempts=1 released=true delivered=true findings=2 score=0.00 alerts=0 quality=2 canary=Checked canary_hits=0 canary_fail=0
+LATE unix_ms=1796384355179 token=pg-canary-464627720291f400457acd02 label=bait source=external
