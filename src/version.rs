@@ -17,17 +17,21 @@
 //!
 //! The minimum on each side is configuration. Raising it is how a version is retired.
 
-/// First draft: X25519 key agreement, Ed25519 identities.
+/// First draft: X25519 key agreement, Ed25519 identities. Classical only; not accepted by default.
 pub const V1: u8 = 1;
+/// Hybrid key agreement X25519 + ML-KEM-768, Ed25519 identities (issue #24 step 2). Draft until the
+/// wire-format freeze: the hybrid signature (step 3) will extend this layout.
+pub const V2: u8 = 2;
 
 /// Versions this build can encode and decode, in increasing order.
-pub const IMPLEMENTED: &[u8] = &[V1];
+pub const IMPLEMENTED: &[u8] = &[V1, V2];
 
 /// Newest implemented version; senders try it first.
-pub const LATEST: u8 = V1;
+pub const LATEST: u8 = V2;
 
-/// Default lowest version a sender or receiver accepts.
-pub const DEFAULT_MIN: u8 = V1;
+/// Default lowest version a sender or receiver accepts. A classical-only (version 1) hello is
+/// refused unless an operator lowers this.
+pub const DEFAULT_MIN: u8 = V2;
 
 /// Most versions a `VersionReject` may list.
 pub const MAX_LISTED: usize = 16;

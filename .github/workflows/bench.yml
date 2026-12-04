@@ -21,7 +21,7 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # Pinned so runs are comparable. The crate's minimum supported version (1.88) is tested in ci.yml.
+  # Pinned so runs are comparable. The crate's minimum supported version (1.97) is tested in ci.yml.
   RUST_TOOLCHAIN: "1.97.0"
 
 jobs:

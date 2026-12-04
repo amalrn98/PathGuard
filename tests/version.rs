@@ -24,9 +24,9 @@ fn hello_in_an_unknown_version_gets_the_accepted_list() {
     let mut bytes = make_hello(&Identity::generate(), &recv.public()).bytes;
     assert_eq!(bytes[0], TAG_HELLO);
     bytes[1] = 200;
-    assert_eq!(version_reject(&recv.handle(&bytes)), Some(version::IMPLEMENTED.to_vec()));
+    assert_eq!(version_reject(&recv.handle(&bytes)), Some(version::accepted(version::DEFAULT_MIN)));
     // A future version may have any layout; the receiver reads only the version byte.
-    assert_eq!(version_reject(&recv.handle(&[TAG_HELLO, 200])), Some(version::IMPLEMENTED.to_vec()));
+    assert_eq!(version_reject(&recv.handle(&[TAG_HELLO, 200])), Some(version::accepted(version::DEFAULT_MIN)));
     assert_eq!(recv.stats().rejected_version, 2);
     assert_eq!(recv.session_count(), 0);
 }

@@ -9,12 +9,12 @@ An experimental, open-source, decoy-assisted and authenticated data transmission
 [![CI](https://github.com/amalrn98/PathGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/amalrn98/PathGuard/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Status: research prototype](https://img.shields.io/badge/status-research%20prototype-orange)
-![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-informational)
+![Rust 1.97+](https://img.shields.io/badge/rust-1.97%2B-informational)
 
 </div>
 
 > **Research prototype. Not audited. Do not use it to protect real secrets.** What that label means, and what would change it, is in [Status and maturity](#status-and-maturity).
-> The cryptographic guarantees come from standard primitives (Ed25519, X25519, HKDF, ChaCha20-Poly1305). The decoy, canary and multi-path layers add detection signals and have **not** been shown to add real-world security. Measuring whether they do is the point of this project. See [Limitations](#limitations).
+> The cryptographic guarantees come from standard primitives (Ed25519, X25519 + ML-KEM-768 hybrid key agreement, HKDF, ChaCha20-Poly1305). The decoy, canary and multi-path layers add detection signals and have **not** been shown to add real-world security. Measuring whether they do is the point of this project. See [Limitations](#limitations).
 
 ## The idea
 
@@ -51,7 +51,7 @@ Every mechanism is optional and switchable in a [policy file](policies/).
 
 ## Try it
 
-You need Rust 1.88 or newer.
+You need Rust 1.97 or newer.
 
 ```bash
 git clone https://github.com/amalrn98/PathGuard.git
@@ -197,7 +197,7 @@ Read these before drawing any conclusion from this project.
 
 ```text
 src/
-  crypto.rs      Ed25519, X25519, HKDF, HMAC, ChaCha20-Poly1305 wrappers
+  crypto.rs      Ed25519, X25519, ML-KEM-768, HKDF, HMAC, ChaCha20-Poly1305 wrappers
   handshake.rs   signed hello and ack transcripts
   message.rs     wire format (bounded, panic-free decoding)
   sender.rs      verify, decide, release; retries with fresh keys

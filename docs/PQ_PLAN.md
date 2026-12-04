@@ -1,7 +1,7 @@
 # Post-quantum plan
 
 Status: decided 2026-12-03 (owner): add post-quantum protection **before** the wire format is frozen, not as a
-later migration. Not implemented yet. Tracks issue #24.
+later migration. Tracks issue #24. Steps 1 (versions) and 2 (hybrid KEM) done; step 3 (hybrid signatures) next.
 
 ## What changes
 
@@ -76,7 +76,13 @@ receiver's work (issue #26).
    branch `feat/pq-version-negotiation`): `version` and `max_version` in the signed hello, `version` in the signed ack,
    `VersionReject`, a downgrade check, `min_version` on both sides (`docs/PROTOCOL.md` section 3.1, `src/version.rs`,
    `tests/version.rs`). The hybrid becomes version 2.
-2. Hybrid KEM, with transcript binding and tests (including a test that a classical-only hello is refused).
+2. Hybrid KEM, with transcript binding and tests (including a test that a classical-only hello is refused). **Done**
+   (2026-12-04, branch `feat/pq-hybrid-kem`): protocol version 2 adds `kem_ek` to the hello and `kem_ct` to the ack, both
+   signed; `shared = X25519 || ML-KEM` into HKDF with the transcript as salt; default `min_version` 2 on both sides;
+   `libcrux-ml-kem =0.0.12`; MSRV 1.97. Tests in `tests/hybrid.rs`: all 70 NIST ACVP ML-KEM-768 cases (keygen,
+   encapsulation, decapsulation incl. modified ciphertexts, encapsulation-key check), classical hello refused,
+   downgrade on the wire, forged `VersionReject` against two hybrid peers, signatures covering `kem_ek` and `kem_ct`,
+   invalid key refused without a session. Hello 1371 bytes, ack 1234 bytes.
 3. Hybrid signature and the combined pin format; key generation and file format for identities.
 4. Update `docs/PROTOCOL.md`, the formal model (when it exists) and the bench; measure handshake size and time.
 5. Only then freeze the wire format.

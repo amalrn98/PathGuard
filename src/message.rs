@@ -1,6 +1,7 @@
 //! Wire messages.
 
 use crate::codec::{Reader, Writer};
+use crate::crypto::{KEM_CT_LEN, KEM_EK_LEN};
 use crate::error::{Error, Result};
 use crate::limits::{MAX_MESSAGE, MAX_PAYLOAD_CIPHERTEXT, MAX_PROBE_BODY};
 use crate::version;
@@ -106,6 +107,8 @@ pub enum Message {
         timestamp: u64,
         /// Sender ephemeral X25519 key.
         sender_eph: [u8; 32],
+        /// Sender ephemeral ML-KEM-768 encapsulation key. Present exactly in version 2.
+        kem_ek: Option<Box<[u8; KEM_EK_LEN]>>,
         /// Sender Ed25519 identity.
         sender_id: [u8; 32],
         /// Identity of the intended receiver.
@@ -121,6 +124,8 @@ pub enum Message {
         session_id: SessionId,
         /// Receiver ephemeral X25519 key.
         recv_eph: [u8; 32],
+        /// ML-KEM-768 ciphertext to the hello's encapsulation key. Present exactly in version 2.
+        kem_ct: Option<Box<[u8; KEM_CT_LEN]>>,
         /// Receiver Ed25519 identity.
         recv_id: [u8; 32],
         /// Signature over the ack input.
@@ -194,22 +199,38 @@ impl Message {
     pub fn encode(&self) -> Vec<u8> {
         let mut w = Writer::new();
         match self {
-            Message::Hello { version, max_version, session_id, timestamp, sender_eph, sender_id, recipient, sig } => {
+            Message::Hello {
+                version,
+                max_version,
+                session_id,
+                timestamp,
+                sender_eph,
+                kem_ek,
+                sender_id,
+                recipient,
+                sig,
+            } => {
                 w.u8(TAG_HELLO);
                 w.u8(*version);
                 w.u8(*max_version);
                 w.raw(session_id);
                 w.u64(*timestamp);
                 w.raw(sender_eph);
+                if let Some(ek) = kem_ek {
+                    w.raw(&ek[..]);
+                }
                 w.raw(sender_id);
                 w.raw(recipient);
                 w.raw(sig);
             }
-            Message::HelloAck { version, session_id, recv_eph, recv_id, sig } => {
+            Message::HelloAck { version, session_id, recv_eph, kem_ct, recv_id, sig } => {
                 w.u8(TAG_HELLO_ACK);
                 w.u8(*version);
                 w.raw(session_id);
                 w.raw(recv_eph);
+                if let Some(ct) = kem_ct {
+                    w.raw(&ct[..]);
+                }
                 w.raw(recv_id);
                 w.raw(sig);
             }
@@ -279,6 +300,7 @@ impl Message {
                     session_id: r.array()?,
                     timestamp: r.u64()?,
                     sender_eph: r.array()?,
+                    kem_ek: if version >= version::V2 { Some(Box::new(r.array()?)) } else { None },
                     sender_id: r.array()?,
                     recipient: r.array()?,
                     sig: r.array()?,
@@ -293,6 +315,7 @@ impl Message {
                     version,
                     session_id: r.array()?,
                     recv_eph: r.array()?,
+                    kem_ct: if version >= version::V2 { Some(Box::new(r.array()?)) } else { None },
                     recv_id: r.array()?,
                     sig: r.array()?,
                 }
@@ -348,11 +371,38 @@ mod tests {
                 session_id: [1; 16],
                 timestamp: 1_700_000_000,
                 sender_eph: [2; 32],
+                kem_ek: None,
                 sender_id: [3; 32],
                 recipient: [4; 32],
                 sig: [5; 64],
             },
-            Message::HelloAck { version: 1, session_id: [1; 16], recv_eph: [2; 32], recv_id: [3; 32], sig: [5; 64] },
+            Message::HelloAck {
+                version: 1,
+                session_id: [1; 16],
+                recv_eph: [2; 32],
+                kem_ct: None,
+                recv_id: [3; 32],
+                sig: [5; 64],
+            },
+            Message::Hello {
+                version: 2,
+                max_version: 2,
+                session_id: [1; 16],
+                timestamp: 1_700_000_000,
+                sender_eph: [2; 32],
+                kem_ek: Some(Box::new([6; KEM_EK_LEN])),
+                sender_id: [3; 32],
+                recipient: [4; 32],
+                sig: [5; 64],
+            },
+            Message::HelloAck {
+                version: 2,
+                session_id: [1; 16],
+                recv_eph: [2; 32],
+                kem_ct: Some(Box::new([7; KEM_CT_LEN])),
+                recv_id: [3; 32],
+                sig: [5; 64],
+            },
             Message::Probe {
                 session_id: [1; 16],
                 probe_id: [2; 16],
@@ -394,6 +444,7 @@ mod tests {
             session_id: [1; 16],
             timestamp: 1,
             sender_eph: [2; 32],
+            kem_ek: None,
             sender_id: [3; 32],
             recipient: [4; 32],
             sig: [5; 64],

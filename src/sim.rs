@@ -8,7 +8,7 @@
 use crate::canary::{self, Honeypot};
 use crate::clock::ManualClock;
 use crate::crypto::{sha256, Ephemeral, Identity, PublicIdentity};
-use crate::handshake::{ack_input, hello_input};
+use crate::handshake::{ack_input, hello_input, HelloFields};
 use crate::message::{Message, TAG_HELLO, TAG_PAYLOAD, TAG_PROBE};
 use crate::path::{Path, PathError, PathResponse};
 use crate::policy::Policy;
@@ -104,15 +104,41 @@ impl SimPath {
                 session_id,
                 timestamp,
                 sender_eph,
+                kem_ek,
                 sender_id,
                 recipient,
                 ..
             }) => {
                 let eph = Ephemeral::generate();
-                let hi = hello_input(version, max_version, &session_id, timestamp, &sender_eph, &sender_id, &recipient);
+                let hi = hello_input(&HelloFields {
+                    version,
+                    max_version,
+                    session_id: &session_id,
+                    timestamp,
+                    sender_eph: &sender_eph,
+                    kem_ek: kem_ek.as_deref().map(|k| &k[..]),
+                    sender_id: &sender_id,
+                    recipient: &recipient,
+                });
                 let rid = att.public().0;
-                let ai = ack_input(version, &sha256(&[&hi]), &session_id, &eph.public, &rid);
-                Message::HelloAck { version, session_id, recv_eph: eph.public, recv_id: rid, sig: att.sign(&ai) }
+                // The impersonator completes the hybrid key agreement honestly; only its identity is wrong.
+                let kem_ct = kem_ek.and_then(|ek| crate::crypto::kem_encapsulate(&ek).ok()).map(|(ct, _)| Box::new(ct));
+                let ai = ack_input(
+                    version,
+                    &sha256(&[&hi]),
+                    &session_id,
+                    &eph.public,
+                    kem_ct.as_deref().map(|c| &c[..]),
+                    &rid,
+                );
+                Message::HelloAck {
+                    version,
+                    session_id,
+                    recv_eph: eph.public,
+                    kem_ct,
+                    recv_id: rid,
+                    sig: att.sign(&ai),
+                }
             }
             _ => Message::Reject { code: crate::message::RejectCode::UnknownSession },
         };

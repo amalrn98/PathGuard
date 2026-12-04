@@ -6,7 +6,7 @@ Status: draft, matches the code in `src/`. Nothing here is audited. All integers
 
 * **Sender** and **Receiver** each hold a long-term Ed25519 identity.
 * The sender is configured with the receiver's public identity (pinning). The receiver may keep an allow-list of sender identities.
-* Each session uses fresh X25519 ephemeral keys on both sides, so a later key leak does not expose past sessions (forward secrecy).
+* Each session uses fresh X25519 ephemeral keys on both sides and, in version 2 (the default), a fresh ML-KEM-768 key pair on the sender side, so a later key leak does not expose past sessions (forward secrecy). Version 2 session keys stay secret if either X25519 or ML-KEM-768 holds, which protects recorded traffic against a future quantum computer ("harvest now, decrypt later"). Identities are still Ed25519 only (hybrid signatures are issue #24 step 3).
 
 ## 2. Wire format
 
@@ -15,8 +15,8 @@ Limits (defined once in `src/limits.rs` and shared by sender, receiver and decod
 
 | Tag | Message | Fields |
 |---|---|---|
-| 1 | Hello | version u8, max_version u8, session_id[16], timestamp u64, sender_eph[32], sender_id[32], recipient[32], sig[64] |
-| 2 | HelloAck | version u8, session_id[16], recv_eph[32], recv_id[32], sig[64] |
+| 1 | Hello | version u8, max_version u8, session_id[16], timestamp u64, sender_eph[32], kem_ek[1184] (version 2 only), sender_id[32], recipient[32], sig[64] |
+| 2 | HelloAck | version u8, session_id[16], recv_eph[32], kem_ct[1088] (version 2 only), recv_id[32], sig[64] |
 | 3 | Probe | session_id[16], probe_id[16], kind u8, seq u64, body bytes, mac[32] |
 | 4 | ProbeReply | session_id[16], probe_id[16], seq u64, mac[32] |
 | 5 | Payload | session_id[16], seq u64, ciphertext bytes |
@@ -25,17 +25,20 @@ Limits (defined once in `src/limits.rs` and shared by sender, receiver and decod
 | 8 | Reject | code u8 (1 bad request, 2 unknown session, 3 auth failed, 4 replay, 5 busy, 6 stale, 7 too large, 8 downgrade) |
 | 9 | VersionReject | count u8 (1 to 16), then `count` version bytes, nonzero and strictly increasing |
 
-The fields after `version` in Hello and HelloAck are the layout of that version; the table shows version 1.
+The fields after `version` in Hello and HelloAck are the layout of that version. Sizes: version 2 hello 1371 bytes, ack
+1234 bytes (version 1: 187 and 146). Both fit in one TCP segment at a 1500-byte MTU.
 
 Probe kinds: 0 interception, 1 bait, 2 payload-like.
 
 ## 3. Handshake
 
 ```
-hello_input = "pathguard/v1/hello" || version || max_version || session_id || timestamp || sender_eph || sender_id || recipient
+hello_input = "pathguard/v1/hello" || version || max_version || session_id || timestamp || sender_eph || [kem_ek] || sender_id || recipient
 Hello.sig   = Ed25519(sender_sk, hello_input)
 
-ack_input   = "pathguard/v1/ack" || version || SHA256(len-prefixed hello_input) || session_id || recv_eph || recv_id
+ack_input   = "pathguard/v1/ack" || version || SHA256(len-prefixed hello_input) || session_id || recv_eph || [kem_ct] || recv_id
+
+[x] = present in version 2 only
 HelloAck.sig = Ed25519(receiver_sk, ack_input)
 ```
 
@@ -52,14 +55,22 @@ Receiver checks, in this order (cheap checks first, so unauthenticated traffic c
 
 The replay cache is written only after steps 6 and 7 succeed, so forged hellos cannot fill it. Nothing is allocated for a hello before authorization passes.
 
-Sender checks: session id echoed, ack `version` equal to the hello's, `recv_id == pinned id` (constant time), valid receiver signature, X25519 output is contributory (low-order points rejected).
+Version 2, after step 7: the receiver checks `kem_ek` as FIPS 203 requires (modulus check; failure gives `BadRequest`)
+and encapsulates to it with fresh randomness. No ML-KEM work is done for a hello that has not passed authentication and
+authorization. The sender decapsulates `kem_ct` with its one-shot key. ML-KEM uses implicit rejection, so a modified
+ciphertext gives an unrelated secret rather than an error; the ack signature covers `kem_ct`, so modification is caught
+there first.
+
+Sender checks: session id echoed, ack `version` equal to the hello's, `kem_ct` present exactly when the hello had `kem_ek`, `recv_id == pinned id` (constant time), valid receiver signature, X25519 output is contributory (low-order points rejected).
 
 Naming the recipient inside the signed hello stops a hello from being replayed to a different receiver.
 
 ### 3.1 Versions and negotiation
 
-Implemented versions: **1** (X25519, Ed25519). Version 0 is invalid. Version 2 is reserved for the post-quantum hybrid
-(`docs/PQ_PLAN.md`). The domain-separation labels stay fixed; the version lives in the signed bytes.
+Implemented versions: **1** (X25519, Ed25519; classical) and **2** (X25519 + ML-KEM-768, Ed25519). Version 0 is invalid.
+The default minimum on both sides is **2**: a classical-only hello gets `VersionReject [2]` unless an operator lowers
+`min_version`. Version 2 is a draft until the wire-format freeze; the hybrid signature (step 3) will extend its layout.
+The domain-separation labels stay fixed; the version lives in the signed bytes.
 
 * The sender writes its hello in its latest version, with `max_version` set to the highest version it implements.
 * The decoder reads `version` first. A receiver that does not implement it stops there and answers `VersionReject`
@@ -74,12 +85,13 @@ Implemented versions: **1** (X25519, Ed25519). Version 0 is invalid. Version 2 i
   refuses the retry at any receiver that accepts a newer version both sides implement. Forging either message can
   always deny service, as any rejection can.
 * Retiring a version means raising `min_version` (receiver: `ReceiverConfig::min_version`; sender:
-  `Sender::with_min_version`). When version 2 lands, both defaults become 2, so a classical-only hello is refused.
+  `Sender::with_min_version`). Both defaults are 2 since issue #24 step 2.
 
 ## 4. Key schedule
 
 ```
-shared     = X25519(own_eph_secret, peer_eph_public)
+shared     = X25519(own_eph_secret, peer_eph_public)                  version 1
+shared     = X25519(own_eph_secret, peer_eph_public) || ss_mlkem      version 2 (32 + 32 bytes)
 transcript = SHA256(len-prefixed hello_input, len-prefixed ack_input)
 PRK        = HKDF-Extract(salt = transcript, ikm = shared)
 payload_key = HKDF-Expand(PRK, "pathguard/v1/payload", 32)
@@ -87,6 +99,11 @@ probe_key   = HKDF-Expand(PRK, "pathguard/v1/probe", 32)
 decoy_key   = HKDF-Expand(PRK, "pathguard/v1/decoy", 32)
 canary_key  = HKDF-Expand(PRK, "pathguard/v1/canary", 32)
 ```
+
+Version 2 combiner: the two shared secrets are concatenated and fed to HKDF-Extract with the transcript hash as salt. The
+transcript covers both X25519 public keys, the ML-KEM encapsulation key and ciphertext, and both identities, so the
+derived keys are bound to every public value of both key agreements. This is the concatenation design used by the TLS 1.3
+hybrid key exchange drafts (draft-ietf-tls-hybrid-design), not a new construction.
 
 The four keys are independent. Decoys use `decoy_key`, never `payload_key`, so decoy traffic contains no payload key material.
 Keys are zeroized on drop. Every retry performs a new handshake, so keys are never reused across attempts.

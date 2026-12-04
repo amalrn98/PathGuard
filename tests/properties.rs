@@ -70,18 +70,19 @@ fn arb_message() -> impl Strategy<Value = Message> {
     prop_oneof![
         (arr::<16>(), any::<u64>(), arr::<32>(), arr::<32>(), arr::<32>(), arr::<64>(), any::<u8>()).prop_map(
             |(session_id, timestamp, sender_eph, sender_id, recipient, sig, max_version)| Message::Hello {
-                version: pathguard::version::LATEST,
+                version: 1,
                 max_version,
                 session_id,
                 timestamp,
                 sender_eph,
+                kem_ek: None,
                 sender_id,
                 recipient,
                 sig
             }
         ),
         (arr::<16>(), arr::<32>(), arr::<32>(), arr::<64>()).prop_map(|(session_id, recv_eph, recv_id, sig)| {
-            Message::HelloAck { version: pathguard::version::LATEST, session_id, recv_eph, recv_id, sig }
+            Message::HelloAck { version: 1, session_id, recv_eph, kem_ct: None, recv_id, sig }
         }),
         (arr::<16>(), arr::<16>(), kind(), any::<u64>(), body.clone(), arr::<32>()).prop_map(
             |(session_id, probe_id, kind, seq, body, mac)| Message::Probe {
@@ -106,6 +107,27 @@ fn arb_message() -> impl Strategy<Value = Message> {
             mac
         }),
         (arr::<16>(), arr::<32>()).prop_map(|(session_id, mac)| Message::Close { session_id, mac }),
+        (arr::<16>(), any::<u64>(), arr::<32>(), any::<u8>(), any::<u8>()).prop_map(
+            |(session_id, timestamp, sender_eph, max_version, fill)| Message::Hello {
+                version: 2,
+                max_version,
+                session_id,
+                timestamp,
+                sender_eph,
+                kem_ek: Some(Box::new([fill; pathguard::crypto::KEM_EK_LEN])),
+                sender_id: [fill; 32],
+                recipient: [fill; 32],
+                sig: [fill; 64],
+            }
+        ),
+        (arr::<16>(), arr::<32>(), any::<u8>()).prop_map(|(session_id, recv_eph, fill)| Message::HelloAck {
+            version: 2,
+            session_id,
+            recv_eph,
+            kem_ct: Some(Box::new([fill; pathguard::crypto::KEM_CT_LEN])),
+            recv_id: [fill; 32],
+            sig: [fill; 64],
+        }),
         reject_code().prop_map(|code| Message::Reject { code }),
         prop::collection::btree_set(1u8..=255, 1..=16)
             .prop_map(|set| Message::VersionReject { versions: set.into_iter().collect() }),

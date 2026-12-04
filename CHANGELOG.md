@@ -4,6 +4,21 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Changed (2026-12-04, issue #24 step 2: hybrid key agreement, protocol version 2)
+
+- Protocol version 2 (now the default and the minimum on both sides): the hello carries a one-shot ML-KEM-768
+  encapsulation key (1184 bytes) and the ack an ML-KEM ciphertext (1088 bytes), both inside the signed inputs. Session
+  keys come from HKDF over `X25519 secret || ML-KEM secret` with the transcript hash as salt, so they stay secret if
+  either algorithm holds. The receiver checks the encapsulation key (FIPS 203) and encapsulates only after
+  authentication and authorization. Hello 1371 bytes, ack 1234 bytes (were 187 and 146).
+- A classical-only (version 1) hello is refused with `VersionReject [2]` unless an operator sets `min_version` to 1.
+- New dependency `libcrux-ml-kem =0.0.12` (pinned exactly; choice and sources in `docs/PQ_PLAN.md`). Minimum Rust version
+  raised from 1.88 to 1.97 (libcrux needs 1.95; owner decision).
+- API: `handshake::hello_input` takes `HelloFields`; `ack_input` takes the optional ciphertext; `derive_session_keys`
+  takes a byte slice; new `crypto::KemEphemeral`, `kem_encapsulate`, `kem_validate`.
+- Tests: `tests/hybrid.rs`, including all 70 NIST ACVP ML-KEM-768 cases (`tests/vectors/mlkem768_acvp.txt`, source
+  commit and file hashes in its header).
+
 ### Changed (2026-12-04, issue #24 step 1: protocol versions)
 
 - Wire format: `Hello` carries `version` and `max_version` (both inside the signed hello input) before its other fields;

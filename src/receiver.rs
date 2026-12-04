@@ -8,7 +8,7 @@ use crate::crypto::{
     self, derive_session_keys, mac, mac_verify, sha256, Ephemeral, Identity, PublicIdentity, SessionKeys,
 };
 use crate::error::{Error, Result};
-use crate::handshake::{ack_input, hello_input, transcript};
+use crate::handshake::{ack_input, hello_input, transcript, HelloFields};
 use crate::limits::{AEAD_TAG_LEN, MAX_PAYLOAD_BYTES, MAX_PROBES_PER_SESSION};
 use crate::message::{Message, ProbeId, ProbeKind, RejectCode, SessionId};
 use crate::version;
@@ -363,7 +363,17 @@ impl Receiver {
 
     fn dispatch(&mut self, msg: Message, now: u64) -> std::result::Result<Message, RejectCode> {
         match msg {
-            Message::Hello { version, max_version, session_id, timestamp, sender_eph, sender_id, recipient, sig } => {
+            Message::Hello {
+                version,
+                max_version,
+                session_id,
+                timestamp,
+                sender_eph,
+                kem_ek,
+                sender_id,
+                recipient,
+                sig,
+            } => {
                 let me = self.identity.public().0;
                 if recipient != me {
                     return Err(RejectCode::AuthFailed);
@@ -403,7 +413,16 @@ impl Receiver {
                 self.window_count += 1;
                 // 3. Replay: a hello that was already accepted stays rejected for as
                 //    long as its timestamp is still fresh, even after its session closed.
-                let hi = hello_input(version, max_version, &session_id, timestamp, &sender_eph, &sender_id, &recipient);
+                let hi = hello_input(&HelloFields {
+                    version,
+                    max_version,
+                    session_id: &session_id,
+                    timestamp,
+                    sender_eph: &sender_eph,
+                    kem_ek: kem_ek.as_deref().map(|k| &k[..]),
+                    sender_id: &sender_id,
+                    recipient: &recipient,
+                });
                 let digest = sha256(&[&hi]);
                 if self.sessions.contains_key(&session_id) || self.replay_cache.contains_key(&digest) {
                     self.stats.rejected_replayed_hello += 1;
@@ -431,11 +450,26 @@ impl Receiver {
                     self.stats.rejected_capacity += 1;
                     return Err(RejectCode::Busy);
                 }
+                // Version 2: encapsulate to the sender's ML-KEM key. Done only after authentication
+                // and authorization, so unauthenticated hellos cost no lattice arithmetic.
+                let kem = match &kem_ek {
+                    Some(ek) => Some(crypto::kem_encapsulate(ek).map_err(|_| RejectCode::BadRequest)?),
+                    None => None,
+                };
                 let eph = Ephemeral::generate();
                 let recv_eph = eph.public;
-                let ai = ack_input(version, &sha256(&[&hi]), &session_id, &recv_eph, &me);
+                let kem_ct = kem.as_ref().map(|(ct, _)| Box::new(*ct));
+                let ai =
+                    ack_input(version, &sha256(&[&hi]), &session_id, &recv_eph, kem_ct.as_deref().map(|c| &c[..]), &me);
                 let ack_sig = self.identity.sign(&ai);
-                let mut shared = eph.agree(&sender_eph).map_err(|_| RejectCode::AuthFailed)?;
+                let mut dh = eph.agree(&sender_eph).map_err(|_| RejectCode::AuthFailed)?;
+                let mut shared = Vec::with_capacity(64);
+                shared.extend_from_slice(&dh);
+                dh.zeroize();
+                if let Some((_, mut ss)) = kem {
+                    shared.extend_from_slice(&ss);
+                    ss.zeroize();
+                }
                 let keys = derive_session_keys(&shared, &transcript(&hi, &ai));
                 shared.zeroize();
                 // Remember the hello until it would be rejected as stale anyway.
@@ -452,7 +486,7 @@ impl Receiver {
                         seen_probes: HashSet::new(),
                     },
                 );
-                Ok(Message::HelloAck { version, session_id, recv_eph, recv_id: me, sig: ack_sig })
+                Ok(Message::HelloAck { version, session_id, recv_eph, kem_ct, recv_id: me, sig: ack_sig })
             }
             Message::Probe { session_id, probe_id, kind, seq, body, mac: tag } => {
                 let s = self.sessions.get_mut(&session_id).ok_or(RejectCode::UnknownSession)?;
