@@ -49,6 +49,7 @@ link() { # nsA devA ipA nsB devB ipB
 link pg-m pg-m1 10.10.2.1 pg-r pg-r0 10.10.2.2
 link pg-s pg-s1 10.10.3.1 pg-r pg-r1 10.10.3.2
 for i in $(seq 10 209); do ip netns exec pg-m ip addr add "10.10.2.$i/24" dev pg-m1; done
+ip netns exec pg-s ip addr add 10.10.3.3/24 dev pg-s1   # first-contact senders get their own source address
 
 {
   echo "profile=$PROFILE netem='$NETEM' sends_per_sender=$SENDS flood_rate=$RATE sources=200"
@@ -63,11 +64,12 @@ for i in $(seq 1 "$SENDS"); do
   NEWS+=(--allow-sender "$("$PG" keygen "$KEYS/first-$i.key" | awk '/public identity/ {print $3}')")
 done
 
-send() { # variant who i port recv_pub
+send() { # variant who i port recv_pub   (returning sender from 10.10.3.1, first-contact senders from 10.10.3.3)
+  local bind=10.10.3.1; [ "$2" = returning ] || bind=10.10.3.3
   local msg="PGDFLOOD-$1-$2-$3" t0 out code
   t0=$(date +%s%N)
   out=$(ip netns exec pg-s timeout 60 "$PG" send --identity "$KEYS/$2.key" --receiver "$5" --policy baseline \
-        --message "$msg" --path "D=10.10.3.2:$4" 2>&1) && code=0 || code=$?
+        --message "$msg" --bind "$bind" --path "D=10.10.3.2:$4" 2>&1) && code=0 || code=$?
   local res; res=$(printf '%s\n' "$out" | grep '^RESULT ' | tail -1)
   local status; status=$(sed -n 's/.*status=\([^ ]*\).*/\1/p' <<<"$res"); : "${status:=error}"
   local attempts; attempts=$(sed -n 's/.*attempts=\([0-9]*\).*/\1/p' <<<"$res"); : "${attempts:=0}"
@@ -97,8 +99,9 @@ for variant in allowlist-random allowlist-copied allowany-random; do
   for i in $(seq 1 "$SENDS"); do
     send "$variant" returning "$i" "$port" "$RPUB" >> "$OUT/results.csv"
     send "$variant" "first-$i" "$i" "$port" "$RPUB" >> "$OUT/results.csv"
-    # Paced like netbench's flood stage: both honest senders share one address, and unpaced bursts on the
-    # clean link exceeded the transport's per-IP limit by themselves (run 47288315141).
+    # Paced like netbench's flood stage. Runs 47288315141 and 47288737813 had both honest classes on one
+    # address, and their own bursts and retries exceeded the transport's per-IP limit; now they are
+    # on separate addresses (10.10.3.1 returning, 10.10.3.3 first contact).
     sleep 0.4
   done
   sleep 6   # one more stats line while the flood is still running

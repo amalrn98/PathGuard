@@ -64,6 +64,7 @@ pub struct TcpPath {
     connect_timeout: Duration,
     io_timeout: Duration,
     extra_reply_window: Option<Duration>,
+    bind: Option<IpAddr>,
 }
 
 impl TcpPath {
@@ -77,7 +78,14 @@ impl TcpPath {
             connect_timeout: Duration::from_secs(5),
             io_timeout: Duration::from_secs(8),
             extra_reply_window: None,
+            bind: None,
         }
+    }
+
+    /// Connect from this local address (it must be configured on the host). Off by default.
+    pub fn with_bind(mut self, source: IpAddr) -> Self {
+        self.bind = Some(source);
+        self
     }
 
     /// Set the connect and read/write timeouts.
@@ -114,7 +122,7 @@ impl Path for TcpPath {
     fn exchange(&mut self, request: &[u8]) -> Result<PathResponse, PathError> {
         let addr = self.addr.to_socket_addrs().map_err(|_| PathError::Closed)?.next().ok_or(PathError::Closed)?;
         let connect_started = Instant::now();
-        let mut stream = TcpStream::connect_timeout(&addr, self.connect_timeout).map_err(|e| classify(&e))?;
+        let mut stream = connect_from(self.bind, addr, self.connect_timeout).map_err(|e| classify(&e))?;
         let connect = connect_started.elapsed();
         let _ = stream.set_nodelay(true);
         stream.set_read_timeout(Some(self.io_timeout)).map_err(|_| PathError::Closed)?;
