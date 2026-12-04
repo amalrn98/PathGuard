@@ -120,7 +120,13 @@ fn mutation_fuzzing_finds_no_panics_and_no_oversized_allocations() {
     let probe_id = [5u8; 16];
     let body = b"pgprobe:1234".to_vec();
     let pmac = crypto::mac(&keys.probe, &[b"probe", &sid, &probe_id, &[0u8], &9u64.to_be_bytes(), &body]);
-    let ct = crypto::seal(&keys.payload, &crypto::seq_nonce(1), &payload_aad(&sid, &me, 1), b"hello world").unwrap();
+    let ct = crypto::seal(
+        &keys.payload,
+        &crypto::seq_nonce(1),
+        &payload_aad(&sid, &me, 1),
+        &pathguard::padding::frame(b"hello world", 0),
+    )
+    .unwrap();
     let hello = common::make_hello(&alice, &recv.public()).bytes;
     let corpus: Vec<Vec<u8>> = vec![
         hello,

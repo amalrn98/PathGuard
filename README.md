@@ -159,6 +159,10 @@ tolerate_failed_secondary_paths = true
 [failure]
 max_retries = 2
 close_session_on_failure = true
+
+[padding]  # issue #23: hides the exact payload length, not the bucket; off unless enabled
+enabled = true
+buckets = [256, 1024, 4096, 16384, 65536]
 ```
 
 Presets live in [`policies/`](policies/). Unknown keys are rejected, values are validated, and every decision is written to an audit log.
@@ -196,7 +200,8 @@ Read these before drawing any conclusion from this project.
 * **Canary service is basic.** It is a small standard-library HTTP listener with a shared-key protocol, one instance per state directory (`--state-dir` keeps its state across restarts). See [CANARY_SERVICE.md](docs/CANARY_SERVICE.md).
 * **Wide-area measurements are via relay.** Besides the in-memory simulator and the network-namespace bench, real-network runs went between GitHub runners and Vercel Sandbox regions through public TCP tunnels (`assets/tests/wan-README.md`, `geo-README.md`). Those paths include the tunnel provider; they are not direct internet paths, and a probe success never shows a route is free of interception.
 * **Post-quantum code is young.** The hybrid handshake uses `libcrux-ml-kem` (pre-release) and RustCrypto `ml-dsa` (never independently audited). Both are checked against NIST and Wycheproof vectors, and each is paired with a classical algorithm so a flaw in one alone does not break a session.
-* **Not implemented yet:** traffic padding (planned for stage 2 as opt-in length padding) and timing obfuscation (not planned), Noise or TLS 1.3 integration, an independent audit. UDP and QUIC transports are not planned. A symbolic ProVerif model of the handshake exists ([FORMAL.md](docs/FORMAL.md)); there is no computational proof. See the [threat model](docs/THREAT_MODEL.md).
+* **Traffic analysis:** opt-in payload padding hides the exact payload length within a bucket, nothing more. Message types, handshake sizes and identities, probes and timing stay visible to an observer ([TRAFFIC_ANALYSIS.md](docs/TRAFFIC_ANALYSIS.md)).
+* **Not implemented yet:** timing obfuscation (not planned), Noise or TLS 1.3 integration, an independent audit. UDP and QUIC transports are not planned. A symbolic ProVerif model of the handshake exists ([FORMAL.md](docs/FORMAL.md)); there is no computational proof. See the [threat model](docs/THREAT_MODEL.md).
 
 ## Repository layout
 

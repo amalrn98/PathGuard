@@ -185,3 +185,4 @@ hash for every file; no key files present). The PR branches of #50 to #53 were d
 | Branch | Tip commit | Check | Contents now in |
 |---|---|---|---|
 | `docs/branch-archive-65-66` (PR #67) | merge `4a0a6c1` | Tip in `main`'s history | Deleted by GitHub on merge |
+| `docs/stage2-decisions` (PR #68) | merge `1a2e8a5` | Tip in `main`'s history | Deleted by GitHub on merge |

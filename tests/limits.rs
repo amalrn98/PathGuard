@@ -13,7 +13,7 @@ use pathguard::{Policy, Receiver, ReceiverConfig, SendError};
 
 fn payload_msg(recv: &Receiver, sid: SessionId, keys: &SessionKeys, seq: u64, plain: &[u8]) -> Vec<u8> {
     let aad = payload_aad(&sid, &recv.public().0, seq);
-    let ct = crypto::seal(&keys.payload, &crypto::seq_nonce(seq), &aad, plain).unwrap();
+    let ct = crypto::seal(&keys.payload, &crypto::seq_nonce(seq), &aad, &pathguard::padding::frame(plain, 0)).unwrap();
     Message::Payload { session_id: sid, seq, ciphertext: ct }.encode()
 }
 

@@ -38,6 +38,7 @@ pub mod handshake;
 pub mod limits;
 pub mod message;
 pub mod multipath;
+pub mod padding;
 pub mod path;
 pub mod policy;
 pub mod receiver;

@@ -15,6 +15,7 @@ use crate::handshake::{ack_input, hello_input, transcript, HelloFields};
 use crate::limits::{MAX_PATHS, MAX_PROBES_PER_PATH};
 use crate::message::{Message, ProbeId, ProbeKind, RejectCode, SessionId};
 use crate::multipath::min_pairwise_diversity;
+use crate::padding;
 use crate::path::Path;
 use crate::policy::Policy;
 use crate::receiver::{ack_mac, close_mac, decoy_nonce, payload_aad, reply_mac};
@@ -1113,7 +1114,15 @@ impl Sender {
 
         let seq = 1u64;
         let aad = payload_aad(&session.id, &self.recipient.0, seq);
-        let ct = match crypto::seal(&session.keys.payload, &crypto::seq_nonce(seq), &aad, payload) {
+        let padded_len = if self.policy.padding.enabled {
+            let t = padding::target_len(payload.len(), &self.policy.padding.buckets);
+            rep.log(format!("attempt {n}: payload padded from {} to {t} bytes", payload.len()));
+            t
+        } else {
+            payload.len()
+        };
+        let inner = padding::frame(payload, padded_len);
+        let ct = match crypto::seal(&session.keys.payload, &crypto::seq_nonce(seq), &aad, &inner) {
             Ok(c) => c,
             Err(e) => {
                 rep.log(format!("attempt {n}: encryption failed: {e}"));

@@ -1,0 +1,69 @@
+name: Traffic shape
+
+# Issue #23: what a passive observer of one TCP path sees (message tags, frame sizes, timing), with payload
+# padding off and on. Runs examples/traffic_shape.rs on loopback on a GitHub-hosted runner, analyses it with
+# testing/traffic/analyze_shape.py and publishes the output to a traffic-shape-<run id> branch, to be archived
+# in assets/. Started by hand (workflow_dispatch) on main or a branch off main.
+on:
+  workflow_dispatch:
+    inputs:
+      reps:
+        description: "Repetitions per policy, padding setting and payload size (1 to 200)"
+        default: "50"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: traffic-shape-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: "1.97.0"
+
+jobs:
+  shape:
+    name: traffic shape
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # only to publish this job's results to a traffic-shape-* branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master as of 2026-11-15
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build
+        run: cargo build --release --locked --example traffic_shape
+      - name: Measure
+        env:
+          REPS: ${{ inputs.reps }}
+        run: |
+          set -euo pipefail
+          case "$REPS" in ''|*[!0-9]*) echo "reps must be a number"; exit 1;; esac
+          if [ "$REPS" -lt 1 ] || [ "$REPS" -gt 200 ]; then echo "reps must be 1 to 200"; exit 1; fi
+          mkdir -p out
+          { echo "commit ${GITHUB_SHA}"; echo "test bed: GitHub-hosted runner, loopback"; echo "reps ${REPS}";
+            rustc --version; nproc; grep -m1 'model name' /proc/cpuinfo || true; } > out/environment.txt
+          ./target/release/examples/traffic_shape out "$REPS" 2> out/progress.txt
+          python3 testing/traffic/analyze_shape.py out > /dev/null
+          cat out/environment.txt out/analysis.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish results to a branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="traffic-shape-${GITHUB_RUN_ID}"
+          rm -rf publish && cp -r out publish
+          cd publish
+          git init -q -b "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Traffic shape results: run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"

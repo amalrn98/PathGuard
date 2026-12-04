@@ -95,7 +95,7 @@ A new route with correct authentication is not an attack. PathGuard never treats
 
 ## Known gaps
 
-* **Traffic analysis:** probes add traffic with a recognizable shape in plaintext (`pgprobe:` and bait). Padding and timing obfuscation are not implemented. Payload-like decoys match payload size only roughly.
+* **Traffic analysis (issue #23, `docs/TRAFFIC_ANALYSIS.md`):** opt-in payload padding (`[padding]`, on in `paranoid`) hides the exact payload length within a bucket; nothing else is hidden. Message tags, handshake sizes, public keys and identity ids, session ids, probe count and content (`pgprobe:` marker and bait, kept by owner decision), and timing (no jitter or cover traffic, by owner decision) stay visible, and so do withheld sends and retries. Payload-like decoys carry the probe tag and a fixed size, so they do not hide which message is the payload. PathGuard does not claim traffic-analysis resistance.
 * **Probe confidentiality:** kinds 0 and 1 are intentionally readable (they are bait). An observer can tell a verification phase is happening.
 * **Honeypot:** the in-process honeypot is for the simulator. Real deployments use the [canary service](CANARY_SERVICE.md). It is a small single-instance service with a shared symmetric key, and an outage lowers confidence (or withholds, with `canary_required`) rather than being treated as clean. Load limits (issue #26): 8 connections per source group, a 5 s whole-request deadline, 8 stored events per token; about 8 reconnecting sources can still keep it busy, so a public deployment needs a proxy in front (`docs/CANARY_SERVICE.md`).
 * **Handshake flood (found by the network bench, run 47100584069).** The receiver's global handshake limit (then 256 hellos
