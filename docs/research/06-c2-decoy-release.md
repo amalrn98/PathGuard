@@ -1,6 +1,6 @@
 # C2: decoy-interleaved staged release against a plaintext reader (prior art and first model)
 
-Status: 2026-12-03. Prior-art check done before building anything, as agreed in `05-gap-analysis.md`.
+Status: 2026-12-03. Prior-art check done before building anything.
 Simulation: `testing/research/c2_exposure_sim.py` (output reproduced below, 4000 trials per row).
 
 ## Threat it targets

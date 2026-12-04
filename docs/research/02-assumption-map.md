@@ -33,7 +33,7 @@ statistical question with a hard limit, not a protocol-design question. This is 
 measures, the baseline already includes d, and S2 gives no advantage. A timing baseline needs the same
 first-contact trust that key pinning needs. It can be replaced by a physical bound only in one direction.
 
-**S3b (self-referential baseline, added in session 2).** A relay that terminates a layer S can time (for
+**S3b (self-referential baseline).** A relay that terminates a layer S can time (for
 example TCP) gives S a baseline inside the same connection: the terminated layer's round trip ends at the
 relay, the next layer's ends at R. The gap is about the relay-to-R round trip. Experiment 3
 (`08-cross-layer-study.md`) detects a non-adaptive TCP-terminating relay with five probes in five of six

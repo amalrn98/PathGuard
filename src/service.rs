@@ -1,4 +1,4 @@
-//! Running the receiver as a service (deployment packaging, stage 2).
+//! Running the receiver as a service (`docs/DEPLOYMENT.md`).
 //!
 //! Three pieces, all used by `pathguard recv`:
 //!

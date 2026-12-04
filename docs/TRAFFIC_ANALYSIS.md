@@ -4,7 +4,7 @@ What a passive observer of PathGuard traffic can learn, what the opt-in payload 
 still leaks. PathGuard does **not** claim traffic-analysis resistance. Padding narrows one leak (the exact payload
 length); every other leak below remains and is listed as residual.
 
-Owner decision (session 7, 2026-12-04): opt-in length padding to fixed buckets, padded inside the encryption. No timing
+Design choice: opt-in length padding to fixed buckets, padded inside the encryption. No timing
 options, and the plaintext probe marker stays. Both are documented here as residual leakage.
 
 ## Observer model
@@ -69,7 +69,7 @@ no cell showed a consistent difference. On a real link the extra bytes also cost
    parties' public keys and identity ids in plaintext. An observer can link every session between the same pair.
 2. **Message types.** Tags are plaintext, so the observer classifies every message: handshake, probe, payload, ack.
    Payload-like decoys are encrypted but carry the probe tag, so they do not hide which message is the payload.
-3. **Probe content.** Interception probes (`pgprobe:` marker) and bait are readable by design (owner decision: the marker
+3. **Probe content.** Interception probes (`pgprobe:` marker) and bait are readable by design (the marker
    stays). The observer knows a verification phase is running and can count probes, which reveals the policy.
 4. **Timing.** No jitter, batching or cover traffic: message order and spacing are visible, and so are withheld sends
    (no payload), retries (a second hello) and the end of the session (close).
@@ -79,9 +79,9 @@ no cell showed a consistent difference. On a real link the extra bytes also cost
    ports are visible; canary tokens, if a snooper uses them, cause traffic to the canary service that the snooper's
    side of the network can see.
 
-These leaks follow from the design (readable bait, plaintext framing over TCP) and from the owner's scope decision.
+These leaks follow from the design (readable bait, plaintext framing over TCP) and from the chosen scope.
 Removing them would need an encrypted transport layer under PathGuard (for example TLS or Noise, not planned), probes
-that look like payload (option D in the session 6 handoff, declined), and timing options (declined).
+that look like payload, and timing options. None of these is planned.
 
 ## Prior art
 
@@ -112,5 +112,5 @@ Sources: [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446#section-5.4),
 * `examples/traffic_shape.rs` and `testing/traffic/analyze_shape.py`; workflow `traffic-shape.yml` for GitHub-hosted runs.
 * `assets/tests/traffic-shape-47406656326/`: 1,800 sends on loopback on a GitHub-hosted runner (test bed: GitHub
   Actions, loopback; not a network).
-* `assets/tests/traffic-shape-container-1/`: the same 1,800 sends in the Claude Code session container (test bed:
-  session container, loopback; not a network).
+* `assets/tests/traffic-shape-container-1/`: the same 1,800 sends in a Linux development container (test bed:
+  container, loopback; not a network).

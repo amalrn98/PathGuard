@@ -2,7 +2,7 @@ name: Geo collect
 
 # Fetches result tarballs that test sandboxes outside GitHub Actions serve on their public port (Vercel Sandbox,
 # docs/GEO.md), checks each against the SHA-256 the sandbox reported, and publishes them to a geo-<name> branch, to be
-# archived in assets/tests/. Results never pass through the agent session. Started by hand (workflow_dispatch).
+# archived in assets/tests/. Started by hand (workflow_dispatch).
 on:
   workflow_dispatch:
     inputs:

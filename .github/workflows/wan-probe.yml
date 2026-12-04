@@ -1,7 +1,7 @@
 name: WAN probe
 
 # Can two GitHub-hosted runners reach each other over the internet, directly or through a public TCP tunnel
-# (bore.pub)? Feasibility check for real-network testing at zero cost (docs/research/HANDOFF.md). Each job
+# (bore.pub)? Feasibility check for real-network testing at zero cost. Each job
 # runs on its own VM. The listener publishes its address as an artifact of this run; the prober polls for it.
 # Results are printed in the prober's log and step summary; nothing is pushed to the repository.
 # Started by hand (workflow_dispatch) on a branch off main; there is no long-lived working branch.

@@ -1,6 +1,6 @@
 # Deploying a PathGuard receiver
 
-Status: alpha, written in session 8 (2026-12-04). PathGuard has **not** had an independent security review
+PathGuard has **not** had an independent security review
 (issue #21). Do not use it to protect real secrets until that review is done and its findings are fixed.
 
 This guide sets up one receiver as a long-running service, either under systemd or as a container, and the senders
