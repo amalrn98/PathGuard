@@ -58,10 +58,18 @@ jobs:
           "$PG" canary-keygen canary.key > /dev/null
           nohup "$PG" canary-serve --listen 0.0.0.0:8099 --key-file canary.key > out/canary.log 2>&1 &
           sleep 1
-          t=$(bash testing/wan/tunnel.sh 8099 out canary)
+          if ! t=$(bash testing/wan/tunnel.sh 8099 out canary); then
+            mkdir -p void && echo "canary: no tunnel" > void/void.txt; exit 1
+          fi
           echo "$t" | tee -a out/environment.txt
           # Throwaway reporting key for this run only: it travels in a short-lived artifact and is never committed.
           { echo "$t"; echo "key=$(cat canary.key)"; } > rv/crv.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure() && hashFiles('void/void.txt') != ''
+        with:
+          name: void-canary-${{ matrix.profile }}
+          path: void/void.txt
+          retention-days: 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: crv-${{ matrix.profile }}
@@ -114,9 +122,17 @@ jobs:
           nohup "$PG" recv --identity receiver.key --listen 0.0.0.0:9100 --allow-sender "$sid" --stats-secs 30 > out/receiver.log 2>&1 &
           for _ in $(seq 1 50); do grep -q "public identity" out/receiver.log && break; sleep 0.1; done
           pub=$(awk '/public identity/ {print $3}' out/receiver.log)
-          t=$(bash testing/wan/tunnel.sh 9100 out recv)
+          if ! t=$(bash testing/wan/tunnel.sh 9100 out recv); then
+            mkdir -p void && echo "receiver: no tunnel" > void/void.txt; exit 1
+          fi
           echo "tunnel1 $t" >> out/environment.txt
           { echo "$t"; echo "pub=$pub"; } > rv/rv.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure() && hashFiles('void/void.txt') != ''
+        with:
+          name: void-recv-${{ matrix.profile }}
+          path: void/void.txt
+          retention-days: 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rv-${{ matrix.profile }}-1
@@ -185,8 +201,9 @@ jobs:
         run: |
           set -euo pipefail
           PG=$PWD/target/release/pathguard
-          bash testing/wan/rendezvous.sh wait "rv-${{ matrix.profile }}-1" rv1 1500
-          bash testing/wan/rendezvous.sh wait "crv-${{ matrix.profile }}" crv 1500
+          # A round whose receiver or canary could not open a tunnel is void: stop waiting as soon as that is published.
+          bash testing/wan/rendezvous.sh wait "rv-${{ matrix.profile }}-1" rv1 1500 "void-recv-${{ matrix.profile }}"
+          bash testing/wan/rendezvous.sh wait "crv-${{ matrix.profile }}" crv 1500 "void-canary-${{ matrix.profile }}"
           dev=$(ip route get 1.1.1.1 | awk '{for (i = 1; i < NF; i++) if ($i == "dev") print $(i + 1)}')
           case "${{ matrix.profile }}" in
             none) netem="" ;;
@@ -208,8 +225,10 @@ jobs:
           source <(bash testing/wan/addr.sh rv1/rv.txt crv/crv.txt 19100 18099 out/phase1)
           cat out/phase1/addresses.txt
           dev=$(sed 's/dev=//' out/dev.txt)
-          # Plaintext check (V4): capture everything the sender's machine sends to the tunnels during phase 1.
-          sudo tcpdump -i "$dev" -U -s 0 -w phase1.pcap "tcp and not port 443 and not port 22" > /dev/null 2>&1 & echo $! > td.pid
+          # Plaintext check (V4): capture the sender's PathGuard traffic during phase 1 on every interface, loopback
+          # included: with a Cloudflare tunnel it leaves the machine inside TLS on port 443, so it is captured on its way
+          # to the local `cloudflared access` proxy; with Pinggy it is captured on the egress interface.
+          sudo tcpdump -i any -U -s 0 -w phase1.pcap "tcp and not port 443 and not port 22" > /dev/null 2>&1 & echo $! > td.pid
           sleep 1
           host=${TUN%:*}; port=${TUN##*:}
           python3 -c "import socket,sys; s=socket.create_connection((sys.argv[1], int(sys.argv[2])), timeout=8); s.sendall(b'PGMARKER-CONTROL-PLAINTEXT'); s.close()" "$host" "$port" || true

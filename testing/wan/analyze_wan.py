@@ -128,7 +128,7 @@ def text(path):
 
 def main():
     root, prefix = sys.argv[1], sys.argv[2]
-    allrows, invariants, env, per_round = [], [], {}, {}
+    allrows, invariants, env, per_round, notes = [], [], {}, {}, []
     for label, rdir in sorted(rounds(root)):
         rows = read_rows(rdir)
         if not rows:
@@ -152,8 +152,12 @@ def main():
         c = re.search(r"control_marker_hits=(\d+)", ctl)
         p = re.search(r"payload_marker_hits=(\d+)", ctl)
         if c and p:
-            invariants.append((label, "V4 payload plaintext never on the sender's wire (phase 1 capture)", int(c.group(1)) > 0 and int(p.group(1)) == 0,
-                               f"payload marker hits={p.group(1)}; positive control hits={c.group(1)}"))
+            if int(c.group(1)) > 0:
+                invariants.append((label, "V4 payload plaintext never on the sender's wire (phase 1 capture)", int(p.group(1)) == 0,
+                                   f"payload marker hits={p.group(1)}; positive control hits={c.group(1)}"))
+            else:
+                # Not a failure: the capture could not see the control, so it shows nothing either way.
+                notes.append(f"{label}: V4 not valid (positive control not captured; payload marker hits={p.group(1)})")
         errs = [r for r in rows if r["status"] == "error"]
         invariants.append((label, "V5 no harness errors", not errs, f"{len(errs)} errors"))
         env[label] = {
@@ -219,6 +223,8 @@ def main():
     for a, b, c, d in invariants:
         md.append(f"| {a} | {b} | {'PASS' if c else '**FAIL**'} | {d} |")
 
+    for n in notes:
+        md.append(f"| {n.split(':')[0]} | V4 | **not valid** | {n.split(': ', 1)[1]} |")
     md += ["", "## Honest traffic: false alerts", "",
            "*Not clean* = anything other than delivered with zero security alerts. `direct`: the sender connects straight to "
            "the tunnel. `transparent`: through the local test relay too (forwards unchanged). `switch`: sends to the old "

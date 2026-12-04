@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Rendezvous between the jobs of one workflow run through artifacts of that run (issue #22).
-#   rendezvous.sh wait NAME DIR [TIMEOUT_S]   wait until artifact NAME exists, download it into DIR
+#   rendezvous.sh wait NAME DIR [TIMEOUT_S] [ABORT_NAME]   wait until artifact NAME exists, download it into DIR;
+#                                             give up at once if artifact ABORT_NAME appears (exit 3)
 #   rendezvous.sh has NAME                    exit 0 if artifact NAME exists now
 # Needs GH_TOKEN with actions:read, GITHUB_REPOSITORY and GITHUB_RUN_ID.
 set -euo pipefail
@@ -12,8 +13,9 @@ has() {
 case "$cmd" in
   has) has "$name" ;;
   wait)
-    dir=$3; timeout=${4:-900}; t0=$(date +%s)
+    dir=$3; timeout=${4:-900}; abort=${5:-}; t0=$(date +%s)
     until has "$name"; do
+      if [ -n "$abort" ] && has "$abort"; then echo "rendezvous: $abort published, giving up on $name" >&2; exit 3; fi
       [ $(( $(date +%s) - t0 )) -ge "$timeout" ] && { echo "rendezvous: $name not seen after ${timeout}s" >&2; exit 1; }
       sleep 5
     done
