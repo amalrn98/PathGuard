@@ -100,6 +100,8 @@ These are estimates by the agent session, not measurements; revisit them at each
 | WAN probe | `wan-probe.yml` | Manual, on a branch off `main` | Two runners on different machines: direct reachability and public TCP tunnels (Pinggy works) | Job log and step summary only |
 | Handshake cost | `handshake-cost.yml` | Manual, on a branch off `main` | Issue #26: `examples/handshake_cost.rs` three times (receiver work per hello, signing, verification, ML-KEM) | Branch `handshake-cost-<run>`, then `assets/tests/` |
 | Distributed flood | `dflood.yml` | Manual, on a branch off `main` | Issue #26: hello flood from 200 source addresses (random or copied identities) against allow-list and allow-any receivers, with a returning and a first-contact sender; clean and wan | Branch `dflood-<run>-<profile>`, then `assets/tests/` |
+| Test bed binary | `testbed-bin.yml` | Manual | Builds the release binary and publishes it to the rolling pre-release `testbed-bin` with SHA256SUMS (for Vercel Sandbox test beds, `docs/GEO.md`) | Release asset |
+| Geo collect | `geo-collect.yml` | Manual (inputs `name`, `items`) | Fetches result tarballs that Vercel sandboxes serve, checks SHA-256, refuses key files | Branch `geo-<name>`, then `assets/tests/` |
 | Dependabot | `.github/dependabot.yml` | Weekly | Dependency update PRs (cryptography crates grouped) | Pull requests |
 
 Bench and study runs take 10 minutes (studies) to about 1 hour (bench, lossy profile, 18 parallel jobs). Starting a second
@@ -133,6 +135,9 @@ bench run on the same branch cancels the first (an `only_split` run has its own 
   withheld when too few clean paths remain (option 2).
 - #54 follow-up (2026-12-04, session 6): taint lasts one send. A touch after release marks the session compromised and
   names the path, but does not block the path for later sends (a party that can cause touches could otherwise block it).
+- Vercel Sandbox (owner's Hobby account, no card) may be used as a geographic test bed, in the project
+  `pathguard-testbed`, within 80% of the monthly free allowance (90% ceiling); usage logged in `assets/vercel-usage.md`
+  (2026-12-04, `docs/GEO.md`).
 - From session 6 work continues in Claude Code; GitHub Actions stays the default and fallback test bed, and free local
   alternatives (namespaces, local VMs, containers) may be used, labelled as such. Signups need the owner's approval.
 - WAN tests run over free, account-free tunnels (Pinggy first, Cloudflare quick tunnel as fallback); every result is

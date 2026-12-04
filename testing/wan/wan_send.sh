@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One send over the WAN path, one CSV line on stdout (issue #22). Parameters come from the environment (wan_cells.sh).
 # Columns: round,profile,phase,mode,topology,policy,i,exit,status,attempts,findings,score,wall_ms,sha256,alerts,quality,
-#          split,canary,canary_hits,canary_fail,late_ms,late_token,start_ms
+#          split,canary,canary_hits,canary_fail,late_ms,late_token,start_ms,tainted,via
 # late_ms/late_token: local time and token of the first LATE canary event (only with LATE_SECS > 0), else "-".
 # The full sender output is kept in $SENDLOG_DIR for any send that was not delivered clean, or that saw a canary event.
 set -u
@@ -30,11 +30,11 @@ res=$(printf '%s\n' "$out" | grep '^RESULT ' | tail -1)
 kv() { sed -n "s/.* $1=\([^ ]*\).*/\1/p" <<<" $res"; }
 status=$(kv status); : "${status:=error}"
 attempts=$(kv attempts); findings=$(kv findings); score=$(kv score); alerts=$(kv alerts); quality=$(kv quality)
-canary=$(kv canary); hits=$(kv canary_hits); cfail=$(kv canary_fail)
+canary=$(kv canary); hits=$(kv canary_hits); cfail=$(kv canary_fail); tainted=$(kv tainted); via=$(kv via)
 split=$(printf '%s\n' "$out" | grep -c 'TransportSplit')
 late=$(printf '%s\n' "$out" | grep '^LATE ' | head -1)
 late_ms=$(sed -n 's/.*unix_ms=\([0-9]*\).*/\1/p' <<<"$late"); late_tok=$(sed -n 's/.* token=\([^ ]*\).*/\1/p' <<<"$late")
 if [ "$status" != delivered ] || [ "${alerts:-0}" != 0 ] || [ -n "$late" ] || [ "${hits:-0}" != 0 ]; then
   mkdir -p "$SENDLOG_DIR"; printf '%s\n' "$out" > "$SENDLOG_DIR/${MODE//:/-}_${TOPO}_${POLICY##*/}_${I}.txt"
 fi
-echo "${ROUND},${PROFILE},${PHASE},${MODE},${TOPO},${POLICY##*/},${I},${code},${status},${attempts:-0},${findings:-0},${score:-0},${ms},${sha},${alerts:-0},${quality:-0},${split},${canary:--},${hits:-0},${cfail:-0},${late_ms:--},${late_tok:--},${start_ms}"
+echo "${ROUND},${PROFILE},${PHASE},${MODE},${TOPO},${POLICY##*/},${I},${code},${status},${attempts:-0},${findings:-0},${score:-0},${ms},${sha},${alerts:-0},${quality:-0},${split},${canary:--},${hits:-0},${cfail:-0},${late_ms:--},${late_tok:--},${start_ms},${tainted:--},${via:--}"

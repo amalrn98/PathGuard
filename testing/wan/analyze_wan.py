@@ -14,7 +14,7 @@ import csv, json, math, os, re, sys
 from collections import defaultdict
 
 COLS = ("round profile phase mode topo policy i exit status attempts findings score wall_ms sha alerts quality split "
-        "canary canary_hits canary_fail late_ms late_token start_ms").split()
+        "canary canary_hits canary_fail late_ms late_token start_ms tainted via").split()
 INTS = ("i exit attempts findings wall_ms alerts quality split canary_hits canary_fail start_ms").split()
 HONEST = ("direct", "transparent", "switch", "bulk")
 
@@ -73,6 +73,9 @@ def read_rows(rdir):
             continue
         cell = os.path.basename(dp)
         for r in csv.reader(open(os.path.join(dp, "results.csv"))):
+            if len(r) == len(COLS) - 2:
+                # Runs before issue #54's fix: no tainted/via columns; take them from the saved sender log, if any.
+                r = r + list(result_fields(dp, r))
             if len(r) != len(COLS):
                 continue
             d = dict(zip(COLS, r))
@@ -83,6 +86,19 @@ def read_rows(rdir):
             d["dir"] = dp
             rows.append(d)
     return rows
+
+
+def result_fields(dp, r):
+    """(tainted, via) from the RESULT line of a saved sender log for row r, or ("-", "-")."""
+    name = f"{r[3].replace(':', '-')}_{r[4]}_{r[5]}_{r[6]}.txt"
+    f = os.path.join(dp, "sendlogs", name)
+    if os.path.exists(f):
+        for line in open(f, errors="replace"):
+            if line.startswith("RESULT "):
+                t = re.search(r" tainted=(\S+)", line)
+                v = re.search(r" via=(\S+)", line)
+                return (t.group(1) if t else "-", v.group(1) if v else "-")
+    return ("-", "-")
 
 
 def touches(rdir):
@@ -284,13 +300,15 @@ def main():
         wh = sum(1 for r in rs if r["status"] == "withheld")
         md.append(f"| {k[0]} | {k[2]} {k[4]} | {n} | {pctci(before, n)} | {pctci(late, n)} | {pctci(anyseen, n)} | {dl} / {wh} | {fmt_med(ttd)} |")
         canary_pool[k[2]] += rs
-    md += ["", "Pooled over rounds:", "", "| cell | n | seen before release | seen at all | delivered although seen before release | detection time (late) |", "|---|---|---|---|---|---|"]
+    md += ["", "Pooled over rounds:", "", "| cell | n | seen before release | seen at all | delivered although seen before release | delivered over a tainted path | detection time (late) |", "|---|---|---|---|---|---|---|"]
     for m, rs in sorted(canary_pool.items()):
         n = len(rs)
         before = sum(1 for r in rs if r["canary_hits"] > 0)
         anyseen = sum(1 for r in rs if r["canary_hits"] > 0 or r["late_ms"] is not None)
         leaky = sum(1 for r in rs if r["canary_hits"] > 0 and r["status"] == "delivered")
-        md.append(f"| {m} | {n} | {pctci(before, n)} | {pctci(anyseen, n)} | {pctci(leaky, n)} | {fmt_med([x for r in rs for x in r['ttd_ms'][:1]])} |")
+        # Issue #54: a send must never be released over a path that carried touched bait in the same send.
+        tainted_via = sum(1 for r in rs if r["status"] == "delivered" and r["via"] != "-" and r["via"] in r["tainted"].split(","))
+        md.append(f"| {m} | {n} | {pctci(before, n)} | {pctci(anyseen, n)} | {pctci(leaky, n)} | {tainted_via if any(r["via"] != "-" or r["tainted"] != "-" for r in rs) else "n/a"} | {fmt_med([x for r in rs for x in r['ttd_ms'][:1]])} |")
     md += ["", "Touches recorded per round (fetch failures in brackets): " +
            ", ".join(f"{k}: {v['touches']} ({v['touch_failures']})" for k, v in sorted(per_round.items())), ""]
 
