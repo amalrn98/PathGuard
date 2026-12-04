@@ -1,0 +1,19 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=255.4ms connect=0.1ms gap=246.3ms gap_n=10 spread=19.5ms split_threshold=31.0ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=174.1ms connect=77.8ms gap=87.7ms gap_n=10 spread=14.2ms split_threshold=22.5ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 246.3 ms longer (threshold 31.0 ms from 10 samples, gap spread 19.5 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 77.8 ms but replies take 87.7 ms longer (threshold 22.5 ms from 10 samples, gap spread 14.2 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.077 gap=246.322 spread=19.526 threshold=30.954 split=1 gaps=228.407;252.720;229.868;310.236;245.339;247.306;240.593;279.790;236.436;303.323 connects=0.080;0.090;0.045;0.072;0.083;0.067;0.073;0.084;0.093;0.075
+PATHSTAT path=B ok=4 sent=4 n=10 connect=77.817 gap=87.731 spread=14.179 threshold=22.478 split=1 gaps=78.815;94.832;97.561;124.001;102.726;73.862;79.677;136.171;80.631;78.434 connects=83.777;69.944;74.796;72.579;67.326;84.362;81.288;72.415;81.443;80.839
+RESULT status=delivered attempts=1 released=true delivered=true findings=2 score=0.00 alerts=0 quality=2 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=A
+LATE unix_ms=1796387746790 token=pg-canary-b71f1530126d37d5f70a15ca label=bait path=A source=external

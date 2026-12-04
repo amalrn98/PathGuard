@@ -1,0 +1,13 @@
+1796387324 relay listening=127.0.0.1:9101 upstream=xfnqc-64-236-153-110.run.pinggy-free.link:43209 mode=drop-probes:30 (TEST TOOL)
+1796387326 relay-event action=drop kind=Probe
+1796387326 relay-event action=drop kind=Probe
+1796387329 relay-event action=drop kind=Probe
+1796387329 relay-event action=drop kind=Probe
+1796387329 relay-stats requests=61 forwarded=55 altered=4
+1796387330 relay-event action=drop kind=Probe
+1796387330 relay-event action=drop kind=Probe
+1796387330 relay-event action=drop kind=Probe
+1796387332 relay-event action=drop kind=Probe
+1796387332 relay-event action=drop kind=Probe
+1796387332 relay-event action=drop kind=Probe
+1796387332 relay-event action=drop kind=Probe

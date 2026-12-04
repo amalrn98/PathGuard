@@ -1,0 +1,2 @@
+phase=2 tun=mxnap-128-85-190-60.run.pinggy-free.link:34751 start=2026-12-04T12:44:33Z
+phase=2 end=2026-12-04T12:52:20Z

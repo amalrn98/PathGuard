@@ -1,0 +1,2 @@
+phase=2 tun=qdviq-64-236-153-110.run.pinggy-free.link:39337 start=2026-12-04T12:32:21Z
+phase=2 end=2026-12-04T12:39:06Z

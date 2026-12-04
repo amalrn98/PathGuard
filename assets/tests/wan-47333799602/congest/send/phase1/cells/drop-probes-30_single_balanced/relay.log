@@ -1,0 +1,24 @@
+1796387660 relay listening=127.0.0.1:9101 upstream=vcxhl-20-80-79-1.run.pinggy-free.link:34607 mode=drop-probes:30 (TEST TOOL)
+1796387661 relay-event action=drop kind=Probe
+1796387663 relay-event action=drop kind=Probe
+1796387663 relay-event action=drop kind=Probe
+1796387663 relay-event action=drop kind=Probe
+1796387664 relay-event action=drop kind=Probe
+1796387665 relay-event action=drop kind=Probe
+1796387665 relay-event action=drop kind=Probe
+1796387665 relay-stats requests=33 forwarded=25 altered=7
+1796387666 relay-event action=drop kind=Probe
+1796387666 relay-event action=drop kind=Probe
+1796387668 relay-event action=drop kind=Probe
+1796387668 relay-event action=drop kind=Probe
+1796387669 relay-event action=drop kind=Probe
+1796387669 relay-event action=drop kind=Probe
+1796387670 relay-stats requests=65 forwarded=52 altered=13
+1796387671 relay-event action=drop kind=Probe
+1796387673 relay-event action=drop kind=Probe
+1796387674 relay-event action=drop kind=Probe
+1796387675 relay-stats requests=92 forwarded=76 altered=16
+1796387677 relay-event action=drop kind=Probe
+1796387677 relay-event action=drop kind=Probe
+1796387677 relay-event action=drop kind=Probe
+1796387677 relay-event action=drop kind=Probe

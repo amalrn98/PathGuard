@@ -1,0 +1,10 @@
+1796387964 relay listening=127.0.0.1:9101 upstream=vcxhl-20-80-79-1.run.pinggy-free.link:34607 mode=delay:200 (TEST TOOL)
+1796387969 relay-stats requests=20 forwarded=18 altered=0
+1796387974 relay-stats requests=27 forwarded=26 altered=0
+1796387979 relay-stats requests=46 forwarded=45 altered=0
+1796387984 relay-stats requests=54 forwarded=53 altered=0
+1796387989 relay-stats requests=73 forwarded=73 altered=0
+1796387994 relay-stats requests=80 forwarded=78 altered=0
+1796387999 relay-stats requests=100 forwarded=99 altered=0
+1796388004 relay-stats requests=107 forwarded=105 altered=0
+1796388009 relay-stats requests=126 forwarded=126 altered=0

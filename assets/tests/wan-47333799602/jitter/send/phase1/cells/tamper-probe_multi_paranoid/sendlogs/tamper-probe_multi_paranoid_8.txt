@@ -1,0 +1,36 @@
+policy=paranoid attempts=3 released=false delivered=false score=400.00
+  path A          probes 0/4 verified=false excluded=false mean_rtt=0.0ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=93.9ms connect=22.1ms gap=68.4ms gap_n=10 spread=16.1ms split_threshold=25.5ms
+  canary source: Checked
+  ALERT (x12) [Critical] ProbeRejected on A: receiver rejected an authentic probe (AuthFailed); it was altered in transit
+  note  (x3) [Low] TransportSplit on B: TCP handshake answered in 20.2 ms but replies take 68.0 ms longer (threshold 43.6 ms from 10 samples, gap spread 27.5 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  withheld because: critical finding (x4): [Critical] ProbeRejected on A: receiver rejected an authentic probe (AuthFailed); it was altered in transit
+  withheld because: primary path 'A' failed verification
+  withheld because: 1 verified path(s), policy requires 2
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 0/4 valid, 4 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: WITHHELD: critical finding (x4): [Critical] ProbeRejected on A: receiver rejected an authentic probe (AuthFailed); it was altered in transit
+     6. attempt 1: WITHHELD: primary path 'A' failed verification
+     7. attempt 1: WITHHELD: 1 verified path(s), policy requires 2
+     8. attempt 1: session closed, keys discarded
+     9. attempt 2: handshake via 'B'
+    10. attempt 2: receiver authenticated, fresh session keys derived (protocol version 2)
+    11. attempt 2: probed 'B': 4/4 valid, 1 finding(s)
+    12. attempt 2: probed 'A': 0/4 valid, 4 finding(s)
+    13. attempt 2: WITHHELD: 1 verified path(s), policy requires 2
+    14. attempt 2: session closed, keys discarded
+    15. attempt 3: handshake via 'A'
+    16. attempt 3: receiver authenticated, fresh session keys derived (protocol version 2)
+    17. attempt 3: probed 'A': 0/4 valid, 4 finding(s)
+    18. attempt 3: probed 'B': 4/4 valid, 1 finding(s)
+    19. attempt 3: WITHHELD: critical finding (x4): [Critical] ProbeRejected on A: receiver rejected an authentic probe (AuthFailed); it was altered in transit
+    20. attempt 3: WITHHELD: primary path 'A' failed verification
+    21. attempt 3: WITHHELD: 1 verified path(s), policy requires 2
+    22. attempt 3: session closed, keys discarded
+
+PATHSTAT path=A ok=0 sent=4 n=0 connect=- gap=- spread=- threshold=- split=0 gaps= connects=
+PATHSTAT path=B ok=4 sent=4 n=10 connect=22.057 gap=68.421 spread=16.062 threshold=25.463 split=1 gaps=67.477;69.365;73.926;74.024;42.336;76.565;54.520;40.070;83.278;54.898 connects=23.468;21.935;23.155;22.180;20.677;11.469;22.407;29.329;15.481;21.890
+RESULT status=withheld attempts=3 released=false delivered=false findings=15 score=400.00 alerts=12 quality=3 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=-

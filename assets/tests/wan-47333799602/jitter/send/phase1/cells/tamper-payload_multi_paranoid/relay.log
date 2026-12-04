@@ -1,0 +1,13 @@
+1796387158 relay listening=127.0.0.1:9101 upstream=xfnqc-64-236-153-110.run.pinggy-free.link:43209 mode=tamper-payload (TEST TOOL)
+1796387160 relay-event action=tamper kind=Payload
+1796387161 relay-event action=tamper kind=Payload
+1796387163 relay-stats requests=48 forwarded=48 altered=2
+1796387163 relay-event action=tamper kind=Payload
+1796387164 relay-event action=tamper kind=Payload
+1796387166 relay-event action=tamper kind=Payload
+1796387167 relay-event action=tamper kind=Payload
+1796387168 relay-stats requests=93 forwarded=93 altered=6
+1796387169 relay-event action=tamper kind=Payload
+1796387170 relay-event action=tamper kind=Payload
+1796387172 relay-event action=tamper kind=Payload
+1796387172 relay-event action=tamper kind=Payload

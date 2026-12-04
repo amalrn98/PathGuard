@@ -1,0 +1,24 @@
+1796388280 relay listening=127.0.0.1:9101 upstream=wedqz-20-80-79-1.run.pinggy-free.link:39165 mode=transparent (TEST TOOL)
+1796388285 relay-stats requests=26 forwarded=26 altered=0
+1796388290 relay-stats requests=26 forwarded=26 altered=0
+1796388295 relay-stats requests=28 forwarded=28 altered=0
+1796388300 relay-stats requests=52 forwarded=52 altered=0
+1796388305 relay-stats requests=52 forwarded=52 altered=0
+1796388310 relay-stats requests=59 forwarded=57 altered=0
+1796388315 relay-stats requests=78 forwarded=78 altered=0
+1796388320 relay-stats requests=78 forwarded=78 altered=0
+1796388325 relay-stats requests=95 forwarded=94 altered=0
+1796388330 relay-stats requests=104 forwarded=104 altered=0
+1796388335 relay-stats requests=104 forwarded=104 altered=0
+1796388340 relay-stats requests=125 forwarded=123 altered=0
+1796388345 relay-stats requests=130 forwarded=130 altered=0
+1796388350 relay-stats requests=130 forwarded=130 altered=0
+1796388355 relay-stats requests=152 forwarded=152 altered=0
+1796388360 relay-stats requests=156 forwarded=156 altered=0
+1796388365 relay-stats requests=156 forwarded=156 altered=0
+1796388370 relay-stats requests=178 forwarded=178 altered=0
+1796388375 relay-stats requests=182 forwarded=182 altered=0
+1796388380 relay-stats requests=182 forwarded=182 altered=0
+1796388385 relay-stats requests=193 forwarded=193 altered=0
+1796388390 relay-stats requests=195 forwarded=195 altered=0
+1796388395 relay-stats requests=195 forwarded=195 altered=0

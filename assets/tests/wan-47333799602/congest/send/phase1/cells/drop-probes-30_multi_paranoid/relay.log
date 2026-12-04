@@ -1,0 +1,54 @@
+1796387679 relay listening=127.0.0.1:9101 upstream=vcxhl-20-80-79-1.run.pinggy-free.link:34607 mode=drop-probes:30 (TEST TOOL)
+1796387680 relay-event action=drop kind=Probe
+1796387681 relay-event action=drop kind=Probe
+1796387681 relay-event action=drop kind=Probe
+1796387681 relay-event action=drop kind=Probe
+1796387681 relay-event action=drop kind=Probe
+1796387681 relay-event action=drop kind=Probe
+1796387682 relay-event action=drop kind=Probe
+1796387682 relay-event action=drop kind=Probe
+1796387682 relay-event action=drop kind=Probe
+1796387684 relay-stats requests=26 forwarded=17 altered=9
+1796387687 relay-event action=drop kind=Probe
+1796387688 relay-event action=drop kind=Probe
+1796387688 relay-event action=drop kind=Probe
+1796387689 relay-event action=drop kind=Probe
+1796387689 relay-event action=drop kind=Probe
+1796387689 relay-event action=drop kind=Probe
+1796387689 relay-event action=drop kind=Probe
+1796387689 relay-stats requests=56 forwarded=40 altered=16
+1796387693 relay-event action=drop kind=Probe
+1796387693 relay-event action=drop kind=Probe
+1796387693 relay-event action=drop kind=Probe
+1796387693 relay-event action=drop kind=Probe
+1796387693 relay-event action=drop kind=Probe
+1796387694 relay-event action=drop kind=Probe
+1796387694 relay-stats requests=76 forwarded=54 altered=22
+1796387694 relay-event action=drop kind=Probe
+1796387694 relay-event action=drop kind=Probe
+1796387694 relay-event action=drop kind=Probe
+1796387694 relay-event action=drop kind=Probe
+1796387695 relay-event action=drop kind=Probe
+1796387699 relay-stats requests=94 forwarded=66 altered=27
+1796387699 relay-event action=drop kind=Probe
+1796387699 relay-event action=drop kind=Probe
+1796387699 relay-event action=drop kind=Probe
+1796387699 relay-event action=drop kind=Probe
+1796387700 relay-event action=drop kind=Probe
+1796387700 relay-event action=drop kind=Probe
+1796387700 relay-event action=drop kind=Probe
+1796387701 relay-event action=drop kind=Probe
+1796387701 relay-event action=drop kind=Probe
+1796387704 relay-stats requests=118 forwarded=82 altered=36
+1796387706 relay-event action=drop kind=Probe
+1796387707 relay-event action=drop kind=Probe
+1796387707 relay-event action=drop kind=Probe
+1796387707 relay-event action=drop kind=Probe
+1796387708 relay-event action=drop kind=Probe
+1796387708 relay-event action=drop kind=Probe
+1796387709 relay-stats requests=142 forwarded=100 altered=42
+1796387711 relay-event action=drop kind=Probe
+1796387713 relay-event action=drop kind=Probe
+1796387713 relay-event action=drop kind=Probe
+1796387713 relay-event action=drop kind=Probe
+1796387714 relay-stats requests=159 forwarded=113 altered=46

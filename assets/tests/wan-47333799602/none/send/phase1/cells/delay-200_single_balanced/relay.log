@@ -1,0 +1,5 @@
+1796387772 relay listening=127.0.0.1:9101 upstream=gdgig-128-85-70-101.run.pinggy-free.link:37905 mode=delay:200 (TEST TOOL)
+1796387777 relay-stats requests=20 forwarded=18 altered=0
+1796387782 relay-stats requests=41 forwarded=40 altered=0
+1796387787 relay-stats requests=61 forwarded=61 altered=0
+1796387792 relay-stats requests=81 forwarded=81 altered=0

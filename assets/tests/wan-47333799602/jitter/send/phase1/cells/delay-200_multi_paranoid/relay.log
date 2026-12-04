@@ -1,0 +1,6 @@
+1796387494 relay listening=127.0.0.1:9101 upstream=xfnqc-64-236-153-110.run.pinggy-free.link:43209 mode=delay:200 (TEST TOOL)
+1796387499 relay-stats requests=24 forwarded=23 altered=0
+1796387504 relay-stats requests=48 forwarded=48 altered=0
+1796387509 relay-stats requests=74 forwarded=74 altered=0
+1796387514 relay-stats requests=99 forwarded=98 altered=0
+1796387519 relay-stats requests=123 forwarded=122 altered=0
