@@ -6,10 +6,9 @@ everything after it is the detailed record. For research context, read `07-c1-ou
 
 ## Start here: state in session 6 (2026-12-04)
 
-**Repository.** `main` at the merge of PR #63 or later is the only long-lived branch; protected (PR, `ci-success`, up to
-date). Result branches `geo-geo1` and `wan-47333799602` are archived and recorded in `assets/branch-archive.md`; the
-session's delete was refused (HTTP 403), so the owner deletes them. Fuzz branches `fuzz-47335213266-<target>` will appear
-when the fuzz run ends.
+**Repository.** `main` at the merge of PR #65 or later is the only long-lived branch; protected (PR, `ci-success`, up to
+date). The five `fuzz-47335213266-<target>` result branches are archived (blob-hash checked) and recorded in
+`assets/branch-archive.md`; the session's deletes are refused (HTTP 403), so the owner deletes them if they remain.
 
 **Done in session 6.**
 1. **#54 fixed (PR #57), confirmed (PR #60), issue closed.** Option 2: a touched canary token taints the path that carried
@@ -26,17 +25,17 @@ when the fuzz run ends.
 4. **#25 canary persistence (PR #63, owner chose single instance with an on-disk journal), issue closed.**
    `canary-serve --state-dir`, checksummed journal synced per record, compaction, lock file, `503` on a failed
    registration write, key rotation with `--previous-key-file`. 9 tests in `tests/canary_persistence.rs`.
-5. **Long fuzzing (PR #58)**: `fuzz.yml` takes up to 19,800 s per target and publishes `fuzz-<run>-<target>` branches.
-   Run 47335213266 started 12:32Z with 19,800 s for all five targets; expected end about 18:05Z.
+5. **Long fuzzing (PRs #58, #65).** `fuzz.yml` takes up to 19,800 s per target and publishes `fuzz-<run>-<target>`
+   branches. Run 47335213266: all five targets 5.5 h each, 4.1 million to 4.1 billion executions, no crashes, leaks,
+   timeouts or OOMs (`assets/tests/fuzz-47335213266/`). Stage 1 is 7 of 7; the owner decides the label change.
 
 **Next steps.**
-1. When run 47335213266 ends: archive each `fuzz-47335213266-<target>` branch into `assets/tests/fuzz-47335213266/`
-   (`git archive FETCH_HEAD | tar -x`, compare `git ls-tree -r` blob hashes), write a README with per-target executions,
-   coverage, corpus size and crashes, record the branches in `assets/branch-archive.md`. Triage every crash: minimise,
-   add a regression test, fix, and re-run that target. Then tick "Long fuzzing" in the checkpoint; stage 1 is then done
-   and the owner decides the label change.
+1. Owner: decide the label change now that stage 1 is complete; consider closing #24 and #26, which the checkpoint lists
+   as done but are still open.
 2. Stage 2, in the checkpoint's order. Strategic questions for the owner before starting: wire-format freeze scope
    (what is frozen, how versions coexist) and key-management model (revocation and pin updates).
+3. Optional: profile `receiver_handle` (205 exec/s, likely per-input key derivation) and reuse one identity across
+   inputs so later fuzz runs reach more executions.
 
 ## Session 5 start-here (kept for the record)
 

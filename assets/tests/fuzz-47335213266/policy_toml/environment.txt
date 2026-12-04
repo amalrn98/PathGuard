@@ -1,0 +1,10 @@
+commit c006af48149bf3062a3ee6d767c3ea59d35ea5d4
+target policy_toml
+seconds 19800
+rustc 1.102.0-nightly (5989b83b1 2026-12-03)
+4
+model name	: Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+start=2026-12-04T12:33:15Z
+end=2026-12-04T18:04:11Z
+exit 0
+corpus_files 6114

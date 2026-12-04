@@ -4,6 +4,13 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Long fuzzing (2026-12-04, session 6)
+
+- Fuzz run 47335213266 archived in `assets/tests/fuzz-47335213266/` (blob-hash checked): all five targets ran 5.5 h
+  each on GitHub-hosted runners, 4.1 million (`receiver_handle`) to 4.1 billion (`message_decode`) executions; no
+  crashes, leaks, timeouts or OOMs. Stage 1 checklist complete (7 of 7); progress estimate 54% by items, about 60% by
+  effort, 4 to 5 sessions left.
+
 ### Documentation (2026-12-04, session 6 wrap-up)
 
 - Checkpoint header and progress estimate updated (stage 1: 6 of 7; about 55% by effort; 4 to 6 sessions left),
