@@ -7,8 +7,8 @@ mkdir -p out; : > out/summary.txt; fail=0
 proverif -help 2>&1 | head -1 >> out/summary.txt || true
 for f in s*.pv; do
   s=${f%.pv}
-  timeout 1800 proverif -lib pathguard "$f" > "out/$s.txt" 2>&1; rc=$?
-  mapfile -t res < <(grep -E '^RESULT ' "out/$s.txt" | sed -E 's/.* is (true|false)\.$/\1/; t; s/.*cannot be proved.*/unknown/')
+  t0=$(date +%s); timeout 1800 proverif -lib pathguard "$f" > "out/$s.txt" 2>&1; rc=$?; echo "$s: $(( $(date +%s) - t0 )) s" >> out/summary.txt
+  mapfile -t res < <(grep -E '^RESULT ' "out/$s.txt" | grep -v '^RESULT (even' | sed -E 's/.* is (true|false)\.$/\1/; t; s/.*cannot be proved.*/unknown/')
   [ $rc -eq 0 ] || { echo "$s: proverif exit $rc" | tee -a out/summary.txt; fail=1; }
   while read -r es eq ev; do
     [ "$es" = "$s" ] || continue
