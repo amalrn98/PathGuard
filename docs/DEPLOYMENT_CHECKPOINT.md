@@ -69,6 +69,7 @@ Exit: a deployment guide someone outside the project can follow, every claim in 
 | Independence study | `independence-study.yml` | Manual, on a branch off `main` | Research Exp. 2: can delay correlation show two paths are independent | Branch `independence-<run>`, then `assets/research-runs/` |
 | Cross-layer study | `crosslayer-study.yml` | Manual, on a branch off `main` | Research Exp. 3: TCP connect time against request/reply time, and a relay that hides the gap | Branch `crosslayer-<run>-...`, then `assets/research-runs/` |
 | WAN probe | `wan-probe.yml` | Manual, on a branch off `main` | Two runners on different machines: direct reachability and public TCP tunnels (Pinggy works) | Job log and step summary only |
+| Handshake cost | `handshake-cost.yml` | Manual, on a branch off `main` | Issue #26: `examples/handshake_cost.rs` three times (receiver work per hello, signing, verification, ML-KEM) | Branch `handshake-cost-<run>`, then `assets/tests/` |
 | Dependabot | `.github/dependabot.yml` | Weekly | Dependency update PRs (cryptography crates grouped) | Pull requests |
 
 Bench and study runs take 10 minutes (studies) to about 1 hour (bench, lossy profile, 18 parallel jobs). Starting a second

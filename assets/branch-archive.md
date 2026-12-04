@@ -129,3 +129,4 @@ workflows are started by hand on short branches off `main` (PR #38). The PR bran
 | Branch | Tip commit | Check | Deleted |
 |---|---|---|---|
 | `feat/pq-version-negotiation` (PR #41) | `5c82614199135f20ebb70173862e32359f5e917f` | Tip is in `main`'s history (merge `5ec545c`) | Automatically on merge |
+| `feat/pq-hybrid-kem` (PR #42) | `08d5d3f` (rebased tip; merge `c7de408`) | Tip is in `main`'s history | Automatically on merge |
