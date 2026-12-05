@@ -21,8 +21,8 @@ a security fix becomes a release. The workflow is `.github/workflows/release.yml
 2. Wait for `package.yml` on the resulting push to `main` to pass: it builds, tests and pushes the image
    `ghcr.io/amalrn98/pathguard:sha-<commit>`. The release reuses that tested image.
 3. Dispatch `release.yml` on `main` with `version` and `publish=false`. It checks the version against `Cargo.toml`,
-   extracts the notes from `CHANGELOG.md` (`scripts/release-notes.sh`), builds each target twice and compares the
-   binaries. Read the notes and the sums in the run summary.
+   extracts the notes from `CHANGELOG.md` (`scripts/release-notes.sh`), builds each target twice on a native runner,
+   runs each binary's `version`, and compares the binaries. Read the notes and the sums in the run summary.
 4. Dispatch it again with `publish=true`. It repeats the checks and builds, then creates the tag and the GitHub
    release (marked pre-release when the version has a pre-release part) with the two binaries and `SHA256SUMS`, and
    adds the version tag to the image of that commit.
