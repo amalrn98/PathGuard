@@ -162,7 +162,7 @@ its test bed.
 |---|---|---|
 | Alpha | Hybrid post-quantum handshake, DoS hardening, real-network measurements, long fuzz runs, formal model | Done |
 | Beta | Frozen wire format, key management, traffic-analysis options, operational limits, deployment packaging, reproducible releases | **Current** (`0.2.0-beta.1`) |
-| Stable | Independent review of protocol and code ([#21](https://github.com/amalrn98/PathGuard/issues/21)), its findings fixed | |
+| Stable | Independent review of protocol and code ([#21](https://github.com/amalrn98/PathGuard/issues/21)), its findings fixed, 30 days on the fixed pre-release ([criteria](docs/RELEASE.md#criteria-for-a-stable-release)) | |
 
 Known limits: no independent review yet; wide-area results run through public TCP tunnels, not direct internet paths;
 TCP only; the formal model is symbolic, with no computational proof; the post-quantum crates are young (each is paired
@@ -175,7 +175,7 @@ with a classical algorithm). Full list: [threat model](docs/THREAT_MODEL.md) and
 | Protocol | [Specification](docs/PROTOCOL.md) · [Threat model](docs/THREAT_MODEL.md) · [Post-quantum design](docs/POST_QUANTUM.md) · [Formal model](docs/FORMAL.md) · [Keys and authorization](docs/KEYS_AND_AUTHORIZATION.md) · [Traffic analysis](docs/TRAFFIC_ANALYSIS.md) |
 | Running it | [Deployment](docs/DEPLOYMENT.md) · [Operational limits](docs/OPERATIONS.md) · [Key management](docs/KEY_MANAGEMENT.md) · [Canary service](docs/CANARY_SERVICE.md) |
 | Evidence | [Claims and evidence](assets/CLAIMS.md) · [Evaluation](docs/EVALUATION.md) · [Testing and fuzzing](docs/TESTING.md) · [Network bench](docs/NETWORK_BENCH.md) · [WAN](docs/WAN.md) · [Geographic](docs/GEO.md) · [Archive](assets/README.md) |
-| Project | [Architecture](docs/ARCHITECTURE.md) · [Releases](docs/RELEASE.md) · [CI](docs/CI.md) · [Research notes](docs/research/) · [Changelog](CHANGELOG.md) |
+| Project | [Architecture](docs/ARCHITECTURE.md) · [Review package](docs/REVIEW.md) · [Releases](docs/RELEASE.md) · [CI](docs/CI.md) · [Research notes](docs/research/) · [Changelog](CHANGELOG.md) |
 
 As a library: [`examples/basic.rs`](examples/basic.rs) drives a send through the simulator; implement the
 [`Path`](src/path.rs) trait to use your own transport.

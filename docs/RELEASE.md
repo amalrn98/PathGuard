@@ -13,6 +13,25 @@ a security fix becomes a release. The workflow is `.github/workflows/release.yml
   frozen (`docs/PROTOCOL.md` 2.2); a release that changes it is a new protocol version and says so in the changelog.
 * Git tags are `v<version>` (for example `v0.2.0-beta.1`), created by the workflow, never moved or deleted.
 
+### Criteria for a stable release
+
+A release without a pre-release part (the first is `1.0.0`) needs all of these:
+
+1. **Independent review.** Someone outside the project has reviewed the protocol and the security-critical code
+   (tiers 1 and 2 of [REVIEW.md](REVIEW.md)) at a named commit (issue #21).
+2. **Findings handled.** Each finding is tracked on its own with a severity and evidence. Every Critical and High
+   finding is fixed with a regression test. Every Medium finding is fixed, or documented in
+   [THREAT_MODEL.md](THREAT_MODEL.md) with the reason it stays. No Critical or High finding is open.
+3. **Summary published.** A summary of the review is in `assets/`, linked from the README: scope, commit, each
+   finding with its severity and outcome, and what remains unresolved.
+4. **Fix release.** At least one pre-release contains every fix. A fix that changes the wire format follows
+   [PROTOCOL.md](PROTOCOL.md) section 2.2 (new protocol version).
+5. **Time on that pre-release.** At least 30 days with no new Critical or High report, and every failed scheduled CI
+   or fuzz run in that time explained.
+6. **Checks pass.** `cargo-deny` reports no open advisory, the release build is reproducible (section 3), and the
+   claims in [REVIEW.md](REVIEW.md) section 3 still match the documents and the code.
+7. **Maintainer's decision** to call it stable.
+
 ## 2. Making a release
 
 1. On a branch off `main`: set `version` in `Cargo.toml` (and run `cargo check` so `Cargo.lock` follows), rename the
