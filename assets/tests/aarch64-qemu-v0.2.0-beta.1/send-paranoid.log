@@ -1,0 +1,17 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path a          probes 4/4 verified=true excluded=false mean_rtt=1.4ms connect=0.0ms gap=1.1ms gap_n=10 spread=0.2ms split_threshold=5.0ms
+  path b          probes 4/4 verified=true excluded=false mean_rtt=3.7ms connect=0.0ms gap=2.6ms gap_n=10 spread=0.5ms split_threshold=5.0ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  audit:
+     1. attempt 1: handshake via 'a'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'a': 4/4 valid, 0 finding(s)
+     4. attempt 1: probed 'b': 4/4 valid, 0 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'a'
+     6. attempt 1: payload padded from 23 to 256 bytes
+     7. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=a ok=4 sent=4 n=10 connect=0.031 gap=1.057 spread=0.224 threshold=5.000 split=0 gaps=1.501;1.297;1.312;1.146;0.806;1.083;0.945;1.031;0.868;0.959 connects=0.132;0.065;0.040;0.032;0.029;0.023;0.023;0.022;0.042;0.024
+PATHSTAT path=b ok=4 sent=4 n=10 connect=0.032 gap=2.614 spread=0.459 threshold=5.000 split=0 gaps=4.687;4.645;2.926;2.307;2.306;2.204;2.722;2.695;2.534;1.861 connects=0.037;0.032;0.098;0.050;0.030;0.026;0.025;0.024;0.031;0.051
+RESULT status=delivered attempts=1 released=true delivered=true findings=0 score=0.00 alerts=0 quality=0 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=a

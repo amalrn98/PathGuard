@@ -1,0 +1,12 @@
+== uname host: x86_64; qemu: qemu-aarch64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+pathguard 0.2.0-beta.1
+receiver id 20089525ec899e2a... sender id 805293cd7b3b9f67...
+honest send (balanced): exit 0
+honest send (paranoid): exit 0
+tamper-payload send: exit 4
+== inbox:
+inbox/payload-1796451854-000001-16c3e615fa7be51e.bin: aarch64 honest balanced
+inbox/payload-1796451854-000002-2641e907847bde36.bin: aarch64 honest paranoid
+tampered payload not delivered
+background processes stopped
+matrix: exit 0

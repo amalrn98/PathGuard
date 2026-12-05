@@ -1,0 +1,3 @@
+1796451850 relay listening=127.0.0.1:19300 upstream=127.0.0.1:19100 mode=tamper-payload (TEST TOOL)
+1796451855 relay-event action=tamper kind=Payload
+1796451855 relay-stats requests=6 forwarded=6 altered=1
