@@ -1,0 +1,10 @@
+commit 4b01c8318983904f54f713479edffa2253f5c42c
+target canary_scan
+seconds 19800
+rustc 1.102.0-nightly (5989b83b1 2026-12-03)
+4
+model name	: AMD EPYC 9V45 96-Core Processor
+start=2026-12-04T20:26:03Z
+end=2026-12-05T01:56:20Z
+exit 0
+corpus_files 271
