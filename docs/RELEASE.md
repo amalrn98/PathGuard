@@ -105,6 +105,6 @@ pull request merges from the private fork. A finding that needs a protocol chang
   * The form requires Details, Proof of concept (at least 150 characters) and Impact, besides the title, the affected
     package (ecosystem Other, package `pathguard`) and severity.
   * Starting the private fork takes a minute or more ("hang tight").
-  * Closing the advisory does **not** delete its private fork, and the fork has no Settings page of its own. Delete the
-    fork from the advisory page (Collaborate on a patch in private) **before** closing it; on a closed advisory the
-    delete option is gone and the advisory must be reopened first. Publishing an advisory deletes its fork.
+  * Closing the advisory does **not** delete its private fork, and the fork has no Settings page of its own. Delete
+    the fork with **Delete temporary private fork** (advisory page, Collaborate on a patch) **before** closing it; on a
+    closed advisory the button is gone and the advisory must be reopened first. Publishing an advisory deletes its fork.
