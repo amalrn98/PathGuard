@@ -21,7 +21,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use zeroize::Zeroizing;
 
-const HELP: &str = "pathguard: decoy-assisted authenticated transmission (alpha)
+const HELP: &str = "pathguard: decoy-assisted authenticated transmission (beta)
 
 USAGE:
     pathguard <COMMAND> [OPTIONS]
@@ -77,7 +77,7 @@ COMMANDS:
     version                                       Print the version
     help                                          Print this help
 
-This is unaudited alpha software. Do not use it to protect real secrets.
+This is unaudited beta software. Do not use it to protect real secrets.
 ";
 
 fn load_policy(spec: &str) -> Result<Policy, String> {
