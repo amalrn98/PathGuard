@@ -1,0 +1,2 @@
+pathguard-0.2.0-beta.1-aarch64-unknown-linux-gnu: OK
+9893ca082249fd71dc0ade2416c8c3f73416a3676793fa3f453db8486156568e  pathguard-0.2.0-beta.1-x86_64-unknown-linux-gnu (as downloaded)

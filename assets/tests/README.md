@@ -4,6 +4,7 @@ Records of validation runs that sit outside the normal test suite in `tests/` an
 
 | Run | Date | What it covered | Result |
 |---|---|---|---|
+| [aarch64 v0.2.0-beta.1](aarch64-qemu-v0.2.0-beta.1/README.md) | 2026-12-05 | The published aarch64 release binary, which CI had not executed, run under qemu: honest sends, a tampering relay, the simulator matrix | Checksum OK; honest sends delivered, tampered payload never delivered; matrix identical to the x86_64 binary |
 | [test-1](test-1/README.md) | 2026-12-02 | Simulator suite plus live TCP test between Linux network namespaces with netem loss and an on-path test proxy | Implementation checks passed; protocol security not rated; gaps listed in the handoff |
 | [WAN (#22)](wan-README.md) | 2026-12-04 | Four `wan-measure.yml` runs: sender, receiver and canary service on separate GitHub runners joined by Pinggy (or Cloudflare) tunnels; impairment profiles, hostile relay modes, route change, canary snooping; 7,443 sends, via relay | All invariants pass (V4 not valid in run 1); honest security alerts 0 of 3,420; attacks withheld 100%, tampered payloads never delivered; canary false alerts 0 of 165, late detection 758 ms median; finding: canary alert does not stop the retry (#54) |
 | [test-5](test-5/README.md) | 2026-12-04 | Bench runs 47186394300 and 47186479291 on PR #37 (TransportSplit fix, accept and framing bugs) | All invariants pass; direct-link false notes 0 to 2.5% (were 7.5 to 60%); relay noted 100% wan, 81 to 92% lossy; send latency about doubles |

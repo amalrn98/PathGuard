@@ -1,0 +1,2 @@
+1796451850 relay listening=127.0.0.1:19200 upstream=127.0.0.1:19100 mode=transparent (TEST TOOL)
+1796451855 relay-stats requests=10 forwarded=10 altered=0
