@@ -11,6 +11,8 @@ is separate from the software version ([docs/RELEASE.md](docs/RELEASE.md)).
 - `docs/REVIEW.md`: scope and package for the independent review (#21): target commit, claims to test, priorities,
   assumptions, known limits, open questions, evidence, how to report findings.
 - Criteria for a stable release (`docs/RELEASE.md` section 1).
+- Result of a security advisory dry run (`docs/RELEASE.md` section 5): the form's required fields, and that closing an
+  advisory keeps its private fork, which must be deleted from the advisory page before closing.
 
 ### Changed
 
