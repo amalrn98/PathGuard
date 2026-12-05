@@ -86,7 +86,7 @@ vulnerability reporting (enabled on the repository; checked 2026-12-04) or a pri
 | Reproduce, decide whether it is in scope, rate severity (CVSS 3.1 or 4.0) | Maintainer, with the reporter | 14 days |
 | Open a draft GitHub security advisory; develop the fix in the advisory's temporary private fork, with a regression test | Maintainer | Depends on the fix |
 | Fix release: next patch or pre-release version (for example `0.2.0-beta.2`), changelog entry under "Security" naming the advisory | Maintainer, through section 2 | As soon as the fix is ready |
-| Publish the advisory (request a CVE through GitHub if warranted), credit the reporter unless they decline | Maintainer | With the release |
+| Publish the advisory (request a CVE through GitHub if warranted), credit the reporter unless they decline. If a report is closed without publishing, delete its private fork from the advisory page first (section 5) | Maintainer | With the release |
 | Tell users: the advisory notifies watchers; the release notes say who must upgrade and whether keys must be rotated or revoked (`docs/KEY_MANAGEMENT.md`) | Maintainer | With the release |
 
 Rules: no details in public issues, pull requests or commit messages before the advisory is published; the fix's
@@ -99,4 +99,12 @@ pull request merges from the private fork. A finding that needs a protocol chang
   `assets/tests/release-*/`.
 * The first published release is the test of the publish part.
 * The security response steps above have not been exercised with a real report. A dry run of the fix-release path is
-  the same as section 2 with a patch version. Creating a draft advisory has not been tried.
+  the same as section 2 with a patch version.
+* Advisory dry run, 2026-12-05 (GHSA-h447-v426-v728, labelled TEST ONLY): a draft advisory was created in the web
+  interface, its temporary private fork was started and opened, and the draft was closed. Findings for a real report:
+  * The form requires Details, Proof of concept (at least 150 characters) and Impact, besides the title, the affected
+    package (ecosystem Other, package `pathguard`) and severity.
+  * Starting the private fork takes a minute or more ("hang tight").
+  * Closing the advisory does **not** delete its private fork, and the fork has no Settings page of its own. Delete the
+    fork from the advisory page (Collaborate on a patch in private) **before** closing it; on a closed advisory the
+    delete option is gone and the advisory must be reopened first. Publishing an advisory deletes its fork.
