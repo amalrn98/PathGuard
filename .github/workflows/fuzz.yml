@@ -3,6 +3,8 @@ name: Fuzz
 # Coverage-guided fuzzing needs nightly Rust, so it runs on a schedule and on demand rather
 # than on every push. The deterministic fuzz smoke test (tests/fuzz_smoke.rs) runs in CI.
 # Long runs (hours per target): dispatch with seconds up to 19800 (5.5 h, inside the 6 h job limit).
+# A scheduled run publishes nothing: if it is green there is nothing to do; if it fails, the crashing inputs
+# are kept as an artifact for 30 days. Treat a crash as a possible security issue (SECURITY.md), not a public issue.
 # A dispatched run publishes each target's log summary, final stats and any crashing inputs to a
 # fuzz-<run id>-<target> branch, to be archived in assets/ (so results are kept in the repository).
 on:
@@ -97,3 +99,4 @@ jobs:
         with:
           name: fuzz-crashes-${{ matrix.target }}
           path: fuzz/artifacts/${{ matrix.target }}/
+          retention-days: 30
