@@ -1,6 +1,6 @@
 # PathGuard receiver image (docs/DEPLOYMENT.md). Beta software, no independent security review yet.
 # Base images are pinned by digest; Dependabot (docker ecosystem) proposes updates.
-FROM docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3 AS build
+FROM docker.io/library/rust:1.100.1-slim-bookworm@sha256:e7e97f5b70b6b2ddad4aa07a235d2cf56863618ea254483aebf9e93fbac6f3bc AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
