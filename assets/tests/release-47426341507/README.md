@@ -11,7 +11,7 @@ as designed.
 |---|---|
 | version and notes (`check-job.log`) | Passed: `0.1.0` matches `Cargo.toml`, notes taken from `CHANGELOG.md` |
 | build x86_64 (a), (b); build aarch64 (a), (b) | Passed: each target built twice, on separate runners, in the pinned Rust image |
-| reproducibility and sums (`verify-job.log`) | Passed: both builds of each target identical; each binary runs `version`; `SHA256SUMS` written |
+| reproducibility and sums (`verify-job.log`) | Passed: both builds of each target identical; the x86_64 binary runs `version`, the aarch64 binary is checked with `file` only; `SHA256SUMS` written |
 | publish | Skipped (`publish=false`) |
 
 ```text

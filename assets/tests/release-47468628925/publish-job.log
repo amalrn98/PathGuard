@@ -1,0 +1,146 @@
+﻿2026-12-05T02:38:43.6195655Z Current runner version: '2.338.2'
+2026-12-05T02:38:43.6216283Z ##[group]Runner Image Provisioner
+2026-12-05T02:38:43.6217117Z Hosted Compute Agent
+2026-12-05T02:38:43.6217603Z Version: 20261111.635
+2026-12-05T02:38:43.6218164Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T02:38:43.6218790Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T02:38:43.6219341Z Worker ID: {b1e079f6-7bc5-457c-afef-d23d76d040df}
+2026-12-05T02:38:43.6219976Z Region: westus3
+2026-12-05T02:38:43.6220434Z Cloud: Azure
+2026-12-05T02:38:43.6220896Z ##[endgroup]
+2026-12-05T02:38:43.6221979Z ##[group]Operating System
+2026-12-05T02:38:43.6222749Z Ubuntu
+2026-12-05T02:38:43.6223283Z 26.04.1
+2026-12-05T02:38:43.6223730Z LTS
+2026-12-05T02:38:43.6224199Z ##[endgroup]
+2026-12-05T02:38:43.6224705Z ##[group]Runner Image
+2026-12-05T02:38:43.6225206Z Image: ubuntu-26.04
+2026-12-05T02:38:43.6225716Z Version: 20261129.15.1
+2026-12-05T02:38:43.6226820Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-05T02:38:43.6228073Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-05T02:38:43.6228844Z ##[endgroup]
+2026-12-05T02:38:43.6230229Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T02:38:43.6231762Z Contents: write
+2026-12-05T02:38:43.6232548Z Metadata: read
+2026-12-05T02:38:43.6233089Z Packages: write
+2026-12-05T02:38:43.6233542Z ##[endgroup]
+2026-12-05T02:38:43.6235666Z Secret source: Actions
+2026-12-05T02:38:43.6236445Z Cache mode: write
+2026-12-05T02:38:43.6237228Z Prepare workflow directory
+2026-12-05T02:38:43.6594531Z Prepare all required actions
+2026-12-05T02:38:43.6650550Z Getting action download info
+2026-12-05T02:38:43.9334112Z Download action repository 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333' (SHA:9000827ccba6bdab643e8b6fd33ac0654aef8333)
+2026-12-05T02:38:44.6613027Z Complete job name: publish
+2026-12-05T02:38:44.7366213Z ##[group]Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+2026-12-05T02:38:44.7367190Z with:
+2026-12-05T02:38:44.7367578Z   name: release-files
+2026-12-05T02:38:44.7367992Z   path: release
+2026-12-05T02:38:44.7368404Z   merge-multiple: false
+2026-12-05T02:38:44.7368839Z   repository: amalrn98/PathGuard
+2026-12-05T02:38:44.7369296Z   run-id: 47468628925
+2026-12-05T02:38:44.7369714Z   skip-decompress: false
+2026-12-05T02:38:44.7370147Z   digest-mismatch: error
+2026-12-05T02:38:44.7370696Z env:
+2026-12-05T02:38:44.7371492Z   RUST_IMAGE: docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-05T02:38:44.7372524Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-05T02:38:44.7372988Z ##[endgroup]
+2026-12-05T02:38:45.0201906Z Downloading single artifact
+2026-12-05T02:38:45.2631762Z Preparing to download the following artifacts:
+2026-12-05T02:38:45.2633574Z - release-files (ID: 15910472651, Size: 1730748, Expected Digest: sha256:bf6dc77b8c1997a229c7f68b1e8525f6978a5d8714fcb52b2c873c8ccb37cca8)
+2026-12-05T02:38:45.7205833Z Redirecting to blob download url: https://productionresultssa11.blob.core.windows.net/actions-results/b41e4fcf-224f-4158-9a3f-294fa92488fb/workflow-job-run-b560773f-3cfb-5e9d-90fa-3f324ffe2d19/artifacts/286ea497bb3169f38db21b52c70e87589e1f51d1b02624fa53a4392f39773799.zip
+2026-12-05T02:38:45.7211732Z Starting download of artifact to: /home/runner/work/PathGuard/PathGuard/release
+2026-12-05T02:38:46.0283914Z (node:2083) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-05T02:38:46.0288789Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T02:38:46.4339283Z SHA256 digest of downloaded artifact is bf6dc77b8c1997a229c7f68b1e8525f6978a5d8714fcb52b2c873c8ccb37cca8
+2026-12-05T02:38:46.4342532Z Artifact download completed successfully.
+2026-12-05T02:38:46.4343922Z Total of 1 artifact(s) downloaded
+2026-12-05T02:38:46.4345445Z Download artifact has finished successfully
+2026-12-05T02:38:46.4565168Z ##[group]Run echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+2026-12-05T02:38:46.4567255Z echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+2026-12-05T02:38:46.4569074Z docker buildx imagetools inspect "$IMAGE:sha-$GITHUB_SHA"
+2026-12-05T02:38:46.4604608Z shell: /usr/bin/bash -e {0}
+2026-12-05T02:38:46.4605575Z env:
+2026-12-05T02:38:46.4607366Z   RUST_IMAGE: docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-05T02:38:46.4609447Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-05T02:38:46.4618671Z   GH_TOKEN: ***
+2026-12-05T02:38:46.4619496Z ##[endgroup]
+2026-12-05T02:38:47.1461656Z 
+2026-12-05T02:38:47.1462536Z WARNING! Your credentials are stored unencrypted in '/home/runner/.docker/config.json'.
+2026-12-05T02:38:47.1463184Z Configure a credential helper to remove this warning. See
+2026-12-05T02:38:47.1463565Z Login Succeeded
+2026-12-05T02:38:47.1463973Z https://docs.docker.com/go/credential-store/
+2026-12-05T02:38:47.1464202Z 
+2026-12-05T02:38:48.0820096Z Name:      ghcr.io/amalrn98/pathguard:sha-a56b47bd4e1600b7c83986c529064a6d2ca53d1a
+2026-12-05T02:38:48.0820744Z MediaType: application/vnd.oci.image.index.v1+json
+2026-12-05T02:38:48.0821219Z Digest:    sha256:34c282333e3beebb9af60bbce8d3357ed16e2b6e021a7d62b968a0852288e40d
+2026-12-05T02:38:48.0821693Z            
+2026-12-05T02:38:48.0821929Z Manifests: 
+2026-12-05T02:38:48.0823218Z   Name:        ghcr.io/amalrn98/pathguard:sha-a56b47bd4e1600b7c83986c529064a6d2ca53d1a@sha256:33899137e40b35c482f90364da02edd3977513d3705fa1bbb14ec693d82e02e5
+2026-12-05T02:38:48.0824207Z   MediaType:   application/vnd.oci.image.manifest.v1+json
+2026-12-05T02:38:48.0824637Z   Platform:    linux/amd64
+2026-12-05T02:38:48.0824946Z                
+2026-12-05T02:38:48.0825681Z   Name:        ghcr.io/amalrn98/pathguard:sha-a56b47bd4e1600b7c83986c529064a6d2ca53d1a@sha256:30e2080be902fdf1d5eeaca95b02073b9368d7f63287fa29f8557a8750e12fa6
+2026-12-05T02:38:48.0826269Z   MediaType:   application/vnd.oci.image.manifest.v1+json
+2026-12-05T02:38:48.0826718Z   Platform:    unknown/unknown
+2026-12-05T02:38:48.0826929Z   Annotations: 
+2026-12-05T02:38:48.0827313Z     vnd.docker.reference.digest: sha256:33899137e40b35c482f90364da02edd3977513d3705fa1bbb14ec693d82e02e5
+2026-12-05T02:38:48.0827749Z     vnd.docker.reference.type:   attestation-manifest
+2026-12-05T02:38:48.0828012Z              
+2026-12-05T02:38:48.0828501Z   Name:      ghcr.io/amalrn98/pathguard:sha-a56b47bd4e1600b7c83986c529064a6d2ca53d1a@sha256:9bc80d8e6a6639952a0235c51043f07e5478afdf0bee2d3d043a1c20ac2c218f
+2026-12-05T02:38:48.0829097Z   MediaType: application/vnd.docker.distribution.manifest.v2+json
+2026-12-05T02:38:48.0829405Z   Platform:  linux/arm64
+2026-12-05T02:38:48.0930294Z ##[group]Run set -euo pipefail
+2026-12-05T02:38:48.0930580Z set -euo pipefail
+2026-12-05T02:38:48.0930781Z pre=()
+2026-12-05T02:38:48.0931038Z case "$VERSION" in *-*) pre=(--prerelease) ;; esac
+2026-12-05T02:38:48.0931446Z gh release create "v$VERSION" --target "$GITHUB_SHA" --title "PathGuard $VERSION" \
+2026-12-05T02:38:48.0931934Z   --notes-file release/notes.md "${pre[@]}" release/pathguard-* release/SHA256SUMS
+2026-12-05T02:38:48.0932799Z gh release view "v$VERSION" --json url,tagName,isPrerelease,assets --jq '{url,tagName,isPrerelease,assets:[.assets[].name]}'
+2026-12-05T02:38:48.0961545Z shell: /usr/bin/bash -e {0}
+2026-12-05T02:38:48.0961761Z env:
+2026-12-05T02:38:48.0962168Z   RUST_IMAGE: docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-05T02:38:48.0962847Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-05T02:38:48.0965167Z   GH_TOKEN: ***
+2026-12-05T02:38:48.0965379Z   GH_REPO: amalrn98/PathGuard
+2026-12-05T02:38:48.0965594Z   VERSION: 0.2.0-beta.1
+2026-12-05T02:38:48.0965856Z ##[endgroup]
+2026-12-05T02:38:51.2305159Z https://github.com/amalrn98/PathGuard/releases/tag/v0.2.0-beta.1
+2026-12-05T02:38:51.5510565Z {"assets":["pathguard-0.2.0-beta.1-aarch64-unknown-linux-gnu","pathguard-0.2.0-beta.1-x86_64-unknown-linux-gnu","SHA256SUMS"],"isPrerelease":true,"tagName":"v0.2.0-beta.1","url":"https://github.com/amalrn98/PathGuard/releases/tag/v0.2.0-beta.1"}
+2026-12-05T02:38:51.5564144Z ##[group]Run docker buildx imagetools create -t "$IMAGE:$VERSION" "$IMAGE:sha-$GITHUB_SHA"
+2026-12-05T02:38:51.5564654Z docker buildx imagetools create -t "$IMAGE:$VERSION" "$IMAGE:sha-$GITHUB_SHA"
+2026-12-05T02:38:51.5565087Z docker buildx imagetools inspect "$IMAGE:$VERSION" | tee image.txt
+2026-12-05T02:38:51.5565487Z { echo '### Image'; echo '```'; cat image.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+2026-12-05T02:38:51.5565831Z docker logout ghcr.io
+2026-12-05T02:38:51.5594172Z shell: /usr/bin/bash -e {0}
+2026-12-05T02:38:51.5594403Z env:
+2026-12-05T02:38:51.5594810Z   RUST_IMAGE: docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-05T02:38:51.5595294Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-05T02:38:51.5595511Z   VERSION: 0.2.0-beta.1
+2026-12-05T02:38:51.5595694Z ##[endgroup]
+2026-12-05T02:38:52.6292786Z #1 [internal] pushing ghcr.io/amalrn98/pathguard
+2026-12-05T02:38:52.7804074Z #1 0.000 copying sha256:9bc80d8e6a6639952a0235c51043f07e5478afdf0bee2d3d043a1c20ac2c218f from ghcr.io/amalrn98/pathguard:sha-a56b47bd4e1600b7c83986c529064a6d2ca53d1a to ghcr.io/amalrn98/pathguard
+2026-12-05T02:38:52.7805625Z #1 0.000 copying sha256:30e2080be902fdf1d5eeaca95b02073b9368d7f63287fa29f8557a8750e12fa6 from ghcr.io/amalrn98/pathguard:sha-a56b47bd4e1600b7c83986c529064a6d2ca53d1a to ghcr.io/amalrn98/pathguard
+2026-12-05T02:38:52.7807335Z #1 0.000 copying sha256:33899137e40b35c482f90364da02edd3977513d3705fa1bbb14ec693d82e02e5 from ghcr.io/amalrn98/pathguard:sha-a56b47bd4e1600b7c83986c529064a6d2ca53d1a to ghcr.io/amalrn98/pathguard
+2026-12-05T02:38:54.5927165Z #1 1.964 pushing sha256:34c282333e3beebb9af60bbce8d3357ed16e2b6e021a7d62b968a0852288e40d to ghcr.io/amalrn98/pathguard:0.2.0-beta.1
+2026-12-05T02:38:55.1202204Z #1 DONE 2.5s
+2026-12-05T02:38:55.9183431Z Name:      ghcr.io/amalrn98/pathguard:0.2.0-beta.1
+2026-12-05T02:38:55.9184256Z MediaType: application/vnd.oci.image.index.v1+json
+2026-12-05T02:38:55.9185465Z Digest:    sha256:34c282333e3beebb9af60bbce8d3357ed16e2b6e021a7d62b968a0852288e40d
+2026-12-05T02:38:55.9186144Z            
+2026-12-05T02:38:55.9186634Z Manifests: 
+2026-12-05T02:38:55.9187319Z   Name:        ghcr.io/amalrn98/pathguard:0.2.0-beta.1@sha256:33899137e40b35c482f90364da02edd3977513d3705fa1bbb14ec693d82e02e5
+2026-12-05T02:38:55.9187951Z   MediaType:   application/vnd.oci.image.manifest.v1+json
+2026-12-05T02:38:55.9188237Z   Platform:    linux/amd64
+2026-12-05T02:38:55.9188436Z                
+2026-12-05T02:38:55.9188829Z   Name:        ghcr.io/amalrn98/pathguard:0.2.0-beta.1@sha256:30e2080be902fdf1d5eeaca95b02073b9368d7f63287fa29f8557a8750e12fa6
+2026-12-05T02:38:55.9189341Z   MediaType:   application/vnd.oci.image.manifest.v1+json
+2026-12-05T02:38:55.9189620Z   Platform:    unknown/unknown
+2026-12-05T02:38:55.9189825Z   Annotations: 
+2026-12-05T02:38:55.9190177Z     vnd.docker.reference.digest: sha256:33899137e40b35c482f90364da02edd3977513d3705fa1bbb14ec693d82e02e5
+2026-12-05T02:38:55.9190614Z     vnd.docker.reference.type:   attestation-manifest
+2026-12-05T02:38:55.9190860Z              
+2026-12-05T02:38:55.9191246Z   Name:      ghcr.io/amalrn98/pathguard:0.2.0-beta.1@sha256:9bc80d8e6a6639952a0235c51043f07e5478afdf0bee2d3d043a1c20ac2c218f
+2026-12-05T02:38:55.9191738Z   MediaType: application/vnd.docker.distribution.manifest.v2+json
+2026-12-05T02:38:55.9192028Z   Platform:  linux/arm64
+2026-12-05T02:38:55.9376469Z Removing login credentials for ghcr.io
+2026-12-05T02:38:55.9487169Z Cleaning up orphan processes

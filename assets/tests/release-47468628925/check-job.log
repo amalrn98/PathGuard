@@ -1,0 +1,246 @@
+﻿2026-12-05T02:37:25.9139810Z Current runner version: '2.338.2'
+2026-12-05T02:37:25.9166641Z ##[group]Runner Image Provisioner
+2026-12-05T02:37:25.9167583Z Hosted Compute Agent
+2026-12-05T02:37:25.9168339Z Version: 20261111.635
+2026-12-05T02:37:25.9169392Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T02:37:25.9170172Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T02:37:25.9171004Z Worker ID: {348d4066-1aaa-4bd6-a7fd-160abb7dc2c2}
+2026-12-05T02:37:25.9171759Z Region: eastus
+2026-12-05T02:37:25.9172421Z Cloud: Azure
+2026-12-05T02:37:25.9173029Z ##[endgroup]
+2026-12-05T02:37:25.9174979Z ##[group]Operating System
+2026-12-05T02:37:25.9175813Z Ubuntu
+2026-12-05T02:37:25.9176470Z 26.04.1
+2026-12-05T02:37:25.9177097Z LTS
+2026-12-05T02:37:25.9177809Z ##[endgroup]
+2026-12-05T02:37:25.9178825Z ##[group]Runner Image
+2026-12-05T02:37:25.9179615Z Image: ubuntu-26.04
+2026-12-05T02:37:25.9180235Z Version: 20261129.15.1
+2026-12-05T02:37:25.9181657Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-05T02:37:25.9183751Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-05T02:37:25.9184767Z ##[endgroup]
+2026-12-05T02:37:25.9186058Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T02:37:25.9188422Z Contents: read
+2026-12-05T02:37:25.9189535Z Metadata: read
+2026-12-05T02:37:25.9190181Z ##[endgroup]
+2026-12-05T02:37:25.9192464Z Secret source: Actions
+2026-12-05T02:37:25.9193627Z Cache mode: write
+2026-12-05T02:37:25.9194759Z Prepare workflow directory
+2026-12-05T02:37:25.9600828Z Prepare all required actions
+2026-12-05T02:37:25.9671898Z Getting action download info
+2026-12-05T02:37:26.1025381Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-05T02:37:26.2811002Z Complete job name: version and notes
+2026-12-05T02:37:26.3859306Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-05T02:37:26.3860540Z with:
+2026-12-05T02:37:26.3861063Z   persist-credentials: false
+2026-12-05T02:37:26.3861652Z   repository: amalrn98/PathGuard
+2026-12-05T02:37:26.3865515Z   token: ***
+2026-12-05T02:37:26.3865984Z   ssh-strict: true
+2026-12-05T02:37:26.3866464Z   ssh-user: git
+2026-12-05T02:37:26.3866928Z   clean: true
+2026-12-05T02:37:26.3867398Z   sparse-checkout-cone-mode: true
+2026-12-05T02:37:26.3867971Z   fetch-depth: 1
+2026-12-05T02:37:26.3868626Z   fetch-tags: false
+2026-12-05T02:37:26.3869124Z   show-progress: true
+2026-12-05T02:37:26.3869609Z   lfs: false
+2026-12-05T02:37:26.3870069Z   submodules: false
+2026-12-05T02:37:26.3870564Z   set-safe-directory: true
+2026-12-05T02:37:26.3871123Z   allow-unsafe-pr-checkout: false
+2026-12-05T02:37:26.3872063Z env:
+2026-12-05T02:37:26.3873069Z   RUST_IMAGE: docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-05T02:37:26.3874159Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-05T02:37:26.3874743Z ##[endgroup]
+2026-12-05T02:37:26.6536650Z Syncing repository: amalrn98/PathGuard
+2026-12-05T02:37:26.6540249Z ##[group]Getting Git version info
+2026-12-05T02:37:26.6541764Z Working directory is '/home/runner/work/PathGuard/PathGuard'
+2026-12-05T02:37:26.6543921Z [command]/usr/bin/git version
+2026-12-05T02:37:26.6553841Z git version 2.56.1
+2026-12-05T02:37:26.6577905Z ##[endgroup]
+2026-12-05T02:37:26.6590949Z Temporarily overriding HOME='/home/runner/work/_temp/aed3451f-0909-48b0-8feb-ac764648f3ba' before making global git config changes
+2026-12-05T02:37:26.6593998Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T02:37:26.6607030Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PathGuard/PathGuard
+2026-12-05T02:37:26.6677212Z Deleting the contents of '/home/runner/work/PathGuard/PathGuard'
+2026-12-05T02:37:26.6681658Z ##[group]Determining repository object format
+2026-12-05T02:37:26.6684169Z ##[endgroup]
+2026-12-05T02:37:26.6686427Z ##[group]Initializing the repository
+2026-12-05T02:37:26.6689685Z [command]/usr/bin/git init /home/runner/work/PathGuard/PathGuard
+2026-12-05T02:37:26.6797592Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T02:37:26.6800480Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T02:37:26.6802866Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T02:37:26.6804791Z hint: call:
+2026-12-05T02:37:26.6806159Z hint:
+2026-12-05T02:37:26.6807302Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T02:37:26.6808246Z hint:
+2026-12-05T02:37:26.6817908Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T02:37:26.6819653Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T02:37:26.6820762Z hint:
+2026-12-05T02:37:26.6821443Z hint: 	git branch -m <name>
+2026-12-05T02:37:26.6822147Z hint:
+2026-12-05T02:37:26.6823065Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T02:37:26.6824637Z Initialized empty Git repository in /home/runner/work/PathGuard/PathGuard/.git/
+2026-12-05T02:37:26.6838326Z [command]/usr/bin/git remote add origin https://github.com/amalrn98/PathGuard
+2026-12-05T02:37:26.6945249Z ##[endgroup]
+2026-12-05T02:37:26.6946481Z ##[group]Disabling automatic garbage collection
+2026-12-05T02:37:26.6949650Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-05T02:37:26.7004098Z ##[endgroup]
+2026-12-05T02:37:26.7006235Z ##[group]Setting up auth
+2026-12-05T02:37:26.7007655Z Removing SSH command configuration
+2026-12-05T02:37:26.7011744Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T02:37:26.7074145Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T02:37:26.7579659Z Removing HTTP extra header
+2026-12-05T02:37:26.7585879Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T02:37:26.7629572Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T02:37:26.7905914Z Removing includeIf entries pointing to credentials config files
+2026-12-05T02:37:26.7912156Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T02:37:26.7954841Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T02:37:26.8252889Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-8f60cd3f-c5b0-4825-8d5f-efb2b8ba922b.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T02:37:26.8295248Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/PathGuard/PathGuard/.git.path /home/runner/work/_temp/git-credentials-8f60cd3f-c5b0-4825-8d5f-efb2b8ba922b.config
+2026-12-05T02:37:26.8330621Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/PathGuard/PathGuard/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-8f60cd3f-c5b0-4825-8d5f-efb2b8ba922b.config
+2026-12-05T02:37:26.8367375Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8f60cd3f-c5b0-4825-8d5f-efb2b8ba922b.config
+2026-12-05T02:37:26.8401400Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8f60cd3f-c5b0-4825-8d5f-efb2b8ba922b.config
+2026-12-05T02:37:26.8432671Z ##[endgroup]
+2026-12-05T02:37:26.8433659Z ##[group]Fetching the repository
+2026-12-05T02:37:26.8440375Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a56b47bd4e1600b7c83986c529064a6d2ca53d1a:refs/remotes/origin/main
+2026-12-05T02:37:27.4600798Z From https://github.com/amalrn98/PathGuard
+2026-12-05T02:37:27.4602641Z  * [new ref]         a56b47bd4e1600b7c83986c529064a6d2ca53d1a -> origin/main
+2026-12-05T02:37:27.4610818Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-05T02:37:27.4640484Z   origin/main
+2026-12-05T02:37:27.4649820Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-05T02:37:27.4675927Z a56b47bd4e1600b7c83986c529064a6d2ca53d1a
+2026-12-05T02:37:27.4681430Z ##[endgroup]
+2026-12-05T02:37:27.4682882Z ##[group]Determining the checkout info
+2026-12-05T02:37:27.4685090Z ##[endgroup]
+2026-12-05T02:37:27.4686491Z [command]/usr/bin/git sparse-checkout disable
+2026-12-05T02:37:27.4743550Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-05T02:37:27.4781873Z ##[group]Checking out the ref
+2026-12-05T02:37:27.4786142Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-05T02:37:28.0740872Z Switched to a new branch 'main'
+2026-12-05T02:37:28.0762822Z branch 'main' set up to track 'origin/main'.
+2026-12-05T02:37:28.0764548Z ##[endgroup]
+2026-12-05T02:37:28.0819707Z [command]/usr/bin/git log -1 --format=%H
+2026-12-05T02:37:28.0853926Z a56b47bd4e1600b7c83986c529064a6d2ca53d1a
+2026-12-05T02:37:28.0866603Z ##[group]Removing auth
+2026-12-05T02:37:28.0866921Z Removing SSH command configuration
+2026-12-05T02:37:28.0872699Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T02:37:28.0914461Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T02:37:28.1230892Z Removing HTTP extra header
+2026-12-05T02:37:28.1237638Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T02:37:28.1275803Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T02:37:28.1579979Z Removing includeIf entries pointing to credentials config files
+2026-12-05T02:37:28.1583459Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T02:37:28.1617690Z includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git.path
+2026-12-05T02:37:28.1624689Z includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git/worktrees/*.path
+2026-12-05T02:37:28.1625771Z includeif.gitdir:/github/workspace/.git.path
+2026-12-05T02:37:28.1626651Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-05T02:37:28.1629823Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git.path
+2026-12-05T02:37:28.1658389Z /home/runner/work/_temp/git-credentials-8f60cd3f-c5b0-4825-8d5f-efb2b8ba922b.config
+2026-12-05T02:37:28.1670518Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-8f60cd3f\-c5b0\-4825\-8d5f\-efb2b8ba922b\.config
+2026-12-05T02:37:28.1709945Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git/worktrees/*.path
+2026-12-05T02:37:28.1735783Z /home/runner/work/_temp/git-credentials-8f60cd3f-c5b0-4825-8d5f-efb2b8ba922b.config
+2026-12-05T02:37:28.1745641Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/PathGuard/PathGuard/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-8f60cd3f\-c5b0\-4825\-8d5f\-efb2b8ba922b\.config
+2026-12-05T02:37:28.1796546Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-05T02:37:28.1823782Z /github/runner_temp/git-credentials-8f60cd3f-c5b0-4825-8d5f-efb2b8ba922b.config
+2026-12-05T02:37:28.1833374Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8f60cd3f\-c5b0\-4825\-8d5f\-efb2b8ba922b\.config
+2026-12-05T02:37:28.1871592Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-05T02:37:28.1897530Z /github/runner_temp/git-credentials-8f60cd3f-c5b0-4825-8d5f-efb2b8ba922b.config
+2026-12-05T02:37:28.1907316Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8f60cd3f\-c5b0\-4825\-8d5f\-efb2b8ba922b\.config
+2026-12-05T02:37:28.1944640Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T02:37:28.2246312Z Removing credentials config '/home/runner/work/_temp/git-credentials-8f60cd3f-c5b0-4825-8d5f-efb2b8ba922b.config'
+2026-12-05T02:37:28.2254697Z ##[endgroup]
+2026-12-05T02:37:28.2472535Z ##[group]Run set -euo pipefail
+2026-12-05T02:37:28.2473177Z set -euo pipefail
+2026-12-05T02:37:28.2473611Z cargo_v=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+2026-12-05T02:37:28.2474035Z v=${INPUT_VERSION:-$cargo_v}
+2026-12-05T02:37:28.2474457Z [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "bad version '$v'"; exit 1; }
+2026-12-05T02:37:28.2474994Z [ "$v" = "$cargo_v" ] || { echo "input $v differs from Cargo.toml $cargo_v"; exit 1; }
+2026-12-05T02:37:28.2475461Z if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+2026-12-05T02:37:28.2475961Z   echo "pull request: notes check skipped (the section is written when the version is set)"
+2026-12-05T02:37:28.2476434Z elif [ "$PUBLISH" = true ]; then
+2026-12-05T02:37:28.2476752Z   scripts/release-notes.sh "$v" > notes.md
+2026-12-05T02:37:28.2477081Z   cat notes.md
+2026-12-05T02:37:28.2477336Z else
+2026-12-05T02:37:28.2477744Z   # Dry run: the version section may not exist yet; show the notes the Unreleased section would give.
+2026-12-05T02:37:28.2478322Z   scripts/release-notes.sh "$v" > notes.md 2>/dev/null || {
+2026-12-05T02:37:28.2479175Z     echo "::warning::CHANGELOG.md has no section for $v yet; dry run shows the Unreleased section"
+2026-12-05T02:37:28.2479705Z     scripts/release-notes.sh Unreleased > notes.md
+2026-12-05T02:37:28.2480012Z   }
+2026-12-05T02:37:28.2480219Z   head -n 40 notes.md
+2026-12-05T02:37:28.2480448Z fi
+2026-12-05T02:37:28.2480648Z if [ "$PUBLISH" = true ]; then
+2026-12-05T02:37:28.2481047Z   [ "$GITHUB_REF" = refs/heads/main ] || { echo "publish only from main"; exit 1; }
+2026-12-05T02:37:28.2481754Z   if git ls-remote --exit-code --tags "https://github.com/$GITHUB_REPOSITORY" "refs/tags/v$v" >/dev/null; then
+2026-12-05T02:37:28.2482329Z     echo "tag v$v exists already"; exit 1
+2026-12-05T02:37:28.2482612Z   fi
+2026-12-05T02:37:28.2482797Z fi
+2026-12-05T02:37:28.2483020Z echo "version=$v" >> "$GITHUB_OUTPUT"
+2026-12-05T02:37:28.2520933Z shell: /usr/bin/bash -e {0}
+2026-12-05T02:37:28.2521229Z env:
+2026-12-05T02:37:28.2521766Z   RUST_IMAGE: docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+2026-12-05T02:37:28.2522386Z   IMAGE: ghcr.io/amalrn98/pathguard
+2026-12-05T02:37:28.2522666Z   INPUT_VERSION: 0.2.0-beta.1
+2026-12-05T02:37:28.2522908Z   PUBLISH: true
+2026-12-05T02:37:28.2523108Z ##[endgroup]
+2026-12-05T02:37:28.2851652Z > [!WARNING]
+2026-12-05T02:37:28.2853025Z > **PathGuard 0.2.0-beta.1. Pre-release. Not independently audited** ([#21](https://github.com/amalrn98/PathGuard/issues/21)). Do not use it to protect real secrets.
+2026-12-05T02:37:28.2854052Z 
+2026-12-05T02:37:28.2854149Z ### Install
+2026-12-05T02:37:28.2854273Z 
+2026-12-05T02:37:28.2855284Z Linux x86_64 and aarch64 (glibc 2.36 or later). Each binary was built twice on separate runners in `rust:1.97.1-slim-bookworm` (pinned by digest), and both builds were identical ([rebuild it yourself](https://github.com/amalrn98/PathGuard/blob/v0.2.0-beta.1/docs/RELEASE.md)).
+2026-12-05T02:37:28.2856845Z 
+2026-12-05T02:37:28.2856935Z ```bash
+2026-12-05T02:37:28.2857186Z sha256sum --check --ignore-missing SHA256SUMS
+2026-12-05T02:37:28.2857710Z docker pull ghcr.io/amalrn98/pathguard:0.2.0-beta.1      # receiver image, linux/amd64 and linux/arm64
+2026-12-05T02:37:28.2858184Z ```
+2026-12-05T02:37:28.2858294Z 
+2026-12-05T02:37:28.2860706Z [Deployment guide](https://github.com/amalrn98/PathGuard/blob/v0.2.0-beta.1/docs/DEPLOYMENT.md) · [Protocol](https://github.com/amalrn98/PathGuard/blob/v0.2.0-beta.1/docs/PROTOCOL.md) · [Threat model](https://github.com/amalrn98/PathGuard/blob/v0.2.0-beta.1/docs/THREAT_MODEL.md) · [Claims and evidence](https://github.com/amalrn98/PathGuard/blob/v0.2.0-beta.1/assets/CLAIMS.md)
+2026-12-05T02:37:28.2862100Z 
+2026-12-05T02:37:28.2862192Z ## Changes
+2026-12-05T02:37:28.2862311Z 
+2026-12-05T02:37:28.2862857Z First published release, labelled beta. Everything since the 0.1.0 prototype. Protocol version 1 is retired: version 2 peers do not talk to 0.1.0.
+2026-12-05T02:37:28.2863440Z 
+2026-12-05T02:37:28.2863524Z ### Added
+2026-12-05T02:37:28.2863738Z 
+2026-12-05T02:37:28.2864746Z - **Hybrid post-quantum handshake, protocol version 2** (#24). Key agreement X25519 + ML-KEM-768 (`libcrux-ml-kem`), identities Ed25519 + ML-DSA-65 (RustCrypto `ml-dsa`); both signatures must verify, and the pin is the SHA-256 of both public keys. Checked against NIST ACVP and Wycheproof vectors. No classical mode.
+2026-12-05T02:37:28.2866160Z - **Protocol versioning**: signed version fields, `VersionReject`, a downgrade check, `min_version` on both sides.
+2026-12-05T02:37:28.2867335Z - **Frozen wire format**: a signed extension block in hello and ack, 45 golden vectors (`tests/vectors/wire_v2.txt`), compatibility tests, and a deprecation window of one protocol version (`docs/PROTOCOL.md` section 2.2).
+2026-12-05T02:37:28.2869289Z - **Key management** (`docs/KEY_MANAGEMENT.md`): passphrase-encrypted identity files (Argon2id, ChaCha20-Poly1305; `key-encrypt`, `key-decrypt`); sender pin sets with up to three backup keys; signed revocation files (`revoke`, `send --revocation`); `recv --allow-file`, re-read on SIGHUP.
+2026-12-05T02:37:28.2870884Z - **Payload padding** to fixed buckets inside the encryption, opt-in (`[padding]`, on in `paranoid`). Hides the exact length within a bucket and nothing else (`docs/TRAFFIC_ANALYSIS.md`).
+2026-12-05T02:37:28.2872223Z - **Receiver service**: `recv --config` (TOML), `--log-format json`, Prometheus metrics and `/healthz` on a separate `--admin` address, `pathguard health`, received payloads saved without overwriting (`--save-dir`).
+2026-12-05T02:37:28.2873521Z - **Packaging**: a hardened systemd unit and a distroless container image `ghcr.io/amalrn98/pathguard` for amd64 and arm64, both tested in CI (`docs/DEPLOYMENT.md`).
+2026-12-05T02:37:28.2874596Z - **Release process**: `release.yml` builds each Linux target twice and publishes only if both builds are identical, with `SHA256SUMS` (`docs/RELEASE.md`).
+2026-12-05T02:37:28.2875734Z - **Canary service persistence**: `canary-serve --state-dir` keeps registrations and events in a checksummed journal across restarts; key rotation with `--previous-key-file` (#25).
+2026-12-05T02:37:28.2877179Z - **DoS hardening** (#26): authorization before signature work, handshake budgets per identity and source group (IPv6 /56), a fast path for known-good pairs, a global cap sized for CPU; canary service request deadline and per-source and per-token caps.
+2026-12-05T02:37:28.2879153Z - **TransportSplit** diagnostic: reports a path whose request time exceeds its TCP connect time by a jitter-scaled threshold, as a TCP-terminating relay produces. A note, never an alert; off by default, on in `paranoid`.
+2026-12-05T02:37:28.2880205Z - Formal model of the handshake in ProVerif (`formal/`, `docs/FORMAL.md`).
+2026-12-05T02:37:28.2880648Z - Fuzz target `key_files`; CI tests on aarch64 Linux.
+2026-12-05T02:37:28.2881059Z 
+2026-12-05T02:37:28.2881139Z ### Changed
+2026-12-05T02:37:28.2881266Z 
+2026-12-05T02:37:28.2881912Z - Findings are either security alerts or path-quality notes. Only alerts can block release; loss, delay, `Busy` and canary outages are notes. Honest false alerts at 5% loss went from up to 49.5% to 0%.
+2026-12-05T02:37:28.2883033Z - A canary touch taints the path that carried the bait; retries avoid it, and the send is withheld when too few clean paths remain (#54).
+2026-12-05T02:37:28.2883641Z - Minimum supported Rust version: 1.97.
+2026-12-05T02:37:28.2884109Z - Identity files hold a 64-byte hybrid seed (128 hex characters); 0.1.0 identity files are refused.
+2026-12-05T02:37:28.2884491Z 
+2026-12-05T02:37:28.2884566Z ### Fixed
+2026-12-05T02:37:28.2884678Z 
+2026-12-05T02:37:28.2885199Z - A single source could exhaust the receiver's handshake budget with unauthenticated hellos; a per-IP limit now applies first.
+2026-12-05T02:37:28.2885923Z - Receiver and test relay polled `accept` every 2 ms, adding up to 2 ms per request.
+2026-12-05T02:37:28.2886566Z - Frames were written in two calls, so each frame took two TCP segments and added delay on jittered links.
+2026-12-05T02:37:28.4146981Z Post job cleanup.
+2026-12-05T02:37:28.5074147Z [command]/usr/bin/git version
+2026-12-05T02:37:28.5126608Z git version 2.56.1
+2026-12-05T02:37:28.5166148Z Temporarily overriding HOME='/home/runner/work/_temp/09835682-fb32-4dbd-a35c-65d6d9847741' before making global git config changes
+2026-12-05T02:37:28.5167608Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T02:37:28.5173051Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PathGuard/PathGuard
+2026-12-05T02:37:28.5215206Z Removing SSH command configuration
+2026-12-05T02:37:28.5223274Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T02:37:28.5268825Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T02:37:28.5643593Z Removing HTTP extra header
+2026-12-05T02:37:28.5650216Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T02:37:28.5697941Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T02:37:28.6034405Z Removing includeIf entries pointing to credentials config files
+2026-12-05T02:37:28.6041037Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T02:37:28.6078365Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T02:37:28.6575314Z Evaluate and set job outputs
+2026-12-05T02:37:28.6581364Z Set output 'version'
+2026-12-05T02:37:28.6583325Z Cleaning up orphan processes
