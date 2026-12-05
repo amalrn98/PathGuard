@@ -158,7 +158,7 @@ Points where we are least sure, in no particular order.
 
 | Kind | Where | Result |
 |---|---|---|
-| Unit, integration and property tests | `tests/`, [TESTING.md](TESTING.md) | 252 tests on 2026-12-05 (`cargo test`), run in CI on Rust 1.97 and stable, x86_64 and aarch64 |
+| Unit, integration and property tests | `tests/`, [TESTING.md](TESTING.md) | 262 tests on 2026-12-05 (`cargo test`, Rust 1.97, all passing), run in CI on Rust 1.97 and stable, x86_64 and aarch64 |
 | Known-answer vectors | `tests/vectors/` | NIST ACVP ML-KEM-768 and ML-DSA-65, all 210 Wycheproof ML-DSA-65 cases, 45 golden vectors that freeze the wire format |
 | Coverage-guided fuzzing | `fuzz/`, `assets/tests/fuzz-47418488315/` | Six targets, 5.5 hours each, no crashes, leaks, timeouts or out-of-memory |
 | Formal model | `formal/`, [FORMAL.md](FORMAL.md) | ProVerif, 8 scenarios, all 32 query results as expected, no attack found where none was expected |

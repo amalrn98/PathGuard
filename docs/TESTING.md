@@ -1,7 +1,7 @@
 # Testing
 
 ```bash
-cargo test                                  # everything below except coverage-guided fuzzing (187 tests on 2026-12-04)
+cargo test                                  # everything below except coverage-guided fuzzing (262 tests on 2026-12-05)
 cargo test --test properties                # property-based tests only
 cargo test --test fuzz_smoke                # deterministic mutation fuzzing
 cargo run -- matrix                         # scenario matrix (see EVALUATION.md)
