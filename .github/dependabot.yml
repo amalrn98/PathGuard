@@ -1,9 +1,13 @@
 version: 2
+# Version updates run monthly and are grouped, so a quiet month means about four pull requests.
+# Security fixes do not wait for this schedule: Dependabot security updates (repository settings) open a
+# pull request as soon as an advisory is published, and the weekly CI run fails on any advisory (cargo-deny).
+# A Docker update to the Rust builder image must also be copied into release.yml (scripts/check-builder-image.sh).
 updates:
   - package-ecosystem: cargo
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       # These crates share digest / rand_core versions and must be upgraded together.
       rustcrypto-and-rand:
@@ -24,11 +28,15 @@ updates:
   - package-ecosystem: cargo
     directory: /fuzz
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      fuzz:
+        patterns:
+          - "*"
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       github-actions:
         patterns:
@@ -36,4 +44,8 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      docker:
+        patterns:
+          - "*"

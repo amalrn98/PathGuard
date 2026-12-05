@@ -14,7 +14,9 @@
 | `fuzz targets build` | The `cargo-fuzz` crate in `fuzz/` still compiles. |
 | `ci-success` | Aggregates the jobs above. Fails if any of them did not succeed. |
 
-`.github/workflows/fuzz.yml` runs the coverage-guided fuzz targets on nightly Rust every Monday and on demand (`Actions` tab, "Run workflow"). It needs nightly, so it is not part of the required checks. Crashing inputs are uploaded as artifacts. A manual run takes `seconds` per target (1 to 19800, so up to 5.5 hours) and also publishes each target's log excerpt, final stats, corpus size and crashing inputs to a `fuzz-<run>-<target>` branch, archived in `assets/tests/` like the bench results.
+CI also runs every Wednesday on `main` (schedule), so a new RustSec advisory caught by `audit`, or a new stable Rust that breaks the build, shows up as a failed run in weeks with no pull requests.
+
+`.github/workflows/fuzz.yml` runs the coverage-guided fuzz targets on nightly Rust every Monday and on demand (`Actions` tab, "Run workflow"). It needs nightly, so it is not part of the required checks. A scheduled run publishes nothing; if it fails, the crashing inputs are uploaded as an artifact kept for 30 days. Treat a crash as a possible vulnerability and handle it under `SECURITY.md`, not as a public issue. A manual run takes `seconds` per target (1 to 19800, so up to 5.5 hours) and also publishes each target's log excerpt, final stats, corpus size and crashing inputs to a `fuzz-<run>-<target>` branch, archived in `assets/tests/` like the bench results.
 
 `.github/workflows/package.yml` tests the deployment packaging (`docs/DEPLOYMENT.md`): the systemd unit on an Ubuntu runner and the container image on amd64 and arm64 runners, with the scripts in `packaging/test/`. It runs on pull requests that touch the packaging, the source or the lock file, on pushes to `main` and on demand. On a push to `main` it pushes the tested images to `ghcr.io/amalrn98/pathguard`, tagged `main` and `sha-<commit>`; a release adds the version tag (`docs/RELEASE.md`). It is not a required check. Base images in the `Dockerfile` are pinned by digest; Dependabot (ecosystem `docker`) proposes updates.
 
@@ -33,7 +35,7 @@ Every third-party action is referenced by its full 40-character commit SHA, with
 
 Toolchain selection uses the `toolchain:` input of `dtolnay/rust-toolchain` instead of a branch name.
 
-**Updating.** Dependabot (`.github/dependabot.yml`, ecosystem `github-actions`) opens a weekly grouped pull request that bumps the SHA and its version comment together. To review one: open the compare link in the PR, read the diff between the two SHAs, and check the release notes. Do the same by hand when updating manually:
+**Updating.** Dependabot (`.github/dependabot.yml`, ecosystem `github-actions`) opens a monthly grouped pull request that bumps the SHA and its version comment together. To review one: open the compare link in the PR, read the diff between the two SHAs, and check the release notes. Do the same by hand when updating manually:
 
 ```bash
 gh api repos/OWNER/REPO/git/ref/tags/vX.Y.Z --jq .object.sha     # lightweight tag
