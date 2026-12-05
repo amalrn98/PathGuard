@@ -6,8 +6,16 @@ is separate from the software version ([docs/RELEASE.md](docs/RELEASE.md)).
 
 ## [Unreleased]
 
+### Added
+
+- `docs/REVIEW.md`: scope and package for the independent review (#21): target commit, claims to test, priorities,
+  assumptions, known limits, open questions, evidence, how to report findings.
+- Criteria for a stable release (`docs/RELEASE.md` section 1).
+
 ### Changed
 
+- Dependabot version updates are monthly and grouped; CI also runs weekly on `main`, so a new RustSec advisory shows
+  up without a pull request. Fuzz crash artifacts are kept 30 days.
 - Container image and release binaries are built with Rust 1.100.1 (was 1.97.1). The minimum supported Rust version
   stays 1.97. CI checks that the container build and the release builds use the same pinned image.
 - Each release build job runs its binary's `version` on the native runner, so the aarch64 binary is executed

@@ -1,7 +1,7 @@
 # Testing
 
 ```bash
-cargo test                                  # everything below except coverage-guided fuzzing (187 tests on 2026-12-04)
+cargo test                                  # everything below except coverage-guided fuzzing (262 tests on 2026-12-05)
 cargo test --test properties                # property-based tests only
 cargo test --test fuzz_smoke                # deterministic mutation fuzzing
 cargo run -- matrix                         # scenario matrix (see EVALUATION.md)
@@ -56,7 +56,7 @@ cargo +nightly fuzz list
 
 Targets: `message_decode`, `receiver_handle`, `policy_toml`, `canary_service_request`, `canary_scan`, `key_files` (identity, revocation and allow-list files; in the long run `assets/tests/fuzz-47418488315/`). A crash is saved under `fuzz/artifacts/<target>/`. Reproduce it with `cargo +nightly fuzz run <target> fuzz/artifacts/<target>/<file>`.
 
-CI runs the same targets weekly (`.github/workflows/fuzz.yml`) and uploads crashing inputs as artifacts.
+CI runs the same targets weekly for 60 seconds each (`.github/workflows/fuzz.yml`) and keeps crashing inputs as artifacts for 30 days. Longer runs are started by hand (`docs/CI.md`).
 
 ## Triage procedure
 
@@ -68,4 +68,4 @@ CI runs the same targets weekly (`.github/workflows/fuzz.yml`) and uploads crash
 
 ## Results so far
 
-The property suite and the smoke fuzzer were run with the default seed and with three further seeds at 3 000 cases per property. No violations were found. That is evidence the parsers and receiver are robust against the input classes covered, not a proof. Coverage-guided fuzzing has not yet been run for a meaningful duration, so treat the receiver and the canary service parser as unfuzzed in depth.
+The property suite and the smoke fuzzer were run with the default seed and with three further seeds at 3 000 cases per property. No violations were found. That is evidence the parsers and receiver are robust against the input classes covered, not a proof. Coverage-guided fuzzing: two long runs, 5.5 hours per target on GitHub-hosted runners: run 47335213266 (five targets) and run 47418488315 (all six, after the wire-format freeze). Neither found a crash, leak, timeout or out-of-memory (`assets/tests/fuzz-47335213266/`, `assets/tests/fuzz-47418488315/`). The weekly scheduled run gives each target 60 seconds. No findings is evidence, not proof.

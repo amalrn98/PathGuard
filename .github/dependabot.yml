@@ -1,7 +1,7 @@
 version: 2
 # Version updates run monthly and are grouped, so a quiet month means about four pull requests.
-# Security fixes do not wait for this schedule: Dependabot security updates (repository settings) open a
-# pull request as soon as an advisory is published, and the weekly CI run fails on any advisory (cargo-deny).
+# Dependabot security updates are off, so a fix for an advisory also arrives with the monthly run. The weekly CI
+# run fails on any open advisory (cargo-deny), which is the signal to update by hand sooner.
 # A Docker update to the Rust builder image must also be copied into release.yml (scripts/check-builder-image.sh).
 updates:
   - package-ecosystem: cargo
