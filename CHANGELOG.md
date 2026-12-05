@@ -6,6 +6,13 @@ is separate from the software version ([docs/RELEASE.md](docs/RELEASE.md)).
 
 ## [Unreleased]
 
+### Changed
+
+- Container image and release binaries are built with Rust 1.100.1 (was 1.97.1). The minimum supported Rust version
+  stays 1.97. CI checks that the container build and the release builds use the same pinned image.
+- Each release build job runs its binary's `version` on the native runner, so the aarch64 binary is executed
+  before release, not only checked with `file`.
+
 ## [0.2.0-beta.1] - 2026-12-04
 
 First published release, labelled beta. Everything since the 0.1.0 prototype. Protocol version 1 is retired: version 2 peers do not talk to 0.1.0.

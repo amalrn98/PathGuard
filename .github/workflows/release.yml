@@ -30,7 +30,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RUST_IMAGE: docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+  RUST_IMAGE: docker.io/library/rust:1.100.1-slim-bookworm@sha256:e7e97f5b70b6b2ddad4aa07a235d2cf56863618ea254483aebf9e93fbac6f3bc
   IMAGE: ghcr.io/amalrn98/pathguard
 
 jobs:
@@ -80,7 +80,7 @@ jobs:
     needs: check
     runs-on: ${{ matrix.runner }}
     container:
-      image: docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3
+      image: docker.io/library/rust:1.100.1-slim-bookworm@sha256:e7e97f5b70b6b2ddad4aa07a235d2cf56863618ea254483aebf9e93fbac6f3bc
     strategy:
       fail-fast: false
       matrix:
@@ -110,6 +110,9 @@ jobs:
           rustc --version --verbose
           cargo build --release --locked --bin pathguard --target "$TARGET"
           cp "target/$TARGET/release/pathguard" "/out/pathguard-$VERSION-$TARGET"
+          # Each runner is native for its target, so the binary can be run here.
+          got=$("/out/pathguard-$VERSION-$TARGET" version)
+          [ "$got" = "pathguard $VERSION" ] || { echo "version output: $got"; exit 1; }
           cd /out && sha256sum "pathguard-$VERSION-$TARGET" | tee hash.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
