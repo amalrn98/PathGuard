@@ -29,7 +29,7 @@
 
 ## Actions are pinned to commit SHAs
 
-Every third-party action is referenced by its full 40-character commit SHA, with the release in a trailing comment. Mutable tags (`@v7`) and branches (`@master`) can be moved by whoever controls the action repository, so they are not used. `scripts/check-pinned-actions.sh` runs in the `lint` job and fails the build if an unpinned reference appears. `scripts/check-docs.sh` runs in the same job: every relative Markdown link must resolve, and the documentation must not contain em dashes or internal working notes (archived evidence under `assets/tests/` and `assets/research-runs/` is excluded).
+Every third-party action is referenced by its full 40-character commit SHA, with the release in a trailing comment. Mutable tags (`@v7`) and branches (`@master`) can be moved by whoever controls the action repository, so they are not used. `scripts/check-pinned-actions.sh` runs in the `lint` job and fails the build if an unpinned reference appears. `scripts/check-docs.sh` runs in the same job: every relative Markdown link must resolve, and the documentation must not contain em dashes or internal working notes (archived evidence under `assets/tests/` and `assets/research-runs/` is excluded). `scripts/check-builder-image.sh` also runs there: the container build and the release builds must use the same digest-pinned Rust image, so a version bump cannot update one and miss the other.
 
 Toolchain selection uses the `toolchain:` input of `dtolnay/rust-toolchain` instead of a branch name.
 

@@ -33,7 +33,8 @@ The maintainer decides when a version is released and what maturity label it car
 
 ## 3. Reproducible builds
 
-Each release binary is built in `rust:1.97.1-slim-bookworm` pinned by digest (Debian 12, glibc 2.36), at the path
+Each release binary is built in the Rust image named by `RUST_IMAGE` in `.github/workflows/release.yml` at that
+release's tag, pinned by digest (Debian 12 "bookworm", glibc 2.36; `rust:1.97.1` for 0.2.0-beta.1). It is built at the path
 `/build`, with `RUSTFLAGS="--remap-path-prefix=/usr/local/cargo=/cargo"`, `CARGO_INCREMENTAL=0` and the release
 profile in `Cargo.toml` (LTO, one codegen unit, `panic = "abort"`, stripped). The workflow builds every target twice,
 on two separate GitHub-hosted runners, and fails unless both binaries are byte-identical.
@@ -46,7 +47,8 @@ git clone https://github.com/amalrn98/PathGuard && cd PathGuard && git checkout 
 ```
 
 ```bash
-docker run --rm -v "$PWD:/src:ro" docker.io/library/rust:1.97.1-slim-bookworm@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f2132ac71a704bcdd3 sh -c 'mkdir /build && cp -a /src/Cargo.toml /src/Cargo.lock /src/src /build/ && cd /build && RUSTFLAGS="--remap-path-prefix=/usr/local/cargo=/cargo" CARGO_INCREMENTAL=0 cargo build --release --locked --bin pathguard --target x86_64-unknown-linux-gnu && sha256sum target/x86_64-unknown-linux-gnu/release/pathguard'
+img=$(sed -nE 's/^  RUST_IMAGE: (.+)$/\1/p' .github/workflows/release.yml)   # the image this release was built in
+docker run --rm -v "$PWD:/src:ro" "$img" sh -c 'mkdir /build && cp -a /src/Cargo.toml /src/Cargo.lock /src/src /build/ && cd /build && RUSTFLAGS="--remap-path-prefix=/usr/local/cargo=/cargo" CARGO_INCREMENTAL=0 cargo build --release --locked --bin pathguard --target x86_64-unknown-linux-gnu && sha256sum target/x86_64-unknown-linux-gnu/release/pathguard'
 ```
 
 The hash must match the line for that target in `SHA256SUMS`. What this shows and does not: two clean builds in the
