@@ -1,0 +1,19 @@
+policy=paranoid attempts=1 released=true delivered=true score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=261.7ms connect=0.1ms gap=251.8ms gap_n=10 spread=0.7ms split_threshold=5.0ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=262.5ms connect=0.1ms gap=251.7ms gap_n=10 spread=0.8ms split_threshold=5.0ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 251.8 ms longer (threshold 5.0 ms from 10 samples, gap spread 0.7 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  note  [Low] TransportSplit on B: TCP handshake answered in 0.1 ms but replies take 251.7 ms longer (threshold 5.0 ms from 10 samples, gap spread 0.8 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 1 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload padded from 56 to 256 bytes
+     7. attempt 1: payload acknowledged by authenticated receiver
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.071 gap=251.781 spread=0.739 threshold=5.000 split=1 gaps=251.031;291.547;251.992;252.028;251.595;291.605;251.966;251.554;250.212;250.502 connects=0.068;0.068;0.071;0.071;0.088;0.076;0.070;0.070;0.076;0.067
+PATHSTAT path=B ok=4 sent=4 n=10 connect=0.073 gap=251.678 spread=0.796 threshold=5.000 split=1 gaps=252.629;293.420;252.155;251.524;251.768;251.373;291.859;251.588;250.429;251.081 connects=0.076;0.069;0.086;0.067;0.082;0.069;0.085;0.069;0.066;0.085
+RESULT status=delivered attempts=1 released=true delivered=true findings=2 score=0.00 alerts=0 quality=2 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=A

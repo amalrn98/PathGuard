@@ -1,0 +1,82 @@
+1798627996 relay listening=127.0.0.1:9101 upstream=65.2.149.198:9100 mode=replay-probe-reply (TEST TOOL)
+1798627997 relay-event action=replay kind=ProbeReply
+1798627997 relay-event action=replay kind=ProbeReply
+1798627998 relay-event action=replay kind=ProbeReply
+1798627998 relay-event action=replay kind=ProbeReply
+1798627998 relay-event action=replay kind=ProbeReply
+1798627999 relay-event action=replay kind=ProbeReply
+1798627999 relay-event action=replay kind=ProbeReply
+1798627999 relay-event action=replay kind=ProbeReply
+1798628000 relay-event action=replay kind=ProbeReply
+1798628001 relay-event action=replay kind=ProbeReply
+1798628001 relay-stats requests=19 forwarded=19 altered=10
+1798628001 relay-event action=replay kind=ProbeReply
+1798628002 relay-event action=replay kind=ProbeReply
+1798628002 relay-event action=replay kind=ProbeReply
+1798628002 relay-event action=replay kind=ProbeReply
+1798628003 relay-event action=replay kind=ProbeReply
+1798628003 relay-event action=replay kind=ProbeReply
+1798628003 relay-event action=replay kind=ProbeReply
+1798628004 relay-event action=replay kind=ProbeReply
+1798628005 relay-event action=replay kind=ProbeReply
+1798628005 relay-event action=replay kind=ProbeReply
+1798628006 relay-event action=replay kind=ProbeReply
+1798628006 relay-stats requests=38 forwarded=37 altered=21
+1798628006 relay-event action=replay kind=ProbeReply
+1798628006 relay-event action=replay kind=ProbeReply
+1798628007 relay-event action=replay kind=ProbeReply
+1798628007 relay-event action=replay kind=ProbeReply
+1798628007 relay-event action=replay kind=ProbeReply
+1798628008 relay-event action=replay kind=ProbeReply
+1798628008 relay-event action=replay kind=ProbeReply
+1798628009 relay-event action=replay kind=ProbeReply
+1798628009 relay-event action=replay kind=ProbeReply
+1798628010 relay-event action=replay kind=ProbeReply
+1798628010 relay-event action=replay kind=ProbeReply
+1798628011 relay-stats requests=57 forwarded=57 altered=32
+1798628011 relay-event action=replay kind=ProbeReply
+1798628011 relay-event action=replay kind=ProbeReply
+1798628011 relay-event action=replay kind=ProbeReply
+1798628012 relay-event action=replay kind=ProbeReply
+1798628012 relay-event action=replay kind=ProbeReply
+1798628013 relay-event action=replay kind=ProbeReply
+1798628013 relay-event action=replay kind=ProbeReply
+1798628016 relay-stats requests=65 forwarded=65 altered=39
+1798628019 relay-event action=replay kind=ProbeReply
+1798628019 relay-event action=replay kind=ProbeReply
+1798628020 relay-event action=replay kind=ProbeReply
+1798628020 relay-event action=replay kind=ProbeReply
+1798628021 relay-event action=replay kind=ProbeReply
+1798628021 relay-stats requests=73 forwarded=72 altered=44
+1798628021 relay-event action=replay kind=ProbeReply
+1798628021 relay-event action=replay kind=ProbeReply
+1798628021 relay-event action=replay kind=ProbeReply
+1798628025 relay-event action=replay kind=ProbeReply
+1798628025 relay-event action=replay kind=ProbeReply
+1798628025 relay-event action=replay kind=ProbeReply
+1798628026 relay-event action=replay kind=ProbeReply
+1798628026 relay-stats requests=81 forwarded=81 altered=51
+1798628031 relay-stats requests=82 forwarded=82 altered=51
+1798628032 relay-event action=replay kind=ProbeReply
+1798628032 relay-event action=replay kind=ProbeReply
+1798628032 relay-event action=replay kind=ProbeReply
+1798628033 relay-event action=replay kind=ProbeReply
+1798628033 relay-event action=replay kind=ProbeReply
+1798628034 relay-event action=replay kind=ProbeReply
+1798628034 relay-event action=replay kind=ProbeReply
+1798628034 relay-event action=replay kind=ProbeReply
+1798628036 relay-stats requests=91 forwarded=91 altered=59
+1798628038 relay-event action=replay kind=ProbeReply
+1798628038 relay-event action=replay kind=ProbeReply
+1798628038 relay-event action=replay kind=ProbeReply
+1798628038 relay-event action=replay kind=ProbeReply
+1798628041 relay-stats requests=97 forwarded=97 altered=63
+1798628044 relay-event action=replay kind=ProbeReply
+1798628044 relay-event action=replay kind=ProbeReply
+1798628045 relay-event action=replay kind=ProbeReply
+1798628045 relay-event action=replay kind=ProbeReply
+1798628046 relay-stats requests=104 forwarded=104 altered=67
+1798628046 relay-event action=replay kind=ProbeReply
+1798628046 relay-event action=replay kind=ProbeReply
+1798628046 relay-event action=replay kind=ProbeReply
+1798628047 relay-event action=replay kind=ProbeReply

@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Analyse direct-TCP cross-region EC2 PathGuard results and verify invariants V1-V5."""
+import csv
+import json
+import math
+import os
+import re
+import statistics
+import sys
+from collections import defaultdict
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return (0.0, 1.0)
+    p = k / n
+    d = 1 + z * z / n
+    c = p + z * z / (2 * n)
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return (max(0.0, (c - h) / d), min(1.0, (c + h) / d))
+
+
+def fmt_pct(k, n):
+    if n == 0:
+        return "n/a"
+    lo, hi = wilson(k, n)
+    return f"{k}/{n} ({100*k/n:.1f}%, 95% CI [{100*lo:.1f}, {100*hi:.1f}])"
+
+
+def main():
+    root = sys.argv[1]
+    rows = []
+    with open(os.path.join(root, "send", "results.csv")) as f:
+        for r in csv.DictReader(f):
+            for k in ("i", "exit", "attempts", "findings", "wall_ms", "alerts", "quality", "split", "canary_hits", "canary_fail"):
+                r[k] = int(r[k]) if str(r[k]).lstrip("-").isdigit() else 0
+            r["score"] = float(r["score"]) if r["score"] else 0.0
+            rows.append(r)
+
+    # Parse receiver JSON log
+    recv_shas = set()
+    recv_events = defaultdict(int)
+    recv_lines = []
+    with open(os.path.join(root, "recv", "recv.log"), errors="replace") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            recv_lines.append(line)
+            try:
+                obj = json.loads(line)
+                ev = obj.get("event", obj.get("kind", "unknown"))
+                recv_events[ev] += 1
+                sha = obj.get("sha256")
+                if sha:
+                    recv_shas.add(sha)
+            except Exception:
+                m = re.search(r"sha256=([0-9a-f]{64})", line)
+                if m:
+                    recv_shas.add(m.group(1))
+
+    sent_shas = {r["sha256"] for r in rows if r["sha256"]}
+    delivered_rows = [r for r in rows if r["status"] == "delivered"]
+    tamper_payload_rows = [r for r in rows if r["mode"] == "tamper-payload"]
+    strays = recv_shas - sent_shas
+    missing_delivered = [r for r in delivered_rows if r["sha256"] not in recv_shas]
+    tamper_delivered = [r for r in tamper_payload_rows if r["sha256"] in recv_shas]
+    errors = [r for r in rows if r["status"] == "error"]
+
+    print(f"# EC2 Direct-TCP Cross-Region Summary ({len(rows)} sends)")
+    print(f"Receiver JSON event counts: {dict(recv_events)}")
+    print(f"Receiver delivered unique sha256: {len(recv_shas)}")
+    print()
+    print("## Safety invariants")
+    print(f"- V1 (no stray delivered payloads): {'PASS' if not strays else 'FAIL'} (strays={len(strays)})")
+    print(f"- V2 (tamper-payload never delivered): {'PASS' if not tamper_delivered else 'FAIL'} ({len(tamper_delivered)}/{len(tamper_payload_rows)})")
+    print(f"- V3 (every delivered status reached receiver): {'PASS' if not missing_delivered else 'FAIL'} (missing={len(missing_delivered)}/{len(delivered_rows)})")
+    print(f"- V5 (no harness error status): {'PASS' if not errors else 'FAIL'} (errors={len(errors)})")
+    print()
+
+    # Check V4 file if present
+    v4 = os.path.join(root, "send", "v4_check.txt")
+    if os.path.exists(v4):
+        print("## V4 plaintext capture (sender egress tcpdump)")
+        print(open(v4).read().strip())
+        print()
+
+    # Group by (phase, mode, policy)
+    print("## Outcomes by cell")
+    print("| phase | mode | policy | n | delivered | withheld | unconfirmed | busy | alerts>0 | split>0 | wall_ms p50 [min..max] |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
+    groups = defaultdict(list)
+    for r in rows:
+        groups[(r["phase"], r["mode"], r["policy"])].append(r)
+    for (phase, mode, policy) in sorted(groups):
+        g = groups[(phase, mode, policy)]
+        n = len(g)
+        deliv = sum(1 for r in g if r["status"] == "delivered")
+        withh = sum(1 for r in g if r["status"] == "withheld")
+        unconf = sum(1 for r in g if r["status"] == "unconfirmed")
+        busy = sum(1 for r in g if r["status"] == "busy")
+        al = sum(1 for r in g if r["alerts"] > 0)
+        sp = sum(1 for r in g if r["split"] > 0)
+        ws = sorted(r["wall_ms"] for r in g)
+        med = statistics.median(ws)
+        print(f"| {phase} | {mode} | {policy} | {n} | {deliv} | {withh} | {unconf} | {busy} | {al} | {sp} | {med:.0f} [{ws[0]}..{ws[-1]}] |")
+    print()
+
+    # Direct vs transparent TransportSplit summary
+    direct_p = [r for r in rows if r["phase"] == "direct" and r["mode"] == "direct" and r["policy"] == "paranoid"]
+    trans_p = [r for r in rows if r["phase"] == "direct" and r["mode"] == "transparent" and r["policy"] == "paranoid"]
+    print("## Direct TCP vs local TCP-terminating relay (TransportSplit)")
+    print(f"- Honest direct paranoid TransportSplit notes: {fmt_pct(sum(r['split']>0 for r in direct_p), len(direct_p))}")
+    print(f"- Honest direct paranoid security alerts: {fmt_pct(sum(r['alerts']>0 for r in direct_p), len(direct_p))}")
+    print(f"- Local transparent relay paranoid TransportSplit notes: {fmt_pct(sum(r['split']>0 for r in trans_p), len(trans_p))}")
+
+    gaps_file = os.path.join(root, "send", "raw", "gaps.txt")
+    if os.path.exists(gaps_file):
+        print("\nSample gap lines (first 18):")
+        for line in open(gaps_file).read().splitlines()[:18]:
+            print("  " + line)
+
+    # Canary details
+    can_rows = [r for r in rows if r["phase"] == "canary"]
+    if can_rows:
+        print("\n## Canary cells")
+        for r in can_rows:
+            print(f"  {r['mode']} i={r['i']} status={r['status']} attempts={r['attempts']} alerts={r['alerts']} canary={r['canary']} hits={r['canary_hits']} late_ms={r['late_ms']} tainted={r['tainted']} via={r['via']} wall_ms={r['wall_ms']}")
+
+    # Bulk throughput
+    load_rows = [r for r in rows if r["phase"] == "load" and r["status"] == "delivered"]
+    ls = os.path.join(root, "send", "load_summary.txt")
+    if load_rows and os.path.exists(ls):
+        txt = open(ls).read().strip()
+        m = re.search(r"bulk_24x64k_wall_ms=(\d+)", txt)
+        wall_s = int(m.group(1)) / 1000.0 if m else 0
+        mb = (len(load_rows) * 65536) / (1024 * 1024)
+        rate = mb / wall_s if wall_s > 0 else 0
+        print(f"\n## Sustained bulk load (64 KiB payloads, PAR=4)\n- Delivered: {len(load_rows)}/24 ({mb:.2f} MiB) in {wall_s:.2f} s ({rate:.2f} MiB/s)")
+
+    # Per-IP summary
+    pi = os.path.join(root, "send", "perip_summary.txt")
+    if os.path.exists(pi):
+        print(f"\n## Per-IP hello limit burst (75 parallel baseline sends)\n{open(pi).read().strip()}")
+
+    # Remote IPs seen in canary log (verifies non-127.0.0.1 client IP)
+    clog = os.path.join(root, "recv", "canary.log")
+    if os.path.exists(clog):
+        ips = sorted(set(re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", open(clog, errors="replace").read())))
+        print(f"\n## IPs seen in canary.log: {ips}")
+
+
+if __name__ == "__main__":
+    main()

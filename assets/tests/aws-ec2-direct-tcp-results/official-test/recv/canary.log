@@ -1,0 +1,2 @@
+canary service listening on 0.0.0.0:9200 (source logging: true)
+state directory /home/ubuntu/pgtest/canary-state: restored 0 records, skipped 0 damaged

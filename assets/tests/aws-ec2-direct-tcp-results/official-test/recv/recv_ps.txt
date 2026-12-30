@@ -1,0 +1,16 @@
+    PID   RSS    VSZ %CPU     ELAPSED CMD
+   1582  5780 1035176 0.2       20:43 /home/ubuntu/pgtest/pathguard recv --identity /home/ubuntu/pgtest/receiver.key --listen 0.0.0.0:9100 --allow-sender 4f89c4f54424db9d5eca826d61150c38d793f82822d94babe6c9043a18020db2 --log-format json --admin 127.0.0.1:9102 --stats-secs 15
+    PID   RSS    VSZ %CPU     ELAPSED CMD
+   1583  3252 139968  0.0       20:43 /home/ubuntu/pgtest/pathguard canary-serve --listen 0.0.0.0:9200 --key-file /home/ubuntu/pgtest/canary.key --state-dir /home/ubuntu/pgtest/canary-state --log-source
+--- recv health ---
+healthy
+--- version / nproc / free ---
+pathguard 0.2.0-beta.1
+2
+               total        used        free      shared  buff/cache   available
+Mem:           909Mi       319Mi       345Mi       2.7Mi       356Mi       590Mi
+Swap:             0B          0B          0B
+Linux ip-172-31-41-155 7.0.0-1021-aws #22~24.04.1-Ubuntu SMP PREEMPT Wed Dec  2 14:32:18 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+--- recv pub ip ---
+65.2.149.198
+
