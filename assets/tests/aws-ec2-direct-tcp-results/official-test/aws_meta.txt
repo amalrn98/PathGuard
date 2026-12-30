@@ -1,0 +1,4 @@
+send instance-type: t3.micro
+send az: eu-central-1a
+recv instance-type: t3.micro
+recv az: ap-south-1a

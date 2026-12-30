@@ -1,0 +1,5 @@
+pcap_bytes=876196
+posctrl_hits=1
+pgprobe_hits=156
+pg_canary_hits=300
+payload_marker_hits=0

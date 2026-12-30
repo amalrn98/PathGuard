@@ -1,0 +1,221 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PG="$1"
+RECV_IP="$2"
+RECV_PUB="$3"
+SENDER_KEY="$4"
+CANARY_KEY="$5"
+OUT="$6"
+
+RECV_ADDR="${RECV_IP}:9100"
+CANARY_ADDR="${RECV_IP}:9200"
+BAIT_BASE="http://${RECV_IP}:9200"
+IFACE=$(ip route show default | awk '/default/ {print $5; exit}')
+mkdir -p "$OUT/cells" "$OUT/sendlogs" "$OUT/raw"
+
+echo "=== ENV ===" | tee "$OUT/env.txt"
+uname -a | tee -a "$OUT/env.txt"
+echo "iface=$IFACE" | tee -a "$OUT/env.txt"
+echo "sender_pub_ip=$(curl -sS --max-time 8 https://checkip.amazonaws.com)" | tee -a "$OUT/env.txt"
+echo "recv_ip=$RECV_IP" | tee -a "$OUT/env.txt"
+timedatectl status 2>&1 | tee -a "$OUT/env.txt" || true
+
+# Helper: measure 20 direct TCP connect RTTs in ms
+echo "=== CONNECT RTT (20 samples) ===" | tee "$OUT/connect_rtt.txt"
+python3 - "$RECV_IP" 9100 20 <<'PY' | tee -a "$OUT/connect_rtt.txt"
+import socket, statistics, sys, time
+h, p, n = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+vals = []
+for _ in range(n):
+    t = time.perf_counter()
+    try:
+        s = socket.create_connection((h, p), timeout=8)
+        vals.append((time.perf_counter() - t) * 1000)
+        s.close()
+    except Exception as e:
+        print("fail:", e)
+    time.sleep(0.15)
+print("samples_ms:", " ".join(f"{v:.2f}" for v in vals))
+if vals:
+    print(f"min={min(vals):.2f} median={statistics.median(vals):.2f} max={max(vals):.2f} mean={statistics.mean(vals):.2f}")
+PY
+
+CSV="$OUT/results.csv"
+echo "phase,mode,policy,i,exit,status,attempts,findings,score,wall_ms,sha256,alerts,quality,split,canary,canary_hits,canary_fail,late_ms,tainted,via" > "$CSV"
+
+send_one() {
+  local phase="$1" mode="$2" policy="$3" addr_a="$4" addr_b="$5" i="$6" late="${7:-0}" extra_bytes="${8:-0}"
+  local msg="PGEC2-${phase}-${mode}-${policy}-${i}-$(head -c 10 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+  local sha tmpf=""
+  local args=(--receiver "$RECV_PUB" --identity "$SENDER_KEY" --policy "$policy" --path "A=${addr_a}@as-eu,ix-fra")
+  if [ "$policy" = "paranoid" ]; then
+    args+=(--path "B=${addr_b}@as-in,ix-bom")
+  fi
+  if [ "$mode" = "duplicate-reply" ]; then
+    args+=(--reply-window-ms 150)
+  fi
+  if [ "$phase" = "canary" ]; then
+    args+=(--canary "$CANARY_ADDR" --canary-key "$CANARY_KEY" --bait-base "$BAIT_BASE")
+    [ "$late" -gt 0 ] && args+=(--late-poll-secs "$late")
+  fi
+  if [ "$extra_bytes" -gt 0 ]; then
+    tmpf=$(mktemp)
+    { printf '%s\n' "$msg"; head -c "$extra_bytes" /dev/urandom; } > "$tmpf"
+    sha=$(sha256sum "$tmpf" | awk '{print $1}')
+    args+=(--file "$tmpf")
+  else
+    sha=$(printf '%s' "$msg" | sha256sum | awk '{print $1}')
+    args+=(--message "$msg")
+  fi
+  local t0 t1 out code res
+  t0=$(date +%s%3N)
+  out=$(timeout 120 "$PG" send "${args[@]}" 2>&1) || code=$?
+  code=${code:-0}
+  t1=$(date +%s%3N)
+  [ -n "$tmpf" ] && rm -f "$tmpf"
+  res=$(printf '%s\n' "$out" | grep '^RESULT ' | tail -1 || true)
+  kv() { sed -n "s/.* $1=\([^ ]*\).*/\1/p" <<<" $res"; }
+  local status attempts findings score alerts quality canary hits cfail tainted via split late_ms
+  status=$(kv status); : "${status:=error}"
+  attempts=$(kv attempts); : "${attempts:=0}"
+  findings=$(kv findings); : "${findings:=0}"
+  score=$(kv score); : "${score:=0}"
+  alerts=$(kv alerts); : "${alerts:=0}"
+  quality=$(kv quality); : "${quality:=0}"
+  canary=$(kv canary); : "${canary:=-}"
+  hits=$(kv canary_hits); : "${hits:=0}"
+  cfail=$(kv canary_fail); : "${cfail:=0}"
+  tainted=$(kv tainted); : "${tainted:=-}"
+  via=$(kv via); : "${via:=-}"
+  split=$(printf '%s\n' "$out" | grep -c 'TransportSplit' || true)
+  late_ms=$(printf '%s\n' "$out" | sed -n 's/^LATE .*unix_ms=\([0-9]*\).*/\1/p' | head -1)
+  : "${late_ms:=-}"
+  printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
+    "$phase" "$mode" "$policy" "$i" "$code" "$status" "$attempts" "$findings" "$score" "$((t1-t0))" "$sha" \
+    "$alerts" "$quality" "$split" "$canary" "$hits" "$cfail" "$late_ms" "$tainted" "$via" >> "$CSV"
+  # Keep full logs for interesting or non-clean cases and first 3 of baseline paranoid
+  if [ "$status" != "delivered" ] || [ "$alerts" != "0" ] || [ "$split" != "0" ] || [ "$hits" != "0" ] || [ "$late_ms" != "-" ] || { [ "$phase" = "direct" ] && [ "$policy" = "paranoid" ] && [ "$i" -le 3 ]; } || { [ "$phase" = "direct" ] && [ "$mode" = "transparent" ] && [ "$i" -le 2 ]; }; then
+    printf '%s\n' "$out" > "$OUT/sendlogs/${phase}_${mode//:/-}_${policy}_${i}.txt"
+  fi
+  # Always capture connect/gap lines for direct paranoid and transparent relay
+  if [ "$policy" = "paranoid" ] && { [ "$phase" = "direct" ] || [ "$phase" = "netem" ]; }; then
+    printf '%s,%s,%s,' "$phase" "$mode" "$i" >> "$OUT/raw/gaps.txt"
+    printf '%s\n' "$out" | grep -E 'connect=.*gap=' | tr '\n' '|' >> "$OUT/raw/gaps.txt" || true
+    printf '\n' >> "$OUT/raw/gaps.txt"
+  fi
+}
+
+with_relay() {
+  local mode="$1"
+  "$PG" relay --listen 127.0.0.1:9101 --upstream "$RECV_ADDR" --mode "$mode" > "$OUT/raw/relay_${mode//:/-}.log" 2>&1 &
+  RELAY_PID=$!
+  for _ in $(seq 1 50); do
+    bash -c "exec 3<>/dev/tcp/127.0.0.1/9101" 2>/dev/null && break
+    sleep 0.1
+  done
+}
+stop_relay() {
+  if [ -n "${RELAY_PID:-}" ]; then
+    kill "$RELAY_PID" 2>/dev/null || true
+    wait "$RELAY_PID" 2>/dev/null || true
+    RELAY_PID=""
+  fi
+}
+trap stop_relay EXIT
+
+echo "=== PHASE B: Direct TCP baseline + tcpdump V4 capture ==="
+sudo tcpdump -i "$IFACE" -s 0 -w "$OUT/capture.pcap" "host $RECV_IP and port 9100" > "$OUT/raw/tcpdump.log" 2>&1 &
+TD_PID=$!
+sleep 1
+
+for i in $(seq 1 20); do send_one direct direct balanced "$RECV_ADDR" "$RECV_ADDR" "$i"; done
+for i in $(seq 1 12); do send_one direct direct paranoid "$RECV_ADDR" "$RECV_ADDR" "$i"; done
+
+# Positive control on port 9100 (receiver rejects malformed frame, harmless)
+python3 - "$RECV_IP" 9100 <<'PY' || true
+import socket, sys
+s = socket.create_connection((sys.argv[1], int(sys.argv[2])), timeout=5)
+s.sendall(b"\x00\x00\x00\x17PGEC2-POSCTRL-PLAINTEXT")
+s.close()
+PY
+sleep 1
+sudo kill "$TD_PID" 2>/dev/null || true
+wait "$TD_PID" 2>/dev/null || true
+sudo chmod 644 "$OUT/capture.pcap" 2>/dev/null || true
+
+# Verify V4 plaintext markers on capture
+{
+  echo "pcap_bytes=$(wc -c < "$OUT/capture.pcap")"
+  echo "posctrl_hits=$(strings "$OUT/capture.pcap" | grep -c 'PGEC2-POSCTRL-PLAINTEXT' || true)"
+  echo "pgprobe_hits=$(strings "$OUT/capture.pcap" | grep -c 'pgprobe:' || true)"
+  echo "pg_canary_hits=$(strings "$OUT/capture.pcap" | grep -c 'pg-canary-' || true)"
+  echo "payload_marker_hits=$(strings "$OUT/capture.pcap" | grep -c 'PGEC2-direct-' || true)"
+} > "$OUT/v4_check.txt"
+cat "$OUT/v4_check.txt"
+
+# Local TCP-terminating transparent relay vs direct
+with_relay transparent
+for i in $(seq 1 6); do send_one direct transparent paranoid "127.0.0.1:9101" "127.0.0.1:9101" "$i"; done
+stop_relay
+
+echo "=== PHASE C: Hostile relay matrix over direct cross-region TCP ==="
+for m in tamper-payload tamper-probe forge-reply replay-probe-reply duplicate-reply drop-probes:30 delay:200; do
+  echo "  mode=$m"
+  with_relay "$m"
+  for i in $(seq 1 4); do send_one hostile "$m" balanced "127.0.0.1:9101" "$RECV_ADDR" "$i"; done
+  for i in $(seq 1 3); do send_one hostile "$m" paranoid "127.0.0.1:9101" "$RECV_ADDR" "$i"; done
+  stop_relay
+done
+
+echo "=== PHASE D: Canary service over direct cross-region TCP ==="
+with_relay snoop-bait
+for i in $(seq 1 4); do send_one canary snoop-bait paranoid "127.0.0.1:9101" "$RECV_ADDR" "$i" 20; done
+stop_relay
+
+with_relay snoop-bait:15000
+for i in $(seq 1 4); do send_one canary snoop-bait:15000 paranoid "127.0.0.1:9101" "$RECV_ADDR" "$i" 40; done
+stop_relay
+
+for i in $(seq 1 4); do send_one canary direct paranoid "$RECV_ADDR" "$RECV_ADDR" "$i" 10; done
+
+echo "=== PHASE E: Kernel tc netem on top of real cross-region link ==="
+if sudo tc qdisc replace dev "$IFACE" root netem loss 2% delay 10ms 5ms distribution normal 2>"$OUT/raw/netem_err.txt"; then
+  echo "netem_active=true" > "$OUT/netem.txt"
+  sudo tc qdisc show dev "$IFACE" >> "$OUT/netem.txt"
+  for i in $(seq 1 10); do send_one netem direct balanced "$RECV_ADDR" "$RECV_ADDR" "$i"; done
+  for i in $(seq 1 6); do send_one netem direct paranoid "$RECV_ADDR" "$RECV_ADDR" "$i"; done
+  with_relay tamper-probe
+  for i in $(seq 1 3); do send_one netem tamper-probe balanced "127.0.0.1:9101" "$RECV_ADDR" "$i"; done
+  stop_relay
+  sudo tc qdisc del dev "$IFACE" root || true
+  echo "netem_removed=true" >> "$OUT/netem.txt"
+else
+  echo "netem_active=false" > "$OUT/netem.txt"
+  cat "$OUT/raw/netem_err.txt" >> "$OUT/netem.txt"
+fi
+
+echo "=== PHASE F: Sustained 64 KiB load + per-IP hello limit check ==="
+t0=$(date +%s%3N)
+for i in $(seq 1 24); do
+  send_one load bulk balanced "$RECV_ADDR" "$RECV_ADDR" "$i" 0 65536 &
+  if [ $((i % 4)) -eq 0 ]; then wait; fi
+done
+wait
+t1=$(date +%s%3N)
+echo "bulk_24x64k_wall_ms=$((t1-t0))" > "$OUT/load_summary.txt"
+
+# Per-IP hello limit check: launch 76 parallel raw hello bursts (Wait: use send calls rapidly in parallel)
+echo "Running per-IP hello limit burst (75 concurrent sends)..."
+rm -f "$OUT/raw/perip_codes.txt"
+for i in $(seq 1 75); do
+  (
+    rc=0
+    out=$(timeout 20 "$PG" send --receiver "$RECV_PUB" --identity "$SENDER_KEY" --policy baseline --path "A=${RECV_ADDR}" --message "perip-$i" 2>&1) || rc=$?
+    echo "$i,$rc" >> "$OUT/raw/perip_codes.txt"
+  ) &
+done
+wait
+sort -t, -k2 -n "$OUT/raw/perip_codes.txt" | awk -F, '{c[$2]++} END{for (k in c) print "exit_" k "=" c[k]}' | tee "$OUT/perip_summary.txt"
+
+echo "=== SENDER SUITE COMPLETE ==="

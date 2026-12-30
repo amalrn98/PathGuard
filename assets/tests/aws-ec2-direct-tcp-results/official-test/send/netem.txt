@@ -1,0 +1,3 @@
+netem_active=true
+qdisc netem 8001: root refcnt 3 limit 1000 delay 10ms  5ms loss 2%
+netem_removed=true

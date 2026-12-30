@@ -1,0 +1,7 @@
+--- pathguard version ---
+pathguard 0.2.0-beta.1
+--- nproc / free ---
+2
+               total        used        free      shared  buff/cache   available
+Mem:           909Mi       307Mi       150Mi       2.7Mi       566Mi       601Mi
+Swap:             0B          0B          0B

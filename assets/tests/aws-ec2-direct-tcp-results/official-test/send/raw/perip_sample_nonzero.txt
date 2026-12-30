@@ -1,0 +1,767 @@
+=== i=64 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=65 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=30 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=42 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=69 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=54 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=52 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=36 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=11 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=19 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=71 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=38 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=25 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=24 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=72 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=75 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=15 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=37 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=49 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=14 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=23 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=22 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=56 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=66 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=67 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=29 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=31 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=3 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=16 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=70 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=45 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=50 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=57 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=43 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=73 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=74 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=59 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=55 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=68 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=34 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=35 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=61 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=53 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=63 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=60 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=58 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=47 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=51 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=48 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=41 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=32 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=40 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=39 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=46 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=2 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=33 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=62 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=28 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-
+=== i=44 rc=6 ===
+policy=baseline attempts=3 released=false delivered=false score=0.00
+  canary source: NotUsed
+  note  (x3) [Low] ReceiverBusy on A: hello answered Busy (unauthenticated)
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver answered Busy on 'A'
+     3. attempt 2: handshake via 'A'
+     4. attempt 2: receiver answered Busy on 'A'
+     5. attempt 3: handshake via 'A'
+     6. attempt 3: receiver answered Busy on 'A'
+
+RESULT status=busy attempts=3 released=false delivered=false findings=3 score=0.00 alerts=0 quality=3 canary=NotUsed canary_hits=0 canary_fail=0 tainted=- via=-

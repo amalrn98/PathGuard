@@ -1,0 +1,20 @@
+policy=paranoid attempts=1 released=true delivered=false score=0.00
+  path A          probes 4/4 verified=true excluded=false mean_rtt=257.8ms connect=0.1ms gap=251.4ms gap_n=10 spread=1.0ms split_threshold=5.0ms
+  path B          probes 4/4 verified=true excluded=false mean_rtt=130.7ms connect=125.6ms gap=0.2ms gap_n=10 spread=0.1ms split_threshold=5.0ms
+  min pairwise path diversity: 1.00
+  canary source: Checked
+  note  [Low] TransportSplit on A: TCP handshake answered in 0.1 ms but replies take 251.4 ms longer (threshold 5.0 ms from 10 samples, gap spread 1.0 ms): consistent with a relay that terminates TCP (or a slow receiver); diagnostic only
+  ALERT [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+  audit:
+     1. attempt 1: handshake via 'A'
+     2. attempt 1: receiver authenticated, fresh session keys derived (protocol version 2)
+     3. attempt 1: probed 'A': 4/4 valid, 1 finding(s)
+     4. attempt 1: probed 'B': 4/4 valid, 0 finding(s)
+     5. attempt 1: policy satisfied, releasing payload via 'A'
+     6. attempt 1: payload padded from 60 to 256 bytes
+     7. attempt 1: payload not acknowledged: [Critical] PayloadRejected on A: receiver rejected the payload (AuthFailed); it was altered in transit or refused
+     8. attempt 1: delivery unconfirmed; session closed, not retried
+
+PATHSTAT path=A ok=4 sent=4 n=10 connect=0.073 gap=251.390 spread=1.035 threshold=5.000 split=1 gaps=252.143;251.538;251.079;276.282;251.243;250.801;250.537;291.428;250.746;292.358 connects=0.075;0.072;0.094;0.074;0.070;0.068;0.082;0.071;0.069;0.102
+PATHSTAT path=B ok=4 sent=4 n=10 connect=125.561 gap=0.200 spread=0.091 threshold=5.000 split=0 gaps=0.132;0.138;0.261;0.188;0.018;0.215;0.066;0.323;0.225;0.212 connects=125.793;124.947;125.480;145.902;145.778;125.550;125.571;125.467;148.722;125.406
+RESULT status=unconfirmed attempts=1 released=true delivered=false findings=2 score=0.00 alerts=1 quality=1 canary=Checked canary_hits=0 canary_fail=0 tainted=- via=A
