@@ -153,6 +153,7 @@ its test bed.
 | Wire format | 45 golden vectors; NIST ACVP and Wycheproof vectors for ML-KEM-768 and ML-DSA-65 | Unit tests |
 | Tampering under loss | No altered payload delivered; 0% honest false alerts at 0.5% and 5% loss | Network namespaces with `tc netem` |
 | Real networks | 7,443 sends; honest alerts 0 of 3,420; attacks withheld 100% ([WAN.md](docs/WAN.md)) | GitHub runners, via relay (public tunnels) |
+| Direct cross-region TCP | 142 harness sends plus 76 extra sends (117 delivered). Altered payloads delivered: 0 of 7. Honest `TransportSplit` notes: 0 of 12 (0 of 6 with `tc netem`). A 15 s delayed snooper bypassed pre-release canary blocks on 4 of 4 runs, but late polls caught all 4 ([report](assets/tests/aws-ec2-direct-tcp-results/official-test/report.md)) | AWS EC2 `eu-central-1` to `ap-south-1`, direct TCP (single cloud provider) |
 | Hello floods | Returning senders 180 of 180 delivered under a 200-source flood ([THREAT_MODEL.md](docs/THREAT_MODEL.md)) | Network namespaces |
 | Parsers | Long coverage-guided fuzz runs, no crashes ([TESTING.md](docs/TESTING.md)) | GitHub-hosted runners |
 
@@ -164,9 +165,17 @@ its test bed.
 | Beta | Frozen wire format, key management, traffic-analysis options, operational limits, deployment packaging, reproducible releases | **Current** (`0.2.0-beta.1`) |
 | Stable | Independent review of protocol and code ([#21](https://github.com/amalrn98/PathGuard/issues/21)), its findings fixed, 30 days on the fixed pre-release ([criteria](docs/RELEASE.md#criteria-for-a-stable-release)) | |
 
-Known limits: no independent review yet; wide-area results run through public TCP tunnels, not direct internet paths;
-TCP only; the formal model is symbolic, with no computational proof; the post-quantum crates are young (each is paired
-with a classical algorithm). Full list: [threat model](docs/THREAT_MODEL.md) and [operational limits](docs/OPERATIONS.md).
+Known limits:
+
+- No independent review exists yet.
+- Prior wide-area results use public TCP tunnels. The AWS EC2 direct-TCP run uses one cloud provider, so multi-AS public internet paths remain untested.
+- In `paranoid` mode, `TransportSplit` is diagnostic only. It does not move payload release away from a relay path when a direct path exists.
+- A delayed canary snooper can pass pre-release checks if it waits longer than the probe window, though late polls still record its source IP.
+- The protocol uses TCP only.
+- The formal model is symbolic, with no computational proof.
+- The post-quantum crates are young, so each is paired with a classical algorithm.
+
+See the [threat model](docs/THREAT_MODEL.md) and [operational limits](docs/OPERATIONS.md) for the full list.
 
 ## Documentation
 
@@ -174,7 +183,7 @@ with a classical algorithm). Full list: [threat model](docs/THREAT_MODEL.md) and
 |---|---|
 | Protocol | [Specification](docs/PROTOCOL.md) · [Threat model](docs/THREAT_MODEL.md) · [Post-quantum design](docs/POST_QUANTUM.md) · [Formal model](docs/FORMAL.md) · [Keys and authorization](docs/KEYS_AND_AUTHORIZATION.md) · [Traffic analysis](docs/TRAFFIC_ANALYSIS.md) |
 | Running it | [Deployment](docs/DEPLOYMENT.md) · [Operational limits](docs/OPERATIONS.md) · [Key management](docs/KEY_MANAGEMENT.md) · [Canary service](docs/CANARY_SERVICE.md) |
-| Evidence | [Claims and evidence](assets/CLAIMS.md) · [Evaluation](docs/EVALUATION.md) · [Testing and fuzzing](docs/TESTING.md) · [Network bench](docs/NETWORK_BENCH.md) · [WAN](docs/WAN.md) · [Geographic](docs/GEO.md) · [Archive](assets/README.md) |
+| Evidence | [Claims and evidence](assets/CLAIMS.md) · [Evaluation](docs/EVALUATION.md) · [Testing and fuzzing](docs/TESTING.md) · [Network bench](docs/NETWORK_BENCH.md) · [WAN](docs/WAN.md) · [Geographic](docs/GEO.md) · [EC2 direct TCP](assets/tests/aws-ec2-direct-tcp-results/official-test/report.md) · [Archive](assets/README.md) |
 | Project | [Architecture](docs/ARCHITECTURE.md) · [Review package](docs/REVIEW.md) · [Releases](docs/RELEASE.md) · [CI](docs/CI.md) · [Research notes](docs/research/) · [Changelog](CHANGELOG.md) |
 
 As a library: [`examples/basic.rs`](examples/basic.rs) drives a send through the simulator; implement the
