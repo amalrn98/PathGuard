@@ -14,8 +14,8 @@ and decoy-based detection of active tampering. Written in Rust.
 ![Platform: Linux x86_64 | aarch64](https://img.shields.io/badge/platform-linux%20x86__64%20%7C%20aarch64-555555?style=flat-square&logo=linux&logoColor=white)
 
 ![Rust 1.97+ (edition 2021)](https://img.shields.io/badge/Rust-1.97%2B%20%28ed.%202021%29-000000?style=flat-square&logo=rust&logoColor=white)
-[![ML-KEM-768: libcrux 0.0.12](https://img.shields.io/badge/ML--KEM--768-libcrux%200.0.12-6f42c1?style=flat-square)](docs/POST_QUANTUM.md)
-[![ML-DSA-65: 0.1.2](https://img.shields.io/badge/ML--DSA--65-0.1.2-6f42c1?style=flat-square)](docs/POST_QUANTUM.md)
+[![ML-KEM-768: libcrux 0.0.13](https://img.shields.io/badge/ML--KEM--768-libcrux%200.0.13-6f42c1?style=flat-square)](docs/POST_QUANTUM.md)
+[![ML-DSA-65: 0.1.3](https://img.shields.io/badge/ML--DSA--65-0.1.3-6f42c1?style=flat-square)](docs/POST_QUANTUM.md)
 [![X25519 + Ed25519: dalek 3.0.0](https://img.shields.io/badge/X25519%20%2B%20Ed25519-dalek%203.0.0-1f6feb?style=flat-square)](docs/POST_QUANTUM.md)
 ![ChaCha20-Poly1305: 0.11.0](https://img.shields.io/badge/ChaCha20--Poly1305-0.11.0-1f6feb?style=flat-square)
 ![HKDF / HMAC / SHA-2: 0.13 / 0.13 / 0.11](https://img.shields.io/badge/HKDF%20%2F%20HMAC%20%2F%20SHA--2-0.13%20%2F%200.13%20%2F%200.11-1f6feb?style=flat-square)
@@ -24,7 +24,7 @@ and decoy-based detection of active tampering. Written in Rust.
 [![ProVerif: 2.05](https://img.shields.io/badge/ProVerif-2.05-238636?style=flat-square)](docs/FORMAL.md)
 [![Fuzzing: cargo-fuzz / libfuzzer-sys 0.4](https://img.shields.io/badge/fuzzing-cargo--fuzz%20%2F%20libFuzzer%200.4-bf8700?style=flat-square)](docs/TESTING.md)
 ![proptest: 1.12.0](https://img.shields.io/badge/proptest-1.12.0-bf8700?style=flat-square)
-[![Container: rust:1.100.1 / distroless debian12](https://img.shields.io/badge/container-rust%3A1.100.1%20%2F%20distroless%20debian12-2496ed?style=flat-square&logo=docker&logoColor=white)](docs/DEPLOYMENT.md)
+[![Container: rust:1.101.0 / distroless debian12](https://img.shields.io/badge/container-rust%3A1.101.0%20%2F%20distroless%20debian12-2496ed?style=flat-square&logo=docker&logoColor=white)](docs/DEPLOYMENT.md)
 ![Harness: Bash & Python](https://img.shields.io/badge/harness-Bash%20%26%20Python-3776ab?style=flat-square&logo=python&logoColor=white)
 
 </div>
